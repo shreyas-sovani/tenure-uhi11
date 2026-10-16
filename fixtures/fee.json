@@ -1,0 +1,1477 @@
+{
+  "schema": "fee/v1",
+  "description": "PRD §7.8 FeeLib.crystallize (post-fee R/hwmR/peakR update). curatorCutBps ≤ 2000, perfFeeBps ≤ 3000 in fixtures.",
+  "generatedBy": "pnpm --filter @tenure/agent fixtures",
+  "cases": [
+    {
+      "name": "001-below-hwm",
+      "input": {
+        "totalShares": "1000000000000000000000000",
+        "R": "900000000000000000",
+        "hwmR": "1000000000000000000",
+        "peakR": "1000000000000000000",
+        "perfFeeBps": "2000",
+        "curatorCutBps": "1000"
+      },
+      "output": {
+        "crystallized": false,
+        "feeShares": "0",
+        "managerShares": "0",
+        "curatorShares": "0",
+        "totalShares": "1000000000000000000000000",
+        "R": "900000000000000000",
+        "hwmR": "1000000000000000000",
+        "peakR": "1000000000000000000"
+      }
+    },
+    {
+      "name": "002-equal-hwm",
+      "input": {
+        "totalShares": "1000000000000000000000000",
+        "R": "1000000000000000000",
+        "hwmR": "1000000000000000000",
+        "peakR": "1000000000000000000",
+        "perfFeeBps": "2000",
+        "curatorCutBps": "1000"
+      },
+      "output": {
+        "crystallized": false,
+        "feeShares": "0",
+        "managerShares": "0",
+        "curatorShares": "0",
+        "totalShares": "1000000000000000000000000",
+        "R": "1000000000000000000",
+        "hwmR": "1000000000000000000",
+        "peakR": "1000000000000000000"
+      }
+    },
+    {
+      "name": "003-above-hwm",
+      "input": {
+        "totalShares": "1000000000000000000000000",
+        "R": "1100000000000000000",
+        "hwmR": "1000000000000000000",
+        "peakR": "1100000000000000000",
+        "perfFeeBps": "2000",
+        "curatorCutBps": "1000"
+      },
+      "output": {
+        "crystallized": true,
+        "feeShares": "18181818181818181800000",
+        "managerShares": "16363636363636363620000",
+        "curatorShares": "1818181818181818180000",
+        "totalShares": "1018181818181818181800000",
+        "R": "1080357142857142857",
+        "hwmR": "1080357142857142857",
+        "peakR": "1100000000000000000"
+      }
+    },
+    {
+      "name": "004-above-hwm-below-peak",
+      "input": {
+        "totalShares": "1000000000000000000000000",
+        "R": "1100000000000000000",
+        "hwmR": "1000000000000000000",
+        "peakR": "1500000000000000000",
+        "perfFeeBps": "2000",
+        "curatorCutBps": "1000"
+      },
+      "output": {
+        "crystallized": true,
+        "feeShares": "18181818181818181800000",
+        "managerShares": "16363636363636363620000",
+        "curatorShares": "1818181818181818180000",
+        "totalShares": "1018181818181818181800000",
+        "R": "1080357142857142857",
+        "hwmR": "1080357142857142857",
+        "peakR": "1500000000000000000"
+      }
+    },
+    {
+      "name": "005-zero-perf-fee",
+      "input": {
+        "totalShares": "1000000000000000000000000",
+        "R": "1200000000000000000",
+        "hwmR": "1000000000000000000",
+        "peakR": "1200000000000000000",
+        "perfFeeBps": "0",
+        "curatorCutBps": "1000"
+      },
+      "output": {
+        "crystallized": false,
+        "feeShares": "0",
+        "managerShares": "0",
+        "curatorShares": "0",
+        "totalShares": "1000000000000000000000000",
+        "R": "1200000000000000000",
+        "hwmR": "1200000000000000000",
+        "peakR": "1200000000000000000"
+      }
+    },
+    {
+      "name": "006-cap-perf-fee",
+      "input": {
+        "totalShares": "1000000000000000000000000",
+        "R": "1200000000000000000",
+        "hwmR": "1000000000000000000",
+        "peakR": "1200000000000000000",
+        "perfFeeBps": "3000",
+        "curatorCutBps": "2000"
+      },
+      "output": {
+        "crystallized": true,
+        "feeShares": "49999999999999999800000",
+        "managerShares": "39999999999999999840000",
+        "curatorShares": "9999999999999999960000",
+        "totalShares": "1049999999999999999800000",
+        "R": "1142857142857142857",
+        "hwmR": "1142857142857142857",
+        "peakR": "1200000000000000000"
+      }
+    },
+    {
+      "name": "007-no-curator-cut",
+      "input": {
+        "totalShares": "1000000000000000000000000",
+        "R": "1200000000000000000",
+        "hwmR": "1000000000000000000",
+        "peakR": "1200000000000000000",
+        "perfFeeBps": "2000",
+        "curatorCutBps": "0"
+      },
+      "output": {
+        "crystallized": true,
+        "feeShares": "33333333333333333200000",
+        "managerShares": "33333333333333333200000",
+        "curatorShares": "0",
+        "totalShares": "1033333333333333333200000",
+        "R": "1161290322580645161",
+        "hwmR": "1161290322580645161",
+        "peakR": "1200000000000000000"
+      }
+    },
+    {
+      "name": "008-tiny-total",
+      "input": {
+        "totalShares": "7",
+        "R": "1200000000000000000",
+        "hwmR": "1000000000000000000",
+        "peakR": "1200000000000000000",
+        "perfFeeBps": "2000",
+        "curatorCutBps": "1000"
+      },
+      "output": {
+        "crystallized": false,
+        "feeShares": "0",
+        "managerShares": "0",
+        "curatorShares": "0",
+        "totalShares": "7",
+        "R": "1200000000000000000",
+        "hwmR": "1200000000000000000",
+        "peakR": "1200000000000000000"
+      }
+    },
+    {
+      "name": "009-huge-total",
+      "input": {
+        "totalShares": "1000000000000000000000000000000000000",
+        "R": "3000000000000000000",
+        "hwmR": "1000000000000000000",
+        "peakR": "3000000000000000000",
+        "perfFeeBps": "3000",
+        "curatorCutBps": "2000"
+      },
+      "output": {
+        "crystallized": true,
+        "feeShares": "199999999999999999800000000000000000",
+        "managerShares": "159999999999999999840000000000000000",
+        "curatorShares": "39999999999999999960000000000000000",
+        "totalShares": "1199999999999999999800000000000000000",
+        "R": "2500000000000000000",
+        "hwmR": "2500000000000000000",
+        "peakR": "3000000000000000000"
+      }
+    },
+    {
+      "name": "010-one-wei-above",
+      "input": {
+        "totalShares": "1000000000000000000000000",
+        "R": "1000000000000000001",
+        "hwmR": "1000000000000000000",
+        "peakR": "1000000000000000001",
+        "perfFeeBps": "3000",
+        "curatorCutBps": "1000"
+      },
+      "output": {
+        "crystallized": false,
+        "feeShares": "0",
+        "managerShares": "0",
+        "curatorShares": "0",
+        "totalShares": "1000000000000000000000000",
+        "R": "1000000000000000001",
+        "hwmR": "1000000000000000001",
+        "peakR": "1000000000000000001"
+      }
+    },
+    {
+      "name": "011-random",
+      "input": {
+        "totalShares": "1097798812115",
+        "R": "2006917950361660755",
+        "hwmR": "1298137652401372467",
+        "peakR": "2297181959641987888",
+        "perfFeeBps": "2689",
+        "curatorCutBps": "1364"
+      },
+      "output": {
+        "crystallized": true,
+        "feeShares": "104254684476",
+        "managerShares": "90034345514",
+        "curatorShares": "14220338962",
+        "totalShares": "1202053496591",
+        "R": "1832856980298723107",
+        "hwmR": "1832856980298723107",
+        "peakR": "2297181959641987888"
+      }
+    },
+    {
+      "name": "012-random",
+      "input": {
+        "totalShares": "1650011188974325226035860991",
+        "R": "2174151133584455630",
+        "hwmR": "1690761200529649962",
+        "peakR": "2584769603442798639",
+        "perfFeeBps": "838",
+        "curatorCutBps": "743"
+      },
+      "output": {
+        "crystallized": true,
+        "feeShares": "30742471512143521688652682",
+        "managerShares": "28458305878791258027185788",
+        "curatorShares": "2284165633352263661466894",
+        "totalShares": "1680753660486468747724513673",
+        "R": "2134383985751519066",
+        "hwmR": "2134383985751519066",
+        "peakR": "2584769603442798639"
+      }
+    },
+    {
+      "name": "013-random",
+      "input": {
+        "totalShares": "1232495000442",
+        "R": "1666729598411714191",
+        "hwmR": "954243671526789607",
+        "peakR": "1688818246521880537",
+        "perfFeeBps": "1590",
+        "curatorCutBps": "579"
+      },
+      "output": {
+        "crystallized": true,
+        "feeShares": "83770948589",
+        "managerShares": "78920610666",
+        "curatorShares": "4850337923",
+        "totalShares": "1316265949031",
+        "R": "1560654135772040613",
+        "hwmR": "1560654135772040613",
+        "peakR": "1688818246521880537"
+      }
+    },
+    {
+      "name": "014-random",
+      "input": {
+        "totalShares": "1398180070289263590019207",
+        "R": "1815065196649012242",
+        "hwmR": "1451354973519062776",
+        "peakR": "2061586179321065623",
+        "perfFeeBps": "1666",
+        "curatorCutBps": "133"
+      },
+      "output": {
+        "crystallized": true,
+        "feeShares": "46676833181630900907648",
+        "managerShares": "46056031300315209925577",
+        "curatorShares": "620801881315690982071",
+        "totalShares": "1444856903470894490926855",
+        "R": "1756428597277649873",
+        "hwmR": "1756428597277649873",
+        "peakR": "2061586179321065623"
+      }
+    },
+    {
+      "name": "015-random",
+      "input": {
+        "totalShares": "414725999528",
+        "R": "2973630797401394221",
+        "hwmR": "1515779969766525764",
+        "peakR": "3324350669734071964",
+        "perfFeeBps": "2038",
+        "curatorCutBps": "749"
+      },
+      "output": {
+        "crystallized": true,
+        "feeShares": "41437303271",
+        "managerShares": "38333649257",
+        "curatorShares": "3103654014",
+        "totalShares": "456163302799",
+        "R": "2703509899004178275",
+        "hwmR": "2703509899004178275",
+        "peakR": "3324350669734071964"
+      }
+    },
+    {
+      "name": "016-random",
+      "input": {
+        "totalShares": "88722080",
+        "R": "693663681477660685",
+        "hwmR": "1553444805149298753",
+        "peakR": "1710450643649227601",
+        "perfFeeBps": "333",
+        "curatorCutBps": "1865"
+      },
+      "output": {
+        "crystallized": false,
+        "feeShares": "0",
+        "managerShares": "0",
+        "curatorShares": "0",
+        "totalShares": "88722080",
+        "R": "693663681477660685",
+        "hwmR": "1553444805149298753",
+        "peakR": "1710450643649227601"
+      }
+    },
+    {
+      "name": "017-random",
+      "input": {
+        "totalShares": "2154002391249725310342784691",
+        "R": "2924737218286774740",
+        "hwmR": "1025750225226435161",
+        "peakR": "3334123471390530322",
+        "perfFeeBps": "2003",
+        "curatorCutBps": "159"
+      },
+      "output": {
+        "crystallized": true,
+        "feeShares": "280131707708752495012324939",
+        "managerShares": "275677613556183330341628973",
+        "curatorShares": "4454094152569164670695966",
+        "totalShares": "2434134098958477805355109630",
+        "R": "2588144574558317325",
+        "hwmR": "2588144574558317325",
+        "peakR": "3334123471390530322"
+      }
+    },
+    {
+      "name": "018-random",
+      "input": {
+        "totalShares": "16221408493102",
+        "R": "3312392811012387356",
+        "hwmR": "1779406867054820413",
+        "peakR": "3633556387715002291",
+        "perfFeeBps": "1217",
+        "curatorCutBps": "1281"
+      },
+      "output": {
+        "crystallized": true,
+        "feeShares": "913640785697",
+        "managerShares": "796603401050",
+        "curatorShares": "117037384647",
+        "totalShares": "17135049278799",
+        "R": "3135776034418992652",
+        "hwmR": "3135776034418992652",
+        "peakR": "3633556387715002291"
+      }
+    },
+    {
+      "name": "019-random",
+      "input": {
+        "totalShares": "73977978942959034012176379954490",
+        "R": "612758581836986852",
+        "hwmR": "500161057962885226",
+        "peakR": "836379343917241777",
+        "perfFeeBps": "2457",
+        "curatorCutBps": "1505"
+      },
+      "output": {
+        "crystallized": true,
+        "feeShares": "3340004535286234792689762380700",
+        "managerShares": "2837333852725656456389953142405",
+        "curatorShares": "502670682560578336299809238295",
+        "totalShares": "77317983478245268804866142335190",
+        "R": "586288460006314070",
+        "hwmR": "586288460006314070",
+        "peakR": "836379343917241777"
+      }
+    },
+    {
+      "name": "020-random",
+      "input": {
+        "totalShares": "3144784159801",
+        "R": "1435167890173894620",
+        "hwmR": "601725833364165131",
+        "peakR": "1581346368213825656",
+        "perfFeeBps": "1569",
+        "curatorCutBps": "1815"
+      },
+      "output": {
+        "crystallized": true,
+        "feeShares": "286540813573",
+        "managerShares": "234533655910",
+        "curatorShares": "52007157663",
+        "totalShares": "3431324973374",
+        "R": "1315320840402939894",
+        "hwmR": "1315320840402939894",
+        "peakR": "1581346368213825656"
+      }
+    },
+    {
+      "name": "021-random",
+      "input": {
+        "totalShares": "4067748525864732844536031340891",
+        "R": "3344394802533255607",
+        "hwmR": "1375732990326658250",
+        "peakR": "3685973419725924338",
+        "perfFeeBps": "2797",
+        "curatorCutBps": "753"
+      },
+      "output": {
+        "crystallized": true,
+        "feeShares": "669730596284961546927092083224",
+        "managerShares": "619299882384703942443482049358",
+        "curatorShares": "50430713900257604483610033866",
+        "totalShares": "4737479122149694391463123424115",
+        "R": "2871602528929194929",
+        "hwmR": "2871602528929194929",
+        "peakR": "3685973419725924338"
+      }
+    },
+    {
+      "name": "022-random",
+      "input": {
+        "totalShares": "11413572972730",
+        "R": "884168781540782732",
+        "hwmR": "586055623699599485",
+        "peakR": "985745818464478687",
+        "perfFeeBps": "1835",
+        "curatorCutBps": "1709"
+      },
+      "output": {
+        "crystallized": true,
+        "feeShares": "706160883109",
+        "managerShares": "585477988186",
+        "curatorShares": "120682894923",
+        "totalShares": "12119733855839",
+        "R": "832652352630964452",
+        "hwmR": "832652352630964452",
+        "peakR": "985745818464478687"
+      }
+    },
+    {
+      "name": "023-random",
+      "input": {
+        "totalShares": "4124219",
+        "R": "2402373220286995121",
+        "hwmR": "1004863481674329453",
+        "peakR": "2613390232608378974",
+        "perfFeeBps": "549",
+        "curatorCutBps": "715"
+      },
+      "output": {
+        "crystallized": true,
+        "feeShares": "131712",
+        "managerShares": "122295",
+        "curatorShares": "9417",
+        "totalShares": "4255931",
+        "R": "2328024885788517419",
+        "hwmR": "2328024885788517419",
+        "peakR": "2613390232608378974"
+      }
+    },
+    {
+      "name": "024-random",
+      "input": {
+        "totalShares": "1053545976",
+        "R": "1803090301054713788",
+        "hwmR": "1601615575094252068",
+        "peakR": "2299482077214603824",
+        "perfFeeBps": "103",
+        "curatorCutBps": "1170"
+      },
+      "output": {
+        "crystallized": true,
+        "feeShares": "1212533",
+        "managerShares": "1070667",
+        "curatorShares": "141866",
+        "totalShares": "1054758509",
+        "R": "1801017498158739449",
+        "hwmR": "1801017498158739449",
+        "peakR": "2299482077214603824"
+      }
+    },
+    {
+      "name": "025-random",
+      "input": {
+        "totalShares": "20994170917538555239661635",
+        "R": "1400737061702083669",
+        "hwmR": "1174803526391896137",
+        "peakR": "1477733349518569429",
+        "perfFeeBps": "687",
+        "curatorCutBps": "1567"
+      },
+      "output": {
+        "crystallized": true,
+        "feeShares": "232637404562024491889976",
+        "managerShares": "196183123267155254010817",
+        "curatorShares": "36454281294869237879159",
+        "totalShares": "21226808322100579731551611",
+        "R": "1385385538780527367",
+        "hwmR": "1385385538780527367",
+        "peakR": "1477733349518569429"
+      }
+    },
+    {
+      "name": "026-random",
+      "input": {
+        "totalShares": "27807183577128405776547790",
+        "R": "610984415033253080",
+        "hwmR": "881951684158817145",
+        "peakR": "1298073587545076591",
+        "perfFeeBps": "2429",
+        "curatorCutBps": "848"
+      },
+      "output": {
+        "crystallized": false,
+        "feeShares": "0",
+        "managerShares": "0",
+        "curatorShares": "0",
+        "totalShares": "27807183577128405776547790",
+        "R": "610984415033253080",
+        "hwmR": "881951684158817145",
+        "peakR": "1298073587545076591"
+      }
+    },
+    {
+      "name": "027-random",
+      "input": {
+        "totalShares": "6184412753665963",
+        "R": "2756771326102009774",
+        "hwmR": "1500429951924764796",
+        "peakR": "3065881809500615692",
+        "perfFeeBps": "31",
+        "curatorCutBps": "479"
+      },
+      "output": {
+        "crystallized": true,
+        "feeShares": "8737095451460",
+        "managerShares": "8318588579336",
+        "curatorShares": "418506872124",
+        "totalShares": "6193149849117423",
+        "R": "2752882162299936793",
+        "hwmR": "2752882162299936793",
+        "peakR": "3065881809500615692"
+      }
+    },
+    {
+      "name": "028-random",
+      "input": {
+        "totalShares": "10127169038323414888876060",
+        "R": "3728364144771184567",
+        "hwmR": "1845935890907318035",
+        "peakR": "3736662659336880206",
+        "perfFeeBps": "2847",
+        "curatorCutBps": "435"
+      },
+      "output": {
+        "crystallized": true,
+        "feeShares": "1455712583426302642066453",
+        "managerShares": "1392389086047258477136563",
+        "curatorShares": "63323497379044164929890",
+        "totalShares": "11582881621749717530942513",
+        "R": "3259791057488005722",
+        "hwmR": "3259791057488005722",
+        "peakR": "3736662659336880206"
+      }
+    },
+    {
+      "name": "029-random",
+      "input": {
+        "totalShares": "9822242931999840894152224909",
+        "R": "3055769872356732273",
+        "hwmR": "1844628439902530954",
+        "peakR": "3549742722866965753",
+        "perfFeeBps": "1971",
+        "curatorCutBps": "154"
+      },
+      "output": {
+        "crystallized": true,
+        "feeShares": "767311155378488164605717041",
+        "managerShares": "755494563585659446870788999",
+        "curatorShares": "11816591792828717734928042",
+        "totalShares": "10589554087378329058757941950",
+        "R": "2834351076817126434",
+        "hwmR": "2834351076817126434",
+        "peakR": "3549742722866965753"
+      }
+    },
+    {
+      "name": "030-random",
+      "input": {
+        "totalShares": "656512374504566361897",
+        "R": "2519909955167585910",
+        "hwmR": "1128425131605028850",
+        "peakR": "2741800523316149515",
+        "perfFeeBps": "2460",
+        "curatorCutBps": "1648"
+      },
+      "output": {
+        "crystallized": true,
+        "feeShares": "89180822877327193882",
+        "managerShares": "74483823267143672331",
+        "curatorShares": "14696999610183521551",
+        "totalShares": "745693197381893555779",
+        "R": "2218542523940338561",
+        "hwmR": "2218542523940338561",
+        "peakR": "2741800523316149515"
+      }
+    },
+    {
+      "name": "031-random",
+      "input": {
+        "totalShares": "188917669802",
+        "R": "1416097507686028721",
+        "hwmR": "614174930691510315",
+        "peakR": "1885842033783603429",
+        "perfFeeBps": "1517",
+        "curatorCutBps": "4"
+      },
+      "output": {
+        "crystallized": true,
+        "feeShares": "16229212361",
+        "managerShares": "16222720677",
+        "curatorShares": "6491684",
+        "totalShares": "205146882163",
+        "R": "1304069740391671969",
+        "hwmR": "1304069740391671969",
+        "peakR": "1885842033783603429"
+      }
+    },
+    {
+      "name": "032-random",
+      "input": {
+        "totalShares": "29792935437280",
+        "R": "792412648384758398",
+        "hwmR": "1616461439277929974",
+        "peakR": "1646447233889770517",
+        "perfFeeBps": "2311",
+        "curatorCutBps": "1156"
+      },
+      "output": {
+        "crystallized": false,
+        "feeShares": "0",
+        "managerShares": "0",
+        "curatorShares": "0",
+        "totalShares": "29792935437280",
+        "R": "792412648384758398",
+        "hwmR": "1616461439277929974",
+        "peakR": "1646447233889770517"
+      }
+    },
+    {
+      "name": "033-random",
+      "input": {
+        "totalShares": "25846225066571709116623755",
+        "R": "2107237480730616469",
+        "hwmR": "1515787034284198073",
+        "peakR": "2519902549353818149",
+        "perfFeeBps": "427",
+        "curatorCutBps": "1607"
+      },
+      "output": {
+        "crystallized": true,
+        "feeShares": "309763240170814339004660",
+        "managerShares": "259984287475364474726612",
+        "curatorShares": "49778952695449864278048",
+        "totalShares": "26155988306742523455628415",
+        "R": "2082281638795474054",
+        "hwmR": "2082281638795474054",
+        "peakR": "2519902549353818149"
+      }
+    },
+    {
+      "name": "034-random",
+      "input": {
+        "totalShares": "3623712389372350958625",
+        "R": "581823389595281689",
+        "hwmR": "1041134518073167728",
+        "peakR": "1536314587113386133",
+        "perfFeeBps": "2633",
+        "curatorCutBps": "842"
+      },
+      "output": {
+        "crystallized": false,
+        "feeShares": "0",
+        "managerShares": "0",
+        "curatorShares": "0",
+        "totalShares": "3623712389372350958625",
+        "R": "581823389595281689",
+        "hwmR": "1041134518073167728",
+        "peakR": "1536314587113386133"
+      }
+    },
+    {
+      "name": "035-random",
+      "input": {
+        "totalShares": "410120713452029183977129306834",
+        "R": "815309904809177067",
+        "hwmR": "1441398946647563006",
+        "peakR": "1939577597840350022",
+        "perfFeeBps": "1550",
+        "curatorCutBps": "1059"
+      },
+      "output": {
+        "crystallized": false,
+        "feeShares": "0",
+        "managerShares": "0",
+        "curatorShares": "0",
+        "totalShares": "410120713452029183977129306834",
+        "R": "815309904809177067",
+        "hwmR": "1441398946647563006",
+        "peakR": "1939577597840350022"
+      }
+    },
+    {
+      "name": "036-random",
+      "input": {
+        "totalShares": "24934408515703640909570743",
+        "R": "241088981811880942",
+        "hwmR": "1398763142167090226",
+        "peakR": "1780276973564710163",
+        "perfFeeBps": "1232",
+        "curatorCutBps": "620"
+      },
+      "output": {
+        "crystallized": false,
+        "feeShares": "0",
+        "managerShares": "0",
+        "curatorShares": "0",
+        "totalShares": "24934408515703640909570743",
+        "R": "241088981811880942",
+        "hwmR": "1398763142167090226",
+        "peakR": "1780276973564710163"
+      }
+    },
+    {
+      "name": "037-random",
+      "input": {
+        "totalShares": "1596046085",
+        "R": "1487787677415842896",
+        "hwmR": "1206207311034127712",
+        "peakR": "1893625746116592546",
+        "perfFeeBps": "2344",
+        "curatorCutBps": "1592"
+      },
+      "output": {
+        "crystallized": true,
+        "feeShares": "70805084",
+        "managerShares": "59532915",
+        "curatorShares": "11272169",
+        "totalShares": "1666851169",
+        "R": "1424588914723195044",
+        "hwmR": "1424588914723195044",
+        "peakR": "1893625746116592546"
+      }
+    },
+    {
+      "name": "038-random",
+      "input": {
+        "totalShares": "362651339743180112603791",
+        "R": "1403114882074355088",
+        "hwmR": "1308772703677469956",
+        "peakR": "1643851384259693250",
+        "perfFeeBps": "2401",
+        "curatorCutBps": "509"
+      },
+      "output": {
+        "crystallized": true,
+        "feeShares": "5854558033890624173934",
+        "managerShares": "5556561029965591403481",
+        "curatorShares": "297997003925032770453",
+        "totalShares": "368505897777070736777725",
+        "R": "1380823196771968475",
+        "hwmR": "1380823196771968475",
+        "peakR": "1643851384259693250"
+      }
+    },
+    {
+      "name": "039-random",
+      "input": {
+        "totalShares": "10550759394106650097112594850811",
+        "R": "1674136921831483361",
+        "hwmR": "584168115669551946",
+        "peakR": "1840888862055258678",
+        "perfFeeBps": "2401",
+        "curatorCutBps": "734"
+      },
+      "output": {
+        "crystallized": true,
+        "feeShares": "1649297397883393464556762790652",
+        "managerShares": "1528238968878752384258296401819",
+        "curatorShares": "121058429004641080298466388833",
+        "totalShares": "12200056791990043561669357641463",
+        "R": "1447814232031382226",
+        "hwmR": "1447814232031382226",
+        "peakR": "1840888862055258678"
+      }
+    },
+    {
+      "name": "040-random",
+      "input": {
+        "totalShares": "1345474848833606634854707984543",
+        "R": "605180506855770183",
+        "hwmR": "767478562635995402",
+        "peakR": "824690607971004861",
+        "perfFeeBps": "2919",
+        "curatorCutBps": "1684"
+      },
+      "output": {
+        "crystallized": false,
+        "feeShares": "0",
+        "managerShares": "0",
+        "curatorShares": "0",
+        "totalShares": "1345474848833606634854707984543",
+        "R": "605180506855770183",
+        "hwmR": "767478562635995402",
+        "peakR": "824690607971004861"
+      }
+    },
+    {
+      "name": "041-random",
+      "input": {
+        "totalShares": "55000315365",
+        "R": "1415390514298437593",
+        "hwmR": "1702420807192282283",
+        "peakR": "2182561694396689966",
+        "perfFeeBps": "1623",
+        "curatorCutBps": "210"
+      },
+      "output": {
+        "crystallized": false,
+        "feeShares": "0",
+        "managerShares": "0",
+        "curatorShares": "0",
+        "totalShares": "55000315365",
+        "R": "1415390514298437593",
+        "hwmR": "1702420807192282283",
+        "peakR": "2182561694396689966"
+      }
+    },
+    {
+      "name": "042-random",
+      "input": {
+        "totalShares": "5346220964",
+        "R": "2553597137296358517",
+        "hwmR": "1760855063505066192",
+        "peakR": "2604082375393555685",
+        "perfFeeBps": "2792",
+        "curatorCutBps": "630"
+      },
+      "output": {
+        "crystallized": true,
+        "feeShares": "463384864",
+        "managerShares": "434191618",
+        "curatorShares": "29193246",
+        "totalShares": "5809605828",
+        "R": "2349917525080012740",
+        "hwmR": "2349917525080012740",
+        "peakR": "2604082375393555685"
+      }
+    },
+    {
+      "name": "043-random",
+      "input": {
+        "totalShares": "532422485277783978",
+        "R": "1239722484901530412",
+        "hwmR": "1276522345554753310",
+        "peakR": "1445374921919294855",
+        "perfFeeBps": "1174",
+        "curatorCutBps": "1329"
+      },
+      "output": {
+        "crystallized": false,
+        "feeShares": "0",
+        "managerShares": "0",
+        "curatorShares": "0",
+        "totalShares": "532422485277783978",
+        "R": "1239722484901530412",
+        "hwmR": "1276522345554753310",
+        "peakR": "1445374921919294855"
+      }
+    },
+    {
+      "name": "044-random",
+      "input": {
+        "totalShares": "2543733",
+        "R": "2549615685884317736",
+        "hwmR": "650387193302080425",
+        "peakR": "2741689277597517002",
+        "perfFeeBps": "1928",
+        "curatorCutBps": "1160"
+      },
+      "output": {
+        "crystallized": true,
+        "feeShares": "365326",
+        "managerShares": "322949",
+        "curatorShares": "42377",
+        "totalShares": "2909059",
+        "R": "2229429364444507040",
+        "hwmR": "2229429364444507040",
+        "peakR": "2741689277597517002"
+      }
+    },
+    {
+      "name": "045-random",
+      "input": {
+        "totalShares": "3239873520447774250791251819950",
+        "R": "3086090437379996014",
+        "hwmR": "1958961526027799317",
+        "peakR": "3547476193659076568",
+        "perfFeeBps": "516",
+        "curatorCutBps": "118"
+      },
+      "output": {
+        "crystallized": true,
+        "feeShares": "61058017484238557068826514892",
+        "managerShares": "60337532877924542095414362017",
+        "curatorShares": "720484606314014973412152875",
+        "totalShares": "3300931537932012807860078334842",
+        "R": "3029006380434804623",
+        "hwmR": "3029006380434804623",
+        "peakR": "3547476193659076568"
+      }
+    },
+    {
+      "name": "046-random",
+      "input": {
+        "totalShares": "2408373557",
+        "R": "1247308168264785065",
+        "hwmR": "1253945507343966094",
+        "peakR": "1275953882423566263",
+        "perfFeeBps": "1025",
+        "curatorCutBps": "514"
+      },
+      "output": {
+        "crystallized": false,
+        "feeShares": "0",
+        "managerShares": "0",
+        "curatorShares": "0",
+        "totalShares": "2408373557",
+        "R": "1247308168264785065",
+        "hwmR": "1253945507343966094",
+        "peakR": "1275953882423566263"
+      }
+    },
+    {
+      "name": "047-random",
+      "input": {
+        "totalShares": "5488731",
+        "R": "2335747067051944831",
+        "hwmR": "845450173975315407",
+        "peakR": "2543283652013455876",
+        "perfFeeBps": "2386",
+        "curatorCutBps": "309"
+      },
+      "output": {
+        "crystallized": true,
+        "feeShares": "835582",
+        "managerShares": "809763",
+        "curatorShares": "25819",
+        "totalShares": "6324313",
+        "R": "2027143080218687500",
+        "hwmR": "2027143080218687500",
+        "peakR": "2543283652013455876"
+      }
+    },
+    {
+      "name": "048-random",
+      "input": {
+        "totalShares": "3610435852966",
+        "R": "2379683165199207231",
+        "hwmR": "606620625580211845",
+        "peakR": "2550523106176595686",
+        "perfFeeBps": "2501",
+        "curatorCutBps": "859"
+      },
+      "output": {
+        "crystallized": true,
+        "feeShares": "672788006788",
+        "managerShares": "614995517005",
+        "curatorShares": "57792489783",
+        "totalShares": "4283223859754",
+        "R": "2005894088110603771",
+        "hwmR": "2005894088110603771",
+        "peakR": "2550523106176595686"
+      }
+    },
+    {
+      "name": "049-random",
+      "input": {
+        "totalShares": "247070992534863921704548",
+        "R": "515427165866194311",
+        "hwmR": "694759571327999138",
+        "peakR": "738879604100887681",
+        "perfFeeBps": "892",
+        "curatorCutBps": "709"
+      },
+      "output": {
+        "crystallized": false,
+        "feeShares": "0",
+        "managerShares": "0",
+        "curatorShares": "0",
+        "totalShares": "247070992534863921704548",
+        "R": "515427165866194311",
+        "hwmR": "694759571327999138",
+        "peakR": "738879604100887681"
+      }
+    },
+    {
+      "name": "050-random",
+      "input": {
+        "totalShares": "52712397132",
+        "R": "839231966412377948",
+        "hwmR": "753378785294453321",
+        "peakR": "963300279707312613",
+        "perfFeeBps": "2764",
+        "curatorCutBps": "843"
+      },
+      "output": {
+        "crystallized": true,
+        "feeShares": "1490476657",
+        "managerShares": "1364829475",
+        "curatorShares": "125647182",
+        "totalShares": "54202873789",
+        "R": "816154672381526993",
+        "hwmR": "816154672381526993",
+        "peakR": "963300279707312613"
+      }
+    },
+    {
+      "name": "051-random",
+      "input": {
+        "totalShares": "45866725",
+        "R": "177214147500026702",
+        "hwmR": "1154043907789056838",
+        "peakR": "1510022204475236935",
+        "perfFeeBps": "304",
+        "curatorCutBps": "1832"
+      },
+      "output": {
+        "crystallized": false,
+        "feeShares": "0",
+        "managerShares": "0",
+        "curatorShares": "0",
+        "totalShares": "45866725",
+        "R": "177214147500026702",
+        "hwmR": "1154043907789056838",
+        "peakR": "1510022204475236935"
+      }
+    },
+    {
+      "name": "052-random",
+      "input": {
+        "totalShares": "49780018440",
+        "R": "457547325269980130",
+        "hwmR": "1765517090145104443",
+        "peakR": "2154800522045292387",
+        "perfFeeBps": "2804",
+        "curatorCutBps": "1248"
+      },
+      "output": {
+        "crystallized": false,
+        "feeShares": "0",
+        "managerShares": "0",
+        "curatorShares": "0",
+        "totalShares": "49780018440",
+        "R": "457547325269980130",
+        "hwmR": "1765517090145104443",
+        "peakR": "2154800522045292387"
+      }
+    },
+    {
+      "name": "053-random",
+      "input": {
+        "totalShares": "561146406704484816402",
+        "R": "623887081489849848",
+        "hwmR": "1637280851273108240",
+        "peakR": "2077060539512772654",
+        "perfFeeBps": "2710",
+        "curatorCutBps": "814"
+      },
+      "output": {
+        "crystallized": false,
+        "feeShares": "0",
+        "managerShares": "0",
+        "curatorShares": "0",
+        "totalShares": "561146406704484816402",
+        "R": "623887081489849848",
+        "hwmR": "1637280851273108240",
+        "peakR": "2077060539512772654"
+      }
+    },
+    {
+      "name": "054-random",
+      "input": {
+        "totalShares": "64395951440213774764942",
+        "R": "444596058128123484",
+        "hwmR": "784811097170316098",
+        "peakR": "846527934555959437",
+        "perfFeeBps": "2059",
+        "curatorCutBps": "658"
+      },
+      "output": {
+        "crystallized": false,
+        "feeShares": "0",
+        "managerShares": "0",
+        "curatorShares": "0",
+        "totalShares": "64395951440213774764942",
+        "R": "444596058128123484",
+        "hwmR": "784811097170316098",
+        "peakR": "846527934555959437"
+      }
+    },
+    {
+      "name": "055-random",
+      "input": {
+        "totalShares": "1903224",
+        "R": "1187652370353947566",
+        "hwmR": "1476753600571473323",
+        "peakR": "1479861967056843407",
+        "perfFeeBps": "1697",
+        "curatorCutBps": "791"
+      },
+      "output": {
+        "crystallized": false,
+        "feeShares": "0",
+        "managerShares": "0",
+        "curatorShares": "0",
+        "totalShares": "1903224",
+        "R": "1187652370353947566",
+        "hwmR": "1476753600571473323",
+        "peakR": "1479861967056843407"
+      }
+    },
+    {
+      "name": "056-random",
+      "input": {
+        "totalShares": "3650785431661951",
+        "R": "1501395961268467837",
+        "hwmR": "503057386008126971",
+        "peakR": "1658201340041507953",
+        "perfFeeBps": "1038",
+        "curatorCutBps": "797"
+      },
+      "output": {
+        "crystallized": true,
+        "feeShares": "251980115920554",
+        "managerShares": "231897300681686",
+        "curatorShares": "20082815238868",
+        "totalShares": "3902765547582505",
+        "R": "1404459077986451432",
+        "hwmR": "1404459077986451432",
+        "peakR": "1658201340041507953"
+      }
+    },
+    {
+      "name": "057-random",
+      "input": {
+        "totalShares": "9779468088",
+        "R": "3093683147933629128",
+        "hwmR": "1389040058152762433",
+        "peakR": "3401213276463148552",
+        "perfFeeBps": "901",
+        "curatorCutBps": "193"
+      },
+      "output": {
+        "crystallized": true,
+        "feeShares": "485509414",
+        "managerShares": "476139083",
+        "curatorShares": "9370331",
+        "totalShares": "10264977502",
+        "R": "2947359174796592671",
+        "hwmR": "2947359174796592671",
+        "peakR": "3401213276463148552"
+      }
+    },
+    {
+      "name": "058-random",
+      "input": {
+        "totalShares": "336556266261913328",
+        "R": "2102494876590257015",
+        "hwmR": "1602244592821457615",
+        "peakR": "2431941060992925458",
+        "perfFeeBps": "1038",
+        "curatorCutBps": "830"
+      },
+      "output": {
+        "crystallized": true,
+        "feeShares": "8312036315530672",
+        "managerShares": "7622137301341627",
+        "curatorShares": "689899014189045",
+        "totalShares": "344868302577444000",
+        "R": "2051820420176533801",
+        "hwmR": "2051820420176533801",
+        "peakR": "2431941060992925458"
+      }
+    },
+    {
+      "name": "059-random",
+      "input": {
+        "totalShares": "63836328242",
+        "R": "640599629812306751",
+        "hwmR": "621283246076072681",
+        "peakR": "659557934163622764",
+        "perfFeeBps": "1024",
+        "curatorCutBps": "911"
+      },
+      "output": {
+        "crystallized": true,
+        "feeShares": "197109246",
+        "managerShares": "179152594",
+        "curatorShares": "17956652",
+        "totalShares": "64033437488",
+        "R": "638627720838282893",
+        "hwmR": "638627720838282893",
+        "peakR": "659557934163622764"
+      }
+    },
+    {
+      "name": "060-random",
+      "input": {
+        "totalShares": "112010860156490723",
+        "R": "567629535367398309",
+        "hwmR": "788182902918582711",
+        "peakR": "943732066885292380",
+        "perfFeeBps": "1774",
+        "curatorCutBps": "1339"
+      },
+      "output": {
+        "crystallized": false,
+        "feeShares": "0",
+        "managerShares": "0",
+        "curatorShares": "0",
+        "totalShares": "112010860156490723",
+        "R": "567629535367398309",
+        "hwmR": "788182902918582711",
+        "peakR": "943732066885292380"
+      }
+    },
+    {
+      "name": "061-random",
+      "input": {
+        "totalShares": "2186828142209404706152739935941",
+        "R": "1549868400450362359",
+        "hwmR": "649315625218203150",
+        "peakR": "1599639066040105330",
+        "perfFeeBps": "1623",
+        "curatorCutBps": "617"
+      },
+      "output": {
+        "crystallized": true,
+        "feeShares": "206227947382686801098726684168",
+        "managerShares": "193503683029175025470935247755",
+        "curatorShares": "12724264353511775627791436413",
+        "totalShares": "2393056089592091507251466620109",
+        "R": "1416304385662623647",
+        "hwmR": "1416304385662623647",
+        "peakR": "1599639066040105330"
+      }
+    },
+    {
+      "name": "062-random",
+      "input": {
+        "totalShares": "270093890722923842448601112",
+        "R": "835413710960271355",
+        "hwmR": "1056761081508197027",
+        "peakR": "1302264725946532249",
+        "perfFeeBps": "1451",
+        "curatorCutBps": "1855"
+      },
+      "output": {
+        "crystallized": false,
+        "feeShares": "0",
+        "managerShares": "0",
+        "curatorShares": "0",
+        "totalShares": "270093890722923842448601112",
+        "R": "835413710960271355",
+        "hwmR": "1056761081508197027",
+        "peakR": "1302264725946532249"
+      }
+    },
+    {
+      "name": "063-random",
+      "input": {
+        "totalShares": "4939204439431503445",
+        "R": "947369070920210252",
+        "hwmR": "1079645054039078519",
+        "peakR": "1255692401461751838",
+        "perfFeeBps": "1888",
+        "curatorCutBps": "1854"
+      },
+      "output": {
+        "crystallized": false,
+        "feeShares": "0",
+        "managerShares": "0",
+        "curatorShares": "0",
+        "totalShares": "4939204439431503445",
+        "R": "947369070920210252",
+        "hwmR": "1079645054039078519",
+        "peakR": "1255692401461751838"
+      }
+    },
+    {
+      "name": "064-random",
+      "input": {
+        "totalShares": "13059729846733762014543543967678",
+        "R": "98178841397205361",
+        "hwmR": "1979811749521732114",
+        "peakR": "2081743860131807053",
+        "perfFeeBps": "2505",
+        "curatorCutBps": "607"
+      },
+      "output": {
+        "crystallized": false,
+        "feeShares": "0",
+        "managerShares": "0",
+        "curatorShares": "0",
+        "totalShares": "13059729846733762014543543967678",
+        "R": "98178841397205361",
+        "hwmR": "1979811749521732114",
+        "peakR": "2081743860131807053"
+      }
+    },
+    {
+      "name": "065-random",
+      "input": {
+        "totalShares": "223934080783128812854960172662",
+        "R": "2065339171888439955",
+        "hwmR": "1121092228351827260",
+        "peakR": "2532786575810197737",
+        "perfFeeBps": "2893",
+        "curatorCutBps": "473"
+      },
+      "output": {
+        "crystallized": true,
+        "feeShares": "29618484542055943047495410129",
+        "managerShares": "28217530223216696941348877230",
+        "curatorShares": "1400954318839246106146532899",
+        "totalShares": "253552565325184755902455582791",
+        "R": "1824078681156562928",
+        "hwmR": "1824078681156562928",
+        "peakR": "2532786575810197737"
+      }
+    },
+    {
+      "name": "066-random",
+      "input": {
+        "totalShares": "2798846329068022559",
+        "R": "1196424275988899185",
+        "hwmR": "1984583457995922347",
+        "peakR": "2108836219670665008",
+        "perfFeeBps": "578",
+        "curatorCutBps": "1239"
+      },
+      "output": {
+        "crystallized": false,
+        "feeShares": "0",
+        "managerShares": "0",
+        "curatorShares": "0",
+        "totalShares": "2798846329068022559",
+        "R": "1196424275988899185",
+        "hwmR": "1984583457995922347",
+        "peakR": "2108836219670665008"
+      }
+    },
+    {
+      "name": "067-random",
+      "input": {
+        "totalShares": "223412507270158079924005684",
+        "R": "2819656864609575249",
+        "hwmR": "1196072137564084571",
+        "peakR": "2834218342931907315",
+        "perfFeeBps": "1853",
+        "curatorCutBps": "1412"
+      },
+      "output": {
+        "crystallized": true,
+        "feeShares": "23837548990958279802125973",
+        "managerShares": "20471687073434970694065786",
+        "curatorShares": "3365861917523309108060187",
+        "totalShares": "247250056261116359726131657",
+        "R": "2547811795434588398",
+        "hwmR": "2547811795434588398",
+        "peakR": "2834218342931907315"
+      }
+    },
+    {
+      "name": "068-random",
+      "input": {
+        "totalShares": "533943472461278590784030",
+        "R": "2689926670229198260",
+        "hwmR": "772169782784854524",
+        "peakR": "2962523940642721265",
+        "perfFeeBps": "1752",
+        "curatorCutBps": "1997"
+      },
+      "output": {
+        "crystallized": true,
+        "feeShares": "66693344026113104548125",
+        "managerShares": "53374683224098317569865",
+        "curatorShares": "13318660802014786978260",
+        "totalShares": "600636816487391695332155",
+        "R": "2391243339640556754",
+        "hwmR": "2391243339640556754",
+        "peakR": "2962523940642721265"
+      }
+    },
+    {
+      "name": "069-random",
+      "input": {
+        "totalShares": "236935193",
+        "R": "2439067132789063068",
+        "hwmR": "558573754646334602",
+        "peakR": "2866016922554473603",
+        "perfFeeBps": "1287",
+        "curatorCutBps": "1139"
+      },
+      "output": {
+        "crystallized": true,
+        "feeShares": "23510191",
+        "managerShares": "20832381",
+        "curatorShares": "2677810",
+        "totalShares": "260445384",
+        "R": "2218894545074115371",
+        "hwmR": "2218894545074115371",
+        "peakR": "2866016922554473603"
+      }
+    },
+    {
+      "name": "070-random",
+      "input": {
+        "totalShares": "6345652357922283529412540681329",
+        "R": "3629346890575549149",
+        "hwmR": "1878638864099135283",
+        "peakR": "4100658276665657654",
+        "perfFeeBps": "1181",
+        "curatorCutBps": "631"
+      },
+      "output": {
+        "crystallized": true,
+        "feeShares": "361502592870172732986141581045",
+        "managerShares": "338691779260064833534716047282",
+        "curatorShares": "22810813610107899451425533763",
+        "totalShares": "6707154950792456262398682262374",
+        "R": "3433732159591386635",
+        "hwmR": "3433732159591386635",
+        "peakR": "4100658276665657654"
+      }
+    }
+  ]
+}

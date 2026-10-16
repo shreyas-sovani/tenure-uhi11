@@ -1,0 +1,3037 @@
+{
+  "schema": "ladder/v1",
+  "description": "PRD §7.7. fn=deflatedT1: t1 + kDeflate(bps)·floor(log2(shadows))·WAD/1e4. fn=evaluate: stage transition inputs/outputs for `settle` (Shadow→Seeded is completed by postBond; `eligibleSeeded` only flags eligibility). Stats are current-stage stats; tWindow is t over the last wKill alphas. t/tKill/t1/t2 WAD-scaled; drawdown and consistency in bps.",
+  "generatedBy": "pnpm --filter @tenure/agent fixtures",
+  "cases": [
+    {
+      "name": "001-deflate",
+      "fn": "deflatedT1",
+      "input": {
+        "t1": "2000000000000000000",
+        "kDeflate": "5000",
+        "shadowsByManager": "0"
+      },
+      "output": {
+        "deflatedT1": "2000000000000000000"
+      }
+    },
+    {
+      "name": "002-deflate",
+      "fn": "deflatedT1",
+      "input": {
+        "t1": "2000000000000000000",
+        "kDeflate": "5000",
+        "shadowsByManager": "1"
+      },
+      "output": {
+        "deflatedT1": "2000000000000000000"
+      }
+    },
+    {
+      "name": "003-deflate",
+      "fn": "deflatedT1",
+      "input": {
+        "t1": "2000000000000000000",
+        "kDeflate": "5000",
+        "shadowsByManager": "2"
+      },
+      "output": {
+        "deflatedT1": "2500000000000000000"
+      }
+    },
+    {
+      "name": "004-deflate",
+      "fn": "deflatedT1",
+      "input": {
+        "t1": "2000000000000000000",
+        "kDeflate": "5000",
+        "shadowsByManager": "3"
+      },
+      "output": {
+        "deflatedT1": "2500000000000000000"
+      }
+    },
+    {
+      "name": "005-deflate",
+      "fn": "deflatedT1",
+      "input": {
+        "t1": "2000000000000000000",
+        "kDeflate": "5000",
+        "shadowsByManager": "4"
+      },
+      "output": {
+        "deflatedT1": "3000000000000000000"
+      }
+    },
+    {
+      "name": "006-deflate",
+      "fn": "deflatedT1",
+      "input": {
+        "t1": "2000000000000000000",
+        "kDeflate": "5000",
+        "shadowsByManager": "6"
+      },
+      "output": {
+        "deflatedT1": "3000000000000000000"
+      }
+    },
+    {
+      "name": "007-deflate",
+      "fn": "deflatedT1",
+      "input": {
+        "t1": "2000000000000000000",
+        "kDeflate": "5000",
+        "shadowsByManager": "8"
+      },
+      "output": {
+        "deflatedT1": "3500000000000000000"
+      }
+    },
+    {
+      "name": "008-deflate",
+      "fn": "deflatedT1",
+      "input": {
+        "t1": "2000000000000000000",
+        "kDeflate": "5000",
+        "shadowsByManager": "16"
+      },
+      "output": {
+        "deflatedT1": "4000000000000000000"
+      }
+    },
+    {
+      "name": "009-deflate",
+      "fn": "deflatedT1",
+      "input": {
+        "t1": "2000000000000000000",
+        "kDeflate": "5000",
+        "shadowsByManager": "255"
+      },
+      "output": {
+        "deflatedT1": "5500000000000000000"
+      }
+    },
+    {
+      "name": "010-deflate",
+      "fn": "deflatedT1",
+      "input": {
+        "t1": "2000000000000000000",
+        "kDeflate": "0",
+        "shadowsByManager": "8"
+      },
+      "output": {
+        "deflatedT1": "2000000000000000000"
+      }
+    },
+    {
+      "name": "011-deflate",
+      "fn": "deflatedT1",
+      "input": {
+        "t1": "2000000000000000000",
+        "kDeflate": "20000",
+        "shadowsByManager": "8"
+      },
+      "output": {
+        "deflatedT1": "8000000000000000000"
+      }
+    },
+    {
+      "name": "012-shadow-eligible",
+      "fn": "evaluate",
+      "input": {
+        "stage": "Shadow",
+        "stats": {
+          "n": "30",
+          "t": "3000000000000000000",
+          "tWindow": "1000000000000000000",
+          "maxDDBps": "100",
+          "consBps": "6000"
+        },
+        "params": {
+          "n1": "24",
+          "n2": "12",
+          "t1": "2000000000000000000",
+          "t2": "1500000000000000000",
+          "d1": "300",
+          "d2": "400",
+          "c1": "5500",
+          "dKill": "600",
+          "wKill": "24",
+          "tKill": "0",
+          "dSlash": "1000",
+          "slashBps": "5000",
+          "mEarly": "12",
+          "kDeflate": "5000",
+          "nMax": "96",
+          "maxFundedStrategies": "8"
+        },
+        "shadowsByManager": "1",
+        "fundedCount": "0"
+      },
+      "output": {
+        "next": "Shadow",
+        "eligibleSeeded": true,
+        "fundedBlocked": false,
+        "frozen": false,
+        "slash": false,
+        "retired": false
+      }
+    },
+    {
+      "name": "013-shadow-n-short",
+      "fn": "evaluate",
+      "input": {
+        "stage": "Shadow",
+        "stats": {
+          "n": "23",
+          "t": "3000000000000000000",
+          "tWindow": "1000000000000000000",
+          "maxDDBps": "100",
+          "consBps": "6000"
+        },
+        "params": {
+          "n1": "24",
+          "n2": "12",
+          "t1": "2000000000000000000",
+          "t2": "1500000000000000000",
+          "d1": "300",
+          "d2": "400",
+          "c1": "5500",
+          "dKill": "600",
+          "wKill": "24",
+          "tKill": "0",
+          "dSlash": "1000",
+          "slashBps": "5000",
+          "mEarly": "12",
+          "kDeflate": "5000",
+          "nMax": "96",
+          "maxFundedStrategies": "8"
+        },
+        "shadowsByManager": "1",
+        "fundedCount": "0"
+      },
+      "output": {
+        "next": "Shadow",
+        "eligibleSeeded": false,
+        "fundedBlocked": false,
+        "frozen": false,
+        "slash": false,
+        "retired": false
+      }
+    },
+    {
+      "name": "014-shadow-n-exact",
+      "fn": "evaluate",
+      "input": {
+        "stage": "Shadow",
+        "stats": {
+          "n": "24",
+          "t": "3000000000000000000",
+          "tWindow": "1000000000000000000",
+          "maxDDBps": "100",
+          "consBps": "6000"
+        },
+        "params": {
+          "n1": "24",
+          "n2": "12",
+          "t1": "2000000000000000000",
+          "t2": "1500000000000000000",
+          "d1": "300",
+          "d2": "400",
+          "c1": "5500",
+          "dKill": "600",
+          "wKill": "24",
+          "tKill": "0",
+          "dSlash": "1000",
+          "slashBps": "5000",
+          "mEarly": "12",
+          "kDeflate": "5000",
+          "nMax": "96",
+          "maxFundedStrategies": "8"
+        },
+        "shadowsByManager": "1",
+        "fundedCount": "0"
+      },
+      "output": {
+        "next": "Shadow",
+        "eligibleSeeded": true,
+        "fundedBlocked": false,
+        "frozen": false,
+        "slash": false,
+        "retired": false
+      }
+    },
+    {
+      "name": "015-shadow-t-short",
+      "fn": "evaluate",
+      "input": {
+        "stage": "Shadow",
+        "stats": {
+          "n": "30",
+          "t": "1999999999999999999",
+          "tWindow": "1000000000000000000",
+          "maxDDBps": "100",
+          "consBps": "6000"
+        },
+        "params": {
+          "n1": "24",
+          "n2": "12",
+          "t1": "2000000000000000000",
+          "t2": "1500000000000000000",
+          "d1": "300",
+          "d2": "400",
+          "c1": "5500",
+          "dKill": "600",
+          "wKill": "24",
+          "tKill": "0",
+          "dSlash": "1000",
+          "slashBps": "5000",
+          "mEarly": "12",
+          "kDeflate": "5000",
+          "nMax": "96",
+          "maxFundedStrategies": "8"
+        },
+        "shadowsByManager": "1",
+        "fundedCount": "0"
+      },
+      "output": {
+        "next": "Shadow",
+        "eligibleSeeded": false,
+        "fundedBlocked": false,
+        "frozen": false,
+        "slash": false,
+        "retired": false
+      }
+    },
+    {
+      "name": "016-shadow-t-exact",
+      "fn": "evaluate",
+      "input": {
+        "stage": "Shadow",
+        "stats": {
+          "n": "30",
+          "t": "2000000000000000000",
+          "tWindow": "1000000000000000000",
+          "maxDDBps": "100",
+          "consBps": "6000"
+        },
+        "params": {
+          "n1": "24",
+          "n2": "12",
+          "t1": "2000000000000000000",
+          "t2": "1500000000000000000",
+          "d1": "300",
+          "d2": "400",
+          "c1": "5500",
+          "dKill": "600",
+          "wKill": "24",
+          "tKill": "0",
+          "dSlash": "1000",
+          "slashBps": "5000",
+          "mEarly": "12",
+          "kDeflate": "5000",
+          "nMax": "96",
+          "maxFundedStrategies": "8"
+        },
+        "shadowsByManager": "1",
+        "fundedCount": "0"
+      },
+      "output": {
+        "next": "Shadow",
+        "eligibleSeeded": true,
+        "fundedBlocked": false,
+        "frozen": false,
+        "slash": false,
+        "retired": false
+      }
+    },
+    {
+      "name": "017-shadow-dd-over",
+      "fn": "evaluate",
+      "input": {
+        "stage": "Shadow",
+        "stats": {
+          "n": "30",
+          "t": "3000000000000000000",
+          "tWindow": "1000000000000000000",
+          "maxDDBps": "301",
+          "consBps": "6000"
+        },
+        "params": {
+          "n1": "24",
+          "n2": "12",
+          "t1": "2000000000000000000",
+          "t2": "1500000000000000000",
+          "d1": "300",
+          "d2": "400",
+          "c1": "5500",
+          "dKill": "600",
+          "wKill": "24",
+          "tKill": "0",
+          "dSlash": "1000",
+          "slashBps": "5000",
+          "mEarly": "12",
+          "kDeflate": "5000",
+          "nMax": "96",
+          "maxFundedStrategies": "8"
+        },
+        "shadowsByManager": "1",
+        "fundedCount": "0"
+      },
+      "output": {
+        "next": "Shadow",
+        "eligibleSeeded": false,
+        "fundedBlocked": false,
+        "frozen": false,
+        "slash": false,
+        "retired": false
+      }
+    },
+    {
+      "name": "018-shadow-dd-exact",
+      "fn": "evaluate",
+      "input": {
+        "stage": "Shadow",
+        "stats": {
+          "n": "30",
+          "t": "3000000000000000000",
+          "tWindow": "1000000000000000000",
+          "maxDDBps": "300",
+          "consBps": "6000"
+        },
+        "params": {
+          "n1": "24",
+          "n2": "12",
+          "t1": "2000000000000000000",
+          "t2": "1500000000000000000",
+          "d1": "300",
+          "d2": "400",
+          "c1": "5500",
+          "dKill": "600",
+          "wKill": "24",
+          "tKill": "0",
+          "dSlash": "1000",
+          "slashBps": "5000",
+          "mEarly": "12",
+          "kDeflate": "5000",
+          "nMax": "96",
+          "maxFundedStrategies": "8"
+        },
+        "shadowsByManager": "1",
+        "fundedCount": "0"
+      },
+      "output": {
+        "next": "Shadow",
+        "eligibleSeeded": true,
+        "fundedBlocked": false,
+        "frozen": false,
+        "slash": false,
+        "retired": false
+      }
+    },
+    {
+      "name": "019-shadow-cons-short",
+      "fn": "evaluate",
+      "input": {
+        "stage": "Shadow",
+        "stats": {
+          "n": "30",
+          "t": "3000000000000000000",
+          "tWindow": "1000000000000000000",
+          "maxDDBps": "100",
+          "consBps": "5499"
+        },
+        "params": {
+          "n1": "24",
+          "n2": "12",
+          "t1": "2000000000000000000",
+          "t2": "1500000000000000000",
+          "d1": "300",
+          "d2": "400",
+          "c1": "5500",
+          "dKill": "600",
+          "wKill": "24",
+          "tKill": "0",
+          "dSlash": "1000",
+          "slashBps": "5000",
+          "mEarly": "12",
+          "kDeflate": "5000",
+          "nMax": "96",
+          "maxFundedStrategies": "8"
+        },
+        "shadowsByManager": "1",
+        "fundedCount": "0"
+      },
+      "output": {
+        "next": "Shadow",
+        "eligibleSeeded": false,
+        "fundedBlocked": false,
+        "frozen": false,
+        "slash": false,
+        "retired": false
+      }
+    },
+    {
+      "name": "020-shadow-cons-exact",
+      "fn": "evaluate",
+      "input": {
+        "stage": "Shadow",
+        "stats": {
+          "n": "30",
+          "t": "3000000000000000000",
+          "tWindow": "1000000000000000000",
+          "maxDDBps": "100",
+          "consBps": "5500"
+        },
+        "params": {
+          "n1": "24",
+          "n2": "12",
+          "t1": "2000000000000000000",
+          "t2": "1500000000000000000",
+          "d1": "300",
+          "d2": "400",
+          "c1": "5500",
+          "dKill": "600",
+          "wKill": "24",
+          "tKill": "0",
+          "dSlash": "1000",
+          "slashBps": "5000",
+          "mEarly": "12",
+          "kDeflate": "5000",
+          "nMax": "96",
+          "maxFundedStrategies": "8"
+        },
+        "shadowsByManager": "1",
+        "fundedCount": "0"
+      },
+      "output": {
+        "next": "Shadow",
+        "eligibleSeeded": true,
+        "fundedBlocked": false,
+        "frozen": false,
+        "slash": false,
+        "retired": false
+      }
+    },
+    {
+      "name": "021-shadow-sybil-6",
+      "fn": "evaluate",
+      "input": {
+        "stage": "Shadow",
+        "stats": {
+          "n": "30",
+          "t": "2500000000000000000",
+          "tWindow": "1000000000000000000",
+          "maxDDBps": "100",
+          "consBps": "6000"
+        },
+        "params": {
+          "n1": "24",
+          "n2": "12",
+          "t1": "2000000000000000000",
+          "t2": "1500000000000000000",
+          "d1": "300",
+          "d2": "400",
+          "c1": "5500",
+          "dKill": "600",
+          "wKill": "24",
+          "tKill": "0",
+          "dSlash": "1000",
+          "slashBps": "5000",
+          "mEarly": "12",
+          "kDeflate": "5000",
+          "nMax": "96",
+          "maxFundedStrategies": "8"
+        },
+        "shadowsByManager": "6",
+        "fundedCount": "0"
+      },
+      "output": {
+        "next": "Shadow",
+        "eligibleSeeded": false,
+        "fundedBlocked": false,
+        "frozen": false,
+        "slash": false,
+        "retired": false
+      }
+    },
+    {
+      "name": "022-shadow-sybil-8",
+      "fn": "evaluate",
+      "input": {
+        "stage": "Shadow",
+        "stats": {
+          "n": "30",
+          "t": "2500000000000000000",
+          "tWindow": "1000000000000000000",
+          "maxDDBps": "100",
+          "consBps": "6000"
+        },
+        "params": {
+          "n1": "24",
+          "n2": "12",
+          "t1": "2000000000000000000",
+          "t2": "1500000000000000000",
+          "d1": "300",
+          "d2": "400",
+          "c1": "5500",
+          "dKill": "600",
+          "wKill": "24",
+          "tKill": "0",
+          "dSlash": "1000",
+          "slashBps": "5000",
+          "mEarly": "12",
+          "kDeflate": "5000",
+          "nMax": "96",
+          "maxFundedStrategies": "8"
+        },
+        "shadowsByManager": "8",
+        "fundedCount": "0"
+      },
+      "output": {
+        "next": "Shadow",
+        "eligibleSeeded": false,
+        "fundedBlocked": false,
+        "frozen": false,
+        "slash": false,
+        "retired": false
+      }
+    },
+    {
+      "name": "023-shadow-retire",
+      "fn": "evaluate",
+      "input": {
+        "stage": "Shadow",
+        "stats": {
+          "n": "96",
+          "t": "0",
+          "tWindow": "1000000000000000000",
+          "maxDDBps": "100",
+          "consBps": "6000"
+        },
+        "params": {
+          "n1": "24",
+          "n2": "12",
+          "t1": "2000000000000000000",
+          "t2": "1500000000000000000",
+          "d1": "300",
+          "d2": "400",
+          "c1": "5500",
+          "dKill": "600",
+          "wKill": "24",
+          "tKill": "0",
+          "dSlash": "1000",
+          "slashBps": "5000",
+          "mEarly": "12",
+          "kDeflate": "5000",
+          "nMax": "96",
+          "maxFundedStrategies": "8"
+        },
+        "shadowsByManager": "1",
+        "fundedCount": "0"
+      },
+      "output": {
+        "next": "Retired",
+        "eligibleSeeded": false,
+        "fundedBlocked": false,
+        "frozen": false,
+        "slash": false,
+        "retired": true
+      }
+    },
+    {
+      "name": "024-shadow-nmax-but-eligible",
+      "fn": "evaluate",
+      "input": {
+        "stage": "Shadow",
+        "stats": {
+          "n": "96",
+          "t": "3000000000000000000",
+          "tWindow": "1000000000000000000",
+          "maxDDBps": "100",
+          "consBps": "6000"
+        },
+        "params": {
+          "n1": "24",
+          "n2": "12",
+          "t1": "2000000000000000000",
+          "t2": "1500000000000000000",
+          "d1": "300",
+          "d2": "400",
+          "c1": "5500",
+          "dKill": "600",
+          "wKill": "24",
+          "tKill": "0",
+          "dSlash": "1000",
+          "slashBps": "5000",
+          "mEarly": "12",
+          "kDeflate": "5000",
+          "nMax": "96",
+          "maxFundedStrategies": "8"
+        },
+        "shadowsByManager": "1",
+        "fundedCount": "0"
+      },
+      "output": {
+        "next": "Shadow",
+        "eligibleSeeded": true,
+        "fundedBlocked": false,
+        "frozen": false,
+        "slash": false,
+        "retired": false
+      }
+    },
+    {
+      "name": "025-seeded-freeze",
+      "fn": "evaluate",
+      "input": {
+        "stage": "Seeded",
+        "stats": {
+          "n": "30",
+          "t": "3000000000000000000",
+          "tWindow": "1000000000000000000",
+          "maxDDBps": "600",
+          "consBps": "6000"
+        },
+        "params": {
+          "n1": "24",
+          "n2": "12",
+          "t1": "2000000000000000000",
+          "t2": "1500000000000000000",
+          "d1": "300",
+          "d2": "400",
+          "c1": "5500",
+          "dKill": "600",
+          "wKill": "24",
+          "tKill": "0",
+          "dSlash": "1000",
+          "slashBps": "5000",
+          "mEarly": "12",
+          "kDeflate": "5000",
+          "nMax": "96",
+          "maxFundedStrategies": "8"
+        },
+        "shadowsByManager": "1",
+        "fundedCount": "0"
+      },
+      "output": {
+        "next": "Frozen",
+        "eligibleSeeded": false,
+        "fundedBlocked": false,
+        "frozen": true,
+        "slash": false,
+        "retired": false
+      }
+    },
+    {
+      "name": "026-seeded-freeze-just-under",
+      "fn": "evaluate",
+      "input": {
+        "stage": "Seeded",
+        "stats": {
+          "n": "5",
+          "t": "3000000000000000000",
+          "tWindow": "1000000000000000000",
+          "maxDDBps": "599",
+          "consBps": "6000"
+        },
+        "params": {
+          "n1": "24",
+          "n2": "12",
+          "t1": "2000000000000000000",
+          "t2": "1500000000000000000",
+          "d1": "300",
+          "d2": "400",
+          "c1": "5500",
+          "dKill": "600",
+          "wKill": "24",
+          "tKill": "0",
+          "dSlash": "1000",
+          "slashBps": "5000",
+          "mEarly": "12",
+          "kDeflate": "5000",
+          "nMax": "96",
+          "maxFundedStrategies": "8"
+        },
+        "shadowsByManager": "1",
+        "fundedCount": "0"
+      },
+      "output": {
+        "next": "Seeded",
+        "eligibleSeeded": false,
+        "fundedBlocked": false,
+        "frozen": false,
+        "slash": false,
+        "retired": false
+      }
+    },
+    {
+      "name": "027-seeded-promote",
+      "fn": "evaluate",
+      "input": {
+        "stage": "Seeded",
+        "stats": {
+          "n": "12",
+          "t": "1500000000000000000",
+          "tWindow": "1000000000000000000",
+          "maxDDBps": "400",
+          "consBps": "6000"
+        },
+        "params": {
+          "n1": "24",
+          "n2": "12",
+          "t1": "2000000000000000000",
+          "t2": "1500000000000000000",
+          "d1": "300",
+          "d2": "400",
+          "c1": "5500",
+          "dKill": "600",
+          "wKill": "24",
+          "tKill": "0",
+          "dSlash": "1000",
+          "slashBps": "5000",
+          "mEarly": "12",
+          "kDeflate": "5000",
+          "nMax": "96",
+          "maxFundedStrategies": "8"
+        },
+        "shadowsByManager": "1",
+        "fundedCount": "0"
+      },
+      "output": {
+        "next": "Funded",
+        "eligibleSeeded": false,
+        "fundedBlocked": false,
+        "frozen": false,
+        "slash": false,
+        "retired": false
+      }
+    },
+    {
+      "name": "028-seeded-n-short",
+      "fn": "evaluate",
+      "input": {
+        "stage": "Seeded",
+        "stats": {
+          "n": "11",
+          "t": "3000000000000000000",
+          "tWindow": "1000000000000000000",
+          "maxDDBps": "100",
+          "consBps": "6000"
+        },
+        "params": {
+          "n1": "24",
+          "n2": "12",
+          "t1": "2000000000000000000",
+          "t2": "1500000000000000000",
+          "d1": "300",
+          "d2": "400",
+          "c1": "5500",
+          "dKill": "600",
+          "wKill": "24",
+          "tKill": "0",
+          "dSlash": "1000",
+          "slashBps": "5000",
+          "mEarly": "12",
+          "kDeflate": "5000",
+          "nMax": "96",
+          "maxFundedStrategies": "8"
+        },
+        "shadowsByManager": "1",
+        "fundedCount": "0"
+      },
+      "output": {
+        "next": "Seeded",
+        "eligibleSeeded": false,
+        "fundedBlocked": false,
+        "frozen": false,
+        "slash": false,
+        "retired": false
+      }
+    },
+    {
+      "name": "029-seeded-t-short",
+      "fn": "evaluate",
+      "input": {
+        "stage": "Seeded",
+        "stats": {
+          "n": "30",
+          "t": "1499999999999999999",
+          "tWindow": "1000000000000000000",
+          "maxDDBps": "100",
+          "consBps": "6000"
+        },
+        "params": {
+          "n1": "24",
+          "n2": "12",
+          "t1": "2000000000000000000",
+          "t2": "1500000000000000000",
+          "d1": "300",
+          "d2": "400",
+          "c1": "5500",
+          "dKill": "600",
+          "wKill": "24",
+          "tKill": "0",
+          "dSlash": "1000",
+          "slashBps": "5000",
+          "mEarly": "12",
+          "kDeflate": "5000",
+          "nMax": "96",
+          "maxFundedStrategies": "8"
+        },
+        "shadowsByManager": "1",
+        "fundedCount": "0"
+      },
+      "output": {
+        "next": "Seeded",
+        "eligibleSeeded": false,
+        "fundedBlocked": false,
+        "frozen": false,
+        "slash": false,
+        "retired": false
+      }
+    },
+    {
+      "name": "030-seeded-dd-over",
+      "fn": "evaluate",
+      "input": {
+        "stage": "Seeded",
+        "stats": {
+          "n": "30",
+          "t": "3000000000000000000",
+          "tWindow": "1000000000000000000",
+          "maxDDBps": "401",
+          "consBps": "6000"
+        },
+        "params": {
+          "n1": "24",
+          "n2": "12",
+          "t1": "2000000000000000000",
+          "t2": "1500000000000000000",
+          "d1": "300",
+          "d2": "400",
+          "c1": "5500",
+          "dKill": "600",
+          "wKill": "24",
+          "tKill": "0",
+          "dSlash": "1000",
+          "slashBps": "5000",
+          "mEarly": "12",
+          "kDeflate": "5000",
+          "nMax": "96",
+          "maxFundedStrategies": "8"
+        },
+        "shadowsByManager": "1",
+        "fundedCount": "0"
+      },
+      "output": {
+        "next": "Seeded",
+        "eligibleSeeded": false,
+        "fundedBlocked": false,
+        "frozen": false,
+        "slash": false,
+        "retired": false
+      }
+    },
+    {
+      "name": "031-seeded-funded-full",
+      "fn": "evaluate",
+      "input": {
+        "stage": "Seeded",
+        "stats": {
+          "n": "30",
+          "t": "3000000000000000000",
+          "tWindow": "1000000000000000000",
+          "maxDDBps": "100",
+          "consBps": "6000"
+        },
+        "params": {
+          "n1": "24",
+          "n2": "12",
+          "t1": "2000000000000000000",
+          "t2": "1500000000000000000",
+          "d1": "300",
+          "d2": "400",
+          "c1": "5500",
+          "dKill": "600",
+          "wKill": "24",
+          "tKill": "0",
+          "dSlash": "1000",
+          "slashBps": "5000",
+          "mEarly": "12",
+          "kDeflate": "5000",
+          "nMax": "96",
+          "maxFundedStrategies": "8"
+        },
+        "shadowsByManager": "1",
+        "fundedCount": "8"
+      },
+      "output": {
+        "next": "Seeded",
+        "eligibleSeeded": false,
+        "fundedBlocked": true,
+        "frozen": false,
+        "slash": false,
+        "retired": false
+      }
+    },
+    {
+      "name": "032-seeded-funded-7",
+      "fn": "evaluate",
+      "input": {
+        "stage": "Seeded",
+        "stats": {
+          "n": "30",
+          "t": "3000000000000000000",
+          "tWindow": "1000000000000000000",
+          "maxDDBps": "100",
+          "consBps": "6000"
+        },
+        "params": {
+          "n1": "24",
+          "n2": "12",
+          "t1": "2000000000000000000",
+          "t2": "1500000000000000000",
+          "d1": "300",
+          "d2": "400",
+          "c1": "5500",
+          "dKill": "600",
+          "wKill": "24",
+          "tKill": "0",
+          "dSlash": "1000",
+          "slashBps": "5000",
+          "mEarly": "12",
+          "kDeflate": "5000",
+          "nMax": "96",
+          "maxFundedStrategies": "8"
+        },
+        "shadowsByManager": "1",
+        "fundedCount": "7"
+      },
+      "output": {
+        "next": "Funded",
+        "eligibleSeeded": false,
+        "fundedBlocked": false,
+        "frozen": false,
+        "slash": false,
+        "retired": false
+      }
+    },
+    {
+      "name": "033-funded-ok",
+      "fn": "evaluate",
+      "input": {
+        "stage": "Funded",
+        "stats": {
+          "n": "30",
+          "t": "3000000000000000000",
+          "tWindow": "1000000000000000000",
+          "maxDDBps": "100",
+          "consBps": "6000"
+        },
+        "params": {
+          "n1": "24",
+          "n2": "12",
+          "t1": "2000000000000000000",
+          "t2": "1500000000000000000",
+          "d1": "300",
+          "d2": "400",
+          "c1": "5500",
+          "dKill": "600",
+          "wKill": "24",
+          "tKill": "0",
+          "dSlash": "1000",
+          "slashBps": "5000",
+          "mEarly": "12",
+          "kDeflate": "5000",
+          "nMax": "96",
+          "maxFundedStrategies": "8"
+        },
+        "shadowsByManager": "1",
+        "fundedCount": "3"
+      },
+      "output": {
+        "next": "Funded",
+        "eligibleSeeded": false,
+        "fundedBlocked": false,
+        "frozen": false,
+        "slash": false,
+        "retired": false
+      }
+    },
+    {
+      "name": "034-funded-freeze-dd",
+      "fn": "evaluate",
+      "input": {
+        "stage": "Funded",
+        "stats": {
+          "n": "30",
+          "t": "3000000000000000000",
+          "tWindow": "1000000000000000000",
+          "maxDDBps": "600",
+          "consBps": "6000"
+        },
+        "params": {
+          "n1": "24",
+          "n2": "12",
+          "t1": "2000000000000000000",
+          "t2": "1500000000000000000",
+          "d1": "300",
+          "d2": "400",
+          "c1": "5500",
+          "dKill": "600",
+          "wKill": "24",
+          "tKill": "0",
+          "dSlash": "1000",
+          "slashBps": "5000",
+          "mEarly": "12",
+          "kDeflate": "5000",
+          "nMax": "96",
+          "maxFundedStrategies": "8"
+        },
+        "shadowsByManager": "1",
+        "fundedCount": "3"
+      },
+      "output": {
+        "next": "Frozen",
+        "eligibleSeeded": false,
+        "fundedBlocked": false,
+        "frozen": true,
+        "slash": false,
+        "retired": false
+      }
+    },
+    {
+      "name": "035-funded-freeze-early-slash",
+      "fn": "evaluate",
+      "input": {
+        "stage": "Funded",
+        "stats": {
+          "n": "11",
+          "t": "3000000000000000000",
+          "tWindow": "1000000000000000000",
+          "maxDDBps": "600",
+          "consBps": "6000"
+        },
+        "params": {
+          "n1": "24",
+          "n2": "12",
+          "t1": "2000000000000000000",
+          "t2": "1500000000000000000",
+          "d1": "300",
+          "d2": "400",
+          "c1": "5500",
+          "dKill": "600",
+          "wKill": "24",
+          "tKill": "0",
+          "dSlash": "1000",
+          "slashBps": "5000",
+          "mEarly": "12",
+          "kDeflate": "5000",
+          "nMax": "96",
+          "maxFundedStrategies": "8"
+        },
+        "shadowsByManager": "1",
+        "fundedCount": "3"
+      },
+      "output": {
+        "next": "Frozen",
+        "eligibleSeeded": false,
+        "fundedBlocked": false,
+        "frozen": true,
+        "slash": true,
+        "retired": false
+      }
+    },
+    {
+      "name": "036-funded-freeze-n12",
+      "fn": "evaluate",
+      "input": {
+        "stage": "Funded",
+        "stats": {
+          "n": "12",
+          "t": "3000000000000000000",
+          "tWindow": "1000000000000000000",
+          "maxDDBps": "600",
+          "consBps": "6000"
+        },
+        "params": {
+          "n1": "24",
+          "n2": "12",
+          "t1": "2000000000000000000",
+          "t2": "1500000000000000000",
+          "d1": "300",
+          "d2": "400",
+          "c1": "5500",
+          "dKill": "600",
+          "wKill": "24",
+          "tKill": "0",
+          "dSlash": "1000",
+          "slashBps": "5000",
+          "mEarly": "12",
+          "kDeflate": "5000",
+          "nMax": "96",
+          "maxFundedStrategies": "8"
+        },
+        "shadowsByManager": "1",
+        "fundedCount": "3"
+      },
+      "output": {
+        "next": "Frozen",
+        "eligibleSeeded": false,
+        "fundedBlocked": false,
+        "frozen": true,
+        "slash": false,
+        "retired": false
+      }
+    },
+    {
+      "name": "037-funded-slash-dd",
+      "fn": "evaluate",
+      "input": {
+        "stage": "Funded",
+        "stats": {
+          "n": "30",
+          "t": "3000000000000000000",
+          "tWindow": "1000000000000000000",
+          "maxDDBps": "1000",
+          "consBps": "6000"
+        },
+        "params": {
+          "n1": "24",
+          "n2": "12",
+          "t1": "2000000000000000000",
+          "t2": "1500000000000000000",
+          "d1": "300",
+          "d2": "400",
+          "c1": "5500",
+          "dKill": "600",
+          "wKill": "24",
+          "tKill": "0",
+          "dSlash": "1000",
+          "slashBps": "5000",
+          "mEarly": "12",
+          "kDeflate": "5000",
+          "nMax": "96",
+          "maxFundedStrategies": "8"
+        },
+        "shadowsByManager": "1",
+        "fundedCount": "3"
+      },
+      "output": {
+        "next": "Frozen",
+        "eligibleSeeded": false,
+        "fundedBlocked": false,
+        "frozen": true,
+        "slash": true,
+        "retired": false
+      }
+    },
+    {
+      "name": "038-funded-slash-dd-under",
+      "fn": "evaluate",
+      "input": {
+        "stage": "Funded",
+        "stats": {
+          "n": "30",
+          "t": "3000000000000000000",
+          "tWindow": "1000000000000000000",
+          "maxDDBps": "999",
+          "consBps": "6000"
+        },
+        "params": {
+          "n1": "24",
+          "n2": "12",
+          "t1": "2000000000000000000",
+          "t2": "1500000000000000000",
+          "d1": "300",
+          "d2": "400",
+          "c1": "5500",
+          "dKill": "600",
+          "wKill": "24",
+          "tKill": "0",
+          "dSlash": "1000",
+          "slashBps": "5000",
+          "mEarly": "12",
+          "kDeflate": "5000",
+          "nMax": "96",
+          "maxFundedStrategies": "8"
+        },
+        "shadowsByManager": "1",
+        "fundedCount": "3"
+      },
+      "output": {
+        "next": "Frozen",
+        "eligibleSeeded": false,
+        "fundedBlocked": false,
+        "frozen": true,
+        "slash": false,
+        "retired": false
+      }
+    },
+    {
+      "name": "039-funded-window-freeze",
+      "fn": "evaluate",
+      "input": {
+        "stage": "Funded",
+        "stats": {
+          "n": "24",
+          "t": "3000000000000000000",
+          "tWindow": "-1",
+          "maxDDBps": "100",
+          "consBps": "6000"
+        },
+        "params": {
+          "n1": "24",
+          "n2": "12",
+          "t1": "2000000000000000000",
+          "t2": "1500000000000000000",
+          "d1": "300",
+          "d2": "400",
+          "c1": "5500",
+          "dKill": "600",
+          "wKill": "24",
+          "tKill": "0",
+          "dSlash": "1000",
+          "slashBps": "5000",
+          "mEarly": "12",
+          "kDeflate": "5000",
+          "nMax": "96",
+          "maxFundedStrategies": "8"
+        },
+        "shadowsByManager": "1",
+        "fundedCount": "3"
+      },
+      "output": {
+        "next": "Frozen",
+        "eligibleSeeded": false,
+        "fundedBlocked": false,
+        "frozen": true,
+        "slash": false,
+        "retired": false
+      }
+    },
+    {
+      "name": "040-funded-window-zero",
+      "fn": "evaluate",
+      "input": {
+        "stage": "Funded",
+        "stats": {
+          "n": "24",
+          "t": "3000000000000000000",
+          "tWindow": "0",
+          "maxDDBps": "100",
+          "consBps": "6000"
+        },
+        "params": {
+          "n1": "24",
+          "n2": "12",
+          "t1": "2000000000000000000",
+          "t2": "1500000000000000000",
+          "d1": "300",
+          "d2": "400",
+          "c1": "5500",
+          "dKill": "600",
+          "wKill": "24",
+          "tKill": "0",
+          "dSlash": "1000",
+          "slashBps": "5000",
+          "mEarly": "12",
+          "kDeflate": "5000",
+          "nMax": "96",
+          "maxFundedStrategies": "8"
+        },
+        "shadowsByManager": "1",
+        "fundedCount": "3"
+      },
+      "output": {
+        "next": "Funded",
+        "eligibleSeeded": false,
+        "fundedBlocked": false,
+        "frozen": false,
+        "slash": false,
+        "retired": false
+      }
+    },
+    {
+      "name": "041-funded-window-short-n",
+      "fn": "evaluate",
+      "input": {
+        "stage": "Funded",
+        "stats": {
+          "n": "23",
+          "t": "3000000000000000000",
+          "tWindow": "-5000000000000000000",
+          "maxDDBps": "100",
+          "consBps": "6000"
+        },
+        "params": {
+          "n1": "24",
+          "n2": "12",
+          "t1": "2000000000000000000",
+          "t2": "1500000000000000000",
+          "d1": "300",
+          "d2": "400",
+          "c1": "5500",
+          "dKill": "600",
+          "wKill": "24",
+          "tKill": "0",
+          "dSlash": "1000",
+          "slashBps": "5000",
+          "mEarly": "12",
+          "kDeflate": "5000",
+          "nMax": "96",
+          "maxFundedStrategies": "8"
+        },
+        "shadowsByManager": "1",
+        "fundedCount": "3"
+      },
+      "output": {
+        "next": "Funded",
+        "eligibleSeeded": false,
+        "fundedBlocked": false,
+        "frozen": false,
+        "slash": false,
+        "retired": false
+      }
+    },
+    {
+      "name": "042-inert-none",
+      "fn": "evaluate",
+      "input": {
+        "stage": "None",
+        "stats": {
+          "n": "30",
+          "t": "3000000000000000000",
+          "tWindow": "1000000000000000000",
+          "maxDDBps": "9000",
+          "consBps": "6000"
+        },
+        "params": {
+          "n1": "24",
+          "n2": "12",
+          "t1": "2000000000000000000",
+          "t2": "1500000000000000000",
+          "d1": "300",
+          "d2": "400",
+          "c1": "5500",
+          "dKill": "600",
+          "wKill": "24",
+          "tKill": "0",
+          "dSlash": "1000",
+          "slashBps": "5000",
+          "mEarly": "12",
+          "kDeflate": "5000",
+          "nMax": "96",
+          "maxFundedStrategies": "8"
+        },
+        "shadowsByManager": "1",
+        "fundedCount": "0"
+      },
+      "output": {
+        "next": "None",
+        "eligibleSeeded": false,
+        "fundedBlocked": false,
+        "frozen": false,
+        "slash": false,
+        "retired": false
+      }
+    },
+    {
+      "name": "043-inert-frozen",
+      "fn": "evaluate",
+      "input": {
+        "stage": "Frozen",
+        "stats": {
+          "n": "30",
+          "t": "3000000000000000000",
+          "tWindow": "1000000000000000000",
+          "maxDDBps": "9000",
+          "consBps": "6000"
+        },
+        "params": {
+          "n1": "24",
+          "n2": "12",
+          "t1": "2000000000000000000",
+          "t2": "1500000000000000000",
+          "d1": "300",
+          "d2": "400",
+          "c1": "5500",
+          "dKill": "600",
+          "wKill": "24",
+          "tKill": "0",
+          "dSlash": "1000",
+          "slashBps": "5000",
+          "mEarly": "12",
+          "kDeflate": "5000",
+          "nMax": "96",
+          "maxFundedStrategies": "8"
+        },
+        "shadowsByManager": "1",
+        "fundedCount": "0"
+      },
+      "output": {
+        "next": "Frozen",
+        "eligibleSeeded": false,
+        "fundedBlocked": false,
+        "frozen": false,
+        "slash": false,
+        "retired": false
+      }
+    },
+    {
+      "name": "044-inert-retired",
+      "fn": "evaluate",
+      "input": {
+        "stage": "Retired",
+        "stats": {
+          "n": "30",
+          "t": "3000000000000000000",
+          "tWindow": "1000000000000000000",
+          "maxDDBps": "9000",
+          "consBps": "6000"
+        },
+        "params": {
+          "n1": "24",
+          "n2": "12",
+          "t1": "2000000000000000000",
+          "t2": "1500000000000000000",
+          "d1": "300",
+          "d2": "400",
+          "c1": "5500",
+          "dKill": "600",
+          "wKill": "24",
+          "tKill": "0",
+          "dSlash": "1000",
+          "slashBps": "5000",
+          "mEarly": "12",
+          "kDeflate": "5000",
+          "nMax": "96",
+          "maxFundedStrategies": "8"
+        },
+        "shadowsByManager": "1",
+        "fundedCount": "0"
+      },
+      "output": {
+        "next": "Retired",
+        "eligibleSeeded": false,
+        "fundedBlocked": false,
+        "frozen": false,
+        "slash": false,
+        "retired": false
+      }
+    },
+    {
+      "name": "045-random-seeded",
+      "fn": "evaluate",
+      "input": {
+        "stage": "Seeded",
+        "stats": {
+          "n": "83",
+          "t": "638659494419795169",
+          "tWindow": "-1612190000265520562",
+          "maxDDBps": "1416",
+          "consBps": "1137"
+        },
+        "params": {
+          "n1": "24",
+          "n2": "12",
+          "t1": "2000000000000000000",
+          "t2": "1500000000000000000",
+          "d1": "300",
+          "d2": "400",
+          "c1": "5500",
+          "dKill": "600",
+          "wKill": "24",
+          "tKill": "0",
+          "dSlash": "1000",
+          "slashBps": "5000",
+          "mEarly": "12",
+          "kDeflate": "5000",
+          "nMax": "96",
+          "maxFundedStrategies": "8"
+        },
+        "shadowsByManager": "2",
+        "fundedCount": "4"
+      },
+      "output": {
+        "next": "Frozen",
+        "eligibleSeeded": false,
+        "fundedBlocked": false,
+        "frozen": true,
+        "slash": false,
+        "retired": false
+      }
+    },
+    {
+      "name": "046-random-seeded",
+      "fn": "evaluate",
+      "input": {
+        "stage": "Seeded",
+        "stats": {
+          "n": "68",
+          "t": "3017819639838165335",
+          "tWindow": "-1284086993802653651",
+          "maxDDBps": "1046",
+          "consBps": "4084"
+        },
+        "params": {
+          "n1": "24",
+          "n2": "12",
+          "t1": "2000000000000000000",
+          "t2": "1500000000000000000",
+          "d1": "300",
+          "d2": "400",
+          "c1": "5500",
+          "dKill": "600",
+          "wKill": "24",
+          "tKill": "0",
+          "dSlash": "1000",
+          "slashBps": "5000",
+          "mEarly": "12",
+          "kDeflate": "5000",
+          "nMax": "96",
+          "maxFundedStrategies": "8"
+        },
+        "shadowsByManager": "1",
+        "fundedCount": "8"
+      },
+      "output": {
+        "next": "Frozen",
+        "eligibleSeeded": false,
+        "fundedBlocked": false,
+        "frozen": true,
+        "slash": false,
+        "retired": false
+      }
+    },
+    {
+      "name": "047-random-seeded",
+      "fn": "evaluate",
+      "input": {
+        "stage": "Seeded",
+        "stats": {
+          "n": "17",
+          "t": "-274479678391914428",
+          "tWindow": "-2688695592641345410",
+          "maxDDBps": "705",
+          "consBps": "9318"
+        },
+        "params": {
+          "n1": "24",
+          "n2": "12",
+          "t1": "2000000000000000000",
+          "t2": "1500000000000000000",
+          "d1": "300",
+          "d2": "400",
+          "c1": "5500",
+          "dKill": "600",
+          "wKill": "24",
+          "tKill": "0",
+          "dSlash": "1000",
+          "slashBps": "5000",
+          "mEarly": "12",
+          "kDeflate": "5000",
+          "nMax": "96",
+          "maxFundedStrategies": "8"
+        },
+        "shadowsByManager": "7",
+        "fundedCount": "2"
+      },
+      "output": {
+        "next": "Frozen",
+        "eligibleSeeded": false,
+        "fundedBlocked": false,
+        "frozen": true,
+        "slash": false,
+        "retired": false
+      }
+    },
+    {
+      "name": "048-random-seeded",
+      "fn": "evaluate",
+      "input": {
+        "stage": "Seeded",
+        "stats": {
+          "n": "81",
+          "t": "1112230662155697938",
+          "tWindow": "2916751215368155130",
+          "maxDDBps": "111",
+          "consBps": "2072"
+        },
+        "params": {
+          "n1": "24",
+          "n2": "12",
+          "t1": "2000000000000000000",
+          "t2": "1500000000000000000",
+          "d1": "300",
+          "d2": "400",
+          "c1": "5500",
+          "dKill": "600",
+          "wKill": "24",
+          "tKill": "0",
+          "dSlash": "1000",
+          "slashBps": "5000",
+          "mEarly": "12",
+          "kDeflate": "5000",
+          "nMax": "96",
+          "maxFundedStrategies": "8"
+        },
+        "shadowsByManager": "5",
+        "fundedCount": "1"
+      },
+      "output": {
+        "next": "Seeded",
+        "eligibleSeeded": false,
+        "fundedBlocked": false,
+        "frozen": false,
+        "slash": false,
+        "retired": false
+      }
+    },
+    {
+      "name": "049-random-funded",
+      "fn": "evaluate",
+      "input": {
+        "stage": "Funded",
+        "stats": {
+          "n": "44",
+          "t": "-1772441740425812567",
+          "tWindow": "-2992252097936230048",
+          "maxDDBps": "1115",
+          "consBps": "9714"
+        },
+        "params": {
+          "n1": "24",
+          "n2": "12",
+          "t1": "2000000000000000000",
+          "t2": "1500000000000000000",
+          "d1": "300",
+          "d2": "400",
+          "c1": "5500",
+          "dKill": "600",
+          "wKill": "24",
+          "tKill": "0",
+          "dSlash": "1000",
+          "slashBps": "5000",
+          "mEarly": "12",
+          "kDeflate": "5000",
+          "nMax": "96",
+          "maxFundedStrategies": "8"
+        },
+        "shadowsByManager": "1",
+        "fundedCount": "3"
+      },
+      "output": {
+        "next": "Frozen",
+        "eligibleSeeded": false,
+        "fundedBlocked": false,
+        "frozen": true,
+        "slash": true,
+        "retired": false
+      }
+    },
+    {
+      "name": "050-random-seeded",
+      "fn": "evaluate",
+      "input": {
+        "stage": "Seeded",
+        "stats": {
+          "n": "79",
+          "t": "208539541886506675",
+          "tWindow": "-1213235910628842890",
+          "maxDDBps": "1444",
+          "consBps": "5258"
+        },
+        "params": {
+          "n1": "24",
+          "n2": "12",
+          "t1": "2000000000000000000",
+          "t2": "1500000000000000000",
+          "d1": "300",
+          "d2": "400",
+          "c1": "5500",
+          "dKill": "600",
+          "wKill": "24",
+          "tKill": "0",
+          "dSlash": "1000",
+          "slashBps": "5000",
+          "mEarly": "12",
+          "kDeflate": "5000",
+          "nMax": "96",
+          "maxFundedStrategies": "8"
+        },
+        "shadowsByManager": "2",
+        "fundedCount": "4"
+      },
+      "output": {
+        "next": "Frozen",
+        "eligibleSeeded": false,
+        "fundedBlocked": false,
+        "frozen": true,
+        "slash": false,
+        "retired": false
+      }
+    },
+    {
+      "name": "051-random-seeded",
+      "fn": "evaluate",
+      "input": {
+        "stage": "Seeded",
+        "stats": {
+          "n": "26",
+          "t": "1251020255706187488",
+          "tWindow": "-86151401674703857",
+          "maxDDBps": "398",
+          "consBps": "2751"
+        },
+        "params": {
+          "n1": "24",
+          "n2": "12",
+          "t1": "2000000000000000000",
+          "t2": "1500000000000000000",
+          "d1": "300",
+          "d2": "400",
+          "c1": "5500",
+          "dKill": "600",
+          "wKill": "24",
+          "tKill": "0",
+          "dSlash": "1000",
+          "slashBps": "5000",
+          "mEarly": "12",
+          "kDeflate": "5000",
+          "nMax": "96",
+          "maxFundedStrategies": "8"
+        },
+        "shadowsByManager": "1",
+        "fundedCount": "2"
+      },
+      "output": {
+        "next": "Seeded",
+        "eligibleSeeded": false,
+        "fundedBlocked": false,
+        "frozen": false,
+        "slash": false,
+        "retired": false
+      }
+    },
+    {
+      "name": "052-random-shadow",
+      "fn": "evaluate",
+      "input": {
+        "stage": "Shadow",
+        "stats": {
+          "n": "67",
+          "t": "-796202617924072151",
+          "tWindow": "-2059238750679723152",
+          "maxDDBps": "1139",
+          "consBps": "6811"
+        },
+        "params": {
+          "n1": "24",
+          "n2": "12",
+          "t1": "2000000000000000000",
+          "t2": "1500000000000000000",
+          "d1": "300",
+          "d2": "400",
+          "c1": "5500",
+          "dKill": "600",
+          "wKill": "24",
+          "tKill": "0",
+          "dSlash": "1000",
+          "slashBps": "5000",
+          "mEarly": "12",
+          "kDeflate": "5000",
+          "nMax": "96",
+          "maxFundedStrategies": "8"
+        },
+        "shadowsByManager": "4",
+        "fundedCount": "3"
+      },
+      "output": {
+        "next": "Shadow",
+        "eligibleSeeded": false,
+        "fundedBlocked": false,
+        "frozen": false,
+        "slash": false,
+        "retired": false
+      }
+    },
+    {
+      "name": "053-random-seeded",
+      "fn": "evaluate",
+      "input": {
+        "stage": "Seeded",
+        "stats": {
+          "n": "11",
+          "t": "2531850048786157698",
+          "tWindow": "1793145921112460746",
+          "maxDDBps": "675",
+          "consBps": "4026"
+        },
+        "params": {
+          "n1": "24",
+          "n2": "12",
+          "t1": "2000000000000000000",
+          "t2": "1500000000000000000",
+          "d1": "300",
+          "d2": "400",
+          "c1": "5500",
+          "dKill": "600",
+          "wKill": "24",
+          "tKill": "0",
+          "dSlash": "1000",
+          "slashBps": "5000",
+          "mEarly": "12",
+          "kDeflate": "5000",
+          "nMax": "96",
+          "maxFundedStrategies": "8"
+        },
+        "shadowsByManager": "7",
+        "fundedCount": "8"
+      },
+      "output": {
+        "next": "Frozen",
+        "eligibleSeeded": false,
+        "fundedBlocked": false,
+        "frozen": true,
+        "slash": false,
+        "retired": false
+      }
+    },
+    {
+      "name": "054-random-shadow",
+      "fn": "evaluate",
+      "input": {
+        "stage": "Shadow",
+        "stats": {
+          "n": "50",
+          "t": "608805693225751260",
+          "tWindow": "1474004097179564612",
+          "maxDDBps": "486",
+          "consBps": "6418"
+        },
+        "params": {
+          "n1": "24",
+          "n2": "12",
+          "t1": "2000000000000000000",
+          "t2": "1500000000000000000",
+          "d1": "300",
+          "d2": "400",
+          "c1": "5500",
+          "dKill": "600",
+          "wKill": "24",
+          "tKill": "0",
+          "dSlash": "1000",
+          "slashBps": "5000",
+          "mEarly": "12",
+          "kDeflate": "5000",
+          "nMax": "96",
+          "maxFundedStrategies": "8"
+        },
+        "shadowsByManager": "5",
+        "fundedCount": "0"
+      },
+      "output": {
+        "next": "Shadow",
+        "eligibleSeeded": false,
+        "fundedBlocked": false,
+        "frozen": false,
+        "slash": false,
+        "retired": false
+      }
+    },
+    {
+      "name": "055-random-shadow",
+      "fn": "evaluate",
+      "input": {
+        "stage": "Shadow",
+        "stats": {
+          "n": "99",
+          "t": "3004169179587200553",
+          "tWindow": "-1213517029277495484",
+          "maxDDBps": "268",
+          "consBps": "3717"
+        },
+        "params": {
+          "n1": "24",
+          "n2": "12",
+          "t1": "2000000000000000000",
+          "t2": "1500000000000000000",
+          "d1": "300",
+          "d2": "400",
+          "c1": "5500",
+          "dKill": "600",
+          "wKill": "24",
+          "tKill": "0",
+          "dSlash": "1000",
+          "slashBps": "5000",
+          "mEarly": "12",
+          "kDeflate": "5000",
+          "nMax": "96",
+          "maxFundedStrategies": "8"
+        },
+        "shadowsByManager": "1",
+        "fundedCount": "1"
+      },
+      "output": {
+        "next": "Retired",
+        "eligibleSeeded": false,
+        "fundedBlocked": false,
+        "frozen": false,
+        "slash": false,
+        "retired": true
+      }
+    },
+    {
+      "name": "056-random-shadow",
+      "fn": "evaluate",
+      "input": {
+        "stage": "Shadow",
+        "stats": {
+          "n": "64",
+          "t": "3909122206376641282",
+          "tWindow": "2726052853707335058",
+          "maxDDBps": "856",
+          "consBps": "1740"
+        },
+        "params": {
+          "n1": "24",
+          "n2": "12",
+          "t1": "2000000000000000000",
+          "t2": "1500000000000000000",
+          "d1": "300",
+          "d2": "400",
+          "c1": "5500",
+          "dKill": "600",
+          "wKill": "24",
+          "tKill": "0",
+          "dSlash": "1000",
+          "slashBps": "5000",
+          "mEarly": "12",
+          "kDeflate": "5000",
+          "nMax": "96",
+          "maxFundedStrategies": "8"
+        },
+        "shadowsByManager": "5",
+        "fundedCount": "3"
+      },
+      "output": {
+        "next": "Shadow",
+        "eligibleSeeded": false,
+        "fundedBlocked": false,
+        "frozen": false,
+        "slash": false,
+        "retired": false
+      }
+    },
+    {
+      "name": "057-random-shadow",
+      "fn": "evaluate",
+      "input": {
+        "stage": "Shadow",
+        "stats": {
+          "n": "96",
+          "t": "-127316838609166633",
+          "tWindow": "-2048408748791528848",
+          "maxDDBps": "292",
+          "consBps": "8970"
+        },
+        "params": {
+          "n1": "24",
+          "n2": "12",
+          "t1": "2000000000000000000",
+          "t2": "1500000000000000000",
+          "d1": "300",
+          "d2": "400",
+          "c1": "5500",
+          "dKill": "600",
+          "wKill": "24",
+          "tKill": "0",
+          "dSlash": "1000",
+          "slashBps": "5000",
+          "mEarly": "12",
+          "kDeflate": "5000",
+          "nMax": "96",
+          "maxFundedStrategies": "8"
+        },
+        "shadowsByManager": "5",
+        "fundedCount": "2"
+      },
+      "output": {
+        "next": "Retired",
+        "eligibleSeeded": false,
+        "fundedBlocked": false,
+        "frozen": false,
+        "slash": false,
+        "retired": true
+      }
+    },
+    {
+      "name": "058-random-shadow",
+      "fn": "evaluate",
+      "input": {
+        "stage": "Shadow",
+        "stats": {
+          "n": "64",
+          "t": "2354507569930715503",
+          "tWindow": "-2098948893863357156",
+          "maxDDBps": "449",
+          "consBps": "1886"
+        },
+        "params": {
+          "n1": "24",
+          "n2": "12",
+          "t1": "2000000000000000000",
+          "t2": "1500000000000000000",
+          "d1": "300",
+          "d2": "400",
+          "c1": "5500",
+          "dKill": "600",
+          "wKill": "24",
+          "tKill": "0",
+          "dSlash": "1000",
+          "slashBps": "5000",
+          "mEarly": "12",
+          "kDeflate": "5000",
+          "nMax": "96",
+          "maxFundedStrategies": "8"
+        },
+        "shadowsByManager": "6",
+        "fundedCount": "6"
+      },
+      "output": {
+        "next": "Shadow",
+        "eligibleSeeded": false,
+        "fundedBlocked": false,
+        "frozen": false,
+        "slash": false,
+        "retired": false
+      }
+    },
+    {
+      "name": "059-random-seeded",
+      "fn": "evaluate",
+      "input": {
+        "stage": "Seeded",
+        "stats": {
+          "n": "33",
+          "t": "3489580126820198105",
+          "tWindow": "-1654219654418341651",
+          "maxDDBps": "1121",
+          "consBps": "4049"
+        },
+        "params": {
+          "n1": "24",
+          "n2": "12",
+          "t1": "2000000000000000000",
+          "t2": "1500000000000000000",
+          "d1": "300",
+          "d2": "400",
+          "c1": "5500",
+          "dKill": "600",
+          "wKill": "24",
+          "tKill": "0",
+          "dSlash": "1000",
+          "slashBps": "5000",
+          "mEarly": "12",
+          "kDeflate": "5000",
+          "nMax": "96",
+          "maxFundedStrategies": "8"
+        },
+        "shadowsByManager": "3",
+        "fundedCount": "7"
+      },
+      "output": {
+        "next": "Frozen",
+        "eligibleSeeded": false,
+        "fundedBlocked": false,
+        "frozen": true,
+        "slash": false,
+        "retired": false
+      }
+    },
+    {
+      "name": "060-random-shadow",
+      "fn": "evaluate",
+      "input": {
+        "stage": "Shadow",
+        "stats": {
+          "n": "100",
+          "t": "615352918079564851",
+          "tWindow": "968866714861079269",
+          "maxDDBps": "392",
+          "consBps": "8433"
+        },
+        "params": {
+          "n1": "24",
+          "n2": "12",
+          "t1": "2000000000000000000",
+          "t2": "1500000000000000000",
+          "d1": "300",
+          "d2": "400",
+          "c1": "5500",
+          "dKill": "600",
+          "wKill": "24",
+          "tKill": "0",
+          "dSlash": "1000",
+          "slashBps": "5000",
+          "mEarly": "12",
+          "kDeflate": "5000",
+          "nMax": "96",
+          "maxFundedStrategies": "8"
+        },
+        "shadowsByManager": "3",
+        "fundedCount": "4"
+      },
+      "output": {
+        "next": "Retired",
+        "eligibleSeeded": false,
+        "fundedBlocked": false,
+        "frozen": false,
+        "slash": false,
+        "retired": true
+      }
+    },
+    {
+      "name": "061-random-shadow",
+      "fn": "evaluate",
+      "input": {
+        "stage": "Shadow",
+        "stats": {
+          "n": "90",
+          "t": "4365436620101264348",
+          "tWindow": "1270763607752876041",
+          "maxDDBps": "1426",
+          "consBps": "1486"
+        },
+        "params": {
+          "n1": "24",
+          "n2": "12",
+          "t1": "2000000000000000000",
+          "t2": "1500000000000000000",
+          "d1": "300",
+          "d2": "400",
+          "c1": "5500",
+          "dKill": "600",
+          "wKill": "24",
+          "tKill": "0",
+          "dSlash": "1000",
+          "slashBps": "5000",
+          "mEarly": "12",
+          "kDeflate": "5000",
+          "nMax": "96",
+          "maxFundedStrategies": "8"
+        },
+        "shadowsByManager": "1",
+        "fundedCount": "2"
+      },
+      "output": {
+        "next": "Shadow",
+        "eligibleSeeded": false,
+        "fundedBlocked": false,
+        "frozen": false,
+        "slash": false,
+        "retired": false
+      }
+    },
+    {
+      "name": "062-random-funded",
+      "fn": "evaluate",
+      "input": {
+        "stage": "Funded",
+        "stats": {
+          "n": "81",
+          "t": "2747804441461666738",
+          "tWindow": "9567600448873922",
+          "maxDDBps": "249",
+          "consBps": "3277"
+        },
+        "params": {
+          "n1": "24",
+          "n2": "12",
+          "t1": "2000000000000000000",
+          "t2": "1500000000000000000",
+          "d1": "300",
+          "d2": "400",
+          "c1": "5500",
+          "dKill": "600",
+          "wKill": "24",
+          "tKill": "0",
+          "dSlash": "1000",
+          "slashBps": "5000",
+          "mEarly": "12",
+          "kDeflate": "5000",
+          "nMax": "96",
+          "maxFundedStrategies": "8"
+        },
+        "shadowsByManager": "1",
+        "fundedCount": "4"
+      },
+      "output": {
+        "next": "Funded",
+        "eligibleSeeded": false,
+        "fundedBlocked": false,
+        "frozen": false,
+        "slash": false,
+        "retired": false
+      }
+    },
+    {
+      "name": "063-random-seeded",
+      "fn": "evaluate",
+      "input": {
+        "stage": "Seeded",
+        "stats": {
+          "n": "17",
+          "t": "460779739266881095",
+          "tWindow": "-446103217592252792",
+          "maxDDBps": "611",
+          "consBps": "3861"
+        },
+        "params": {
+          "n1": "24",
+          "n2": "12",
+          "t1": "2000000000000000000",
+          "t2": "1500000000000000000",
+          "d1": "300",
+          "d2": "400",
+          "c1": "5500",
+          "dKill": "600",
+          "wKill": "24",
+          "tKill": "0",
+          "dSlash": "1000",
+          "slashBps": "5000",
+          "mEarly": "12",
+          "kDeflate": "5000",
+          "nMax": "96",
+          "maxFundedStrategies": "8"
+        },
+        "shadowsByManager": "8",
+        "fundedCount": "8"
+      },
+      "output": {
+        "next": "Frozen",
+        "eligibleSeeded": false,
+        "fundedBlocked": false,
+        "frozen": true,
+        "slash": false,
+        "retired": false
+      }
+    },
+    {
+      "name": "064-random-funded",
+      "fn": "evaluate",
+      "input": {
+        "stage": "Funded",
+        "stats": {
+          "n": "47",
+          "t": "2702408029398345090",
+          "tWindow": "-2451298975832763456",
+          "maxDDBps": "107",
+          "consBps": "7134"
+        },
+        "params": {
+          "n1": "24",
+          "n2": "12",
+          "t1": "2000000000000000000",
+          "t2": "1500000000000000000",
+          "d1": "300",
+          "d2": "400",
+          "c1": "5500",
+          "dKill": "600",
+          "wKill": "24",
+          "tKill": "0",
+          "dSlash": "1000",
+          "slashBps": "5000",
+          "mEarly": "12",
+          "kDeflate": "5000",
+          "nMax": "96",
+          "maxFundedStrategies": "8"
+        },
+        "shadowsByManager": "7",
+        "fundedCount": "4"
+      },
+      "output": {
+        "next": "Frozen",
+        "eligibleSeeded": false,
+        "fundedBlocked": false,
+        "frozen": true,
+        "slash": false,
+        "retired": false
+      }
+    },
+    {
+      "name": "065-random-seeded",
+      "fn": "evaluate",
+      "input": {
+        "stage": "Seeded",
+        "stats": {
+          "n": "87",
+          "t": "-1206022821989139162",
+          "tWindow": "1394076300696360952",
+          "maxDDBps": "1042",
+          "consBps": "314"
+        },
+        "params": {
+          "n1": "24",
+          "n2": "12",
+          "t1": "2000000000000000000",
+          "t2": "1500000000000000000",
+          "d1": "300",
+          "d2": "400",
+          "c1": "5500",
+          "dKill": "600",
+          "wKill": "24",
+          "tKill": "0",
+          "dSlash": "1000",
+          "slashBps": "5000",
+          "mEarly": "12",
+          "kDeflate": "5000",
+          "nMax": "96",
+          "maxFundedStrategies": "8"
+        },
+        "shadowsByManager": "7",
+        "fundedCount": "2"
+      },
+      "output": {
+        "next": "Frozen",
+        "eligibleSeeded": false,
+        "fundedBlocked": false,
+        "frozen": true,
+        "slash": false,
+        "retired": false
+      }
+    },
+    {
+      "name": "066-random-shadow",
+      "fn": "evaluate",
+      "input": {
+        "stage": "Shadow",
+        "stats": {
+          "n": "34",
+          "t": "261910748929183690",
+          "tWindow": "-1807810193597212075",
+          "maxDDBps": "323",
+          "consBps": "5630"
+        },
+        "params": {
+          "n1": "24",
+          "n2": "12",
+          "t1": "2000000000000000000",
+          "t2": "1500000000000000000",
+          "d1": "300",
+          "d2": "400",
+          "c1": "5500",
+          "dKill": "600",
+          "wKill": "24",
+          "tKill": "0",
+          "dSlash": "1000",
+          "slashBps": "5000",
+          "mEarly": "12",
+          "kDeflate": "5000",
+          "nMax": "96",
+          "maxFundedStrategies": "8"
+        },
+        "shadowsByManager": "8",
+        "fundedCount": "7"
+      },
+      "output": {
+        "next": "Shadow",
+        "eligibleSeeded": false,
+        "fundedBlocked": false,
+        "frozen": false,
+        "slash": false,
+        "retired": false
+      }
+    },
+    {
+      "name": "067-random-shadow",
+      "fn": "evaluate",
+      "input": {
+        "stage": "Shadow",
+        "stats": {
+          "n": "18",
+          "t": "1602404010654133452",
+          "tWindow": "2855408000239320243",
+          "maxDDBps": "1175",
+          "consBps": "2128"
+        },
+        "params": {
+          "n1": "24",
+          "n2": "12",
+          "t1": "2000000000000000000",
+          "t2": "1500000000000000000",
+          "d1": "300",
+          "d2": "400",
+          "c1": "5500",
+          "dKill": "600",
+          "wKill": "24",
+          "tKill": "0",
+          "dSlash": "1000",
+          "slashBps": "5000",
+          "mEarly": "12",
+          "kDeflate": "5000",
+          "nMax": "96",
+          "maxFundedStrategies": "8"
+        },
+        "shadowsByManager": "7",
+        "fundedCount": "1"
+      },
+      "output": {
+        "next": "Shadow",
+        "eligibleSeeded": false,
+        "fundedBlocked": false,
+        "frozen": false,
+        "slash": false,
+        "retired": false
+      }
+    },
+    {
+      "name": "068-random-funded",
+      "fn": "evaluate",
+      "input": {
+        "stage": "Funded",
+        "stats": {
+          "n": "19",
+          "t": "906080923271852871",
+          "tWindow": "-32815856015217103",
+          "maxDDBps": "999",
+          "consBps": "368"
+        },
+        "params": {
+          "n1": "24",
+          "n2": "12",
+          "t1": "2000000000000000000",
+          "t2": "1500000000000000000",
+          "d1": "300",
+          "d2": "400",
+          "c1": "5500",
+          "dKill": "600",
+          "wKill": "24",
+          "tKill": "0",
+          "dSlash": "1000",
+          "slashBps": "5000",
+          "mEarly": "12",
+          "kDeflate": "5000",
+          "nMax": "96",
+          "maxFundedStrategies": "8"
+        },
+        "shadowsByManager": "4",
+        "fundedCount": "6"
+      },
+      "output": {
+        "next": "Frozen",
+        "eligibleSeeded": false,
+        "fundedBlocked": false,
+        "frozen": true,
+        "slash": false,
+        "retired": false
+      }
+    },
+    {
+      "name": "069-random-shadow",
+      "fn": "evaluate",
+      "input": {
+        "stage": "Shadow",
+        "stats": {
+          "n": "88",
+          "t": "2065615037433792687",
+          "tWindow": "-1442232400237480031",
+          "maxDDBps": "90",
+          "consBps": "6161"
+        },
+        "params": {
+          "n1": "24",
+          "n2": "12",
+          "t1": "2000000000000000000",
+          "t2": "1500000000000000000",
+          "d1": "300",
+          "d2": "400",
+          "c1": "5500",
+          "dKill": "600",
+          "wKill": "24",
+          "tKill": "0",
+          "dSlash": "1000",
+          "slashBps": "5000",
+          "mEarly": "12",
+          "kDeflate": "5000",
+          "nMax": "96",
+          "maxFundedStrategies": "8"
+        },
+        "shadowsByManager": "6",
+        "fundedCount": "4"
+      },
+      "output": {
+        "next": "Shadow",
+        "eligibleSeeded": false,
+        "fundedBlocked": false,
+        "frozen": false,
+        "slash": false,
+        "retired": false
+      }
+    },
+    {
+      "name": "070-random-funded",
+      "fn": "evaluate",
+      "input": {
+        "stage": "Funded",
+        "stats": {
+          "n": "2",
+          "t": "3150070903188865551",
+          "tWindow": "2012550196798168855",
+          "maxDDBps": "872",
+          "consBps": "3454"
+        },
+        "params": {
+          "n1": "24",
+          "n2": "12",
+          "t1": "2000000000000000000",
+          "t2": "1500000000000000000",
+          "d1": "300",
+          "d2": "400",
+          "c1": "5500",
+          "dKill": "600",
+          "wKill": "24",
+          "tKill": "0",
+          "dSlash": "1000",
+          "slashBps": "5000",
+          "mEarly": "12",
+          "kDeflate": "5000",
+          "nMax": "96",
+          "maxFundedStrategies": "8"
+        },
+        "shadowsByManager": "3",
+        "fundedCount": "6"
+      },
+      "output": {
+        "next": "Frozen",
+        "eligibleSeeded": false,
+        "fundedBlocked": false,
+        "frozen": true,
+        "slash": true,
+        "retired": false
+      }
+    },
+    {
+      "name": "071-random-funded",
+      "fn": "evaluate",
+      "input": {
+        "stage": "Funded",
+        "stats": {
+          "n": "56",
+          "t": "845763817972857272",
+          "tWindow": "1692303282013199496",
+          "maxDDBps": "492",
+          "consBps": "9767"
+        },
+        "params": {
+          "n1": "24",
+          "n2": "12",
+          "t1": "2000000000000000000",
+          "t2": "1500000000000000000",
+          "d1": "300",
+          "d2": "400",
+          "c1": "5500",
+          "dKill": "600",
+          "wKill": "24",
+          "tKill": "0",
+          "dSlash": "1000",
+          "slashBps": "5000",
+          "mEarly": "12",
+          "kDeflate": "5000",
+          "nMax": "96",
+          "maxFundedStrategies": "8"
+        },
+        "shadowsByManager": "4",
+        "fundedCount": "1"
+      },
+      "output": {
+        "next": "Funded",
+        "eligibleSeeded": false,
+        "fundedBlocked": false,
+        "frozen": false,
+        "slash": false,
+        "retired": false
+      }
+    },
+    {
+      "name": "072-random-seeded",
+      "fn": "evaluate",
+      "input": {
+        "stage": "Seeded",
+        "stats": {
+          "n": "15",
+          "t": "812703183427310074",
+          "tWindow": "-2098317020203625689",
+          "maxDDBps": "999",
+          "consBps": "4650"
+        },
+        "params": {
+          "n1": "24",
+          "n2": "12",
+          "t1": "2000000000000000000",
+          "t2": "1500000000000000000",
+          "d1": "300",
+          "d2": "400",
+          "c1": "5500",
+          "dKill": "600",
+          "wKill": "24",
+          "tKill": "0",
+          "dSlash": "1000",
+          "slashBps": "5000",
+          "mEarly": "12",
+          "kDeflate": "5000",
+          "nMax": "96",
+          "maxFundedStrategies": "8"
+        },
+        "shadowsByManager": "7",
+        "fundedCount": "4"
+      },
+      "output": {
+        "next": "Frozen",
+        "eligibleSeeded": false,
+        "fundedBlocked": false,
+        "frozen": true,
+        "slash": false,
+        "retired": false
+      }
+    },
+    {
+      "name": "073-random-seeded",
+      "fn": "evaluate",
+      "input": {
+        "stage": "Seeded",
+        "stats": {
+          "n": "31",
+          "t": "-1776224078279641008",
+          "tWindow": "1886686386124249741",
+          "maxDDBps": "1472",
+          "consBps": "2618"
+        },
+        "params": {
+          "n1": "24",
+          "n2": "12",
+          "t1": "2000000000000000000",
+          "t2": "1500000000000000000",
+          "d1": "300",
+          "d2": "400",
+          "c1": "5500",
+          "dKill": "600",
+          "wKill": "24",
+          "tKill": "0",
+          "dSlash": "1000",
+          "slashBps": "5000",
+          "mEarly": "12",
+          "kDeflate": "5000",
+          "nMax": "96",
+          "maxFundedStrategies": "8"
+        },
+        "shadowsByManager": "1",
+        "fundedCount": "1"
+      },
+      "output": {
+        "next": "Frozen",
+        "eligibleSeeded": false,
+        "fundedBlocked": false,
+        "frozen": true,
+        "slash": false,
+        "retired": false
+      }
+    },
+    {
+      "name": "074-random-funded",
+      "fn": "evaluate",
+      "input": {
+        "stage": "Funded",
+        "stats": {
+          "n": "120",
+          "t": "3539068057707495912",
+          "tWindow": "-479815327780861986",
+          "maxDDBps": "1002",
+          "consBps": "7410"
+        },
+        "params": {
+          "n1": "24",
+          "n2": "12",
+          "t1": "2000000000000000000",
+          "t2": "1500000000000000000",
+          "d1": "300",
+          "d2": "400",
+          "c1": "5500",
+          "dKill": "600",
+          "wKill": "24",
+          "tKill": "0",
+          "dSlash": "1000",
+          "slashBps": "5000",
+          "mEarly": "12",
+          "kDeflate": "5000",
+          "nMax": "96",
+          "maxFundedStrategies": "8"
+        },
+        "shadowsByManager": "4",
+        "fundedCount": "2"
+      },
+      "output": {
+        "next": "Frozen",
+        "eligibleSeeded": false,
+        "fundedBlocked": false,
+        "frozen": true,
+        "slash": true,
+        "retired": false
+      }
+    },
+    {
+      "name": "075-random-shadow",
+      "fn": "evaluate",
+      "input": {
+        "stage": "Shadow",
+        "stats": {
+          "n": "86",
+          "t": "784408613724261614",
+          "tWindow": "225369633631092484",
+          "maxDDBps": "1179",
+          "consBps": "508"
+        },
+        "params": {
+          "n1": "24",
+          "n2": "12",
+          "t1": "2000000000000000000",
+          "t2": "1500000000000000000",
+          "d1": "300",
+          "d2": "400",
+          "c1": "5500",
+          "dKill": "600",
+          "wKill": "24",
+          "tKill": "0",
+          "dSlash": "1000",
+          "slashBps": "5000",
+          "mEarly": "12",
+          "kDeflate": "5000",
+          "nMax": "96",
+          "maxFundedStrategies": "8"
+        },
+        "shadowsByManager": "1",
+        "fundedCount": "6"
+      },
+      "output": {
+        "next": "Shadow",
+        "eligibleSeeded": false,
+        "fundedBlocked": false,
+        "frozen": false,
+        "slash": false,
+        "retired": false
+      }
+    },
+    {
+      "name": "076-random-shadow",
+      "fn": "evaluate",
+      "input": {
+        "stage": "Shadow",
+        "stats": {
+          "n": "57",
+          "t": "3917878040292391597",
+          "tWindow": "2818619192394900085",
+          "maxDDBps": "308",
+          "consBps": "3798"
+        },
+        "params": {
+          "n1": "24",
+          "n2": "12",
+          "t1": "2000000000000000000",
+          "t2": "1500000000000000000",
+          "d1": "300",
+          "d2": "400",
+          "c1": "5500",
+          "dKill": "600",
+          "wKill": "24",
+          "tKill": "0",
+          "dSlash": "1000",
+          "slashBps": "5000",
+          "mEarly": "12",
+          "kDeflate": "5000",
+          "nMax": "96",
+          "maxFundedStrategies": "8"
+        },
+        "shadowsByManager": "4",
+        "fundedCount": "5"
+      },
+      "output": {
+        "next": "Shadow",
+        "eligibleSeeded": false,
+        "fundedBlocked": false,
+        "frozen": false,
+        "slash": false,
+        "retired": false
+      }
+    },
+    {
+      "name": "077-random-funded",
+      "fn": "evaluate",
+      "input": {
+        "stage": "Funded",
+        "stats": {
+          "n": "78",
+          "t": "4577652867229782452",
+          "tWindow": "679654736446042119",
+          "maxDDBps": "1052",
+          "consBps": "7617"
+        },
+        "params": {
+          "n1": "24",
+          "n2": "12",
+          "t1": "2000000000000000000",
+          "t2": "1500000000000000000",
+          "d1": "300",
+          "d2": "400",
+          "c1": "5500",
+          "dKill": "600",
+          "wKill": "24",
+          "tKill": "0",
+          "dSlash": "1000",
+          "slashBps": "5000",
+          "mEarly": "12",
+          "kDeflate": "5000",
+          "nMax": "96",
+          "maxFundedStrategies": "8"
+        },
+        "shadowsByManager": "2",
+        "fundedCount": "3"
+      },
+      "output": {
+        "next": "Frozen",
+        "eligibleSeeded": false,
+        "fundedBlocked": false,
+        "frozen": true,
+        "slash": true,
+        "retired": false
+      }
+    },
+    {
+      "name": "078-random-shadow",
+      "fn": "evaluate",
+      "input": {
+        "stage": "Shadow",
+        "stats": {
+          "n": "34",
+          "t": "77878574255440867",
+          "tWindow": "-1280864017169536192",
+          "maxDDBps": "564",
+          "consBps": "6688"
+        },
+        "params": {
+          "n1": "24",
+          "n2": "12",
+          "t1": "2000000000000000000",
+          "t2": "1500000000000000000",
+          "d1": "300",
+          "d2": "400",
+          "c1": "5500",
+          "dKill": "600",
+          "wKill": "24",
+          "tKill": "0",
+          "dSlash": "1000",
+          "slashBps": "5000",
+          "mEarly": "12",
+          "kDeflate": "5000",
+          "nMax": "96",
+          "maxFundedStrategies": "8"
+        },
+        "shadowsByManager": "3",
+        "fundedCount": "7"
+      },
+      "output": {
+        "next": "Shadow",
+        "eligibleSeeded": false,
+        "fundedBlocked": false,
+        "frozen": false,
+        "slash": false,
+        "retired": false
+      }
+    },
+    {
+      "name": "079-random-funded",
+      "fn": "evaluate",
+      "input": {
+        "stage": "Funded",
+        "stats": {
+          "n": "33",
+          "t": "1934344620785650438",
+          "tWindow": "-1333279422736933482",
+          "maxDDBps": "967",
+          "consBps": "3644"
+        },
+        "params": {
+          "n1": "24",
+          "n2": "12",
+          "t1": "2000000000000000000",
+          "t2": "1500000000000000000",
+          "d1": "300",
+          "d2": "400",
+          "c1": "5500",
+          "dKill": "600",
+          "wKill": "24",
+          "tKill": "0",
+          "dSlash": "1000",
+          "slashBps": "5000",
+          "mEarly": "12",
+          "kDeflate": "5000",
+          "nMax": "96",
+          "maxFundedStrategies": "8"
+        },
+        "shadowsByManager": "3",
+        "fundedCount": "7"
+      },
+      "output": {
+        "next": "Frozen",
+        "eligibleSeeded": false,
+        "fundedBlocked": false,
+        "frozen": true,
+        "slash": false,
+        "retired": false
+      }
+    },
+    {
+      "name": "080-random-shadow",
+      "fn": "evaluate",
+      "input": {
+        "stage": "Shadow",
+        "stats": {
+          "n": "87",
+          "t": "1017543131943694936",
+          "tWindow": "2746324753559399026",
+          "maxDDBps": "217",
+          "consBps": "6634"
+        },
+        "params": {
+          "n1": "24",
+          "n2": "12",
+          "t1": "2000000000000000000",
+          "t2": "1500000000000000000",
+          "d1": "300",
+          "d2": "400",
+          "c1": "5500",
+          "dKill": "600",
+          "wKill": "24",
+          "tKill": "0",
+          "dSlash": "1000",
+          "slashBps": "5000",
+          "mEarly": "12",
+          "kDeflate": "5000",
+          "nMax": "96",
+          "maxFundedStrategies": "8"
+        },
+        "shadowsByManager": "7",
+        "fundedCount": "0"
+      },
+      "output": {
+        "next": "Shadow",
+        "eligibleSeeded": false,
+        "fundedBlocked": false,
+        "frozen": false,
+        "slash": false,
+        "retired": false
+      }
+    }
+  ]
+}

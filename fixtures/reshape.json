@@ -1,0 +1,4583 @@
+{
+  "schema": "reshape/v1",
+  "description": "PRD §7.10 ReshapeLib.compute. Liquidity rounds down; amounts consumed round up and clamp to inventory. kind: 0 core, 1 lowerWing, 2 upperWing. Zero-liquidity legs omitted; legs ordered core, upper wing, lower wing (as emitted by compute).",
+  "generatedBy": "pnpm --filter @tenure/agent fixtures",
+  "cases": [
+    {
+      "name": "001-full-range-s1",
+      "input": {
+        "spacing": "1",
+        "sqrtPriceX96": "79228162514264337593543950336",
+        "tick": "0",
+        "b0": "10000000000000000000",
+        "b1": "30000000000000000000000",
+        "target": {
+          "lower": "-887272",
+          "upper": "887272",
+          "coreWeightBps": "10000"
+        }
+      },
+      "output": {
+        "legCount": "2",
+        "legs": [
+          {
+            "lower": "0",
+            "upper": "1",
+            "liquidity": "200014999875006249609402",
+            "kind": "0"
+          },
+          {
+            "lower": "-887272",
+            "upper": "0",
+            "liquidity": "30000000000000000001626",
+            "kind": "1"
+          }
+        ],
+        "idle0": "0",
+        "idle1": "0"
+      }
+    },
+    {
+      "name": "002-full-range-core50-s1",
+      "input": {
+        "spacing": "1",
+        "sqrtPriceX96": "79228162514264337593543950336",
+        "tick": "0",
+        "b0": "10000000000000000000",
+        "b1": "30000000000000000000000",
+        "target": {
+          "lower": "-887272",
+          "upper": "887272",
+          "coreWeightBps": "5000"
+        }
+      },
+      "output": {
+        "legCount": "3",
+        "legs": [
+          {
+            "lower": "0",
+            "upper": "1",
+            "liquidity": "100007499937503124804701",
+            "kind": "0"
+          },
+          {
+            "lower": "1",
+            "upper": "887272",
+            "liquidity": "5000249993750312480",
+            "kind": "2"
+          },
+          {
+            "lower": "-887272",
+            "upper": "0",
+            "liquidity": "30000000000000000001626",
+            "kind": "1"
+          }
+        ],
+        "idle0": "0",
+        "idle1": "0"
+      }
+    },
+    {
+      "name": "003-price-at-min-edge-s1",
+      "input": {
+        "spacing": "1",
+        "sqrtPriceX96": "4295128739",
+        "tick": "-887272",
+        "b0": "10000000000000000000",
+        "b1": "10000000000000000000",
+        "target": {
+          "lower": "-887272",
+          "upper": "887272",
+          "coreWeightBps": "10000"
+        }
+      },
+      "output": {
+        "legCount": "0",
+        "legs": [],
+        "idle0": "10000000000000000000",
+        "idle1": "10000000000000000000"
+      }
+    },
+    {
+      "name": "004-price-near-max-s1",
+      "input": {
+        "spacing": "1",
+        "sqrtPriceX96": "1461373636630004318706518188784493106690254656249",
+        "tick": "887271",
+        "b0": "10000000000000000000",
+        "b1": "10000000000000000000",
+        "target": {
+          "lower": "-887272",
+          "upper": "887272",
+          "coreWeightBps": "10000"
+        }
+      },
+      "output": {
+        "legCount": "1",
+        "legs": [
+          {
+            "lower": "887271",
+            "upper": "887272",
+            "liquidity": "3689302370167454725967429398626388920079462",
+            "kind": "0"
+          }
+        ],
+        "idle0": "0",
+        "idle1": "10000000000000000000"
+      }
+    },
+    {
+      "name": "005-price-below-s1",
+      "input": {
+        "spacing": "1",
+        "sqrtPriceX96": "61703726247759831737814779831",
+        "tick": "-5000",
+        "b0": "7000000000000000000",
+        "b1": "21000000000000000000000",
+        "target": {
+          "lower": "600",
+          "upper": "2000",
+          "coreWeightBps": "10000"
+        }
+      },
+      "output": {
+        "legCount": "1",
+        "legs": [
+          {
+            "lower": "600",
+            "upper": "2000",
+            "liquidity": "106699107767281122746",
+            "kind": "2"
+          }
+        ],
+        "idle0": "0",
+        "idle1": "21000000000000000000000"
+      }
+    },
+    {
+      "name": "006-price-above-s1",
+      "input": {
+        "spacing": "1",
+        "sqrtPriceX96": "124251697196845557112282348179",
+        "tick": "9000",
+        "b0": "7000000000000000000",
+        "b1": "21000000000000000000000",
+        "target": {
+          "lower": "600",
+          "upper": "2000",
+          "coreWeightBps": "10000"
+        }
+      },
+      "output": {
+        "legCount": "1",
+        "legs": [
+          {
+            "lower": "600",
+            "upper": "2000",
+            "liquidity": "281077823919377643224971",
+            "kind": "1"
+          }
+        ],
+        "idle0": "7000000000000000000",
+        "idle1": "0"
+      }
+    },
+    {
+      "name": "007-min-width-s1",
+      "input": {
+        "spacing": "1",
+        "sqrtPriceX96": "79629256590769457019314133225",
+        "tick": "101",
+        "b0": "1000000000000000000",
+        "b1": "3000000000000000000000",
+        "target": {
+          "lower": "100",
+          "upper": "101",
+          "coreWeightBps": "10000"
+        }
+      },
+      "output": {
+        "legCount": "1",
+        "legs": [
+          {
+            "lower": "100",
+            "upper": "101",
+            "liquidity": "59702256157535836343268863",
+            "kind": "1"
+          }
+        ],
+        "idle0": "1000000000000000000",
+        "idle1": "0"
+      }
+    },
+    {
+      "name": "008-price-on-lower-edge-s1",
+      "input": {
+        "spacing": "1",
+        "sqrtPriceX96": "79625275426524748796330556128",
+        "tick": "100",
+        "b0": "1000000000000000000",
+        "b1": "3000000000000000000000",
+        "target": {
+          "lower": "50",
+          "upper": "150",
+          "coreWeightBps": "10000"
+        }
+      },
+      "output": {
+        "legCount": "2",
+        "legs": [
+          {
+            "lower": "100",
+            "upper": "101",
+            "liquidity": "20101752898303433369943",
+            "kind": "0"
+          },
+          {
+            "lower": "50",
+            "upper": "100",
+            "liquidity": "1195568114227505846679028",
+            "kind": "1"
+          }
+        ],
+        "idle0": "0",
+        "idle1": "0"
+      }
+    },
+    {
+      "name": "009-a-equals-tf-s1",
+      "input": {
+        "spacing": "1",
+        "sqrtPriceX96": "79629256590769457019314133225",
+        "tick": "101",
+        "b0": "1000000000000000000",
+        "b1": "3000000000000000000000",
+        "target": {
+          "lower": "100",
+          "upper": "150",
+          "coreWeightBps": "10000"
+        }
+      },
+      "output": {
+        "legCount": "2",
+        "legs": [
+          {
+            "lower": "101",
+            "upper": "102",
+            "liquidity": "20102757960822413699772",
+            "kind": "0"
+          },
+          {
+            "lower": "100",
+            "upper": "101",
+            "liquidity": "59702256157535836343268863",
+            "kind": "1"
+          }
+        ],
+        "idle0": "0",
+        "idle1": "0"
+      }
+    },
+    {
+      "name": "010-tcu-equals-b-s1",
+      "input": {
+        "spacing": "1",
+        "sqrtPriceX96": "79824577674156242016003546387",
+        "tick": "150",
+        "b0": "1000000000000000000",
+        "b1": "3000000000000000000000",
+        "target": {
+          "lower": "50",
+          "upper": "150",
+          "coreWeightBps": "10000"
+        }
+      },
+      "output": {
+        "legCount": "1",
+        "legs": [
+          {
+            "lower": "50",
+            "upper": "150",
+            "liquidity": "597036864790497436815562",
+            "kind": "1"
+          }
+        ],
+        "idle0": "1000000000000000000",
+        "idle1": "0"
+      }
+    },
+    {
+      "name": "011-core-zero-s1",
+      "input": {
+        "spacing": "1",
+        "sqrtPriceX96": "79629256590769457019314133225",
+        "tick": "101",
+        "b0": "1000000000000000000",
+        "b1": "3000000000000000000000",
+        "target": {
+          "lower": "50",
+          "upper": "150",
+          "coreWeightBps": "0"
+        }
+      },
+      "output": {
+        "legCount": "2",
+        "legs": [
+          {
+            "lower": "102",
+            "upper": "150",
+            "liquidity": "419320684752494386569",
+            "kind": "2"
+          },
+          {
+            "lower": "50",
+            "upper": "101",
+            "liquidity": "1172096288544888144717793",
+            "kind": "1"
+          }
+        ],
+        "idle0": "0",
+        "idle1": "0"
+      }
+    },
+    {
+      "name": "012-zero-inventory-s1",
+      "input": {
+        "spacing": "1",
+        "sqrtPriceX96": "79629256590769457019314133225",
+        "tick": "101",
+        "b0": "0",
+        "b1": "0",
+        "target": {
+          "lower": "50",
+          "upper": "150",
+          "coreWeightBps": "10000"
+        }
+      },
+      "output": {
+        "legCount": "0",
+        "legs": [],
+        "idle0": "0",
+        "idle1": "0"
+      }
+    },
+    {
+      "name": "013-only-token0-s1",
+      "input": {
+        "spacing": "1",
+        "sqrtPriceX96": "79629256590769457019314133225",
+        "tick": "101",
+        "b0": "5000000000000000000",
+        "b1": "0",
+        "target": {
+          "lower": "50",
+          "upper": "150",
+          "coreWeightBps": "10000"
+        }
+      },
+      "output": {
+        "legCount": "1",
+        "legs": [
+          {
+            "lower": "101",
+            "upper": "102",
+            "liquidity": "100513789804112068498861",
+            "kind": "0"
+          }
+        ],
+        "idle0": "0",
+        "idle1": "0"
+      }
+    },
+    {
+      "name": "014-only-token1-s1",
+      "input": {
+        "spacing": "1",
+        "sqrtPriceX96": "79629256590769457019314133225",
+        "tick": "101",
+        "b0": "0",
+        "b1": "9000000000000000000000",
+        "target": {
+          "lower": "50",
+          "upper": "150",
+          "coreWeightBps": "10000"
+        }
+      },
+      "output": {
+        "legCount": "1",
+        "legs": [
+          {
+            "lower": "50",
+            "upper": "101",
+            "liquidity": "3516288865634664434153379",
+            "kind": "1"
+          }
+        ],
+        "idle0": "0",
+        "idle1": "0"
+      }
+    },
+    {
+      "name": "015-dust-s1",
+      "input": {
+        "spacing": "1",
+        "sqrtPriceX96": "79629256590769457019314133225",
+        "tick": "101",
+        "b0": "3",
+        "b1": "7",
+        "target": {
+          "lower": "50",
+          "upper": "150",
+          "coreWeightBps": "10000"
+        }
+      },
+      "output": {
+        "legCount": "2",
+        "legs": [
+          {
+            "lower": "101",
+            "upper": "102",
+            "liquidity": "60308",
+            "kind": "0"
+          },
+          {
+            "lower": "50",
+            "upper": "101",
+            "liquidity": "2734",
+            "kind": "1"
+          }
+        ],
+        "idle0": "0",
+        "idle1": "0"
+      }
+    },
+    {
+      "name": "016-full-range-s10",
+      "input": {
+        "spacing": "10",
+        "sqrtPriceX96": "79228162514264337593543950336",
+        "tick": "0",
+        "b0": "10000000000000000000",
+        "b1": "30000000000000000000000",
+        "target": {
+          "lower": "-887270",
+          "upper": "887270",
+          "coreWeightBps": "10000"
+        }
+      },
+      "output": {
+        "legCount": "2",
+        "legs": [
+          {
+            "lower": "0",
+            "upper": "10",
+            "liquidity": "20006000399979999600159",
+            "kind": "0"
+          },
+          {
+            "lower": "-887270",
+            "upper": "0",
+            "liquidity": "30000000000000000001626",
+            "kind": "1"
+          }
+        ],
+        "idle0": "0",
+        "idle1": "0"
+      }
+    },
+    {
+      "name": "017-full-range-core50-s10",
+      "input": {
+        "spacing": "10",
+        "sqrtPriceX96": "79228162514264337593543950336",
+        "tick": "0",
+        "b0": "10000000000000000000",
+        "b1": "30000000000000000000000",
+        "target": {
+          "lower": "-887270",
+          "upper": "887270",
+          "coreWeightBps": "5000"
+        }
+      },
+      "output": {
+        "legCount": "3",
+        "legs": [
+          {
+            "lower": "0",
+            "upper": "10",
+            "liquidity": "10003000199989999800079",
+            "kind": "0"
+          },
+          {
+            "lower": "10",
+            "upper": "887270",
+            "liquidity": "5002500500050002500",
+            "kind": "2"
+          },
+          {
+            "lower": "-887270",
+            "upper": "0",
+            "liquidity": "30000000000000000001626",
+            "kind": "1"
+          }
+        ],
+        "idle0": "0",
+        "idle1": "0"
+      }
+    },
+    {
+      "name": "018-price-at-min-edge-s10",
+      "input": {
+        "spacing": "10",
+        "sqrtPriceX96": "4295558252",
+        "tick": "-887270",
+        "b0": "10000000000000000000",
+        "b1": "10000000000000000000",
+        "target": {
+          "lower": "-887270",
+          "upper": "887270",
+          "coreWeightBps": "10000"
+        }
+      },
+      "output": {
+        "legCount": "0",
+        "legs": [],
+        "idle0": "10000000000000000000",
+        "idle1": "10000000000000000000"
+      }
+    },
+    {
+      "name": "019-price-near-max-s10",
+      "input": {
+        "spacing": "10",
+        "sqrtPriceX96": "1461227513878616457037757440299078829107947336294",
+        "tick": "887269",
+        "b0": "10000000000000000000",
+        "b1": "10000000000000000000",
+        "target": {
+          "lower": "-887270",
+          "upper": "887270",
+          "coreWeightBps": "10000"
+        }
+      },
+      "output": {
+        "legCount": "1",
+        "legs": [
+          {
+            "lower": "887260",
+            "upper": "887270",
+            "liquidity": "1205",
+            "kind": "0"
+          }
+        ],
+        "idle0": "9999999999999999999",
+        "idle1": "1878813739136140"
+      }
+    },
+    {
+      "name": "020-price-below-s10",
+      "input": {
+        "spacing": "10",
+        "sqrtPriceX96": "61703726247759831737814779831",
+        "tick": "-5000",
+        "b0": "7000000000000000000",
+        "b1": "21000000000000000000000",
+        "target": {
+          "lower": "600",
+          "upper": "2000",
+          "coreWeightBps": "10000"
+        }
+      },
+      "output": {
+        "legCount": "1",
+        "legs": [
+          {
+            "lower": "600",
+            "upper": "2000",
+            "liquidity": "106699107767281122746",
+            "kind": "2"
+          }
+        ],
+        "idle0": "0",
+        "idle1": "21000000000000000000000"
+      }
+    },
+    {
+      "name": "021-price-above-s10",
+      "input": {
+        "spacing": "10",
+        "sqrtPriceX96": "124251697196845557112282348179",
+        "tick": "9000",
+        "b0": "7000000000000000000",
+        "b1": "21000000000000000000000",
+        "target": {
+          "lower": "600",
+          "upper": "2000",
+          "coreWeightBps": "10000"
+        }
+      },
+      "output": {
+        "legCount": "1",
+        "legs": [
+          {
+            "lower": "600",
+            "upper": "2000",
+            "liquidity": "281077823919377643224971",
+            "kind": "1"
+          }
+        ],
+        "idle0": "7000000000000000000",
+        "idle1": "0"
+      }
+    },
+    {
+      "name": "022-min-width-s10",
+      "input": {
+        "spacing": "10",
+        "sqrtPriceX96": "83294233458021775794974331557",
+        "tick": "1001",
+        "b0": "1000000000000000000",
+        "b1": "3000000000000000000000",
+        "target": {
+          "lower": "1000",
+          "upper": "1010",
+          "coreWeightBps": "10000"
+        }
+      },
+      "output": {
+        "legCount": "1",
+        "legs": [
+          {
+            "lower": "1000",
+            "upper": "1010",
+            "liquidity": "2336911468074772265198",
+            "kind": "0"
+          }
+        ],
+        "idle0": "0",
+        "idle1": "2999877167003759385885"
+      }
+    },
+    {
+      "name": "023-price-on-lower-edge-s10",
+      "input": {
+        "spacing": "10",
+        "sqrtPriceX96": "83290069058676223003182343270",
+        "tick": "1000",
+        "b0": "1000000000000000000",
+        "b1": "3000000000000000000000",
+        "target": {
+          "lower": "500",
+          "upper": "1500",
+          "coreWeightBps": "10000"
+        }
+      },
+      "output": {
+        "legCount": "2",
+        "legs": [
+          {
+            "lower": "1000",
+            "upper": "1010",
+            "liquidity": "2103167739883195397359",
+            "kind": "0"
+          },
+          {
+            "lower": "500",
+            "upper": "1000",
+            "liquidity": "115586316129176753329629",
+            "kind": "1"
+          }
+        ],
+        "idle0": "0",
+        "idle1": "0"
+      }
+    },
+    {
+      "name": "024-a-equals-tf-s10",
+      "input": {
+        "spacing": "10",
+        "sqrtPriceX96": "83294233458021775794974331557",
+        "tick": "1001",
+        "b0": "1000000000000000000",
+        "b1": "3000000000000000000000",
+        "target": {
+          "lower": "1000",
+          "upper": "1500",
+          "coreWeightBps": "10000"
+        }
+      },
+      "output": {
+        "legCount": "1",
+        "legs": [
+          {
+            "lower": "1000",
+            "upper": "1010",
+            "liquidity": "2336911468074772265198",
+            "kind": "0"
+          }
+        ],
+        "idle0": "0",
+        "idle1": "2999877167003759385885"
+      }
+    },
+    {
+      "name": "025-tcu-equals-b-s10",
+      "input": {
+        "spacing": "10",
+        "sqrtPriceX96": "85360041712924044038253012002",
+        "tick": "1491",
+        "b0": "1000000000000000000",
+        "b1": "3000000000000000000000",
+        "target": {
+          "lower": "500",
+          "upper": "1500",
+          "coreWeightBps": "10000"
+        }
+      },
+      "output": {
+        "legCount": "2",
+        "legs": [
+          {
+            "lower": "1490",
+            "upper": "1500",
+            "liquidity": "2394869994149180994126",
+            "kind": "0"
+          },
+          {
+            "lower": "500",
+            "upper": "1490",
+            "liquidity": "57659343156525177753634",
+            "kind": "1"
+          }
+        ],
+        "idle0": "0",
+        "idle1": "0"
+      }
+    },
+    {
+      "name": "026-core-zero-s10",
+      "input": {
+        "spacing": "10",
+        "sqrtPriceX96": "83294233458021775794974331557",
+        "tick": "1001",
+        "b0": "1000000000000000000",
+        "b1": "3000000000000000000000",
+        "target": {
+          "lower": "500",
+          "upper": "1500",
+          "coreWeightBps": "0"
+        }
+      },
+      "output": {
+        "legCount": "2",
+        "legs": [
+          {
+            "lower": "1010",
+            "upper": "1500",
+            "liquidity": "43460566697684895043",
+            "kind": "2"
+          },
+          {
+            "lower": "500",
+            "upper": "1000",
+            "liquidity": "115586316129176753329629",
+            "kind": "1"
+          }
+        ],
+        "idle0": "0",
+        "idle1": "0"
+      }
+    },
+    {
+      "name": "027-zero-inventory-s10",
+      "input": {
+        "spacing": "10",
+        "sqrtPriceX96": "83294233458021775794974331557",
+        "tick": "1001",
+        "b0": "0",
+        "b1": "0",
+        "target": {
+          "lower": "500",
+          "upper": "1500",
+          "coreWeightBps": "10000"
+        }
+      },
+      "output": {
+        "legCount": "0",
+        "legs": [],
+        "idle0": "0",
+        "idle1": "0"
+      }
+    },
+    {
+      "name": "028-only-token0-s10",
+      "input": {
+        "spacing": "10",
+        "sqrtPriceX96": "83294233458021775794974331557",
+        "tick": "1001",
+        "b0": "5000000000000000000",
+        "b1": "0",
+        "target": {
+          "lower": "500",
+          "upper": "1500",
+          "coreWeightBps": "10000"
+        }
+      },
+      "output": {
+        "legCount": "1",
+        "legs": [
+          {
+            "lower": "1010",
+            "upper": "1500",
+            "liquidity": "217302833488424475218",
+            "kind": "2"
+          }
+        ],
+        "idle0": "0",
+        "idle1": "0"
+      }
+    },
+    {
+      "name": "029-only-token1-s10",
+      "input": {
+        "spacing": "10",
+        "sqrtPriceX96": "83294233458021775794974331557",
+        "tick": "1001",
+        "b0": "0",
+        "b1": "9000000000000000000000",
+        "target": {
+          "lower": "500",
+          "upper": "1500",
+          "coreWeightBps": "10000"
+        }
+      },
+      "output": {
+        "legCount": "1",
+        "legs": [
+          {
+            "lower": "500",
+            "upper": "1000",
+            "liquidity": "346758948387530259988887",
+            "kind": "1"
+          }
+        ],
+        "idle0": "0",
+        "idle1": "0"
+      }
+    },
+    {
+      "name": "030-dust-s10",
+      "input": {
+        "spacing": "10",
+        "sqrtPriceX96": "83294233458021775794974331557",
+        "tick": "1001",
+        "b0": "3",
+        "b1": "7",
+        "target": {
+          "lower": "500",
+          "upper": "1500",
+          "coreWeightBps": "10000"
+        }
+      },
+      "output": {
+        "legCount": "2",
+        "legs": [
+          {
+            "lower": "1000",
+            "upper": "1010",
+            "liquidity": "7010",
+            "kind": "0"
+          },
+          {
+            "lower": "500",
+            "upper": "1000",
+            "liquidity": "231",
+            "kind": "1"
+          }
+        ],
+        "idle0": "0",
+        "idle1": "0"
+      }
+    },
+    {
+      "name": "031-full-range-s60",
+      "input": {
+        "spacing": "60",
+        "sqrtPriceX96": "79228162514264337593543950336",
+        "tick": "0",
+        "b0": "10000000000000000000",
+        "b1": "30000000000000000000000",
+        "target": {
+          "lower": "-887220",
+          "upper": "887220",
+          "coreWeightBps": "10000"
+        }
+      },
+      "output": {
+        "legCount": "2",
+        "legs": [
+          {
+            "lower": "0",
+            "upper": "60",
+            "liquidity": "3338502497096994491347",
+            "kind": "0"
+          },
+          {
+            "lower": "-887220",
+            "upper": "0",
+            "liquidity": "30000000000000000001630",
+            "kind": "1"
+          }
+        ],
+        "idle0": "0",
+        "idle1": "0"
+      }
+    },
+    {
+      "name": "032-full-range-core50-s60",
+      "input": {
+        "spacing": "60",
+        "sqrtPriceX96": "79228162514264337593543950336",
+        "tick": "0",
+        "b0": "10000000000000000000",
+        "b1": "30000000000000000000000",
+        "target": {
+          "lower": "-887220",
+          "upper": "887220",
+          "coreWeightBps": "5000"
+        }
+      },
+      "output": {
+        "legCount": "3",
+        "legs": [
+          {
+            "lower": "0",
+            "upper": "60",
+            "liquidity": "1669251248548497245673",
+            "kind": "0"
+          },
+          {
+            "lower": "60",
+            "upper": "887220",
+            "liquidity": "5015021770313709628",
+            "kind": "2"
+          },
+          {
+            "lower": "-887220",
+            "upper": "0",
+            "liquidity": "30000000000000000001630",
+            "kind": "1"
+          }
+        ],
+        "idle0": "0",
+        "idle1": "0"
+      }
+    },
+    {
+      "name": "033-price-at-min-edge-s60",
+      "input": {
+        "spacing": "60",
+        "sqrtPriceX96": "4306310044",
+        "tick": "-887220",
+        "b0": "10000000000000000000",
+        "b1": "10000000000000000000",
+        "target": {
+          "lower": "-887220",
+          "upper": "887220",
+          "coreWeightBps": "10000"
+        }
+      },
+      "output": {
+        "legCount": "0",
+        "legs": [],
+        "idle0": "10000000000000000000",
+        "idle1": "10000000000000000000"
+      }
+    },
+    {
+      "name": "034-price-near-max-s60",
+      "input": {
+        "spacing": "60",
+        "sqrtPriceX96": "1457579189812239672220822570411881297941930528474",
+        "tick": "887219",
+        "b0": "10000000000000000000",
+        "b1": "10000000000000000000",
+        "target": {
+          "lower": "-887220",
+          "upper": "887220",
+          "coreWeightBps": "10000"
+        }
+      },
+      "output": {
+        "legCount": "1",
+        "legs": [
+          {
+            "lower": "887160",
+            "upper": "887220",
+            "liquidity": "184",
+            "kind": "0"
+          }
+        ],
+        "idle0": "9999999999999999999",
+        "idle1": "29193096575884331"
+      }
+    },
+    {
+      "name": "035-price-below-s60",
+      "input": {
+        "spacing": "60",
+        "sqrtPriceX96": "61703726247759831737814779831",
+        "tick": "-5000",
+        "b0": "7000000000000000000",
+        "b1": "21000000000000000000000",
+        "target": {
+          "lower": "600",
+          "upper": "1980",
+          "coreWeightBps": "10000"
+        }
+      },
+      "output": {
+        "legCount": "1",
+        "legs": [
+          {
+            "lower": "600",
+            "upper": "1980",
+            "liquidity": "108191991642225928166",
+            "kind": "2"
+          }
+        ],
+        "idle0": "0",
+        "idle1": "21000000000000000000000"
+      }
+    },
+    {
+      "name": "036-price-above-s60",
+      "input": {
+        "spacing": "60",
+        "sqrtPriceX96": "124251697196845557112282348179",
+        "tick": "9000",
+        "b0": "7000000000000000000",
+        "b1": "21000000000000000000000",
+        "target": {
+          "lower": "600",
+          "upper": "1980",
+          "coreWeightBps": "10000"
+        }
+      },
+      "output": {
+        "legCount": "1",
+        "legs": [
+          {
+            "lower": "600",
+            "upper": "1980",
+            "liquidity": "285295671830607414493879",
+            "kind": "1"
+          }
+        ],
+        "idle0": "7000000000000000000",
+        "idle1": "0"
+      }
+    },
+    {
+      "name": "037-min-width-s60",
+      "input": {
+        "spacing": "60",
+        "sqrtPriceX96": "106950576022186513134460970946",
+        "tick": "6001",
+        "b0": "1000000000000000000",
+        "b1": "3000000000000000000000",
+        "target": {
+          "lower": "6000",
+          "upper": "6060",
+          "coreWeightBps": "10000"
+        }
+      },
+      "output": {
+        "legCount": "1",
+        "legs": [
+          {
+            "lower": "6000",
+            "upper": "6060",
+            "liquidity": "458293435916588772273",
+            "kind": "0"
+          }
+        ],
+        "idle0": "0",
+        "idle1": "2999969069665631879537"
+      }
+    },
+    {
+      "name": "038-price-on-lower-edge-s60",
+      "input": {
+        "spacing": "60",
+        "sqrtPriceX96": "106945228894416644761163377414",
+        "tick": "6000",
+        "b0": "1000000000000000000",
+        "b1": "3000000000000000000000",
+        "target": {
+          "lower": "3000",
+          "upper": "9000",
+          "coreWeightBps": "10000"
+        }
+      },
+      "output": {
+        "legCount": "2",
+        "legs": [
+          {
+            "lower": "6000",
+            "upper": "6060",
+            "liquidity": "450643940722894138713",
+            "kind": "0"
+          },
+          {
+            "lower": "3000",
+            "upper": "6000",
+            "liquidity": "15956340761609360984955",
+            "kind": "1"
+          }
+        ],
+        "idle0": "0",
+        "idle1": "0"
+      }
+    },
+    {
+      "name": "039-a-equals-tf-s60",
+      "input": {
+        "spacing": "60",
+        "sqrtPriceX96": "106950576022186513134460970946",
+        "tick": "6001",
+        "b0": "1000000000000000000",
+        "b1": "3000000000000000000000",
+        "target": {
+          "lower": "6000",
+          "upper": "9000",
+          "coreWeightBps": "10000"
+        }
+      },
+      "output": {
+        "legCount": "1",
+        "legs": [
+          {
+            "lower": "6000",
+            "upper": "6060",
+            "liquidity": "458293435916588772273",
+            "kind": "0"
+          }
+        ],
+        "idle0": "0",
+        "idle1": "2999969069665631879537"
+      }
+    },
+    {
+      "name": "040-tcu-equals-b-s60",
+      "input": {
+        "spacing": "60",
+        "sqrtPriceX96": "123885713080987996329389933373",
+        "tick": "8941",
+        "b0": "1000000000000000000",
+        "b1": "3000000000000000000000",
+        "target": {
+          "lower": "3000",
+          "upper": "9000",
+          "coreWeightBps": "10000"
+        }
+      },
+      "output": {
+        "legCount": "2",
+        "legs": [
+          {
+            "lower": "8940",
+            "upper": "9000",
+            "liquidity": "530862116133761601942",
+            "kind": "0"
+          },
+          {
+            "lower": "3000",
+            "upper": "8940",
+            "liquidity": "7467156022701278375621",
+            "kind": "1"
+          }
+        ],
+        "idle0": "0",
+        "idle1": "0"
+      }
+    },
+    {
+      "name": "041-core-zero-s60",
+      "input": {
+        "spacing": "60",
+        "sqrtPriceX96": "106950576022186513134460970946",
+        "tick": "6001",
+        "b0": "1000000000000000000",
+        "b1": "3000000000000000000000",
+        "target": {
+          "lower": "3000",
+          "upper": "9000",
+          "coreWeightBps": "0"
+        }
+      },
+      "output": {
+        "legCount": "2",
+        "legs": [
+          {
+            "lower": "6060",
+            "upper": "9000",
+            "liquidity": "9904148833568797946",
+            "kind": "2"
+          },
+          {
+            "lower": "3000",
+            "upper": "6000",
+            "liquidity": "15956340761609360984955",
+            "kind": "1"
+          }
+        ],
+        "idle0": "0",
+        "idle1": "0"
+      }
+    },
+    {
+      "name": "042-zero-inventory-s60",
+      "input": {
+        "spacing": "60",
+        "sqrtPriceX96": "106950576022186513134460970946",
+        "tick": "6001",
+        "b0": "0",
+        "b1": "0",
+        "target": {
+          "lower": "3000",
+          "upper": "9000",
+          "coreWeightBps": "10000"
+        }
+      },
+      "output": {
+        "legCount": "0",
+        "legs": [],
+        "idle0": "0",
+        "idle1": "0"
+      }
+    },
+    {
+      "name": "043-only-token0-s60",
+      "input": {
+        "spacing": "60",
+        "sqrtPriceX96": "106950576022186513134460970946",
+        "tick": "6001",
+        "b0": "5000000000000000000",
+        "b1": "0",
+        "target": {
+          "lower": "3000",
+          "upper": "9000",
+          "coreWeightBps": "10000"
+        }
+      },
+      "output": {
+        "legCount": "1",
+        "legs": [
+          {
+            "lower": "6060",
+            "upper": "9000",
+            "liquidity": "49520744167843989730",
+            "kind": "2"
+          }
+        ],
+        "idle0": "0",
+        "idle1": "0"
+      }
+    },
+    {
+      "name": "044-only-token1-s60",
+      "input": {
+        "spacing": "60",
+        "sqrtPriceX96": "106950576022186513134460970946",
+        "tick": "6001",
+        "b0": "0",
+        "b1": "9000000000000000000000",
+        "target": {
+          "lower": "3000",
+          "upper": "9000",
+          "coreWeightBps": "10000"
+        }
+      },
+      "output": {
+        "legCount": "1",
+        "legs": [
+          {
+            "lower": "3000",
+            "upper": "6000",
+            "liquidity": "47869022284828082954867",
+            "kind": "1"
+          }
+        ],
+        "idle0": "0",
+        "idle1": "0"
+      }
+    },
+    {
+      "name": "045-dust-s60",
+      "input": {
+        "spacing": "60",
+        "sqrtPriceX96": "106950576022186513134460970946",
+        "tick": "6001",
+        "b0": "3",
+        "b1": "7",
+        "target": {
+          "lower": "3000",
+          "upper": "9000",
+          "coreWeightBps": "10000"
+        }
+      },
+      "output": {
+        "legCount": "2",
+        "legs": [
+          {
+            "lower": "6000",
+            "upper": "6060",
+            "liquidity": "1374",
+            "kind": "0"
+          },
+          {
+            "lower": "3000",
+            "upper": "6000",
+            "liquidity": "31",
+            "kind": "1"
+          }
+        ],
+        "idle0": "0",
+        "idle1": "0"
+      }
+    },
+    {
+      "name": "046-random",
+      "input": {
+        "spacing": "1",
+        "sqrtPriceX96": "236391848788557706778819677",
+        "tick": "-116298",
+        "b0": "18655",
+        "b1": "54768070236556",
+        "target": {
+          "lower": "-116202",
+          "upper": "-115921",
+          "coreWeightBps": "5000"
+        }
+      },
+      "output": {
+        "legCount": "1",
+        "legs": [
+          {
+            "lower": "-116202",
+            "upper": "-115921",
+            "liquidity": "4008",
+            "kind": "2"
+          }
+        ],
+        "idle0": "3",
+        "idle1": "54768070236556"
+      }
+    },
+    {
+      "name": "047-random",
+      "input": {
+        "spacing": "1",
+        "sqrtPriceX96": "39645887099397763304122382128",
+        "tick": "-13848",
+        "b0": "85",
+        "b1": "3",
+        "target": {
+          "lower": "-15992",
+          "upper": "-15385",
+          "coreWeightBps": "1"
+        }
+      },
+      "output": {
+        "legCount": "1",
+        "legs": [
+          {
+            "lower": "-15992",
+            "upper": "-15385",
+            "liquidity": "216",
+            "kind": "1"
+          }
+        ],
+        "idle0": "85",
+        "idle1": "0"
+      }
+    },
+    {
+      "name": "048-random",
+      "input": {
+        "spacing": "10",
+        "sqrtPriceX96": "8806922048110261895956004308",
+        "tick": "-43939",
+        "b0": "39206001883",
+        "b1": "1151966132",
+        "target": {
+          "lower": "-48850",
+          "upper": "-47030",
+          "coreWeightBps": "2500"
+        }
+      },
+      "output": {
+        "legCount": "1",
+        "legs": [
+          {
+            "lower": "-48850",
+            "upper": "-47030",
+            "liquidity": "139066343070",
+            "kind": "1"
+          }
+        ],
+        "idle0": "39206001883",
+        "idle1": "0"
+      }
+    },
+    {
+      "name": "049-random",
+      "input": {
+        "spacing": "1",
+        "sqrtPriceX96": "846392094880910381758081819452489",
+        "tick": "185537",
+        "b0": "306577060624533704518",
+        "b1": "10373",
+        "target": {
+          "lower": "183107",
+          "upper": "183774",
+          "coreWeightBps": "10000"
+        }
+      },
+      "output": {
+        "legCount": "1",
+        "legs": [
+          {
+            "lower": "183107",
+            "upper": "183774",
+            "liquidity": "32",
+            "kind": "1"
+          }
+        ],
+        "idle0": "306577060624533704518",
+        "idle1": "106"
+      }
+    },
+    {
+      "name": "050-random",
+      "input": {
+        "spacing": "1",
+        "sqrtPriceX96": "9928976100343234551252476",
+        "tick": "-179702",
+        "b0": "32479419923",
+        "b1": "935",
+        "target": {
+          "lower": "-184042",
+          "upper": "-183795",
+          "coreWeightBps": "10000"
+        }
+      },
+      "output": {
+        "legCount": "1",
+        "legs": [
+          {
+            "lower": "-184042",
+            "upper": "-183795",
+            "liquidity": "745939177",
+            "kind": "1"
+          }
+        ],
+        "idle0": "32479419923",
+        "idle1": "0"
+      }
+    },
+    {
+      "name": "051-random",
+      "input": {
+        "spacing": "1",
+        "sqrtPriceX96": "22079523959540915602057851520666",
+        "tick": "112607",
+        "b0": "24469109",
+        "b1": "120",
+        "target": {
+          "lower": "107955",
+          "upper": "108259",
+          "coreWeightBps": "9999"
+        }
+      },
+      "output": {
+        "legCount": "1",
+        "legs": [
+          {
+            "lower": "107955",
+            "upper": "108259",
+            "liquidity": "35",
+            "kind": "1"
+          }
+        ],
+        "idle0": "24469109",
+        "idle1": "1"
+      }
+    },
+    {
+      "name": "052-random",
+      "input": {
+        "spacing": "1",
+        "sqrtPriceX96": "5686649665625604505467763",
+        "tick": "-190849",
+        "b0": "159540324568",
+        "b1": "10331821031548",
+        "target": {
+          "lower": "-189895",
+          "upper": "-189101",
+          "coreWeightBps": "5000"
+        }
+      },
+      "output": {
+        "legCount": "1",
+        "legs": [
+          {
+            "lower": "-189895",
+            "upper": "-189101",
+            "liquidity": "308590182",
+            "kind": "2"
+          }
+        ],
+        "idle0": "434",
+        "idle1": "10331821031548"
+      }
+    },
+    {
+      "name": "053-random",
+      "input": {
+        "spacing": "60",
+        "sqrtPriceX96": "12786509502307951281025964213",
+        "tick": "-36481",
+        "b0": "111146769492682914799066",
+        "b1": "97",
+        "target": {
+          "lower": "-39540",
+          "upper": "3660",
+          "coreWeightBps": "2500"
+        }
+      },
+      "output": {
+        "legCount": "3",
+        "legs": [
+          {
+            "lower": "-36540",
+            "upper": "-36480",
+            "liquidity": "50709",
+            "kind": "0"
+          },
+          {
+            "lower": "-36480",
+            "upper": "3660",
+            "liquidity": "20723754548424812767576",
+            "kind": "2"
+          },
+          {
+            "lower": "-39540",
+            "upper": "-36540",
+            "liquidity": "3212",
+            "kind": "1"
+          }
+        ],
+        "idle0": "4",
+        "idle1": "0"
+      }
+    },
+    {
+      "name": "054-random",
+      "input": {
+        "spacing": "60",
+        "sqrtPriceX96": "293316880139528927703635760",
+        "tick": "-111983",
+        "b0": "26",
+        "b1": "4605877063464456972",
+        "target": {
+          "lower": "-112740",
+          "upper": "-70260",
+          "coreWeightBps": "7500"
+        }
+      },
+      "output": {
+        "legCount": "2",
+        "legs": [
+          {
+            "lower": "-112020",
+            "upper": "-111960",
+            "liquidity": "64",
+            "kind": "0"
+          },
+          {
+            "lower": "-112740",
+            "upper": "-112020",
+            "liquidity": "35252246040664184311552",
+            "kind": "1"
+          }
+        ],
+        "idle0": "6",
+        "idle1": "0"
+      }
+    },
+    {
+      "name": "055-random",
+      "input": {
+        "spacing": "60",
+        "sqrtPriceX96": "770645467528674557298227155",
+        "tick": "-92662",
+        "b0": "617091",
+        "b1": "1779",
+        "target": {
+          "lower": "-90840",
+          "upper": "-43560",
+          "coreWeightBps": "10000"
+        }
+      },
+      "output": {
+        "legCount": "1",
+        "legs": [
+          {
+            "lower": "-90840",
+            "upper": "-43560",
+            "liquidity": "7257",
+            "kind": "2"
+          }
+        ],
+        "idle0": "32",
+        "idle1": "1779"
+      }
+    },
+    {
+      "name": "056-random",
+      "input": {
+        "spacing": "1",
+        "sqrtPriceX96": "568756820024046991553180380364",
+        "tick": "39424",
+        "b0": "18552",
+        "b1": "88049713819971340635946",
+        "target": {
+          "lower": "40388",
+          "upper": "40454",
+          "coreWeightBps": "5000"
+        }
+      },
+      "output": {
+        "legCount": "1",
+        "legs": [
+          {
+            "lower": "40388",
+            "upper": "40454",
+            "liquidity": "42421428",
+            "kind": "2"
+          }
+        ],
+        "idle0": "0",
+        "idle1": "88049713819971340635946"
+      }
+    },
+    {
+      "name": "057-random",
+      "input": {
+        "spacing": "60",
+        "sqrtPriceX96": "140334269054019558893525934108",
+        "tick": "11434",
+        "b0": "32042008060902741408",
+        "b1": "512051150785693",
+        "target": {
+          "lower": "8100",
+          "upper": "23220",
+          "coreWeightBps": "2500"
+        }
+      },
+      "output": {
+        "legCount": "3",
+        "legs": [
+          {
+            "lower": "11400",
+            "upper": "11460",
+            "liquidity": "41959899001887810",
+            "kind": "0"
+          },
+          {
+            "lower": "11460",
+            "upper": "23220",
+            "liquidity": "127832210103915685453",
+            "kind": "2"
+          },
+          {
+            "lower": "8100",
+            "upper": "11400",
+            "liquidity": "1427946423267262",
+            "kind": "1"
+          }
+        ],
+        "idle0": "0",
+        "idle1": "0"
+      }
+    },
+    {
+      "name": "058-random",
+      "input": {
+        "spacing": "60",
+        "sqrtPriceX96": "2927301311898735562274590289",
+        "tick": "-65969",
+        "b0": "3018903776491774358054536",
+        "b1": "3842508819282245454502130044",
+        "target": {
+          "lower": "-67200",
+          "upper": "-22200",
+          "coreWeightBps": "10000"
+        }
+      },
+      "output": {
+        "legCount": "2",
+        "legs": [
+          {
+            "lower": "-66000",
+            "upper": "-65940",
+            "liquidity": "78843875190630503206389846",
+            "kind": "0"
+          },
+          {
+            "lower": "-67200",
+            "upper": "-66000",
+            "liquidity": "1788743213501977176838112982645",
+            "kind": "1"
+          }
+        ],
+        "idle0": "0",
+        "idle1": "0"
+      }
+    },
+    {
+      "name": "059-random",
+      "input": {
+        "spacing": "10",
+        "sqrtPriceX96": "60192987777713148912995185940",
+        "tick": "-5496",
+        "b0": "928617",
+        "b1": "16938231640",
+        "target": {
+          "lower": "-4000",
+          "upper": "-1340",
+          "coreWeightBps": "2500"
+        }
+      },
+      "output": {
+        "legCount": "1",
+        "legs": [
+          {
+            "lower": "-4000",
+            "upper": "-1340",
+            "liquidity": "6105359",
+            "kind": "2"
+          }
+        ],
+        "idle0": "0",
+        "idle1": "16938231640"
+      }
+    },
+    {
+      "name": "060-random",
+      "input": {
+        "spacing": "1",
+        "sqrtPriceX96": "399675040335908098672671632093604",
+        "tick": "170530",
+        "b0": "1989505",
+        "b1": "15",
+        "target": {
+          "lower": "170442",
+          "upper": "171228",
+          "coreWeightBps": "2500"
+        }
+      },
+      "output": {
+        "legCount": "2",
+        "legs": [
+          {
+            "lower": "170530",
+            "upper": "170531",
+            "liquidity": "473",
+            "kind": "0"
+          },
+          {
+            "lower": "170531",
+            "upper": "171228",
+            "liquidity": "293060611363",
+            "kind": "2"
+          }
+        ],
+        "idle0": "0",
+        "idle1": "11"
+      }
+    },
+    {
+      "name": "061-random",
+      "input": {
+        "spacing": "60",
+        "sqrtPriceX96": "201408501303711152025835482194055",
+        "tick": "156823",
+        "b0": "194042318833790925",
+        "b1": "3840874568056",
+        "target": {
+          "lower": "159360",
+          "upper": "205440",
+          "coreWeightBps": "10000"
+        }
+      },
+      "output": {
+        "legCount": "1",
+        "legs": [
+          {
+            "lower": "159360",
+            "upper": "205440",
+            "liquidity": "622123625805348509283",
+            "kind": "2"
+          }
+        ],
+        "idle0": "0",
+        "idle1": "3840874568056"
+      }
+    },
+    {
+      "name": "062-random",
+      "input": {
+        "spacing": "60",
+        "sqrtPriceX96": "6352950423495480312433062",
+        "tick": "-188633",
+        "b0": "1250087567",
+        "b1": "2686209839634664939997615",
+        "target": {
+          "lower": "-193500",
+          "upper": "-154380",
+          "coreWeightBps": "0"
+        }
+      },
+      "output": {
+        "legCount": "2",
+        "legs": [
+          {
+            "lower": "-188580",
+            "upper": "-154380",
+            "liquidity": "122697",
+            "kind": "2"
+          },
+          {
+            "lower": "-193500",
+            "upper": "-188640",
+            "liquidity": "155350399937582886421015270126",
+            "kind": "1"
+          }
+        ],
+        "idle0": "4871",
+        "idle1": "0"
+      }
+    },
+    {
+      "name": "063-random",
+      "input": {
+        "spacing": "1",
+        "sqrtPriceX96": "5750109884288429291048051349",
+        "tick": "-52465",
+        "b0": "224860588081890709152",
+        "b1": "27253073463372737810568851",
+        "target": {
+          "lower": "-49997",
+          "upper": "-49514",
+          "coreWeightBps": "9999"
+        }
+      },
+      "output": {
+        "legCount": "1",
+        "legs": [
+          {
+            "lower": "-49997",
+            "upper": "-49514",
+            "liquidity": "773810166440939651932",
+            "kind": "2"
+          }
+        ],
+        "idle0": "0",
+        "idle1": "27253073463372737810568851"
+      }
+    },
+    {
+      "name": "064-random",
+      "input": {
+        "spacing": "60",
+        "sqrtPriceX96": "1436764681852676871891533879",
+        "tick": "-80203",
+        "b0": "1802756795727",
+        "b1": "780291419270097012687698365892",
+        "target": {
+          "lower": "-80760",
+          "upper": "-47820",
+          "coreWeightBps": "0"
+        }
+      },
+      "output": {
+        "legCount": "2",
+        "legs": [
+          {
+            "lower": "-80160",
+            "upper": "-47820",
+            "liquidity": "40876472997",
+            "kind": "2"
+          },
+          {
+            "lower": "-80760",
+            "upper": "-80220",
+            "liquidity": "1616710830789071818856561016812104",
+            "kind": "1"
+          }
+        ],
+        "idle0": "34",
+        "idle1": "0"
+      }
+    },
+    {
+      "name": "065-random",
+      "input": {
+        "spacing": "1",
+        "sqrtPriceX96": "90503897137103837025759263",
+        "tick": "-135501",
+        "b0": "9810425",
+        "b1": "2316698551137",
+        "target": {
+          "lower": "-139451",
+          "upper": "-138681",
+          "coreWeightBps": "0"
+        }
+      },
+      "output": {
+        "legCount": "1",
+        "legs": [
+          {
+            "lower": "-139451",
+            "upper": "-138681",
+            "liquidity": "62955334276918046",
+            "kind": "1"
+          }
+        ],
+        "idle0": "9810425",
+        "idle1": "0"
+      }
+    },
+    {
+      "name": "066-random",
+      "input": {
+        "spacing": "1",
+        "sqrtPriceX96": "14948430841763899080472105918350680",
+        "tick": "242967",
+        "b0": "1296460883167670190",
+        "b1": "237206437343088036",
+        "target": {
+          "lower": "244618",
+          "upper": "244643",
+          "coreWeightBps": "7500"
+        }
+      },
+      "output": {
+        "legCount": "1",
+        "legs": [
+          {
+            "lower": "244618",
+            "upper": "244643",
+            "liquidity": "212661717291524694422296015",
+            "kind": "2"
+          }
+        ],
+        "idle0": "0",
+        "idle1": "237206437343088036"
+      }
+    },
+    {
+      "name": "067-random",
+      "input": {
+        "spacing": "1",
+        "sqrtPriceX96": "479406878921300861699665683775053",
+        "tick": "174168",
+        "b0": "462107134828815",
+        "b1": "598868311787017735558888052924",
+        "target": {
+          "lower": "176002",
+          "upper": "176703",
+          "coreWeightBps": "1"
+        }
+      },
+      "output": {
+        "legCount": "1",
+        "legs": [
+          {
+            "lower": "176002",
+            "upper": "176703",
+            "liquidity": "88983310475416625597",
+            "kind": "2"
+          }
+        ],
+        "idle0": "0",
+        "idle1": "598868311787017735558888052924"
+      }
+    },
+    {
+      "name": "068-random",
+      "input": {
+        "spacing": "60",
+        "sqrtPriceX96": "10414005408647917344667763365",
+        "tick": "-40586",
+        "b0": "1988552509847710",
+        "b1": "10",
+        "target": {
+          "lower": "-45420",
+          "upper": "-29160",
+          "coreWeightBps": "10000"
+        }
+      },
+      "output": {
+        "legCount": "2",
+        "legs": [
+          {
+            "lower": "-40620",
+            "upper": "-40560",
+            "liquidity": "44315",
+            "kind": "0"
+          },
+          {
+            "lower": "-40560",
+            "upper": "-29160",
+            "liquidity": "602398172375968",
+            "kind": "2"
+          }
+        ],
+        "idle0": "1",
+        "idle1": "0"
+      }
+    },
+    {
+      "name": "069-random",
+      "input": {
+        "spacing": "60",
+        "sqrtPriceX96": "41542650117334718514411983328360",
+        "tick": "125249",
+        "b0": "1243135",
+        "b1": "8037273393",
+        "target": {
+          "lower": "122220",
+          "upper": "146220",
+          "coreWeightBps": "7500"
+        }
+      },
+      "output": {
+        "legCount": "3",
+        "legs": [
+          {
+            "lower": "125220",
+            "upper": "125280",
+            "liquidity": "7895559030",
+            "kind": "0"
+          },
+          {
+            "lower": "125280",
+            "upper": "146220",
+            "liquidity": "987136058",
+            "kind": "2"
+          },
+          {
+            "lower": "122220",
+            "upper": "125220",
+            "liquidity": "27552488",
+            "kind": "1"
+          }
+        ],
+        "idle0": "0",
+        "idle1": "10"
+      }
+    },
+    {
+      "name": "070-random",
+      "input": {
+        "spacing": "60",
+        "sqrtPriceX96": "20188914725922326744070980",
+        "tick": "-165508",
+        "b0": "67270402692244494752015417",
+        "b1": "4320691140421735",
+        "target": {
+          "lower": "-163440",
+          "upper": "-143400",
+          "coreWeightBps": "5000"
+        }
+      },
+      "output": {
+        "legCount": "1",
+        "legs": [
+          {
+            "lower": "-163440",
+            "upper": "-143400",
+            "liquidity": "30036890358219768845262",
+            "kind": "2"
+          }
+        ],
+        "idle0": "3582",
+        "idle1": "4320691140421735"
+      }
+    },
+    {
+      "name": "071-random",
+      "input": {
+        "spacing": "1",
+        "sqrtPriceX96": "109584935891248324047176702657004",
+        "tick": "144649",
+        "b0": "47128",
+        "b1": "1931264043364",
+        "target": {
+          "lower": "141749",
+          "upper": "141773",
+          "coreWeightBps": "0"
+        }
+      },
+      "output": {
+        "legCount": "1",
+        "legs": [
+          {
+            "lower": "141749",
+            "upper": "141773",
+            "liquidity": "1344420106189",
+            "kind": "1"
+          }
+        ],
+        "idle0": "47128",
+        "idle1": "0"
+      }
+    },
+    {
+      "name": "072-random",
+      "input": {
+        "spacing": "10",
+        "sqrtPriceX96": "287194590776264985110694180729385",
+        "tick": "163919",
+        "b0": "2257197",
+        "b1": "2982169939521974",
+        "target": {
+          "lower": "159290",
+          "upper": "163800",
+          "coreWeightBps": "9999"
+        }
+      },
+      "output": {
+        "legCount": "1",
+        "legs": [
+          {
+            "lower": "159290",
+            "upper": "163800",
+            "liquidity": "4099757329528",
+            "kind": "1"
+          }
+        ],
+        "idle0": "2257197",
+        "idle1": "296"
+      }
+    },
+    {
+      "name": "073-random",
+      "input": {
+        "spacing": "1",
+        "sqrtPriceX96": "442070026345780170525090111",
+        "tick": "-103778",
+        "b0": "812665655406550376745771863",
+        "b1": "6369206695401551814",
+        "target": {
+          "lower": "-109631",
+          "upper": "-108931",
+          "coreWeightBps": "2500"
+        }
+      },
+      "output": {
+        "legCount": "1",
+        "legs": [
+          {
+            "lower": "-109631",
+            "upper": "-108931",
+            "liquidity": "42944244736977843210290",
+            "kind": "1"
+          }
+        ],
+        "idle0": "812665655406550376745771863",
+        "idle1": "0"
+      }
+    },
+    {
+      "name": "074-random",
+      "input": {
+        "spacing": "10",
+        "sqrtPriceX96": "803349257025614302369826",
+        "tick": "-229993",
+        "b0": "1142816218053614331214922",
+        "b1": "12726569763023823720328112468",
+        "target": {
+          "lower": "-228790",
+          "upper": "-228740",
+          "coreWeightBps": "7500"
+        }
+      },
+      "output": {
+        "legCount": "1",
+        "legs": [
+          {
+            "lower": "-228790",
+            "upper": "-228740",
+            "liquidity": "4928757957779998845693",
+            "kind": "2"
+          }
+        ],
+        "idle0": "82422",
+        "idle1": "12726569763023823720328112468"
+      }
+    },
+    {
+      "name": "075-random",
+      "input": {
+        "spacing": "10",
+        "sqrtPriceX96": "81014875998753296358341333",
+        "tick": "-137716",
+        "b0": "1563283237517734354",
+        "b1": "865370458110933",
+        "target": {
+          "lower": "-135010",
+          "upper": "-128770",
+          "coreWeightBps": "5000"
+        }
+      },
+      "output": {
+        "legCount": "1",
+        "legs": [
+          {
+            "lower": "-135010",
+            "upper": "-128770",
+            "liquidity": "6828622777937541",
+            "kind": "2"
+          }
+        ],
+        "idle0": "76",
+        "idle1": "865370458110933"
+      }
+    },
+    {
+      "name": "076-random",
+      "input": {
+        "spacing": "1",
+        "sqrtPriceX96": "14030389125112858897315641958",
+        "tick": "-34624",
+        "b0": "27091476961061663074166",
+        "b1": "214818586410590338308209686287",
+        "target": {
+          "lower": "-36129",
+          "upper": "-35539",
+          "coreWeightBps": "1"
+        }
+      },
+      "output": {
+        "legCount": "1",
+        "legs": [
+          {
+            "lower": "-36129",
+            "upper": "-35539",
+            "liquidity": "43686004463787037925641788633984",
+            "kind": "1"
+          }
+        ],
+        "idle0": "27091476961061663074166",
+        "idle1": "0"
+      }
+    },
+    {
+      "name": "077-random",
+      "input": {
+        "spacing": "1",
+        "sqrtPriceX96": "196449462915900198088673587000",
+        "tick": "18162",
+        "b0": "619788733243426945190634",
+        "b1": "846230178",
+        "target": {
+          "lower": "12602",
+          "upper": "12903",
+          "coreWeightBps": "10000"
+        }
+      },
+      "output": {
+        "legCount": "1",
+        "legs": [
+          {
+            "lower": "12602",
+            "upper": "12903",
+            "liquidity": "29721207547",
+            "kind": "1"
+          }
+        ],
+        "idle0": "619788733243426945190634",
+        "idle1": "0"
+      }
+    },
+    {
+      "name": "078-random",
+      "input": {
+        "spacing": "10",
+        "sqrtPriceX96": "255278243222960473941919360218",
+        "tick": "23401",
+        "b0": "193006587200282612661562578",
+        "b1": "1143990",
+        "target": {
+          "lower": "25400",
+          "upper": "26130",
+          "coreWeightBps": "10000"
+        }
+      },
+      "output": {
+        "legCount": "1",
+        "legs": [
+          {
+            "lower": "25400",
+            "upper": "26130",
+            "liquidity": "19174708475347989391203260832",
+            "kind": "2"
+          }
+        ],
+        "idle0": "0",
+        "idle1": "1143990"
+      }
+    },
+    {
+      "name": "079-random",
+      "input": {
+        "spacing": "1",
+        "sqrtPriceX96": "13649907001269850636957736682",
+        "tick": "-35174",
+        "b0": "2721367873125819407302943",
+        "b1": "81944181723790947350",
+        "target": {
+          "lower": "-33032",
+          "upper": "-32546",
+          "coreWeightBps": "2500"
+        }
+      },
+      "output": {
+        "legCount": "1",
+        "legs": [
+          {
+            "lower": "-33032",
+            "upper": "-32546",
+            "liquidity": "21738196940837247481448257",
+            "kind": "2"
+          }
+        ],
+        "idle0": "0",
+        "idle1": "81944181723790947350"
+      }
+    },
+    {
+      "name": "080-random",
+      "input": {
+        "spacing": "1",
+        "sqrtPriceX96": "418863392725669179348403315206443",
+        "tick": "171467",
+        "b0": "32909101944738950882",
+        "b1": "1064270668511118610",
+        "target": {
+          "lower": "171824",
+          "upper": "172312",
+          "coreWeightBps": "7500"
+        }
+      },
+      "output": {
+        "legCount": "1",
+        "legs": [
+          {
+            "lower": "171824",
+            "upper": "172312",
+            "liquidity": "7347836496033649145325795",
+            "kind": "2"
+          }
+        ],
+        "idle0": "0",
+        "idle1": "1064270668511118610"
+      }
+    },
+    {
+      "name": "081-random",
+      "input": {
+        "spacing": "60",
+        "sqrtPriceX96": "1129109225250115226484632930607",
+        "tick": "53139",
+        "b0": "118561985551903",
+        "b1": "124825772582874333",
+        "target": {
+          "lower": "49140",
+          "upper": "96060",
+          "coreWeightBps": "1"
+        }
+      },
+      "output": {
+        "legCount": "3",
+        "legs": [
+          {
+            "lower": "53100",
+            "upper": "53160",
+            "liquidity": "166615595722312",
+            "kind": "0"
+          },
+          {
+            "lower": "53160",
+            "upper": "96060",
+            "liquidity": "1915481615223202",
+            "kind": "2"
+          },
+          {
+            "lower": "49140",
+            "upper": "53100",
+            "liquidity": "48857820254736222",
+            "kind": "1"
+          }
+        ],
+        "idle0": "0",
+        "idle1": "0"
+      }
+    },
+    {
+      "name": "082-random",
+      "input": {
+        "spacing": "60",
+        "sqrtPriceX96": "4698296757623314250192356649651",
+        "tick": "81656",
+        "b0": "64499326873",
+        "b1": "91492702736",
+        "target": {
+          "lower": "84540",
+          "upper": "118620",
+          "coreWeightBps": "5000"
+        }
+      },
+      "output": {
+        "legCount": "1",
+        "legs": [
+          {
+            "lower": "84540",
+            "upper": "118620",
+            "liquidity": "5400784049401",
+            "kind": "2"
+          }
+        ],
+        "idle0": "0",
+        "idle1": "91492702736"
+      }
+    },
+    {
+      "name": "083-random",
+      "input": {
+        "spacing": "10",
+        "sqrtPriceX96": "6322337435508737156776708",
+        "tick": "-188730",
+        "b0": "6775130233",
+        "b1": "469669207436436712",
+        "target": {
+          "lower": "-193030",
+          "upper": "-190250",
+          "coreWeightBps": "10000"
+        }
+      },
+      "output": {
+        "legCount": "1",
+        "legs": [
+          {
+            "lower": "-193030",
+            "upper": "-190250",
+            "liquidity": "48938554385416451282236",
+            "kind": "1"
+          }
+        ],
+        "idle0": "6775130233",
+        "idle1": "0"
+      }
+    },
+    {
+      "name": "084-random",
+      "input": {
+        "spacing": "10",
+        "sqrtPriceX96": "1075805814541763458994527417302",
+        "tick": "52172",
+        "b0": "993056128477467756269479135",
+        "b1": "4",
+        "target": {
+          "lower": "46940",
+          "upper": "50230",
+          "coreWeightBps": "1"
+        }
+      },
+      "output": {
+        "legCount": "1",
+        "legs": [
+          {
+            "lower": "46940",
+            "upper": "50230",
+            "liquidity": "2",
+            "kind": "1"
+          }
+        ],
+        "idle0": "993056128477467756269479135",
+        "idle1": "0"
+      }
+    },
+    {
+      "name": "085-random",
+      "input": {
+        "spacing": "10",
+        "sqrtPriceX96": "2379316020710260295423510",
+        "tick": "-208276",
+        "b0": "6515112777587877478368",
+        "b1": "501502214696",
+        "target": {
+          "lower": "-211470",
+          "upper": "-206720",
+          "coreWeightBps": "5000"
+        }
+      },
+      "output": {
+        "legCount": "3",
+        "legs": [
+          {
+            "lower": "-208280",
+            "upper": "-208270",
+            "liquidity": "40676247831648510867",
+            "kind": "0"
+          },
+          {
+            "lower": "-208270",
+            "upper": "-206720",
+            "liquidity": "2463825032348543721",
+            "kind": "2"
+          },
+          {
+            "lower": "-211470",
+            "upper": "-208280",
+            "liquidity": "56649168375697766",
+            "kind": "1"
+          }
+        ],
+        "idle0": "205",
+        "idle1": "0"
+      }
+    },
+    {
+      "name": "086-random",
+      "input": {
+        "spacing": "1",
+        "sqrtPriceX96": "5792325394686340715716607",
+        "tick": "-190481",
+        "b0": "157707206904",
+        "b1": "3862707413589676357078",
+        "target": {
+          "lower": "-196425",
+          "upper": "-195882",
+          "coreWeightBps": "9999"
+        }
+      },
+      "output": {
+        "legCount": "1",
+        "legs": [
+          {
+            "lower": "-196425",
+            "upper": "-195882",
+            "liquidity": "2584261941701056209118884502",
+            "kind": "1"
+          }
+        ],
+        "idle0": "157707206904",
+        "idle1": "0"
+      }
+    },
+    {
+      "name": "087-random",
+      "input": {
+        "spacing": "10",
+        "sqrtPriceX96": "1626584448002694821315918757846",
+        "tick": "60441",
+        "b0": "194047",
+        "b1": "6738312",
+        "target": {
+          "lower": "54830",
+          "upper": "62170",
+          "coreWeightBps": "1"
+        }
+      },
+      "output": {
+        "legCount": "3",
+        "legs": [
+          {
+            "lower": "60440",
+            "upper": "60450",
+            "liquidity": "576517",
+            "kind": "0"
+          },
+          {
+            "lower": "60450",
+            "upper": "62170",
+            "liquidity": "48364918",
+            "kind": "2"
+          },
+          {
+            "lower": "54830",
+            "upper": "60440",
+            "liquidity": "1341863",
+            "kind": "1"
+          }
+        ],
+        "idle0": "0",
+        "idle1": "1"
+      }
+    },
+    {
+      "name": "088-random",
+      "input": {
+        "spacing": "10",
+        "sqrtPriceX96": "47513804588341091558107086979412",
+        "tick": "127935",
+        "b0": "555106686440170644",
+        "b1": "58363053646885038451500",
+        "target": {
+          "lower": "128500",
+          "upper": "134360",
+          "coreWeightBps": "10000"
+        }
+      },
+      "output": {
+        "legCount": "1",
+        "legs": [
+          {
+            "lower": "128500",
+            "upper": "134360",
+            "liquidity": "1348347476250631858862",
+            "kind": "2"
+          }
+        ],
+        "idle0": "0",
+        "idle1": "58363053646885038451500"
+      }
+    },
+    {
+      "name": "089-random",
+      "input": {
+        "spacing": "60",
+        "sqrtPriceX96": "16483778663462231384665310544941248",
+        "tick": "244923",
+        "b0": "271355486856889277984",
+        "b1": "11470279184941",
+        "target": {
+          "lower": "242880",
+          "upper": "259500",
+          "coreWeightBps": "9999"
+        }
+      },
+      "output": {
+        "legCount": "3",
+        "legs": [
+          {
+            "lower": "244920",
+            "upper": "244980",
+            "liquidity": "328585905207",
+            "kind": "0"
+          },
+          {
+            "lower": "244980",
+            "upper": "259500",
+            "liquidity": "109692413302998962420676611",
+            "kind": "2"
+          },
+          {
+            "lower": "242880",
+            "upper": "244920",
+            "liquidity": "56865",
+            "kind": "1"
+          }
+        ],
+        "idle0": "0",
+        "idle1": "15443"
+      }
+    },
+    {
+      "name": "090-random",
+      "input": {
+        "spacing": "1",
+        "sqrtPriceX96": "313310041051772528089666984855",
+        "tick": "27498",
+        "b0": "3750282711208",
+        "b1": "1382420412889152042461",
+        "target": {
+          "lower": "27582",
+          "upper": "28364",
+          "coreWeightBps": "7500"
+        }
+      },
+      "output": {
+        "legCount": "1",
+        "legs": [
+          {
+            "lower": "27582",
+            "upper": "28364",
+            "liquidity": "388397933411649",
+            "kind": "2"
+          }
+        ],
+        "idle0": "0",
+        "idle1": "1382420412889152042461"
+      }
+    },
+    {
+      "name": "091-random",
+      "input": {
+        "spacing": "10",
+        "sqrtPriceX96": "3455539680534045120129732164451708",
+        "tick": "213673",
+        "b0": "3223",
+        "b1": "53728142895171",
+        "target": {
+          "lower": "210790",
+          "upper": "218480",
+          "coreWeightBps": "10000"
+        }
+      },
+      "output": {
+        "legCount": "2",
+        "legs": [
+          {
+            "lower": "213670",
+            "upper": "213680",
+            "liquidity": "455800601244",
+            "kind": "0"
+          },
+          {
+            "lower": "210790",
+            "upper": "213670",
+            "liquidity": "8536555713",
+            "kind": "1"
+          }
+        ],
+        "idle0": "0",
+        "idle1": "2776"
+      }
+    },
+    {
+      "name": "092-random",
+      "input": {
+        "spacing": "10",
+        "sqrtPriceX96": "30561868784668877897260350789444",
+        "tick": "119109",
+        "b0": "423653183448265419534540",
+        "b1": "65530742437188393904875104789",
+        "target": {
+          "lower": "121890",
+          "upper": "127980",
+          "coreWeightBps": "1"
+        }
+      },
+      "output": {
+        "legCount": "1",
+        "legs": [
+          {
+            "lower": "121890",
+            "upper": "127980",
+            "liquidity": "715421424309683002015007962",
+            "kind": "2"
+          }
+        ],
+        "idle0": "0",
+        "idle1": "65530742437188393904875104789"
+      }
+    },
+    {
+      "name": "093-random",
+      "input": {
+        "spacing": "1",
+        "sqrtPriceX96": "1224473382877551734580065837349032",
+        "tick": "192923",
+        "b0": "385332990765640",
+        "b1": "472209092976713",
+        "target": {
+          "lower": "195332",
+          "upper": "195497",
+          "coreWeightBps": "5000"
+        }
+      },
+      "output": {
+        "legCount": "1",
+        "legs": [
+          {
+            "lower": "195332",
+            "upper": "195497",
+            "liquidity": "817640743127102176819",
+            "kind": "2"
+          }
+        ],
+        "idle0": "0",
+        "idle1": "472209092976713"
+      }
+    },
+    {
+      "name": "094-random",
+      "input": {
+        "spacing": "10",
+        "sqrtPriceX96": "165447340019703150834370402",
+        "tick": "-123435",
+        "b0": "901091969376758243783905",
+        "b1": "1836190021611399250409",
+        "target": {
+          "lower": "-128610",
+          "upper": "-122000",
+          "coreWeightBps": "10000"
+        }
+      },
+      "output": {
+        "legCount": "2",
+        "legs": [
+          {
+            "lower": "-123440",
+            "upper": "-123430",
+            "liquidity": "7754136450116215463392045",
+            "kind": "0"
+          },
+          {
+            "lower": "-128610",
+            "upper": "-123440",
+            "liquidity": "3852524069630597600947328",
+            "kind": "1"
+          }
+        ],
+        "idle0": "0",
+        "idle1": "0"
+      }
+    },
+    {
+      "name": "095-random",
+      "input": {
+        "spacing": "60",
+        "sqrtPriceX96": "4320865024807319088118186",
+        "tick": "-196343",
+        "b0": "86224785",
+        "b1": "6974643963865957",
+        "target": {
+          "lower": "-200400",
+          "upper": "-163380",
+          "coreWeightBps": "0"
+        }
+      },
+      "output": {
+        "legCount": "2",
+        "legs": [
+          {
+            "lower": "-196320",
+            "upper": "-163380",
+            "liquidity": "5831",
+            "kind": "2"
+          },
+          {
+            "lower": "-200400",
+            "upper": "-196380",
+            "liquidity": "703696946188771273961",
+            "kind": "1"
+          }
+        ],
+        "idle0": "367",
+        "idle1": "0"
+      }
+    },
+    {
+      "name": "096-random",
+      "input": {
+        "spacing": "10",
+        "sqrtPriceX96": "830162079417069739657363719402",
+        "tick": "46988",
+        "b0": "440362896988078065485",
+        "b1": "2174905596839",
+        "target": {
+          "lower": "44900",
+          "upper": "52800",
+          "coreWeightBps": "0"
+        }
+      },
+      "output": {
+        "legCount": "2",
+        "legs": [
+          {
+            "lower": "46990",
+            "upper": "52800",
+            "liquidity": "18304691726692095575878",
+            "kind": "2"
+          },
+          {
+            "lower": "44900",
+            "upper": "46980",
+            "liquidity": "2102367096942",
+            "kind": "1"
+          }
+        ],
+        "idle0": "0",
+        "idle1": "0"
+      }
+    },
+    {
+      "name": "097-random",
+      "input": {
+        "spacing": "60",
+        "sqrtPriceX96": "4117703172227471452537595",
+        "tick": "-197306",
+        "b0": "11079697258332",
+        "b1": "5873369806726007395870792233",
+        "target": {
+          "lower": "-198120",
+          "upper": "-184920",
+          "coreWeightBps": "10000"
+        }
+      },
+      "output": {
+        "legCount": "2",
+        "legs": [
+          {
+            "lower": "-197340",
+            "upper": "-197280",
+            "liquidity": "448503503604",
+            "kind": "0"
+          },
+          {
+            "lower": "-198120",
+            "upper": "-197340",
+            "liquidity": "2959747482459444931276249291133443",
+            "kind": "1"
+          }
+        ],
+        "idle0": "6",
+        "idle1": "0"
+      }
+    },
+    {
+      "name": "098-random",
+      "input": {
+        "spacing": "60",
+        "sqrtPriceX96": "3558075497750578799837170874",
+        "tick": "-62066",
+        "b0": "132419574311331054",
+        "b1": "12184634738752034508696",
+        "target": {
+          "lower": "-66060",
+          "upper": "-19800",
+          "coreWeightBps": "10000"
+        }
+      },
+      "output": {
+        "legCount": "2",
+        "legs": [
+          {
+            "lower": "-62100",
+            "upper": "-62040",
+            "liquidity": "4696242144659489006",
+            "kind": "0"
+          },
+          {
+            "lower": "-66060",
+            "upper": "-62100",
+            "liquidity": "1513107759720310107877105",
+            "kind": "1"
+          }
+        ],
+        "idle0": "0",
+        "idle1": "0"
+      }
+    },
+    {
+      "name": "099-random",
+      "input": {
+        "spacing": "10",
+        "sqrtPriceX96": "714512410676479941979842",
+        "tick": "-232337",
+        "b0": "18",
+        "b1": "12262456095453347070977391",
+        "target": {
+          "lower": "-235830",
+          "upper": "-231720",
+          "coreWeightBps": "10000"
+        }
+      },
+      "output": {
+        "legCount": "1",
+        "legs": [
+          {
+            "lower": "-235830",
+            "upper": "-232340",
+            "liquidity": "8493564307917296153378787210167",
+            "kind": "1"
+          }
+        ],
+        "idle0": "18",
+        "idle1": "0"
+      }
+    },
+    {
+      "name": "100-random",
+      "input": {
+        "spacing": "10",
+        "sqrtPriceX96": "6085237710753316534081939",
+        "tick": "-189494",
+        "b0": "1000000000000000000000000000",
+        "b1": "552281",
+        "target": {
+          "lower": "-189100",
+          "upper": "-185210",
+          "coreWeightBps": "1"
+        }
+      },
+      "output": {
+        "legCount": "1",
+        "legs": [
+          {
+            "lower": "-189100",
+            "upper": "-185210",
+            "liquidity": "443202121336810161586190",
+            "kind": "2"
+          }
+        ],
+        "idle0": "1075389",
+        "idle1": "552281"
+      }
+    },
+    {
+      "name": "101-random",
+      "input": {
+        "spacing": "10",
+        "sqrtPriceX96": "77263340784408331409797996182",
+        "tick": "-503",
+        "b0": "27887086384103463111386214",
+        "b1": "1459003851089655430191971448",
+        "target": {
+          "lower": "-4880",
+          "upper": "-3150",
+          "coreWeightBps": "1"
+        }
+      },
+      "output": {
+        "legCount": "1",
+        "legs": [
+          {
+            "lower": "-4880",
+            "upper": "-3150",
+            "liquidity": "20611373300248912929579363206",
+            "kind": "1"
+          }
+        ],
+        "idle0": "27887086384103463111386214",
+        "idle1": "0"
+      }
+    },
+    {
+      "name": "102-random",
+      "input": {
+        "spacing": "60",
+        "sqrtPriceX96": "434326088964149671506442965",
+        "tick": "-104132",
+        "b0": "2104364066193971828194643",
+        "b1": "25425054605773767520346",
+        "target": {
+          "lower": "-102840",
+          "upper": "-78600",
+          "coreWeightBps": "10000"
+        }
+      },
+      "output": {
+        "legCount": "1",
+        "legs": [
+          {
+            "lower": "-102840",
+            "upper": "-78600",
+            "liquidity": "17519344968708458909303",
+            "kind": "2"
+          }
+        ],
+        "idle0": "87",
+        "idle1": "25425054605773767520346"
+      }
+    },
+    {
+      "name": "103-random",
+      "input": {
+        "spacing": "1",
+        "sqrtPriceX96": "260519137724755568897318739592",
+        "tick": "23808",
+        "b0": "1812432",
+        "b1": "41772595",
+        "target": {
+          "lower": "18165",
+          "upper": "18904",
+          "coreWeightBps": "0"
+        }
+      },
+      "output": {
+        "legCount": "1",
+        "legs": [
+          {
+            "lower": "18165",
+            "upper": "18904",
+            "liquidity": "447530451",
+            "kind": "1"
+          }
+        ],
+        "idle0": "1812432",
+        "idle1": "0"
+      }
+    },
+    {
+      "name": "104-random",
+      "input": {
+        "spacing": "1",
+        "sqrtPriceX96": "4375315573644256277962330706",
+        "tick": "-57930",
+        "b0": "95",
+        "b1": "2",
+        "target": {
+          "lower": "-57754",
+          "upper": "-57424",
+          "coreWeightBps": "0"
+        }
+      },
+      "output": {
+        "legCount": "1",
+        "legs": [
+          {
+            "lower": "-57754",
+            "upper": "-57424",
+            "liquidity": "323",
+            "kind": "2"
+          }
+        ],
+        "idle0": "0",
+        "idle1": "2"
+      }
+    },
+    {
+      "name": "105-random",
+      "input": {
+        "spacing": "10",
+        "sqrtPriceX96": "394874668854024409624336606",
+        "tick": "-106036",
+        "b0": "4",
+        "b1": "3161543403092308598705541",
+        "target": {
+          "lower": "-105970",
+          "upper": "-98770",
+          "coreWeightBps": "0"
+        }
+      },
+      "output": {
+        "legCount": "0",
+        "legs": [],
+        "idle0": "4",
+        "idle1": "3161543403092308598705541"
+      }
+    },
+    {
+      "name": "106-random",
+      "input": {
+        "spacing": "10",
+        "sqrtPriceX96": "227066965594805998103947268894",
+        "tick": "21059",
+        "b0": "1038771839713281123153",
+        "b1": "511712281336642",
+        "target": {
+          "lower": "19790",
+          "upper": "25220",
+          "coreWeightBps": "0"
+        }
+      },
+      "output": {
+        "legCount": "2",
+        "legs": [
+          {
+            "lower": "21060",
+            "upper": "25220",
+            "liquidity": "15854392732690846580184",
+            "kind": "2"
+          },
+          {
+            "lower": "19790",
+            "upper": "21050",
+            "liquidity": "2925786933805528",
+            "kind": "1"
+          }
+        ],
+        "idle0": "0",
+        "idle1": "0"
+      }
+    },
+    {
+      "name": "107-random",
+      "input": {
+        "spacing": "60",
+        "sqrtPriceX96": "261691647919414787988410297659334",
+        "tick": "162059",
+        "b0": "45138843743614",
+        "b1": "1910160404523294902314277809",
+        "target": {
+          "lower": "159060",
+          "upper": "180060",
+          "coreWeightBps": "2500"
+        }
+      },
+      "output": {
+        "legCount": "3",
+        "legs": [
+          {
+            "lower": "162000",
+            "upper": "162060",
+            "liquidity": "8234303460116903864681",
+            "kind": "0"
+          },
+          {
+            "lower": "162060",
+            "upper": "180060",
+            "liquidity": "188437606870361528",
+            "kind": "2"
+          },
+          {
+            "lower": "159060",
+            "upper": "162000",
+            "liquidity": "4243013627917631426509617",
+            "kind": "1"
+          }
+        ],
+        "idle0": "0",
+        "idle1": "39"
+      }
+    },
+    {
+      "name": "108-random",
+      "input": {
+        "spacing": "1",
+        "sqrtPriceX96": "572183829839454664269818606",
+        "tick": "-98618",
+        "b0": "1998053111769916358",
+        "b1": "7434653674056417597",
+        "target": {
+          "lower": "-98382",
+          "upper": "-97728",
+          "coreWeightBps": "9999"
+        }
+      },
+      "output": {
+        "legCount": "1",
+        "legs": [
+          {
+            "lower": "-98382",
+            "upper": "-97728",
+            "liquidity": "453869318811581644",
+            "kind": "2"
+          }
+        ],
+        "idle0": "4",
+        "idle1": "7434653674056417597"
+      }
+    },
+    {
+      "name": "109-random",
+      "input": {
+        "spacing": "10",
+        "sqrtPriceX96": "760284329624653069706438",
+        "tick": "-231095",
+        "b0": "70063870726113715984897746",
+        "b1": "1331423",
+        "target": {
+          "lower": "-231610",
+          "upper": "-223900",
+          "coreWeightBps": "2500"
+        }
+      },
+      "output": {
+        "legCount": "3",
+        "legs": [
+          {
+            "lower": "-231100",
+            "upper": "-231090",
+            "liquidity": "127358925492875",
+            "kind": "0"
+          },
+          {
+            "lower": "-231090",
+            "upper": "-223900",
+            "liquidity": "2227085228120161463651",
+            "kind": "2"
+          },
+          {
+            "lower": "-231610",
+            "upper": "-231100",
+            "liquidity": "4134336264745",
+            "kind": "1"
+          }
+        ],
+        "idle0": "2376654",
+        "idle1": "0"
+      }
+    },
+    {
+      "name": "110-random",
+      "input": {
+        "spacing": "60",
+        "sqrtPriceX96": "822182285689349169627047734",
+        "tick": "-91368",
+        "b0": "44661160523843015433885",
+        "b1": "2",
+        "target": {
+          "lower": "-90240",
+          "upper": "-58260",
+          "coreWeightBps": "7500"
+        }
+      },
+      "output": {
+        "legCount": "1",
+        "legs": [
+          {
+            "lower": "-90240",
+            "upper": "-58260",
+            "liquidity": "614540901820951418394",
+            "kind": "2"
+          }
+        ],
+        "idle0": "14",
+        "idle1": "2"
+      }
+    },
+    {
+      "name": "111-random",
+      "input": {
+        "spacing": "60",
+        "sqrtPriceX96": "225846295526159974962008559046",
+        "tick": "20951",
+        "b0": "852060581369839633",
+        "b1": "21070848767398593457057512",
+        "target": {
+          "lower": "15120",
+          "upper": "42600",
+          "coreWeightBps": "1"
+        }
+      },
+      "output": {
+        "legCount": "3",
+        "legs": [
+          {
+            "lower": "20940",
+            "upper": "21000",
+            "liquidity": "100294749249904960",
+            "kind": "0"
+          },
+          {
+            "lower": "21000",
+            "upper": "42600",
+            "liquidity": "3686510725371217116",
+            "kind": "2"
+          },
+          {
+            "lower": "15120",
+            "upper": "20940",
+            "liquidity": "29294273574841153417381539",
+            "kind": "1"
+          }
+        ],
+        "idle0": "0",
+        "idle1": "0"
+      }
+    },
+    {
+      "name": "112-random",
+      "input": {
+        "spacing": "10",
+        "sqrtPriceX96": "28930138662524106304082320231",
+        "tick": "-20150",
+        "b0": "409",
+        "b1": "49788384524455475042",
+        "target": {
+          "lower": "-17180",
+          "upper": "-11430",
+          "coreWeightBps": "0"
+        }
+      },
+      "output": {
+        "legCount": "1",
+        "legs": [
+          {
+            "lower": "-17180",
+            "upper": "-11430",
+            "liquidity": "693",
+            "kind": "2"
+          }
+        ],
+        "idle0": "0",
+        "idle1": "49788384524455475042"
+      }
+    },
+    {
+      "name": "113-random",
+      "input": {
+        "spacing": "10",
+        "sqrtPriceX96": "293765911039902697627923312619964",
+        "tick": "164372",
+        "b0": "99984641105324809376",
+        "b1": "19025852532573838051393270242",
+        "target": {
+          "lower": "166000",
+          "upper": "173110",
+          "coreWeightBps": "2500"
+        }
+      },
+      "output": {
+        "legCount": "1",
+        "legs": [
+          {
+            "lower": "166000",
+            "upper": "173110",
+            "liquidity": "1344271743943585274919564",
+            "kind": "2"
+          }
+        ],
+        "idle0": "0",
+        "idle1": "19025852532573838051393270242"
+      }
+    },
+    {
+      "name": "114-random",
+      "input": {
+        "spacing": "1",
+        "sqrtPriceX96": "56199402488186008079822975",
+        "tick": "-145031",
+        "b0": "277",
+        "b1": "15093753",
+        "target": {
+          "lower": "-144863",
+          "upper": "-144227",
+          "coreWeightBps": "7500"
+        }
+      },
+      "output": {
+        "legCount": "1",
+        "legs": [
+          {
+            "lower": "-144863",
+            "upper": "-144227",
+            "liquidity": "6",
+            "kind": "2"
+          }
+        ],
+        "idle0": "14",
+        "idle1": "15093753"
+      }
+    },
+    {
+      "name": "115-random",
+      "input": {
+        "spacing": "1",
+        "sqrtPriceX96": "32637346165344837935884806367045",
+        "tick": "120423",
+        "b0": "51585576977988693956609",
+        "b1": "1767735",
+        "target": {
+          "lower": "123242",
+          "upper": "123947",
+          "coreWeightBps": "5000"
+        }
+      },
+      "output": {
+        "legCount": "1",
+        "legs": [
+          {
+            "lower": "123242",
+            "upper": "123947",
+            "liquidity": "706406501365970158921643046",
+            "kind": "2"
+          }
+        ],
+        "idle0": "0",
+        "idle1": "1767735"
+      }
+    },
+    {
+      "name": "116-random",
+      "input": {
+        "spacing": "60",
+        "sqrtPriceX96": "6066437507645712514839354789",
+        "tick": "-51394",
+        "b0": "1350099287293",
+        "b1": "19500776470",
+        "target": {
+          "lower": "-52020",
+          "upper": "-16560",
+          "coreWeightBps": "7500"
+        }
+      },
+      "output": {
+        "legCount": "3",
+        "legs": [
+          {
+            "lower": "-51420",
+            "upper": "-51360",
+            "liquidity": "45951489652395",
+            "kind": "0"
+          },
+          {
+            "lower": "-51360",
+            "upper": "-16560",
+            "liquidity": "31399401943",
+            "kind": "2"
+          },
+          {
+            "lower": "-52020",
+            "upper": "-51420",
+            "liquidity": "6589050217512",
+            "kind": "1"
+          }
+        ],
+        "idle0": "4",
+        "idle1": "0"
+      }
+    },
+    {
+      "name": "117-random",
+      "input": {
+        "spacing": "1",
+        "sqrtPriceX96": "4060270935291877773489199926",
+        "tick": "-59425",
+        "b0": "20427302373",
+        "b1": "1885780515",
+        "target": {
+          "lower": "-56803",
+          "upper": "-56058",
+          "coreWeightBps": "1"
+        }
+      },
+      "output": {
+        "legCount": "1",
+        "legs": [
+          {
+            "lower": "-56803",
+            "upper": "-56058",
+            "liquidity": "32641482472",
+            "kind": "2"
+          }
+        ],
+        "idle0": "0",
+        "idle1": "1885780515"
+      }
+    },
+    {
+      "name": "118-random",
+      "input": {
+        "spacing": "60",
+        "sqrtPriceX96": "39343214055957285306654890394",
+        "tick": "-14001",
+        "b0": "3941627136110671397528347",
+        "b1": "8706",
+        "target": {
+          "lower": "-17520",
+          "upper": "24360",
+          "coreWeightBps": "2500"
+        }
+      },
+      "output": {
+        "legCount": "3",
+        "legs": [
+          {
+            "lower": "-14040",
+            "upper": "-13980",
+            "liquidity": "2242300",
+            "kind": "0"
+          },
+          {
+            "lower": "-13980",
+            "upper": "24360",
+            "liquidity": "2297212522359352016375198",
+            "kind": "2"
+          },
+          {
+            "lower": "-17520",
+            "upper": "-14040",
+            "liquidity": "82492",
+            "kind": "1"
+          }
+        ],
+        "idle0": "0",
+        "idle1": "0"
+      }
+    },
+    {
+      "name": "119-random",
+      "input": {
+        "spacing": "1",
+        "sqrtPriceX96": "70450395365036947032003149347",
+        "tick": "-2349",
+        "b0": "1000000000000000000000000000",
+        "b1": "20858455849532729401854",
+        "target": {
+          "lower": "-1457",
+          "upper": "-723",
+          "coreWeightBps": "5000"
+        }
+      },
+      "output": {
+        "legCount": "1",
+        "legs": [
+          {
+            "lower": "-1457",
+            "upper": "-723",
+            "liquidity": "25802596656950364616865495988",
+            "kind": "2"
+          }
+        ],
+        "idle0": "0",
+        "idle1": "20858455849532729401854"
+      }
+    },
+    {
+      "name": "120-random",
+      "input": {
+        "spacing": "1",
+        "sqrtPriceX96": "1659025287360552762894130280176813",
+        "tick": "198998",
+        "b0": "14",
+        "b1": "37",
+        "target": {
+          "lower": "197915",
+          "upper": "198602",
+          "coreWeightBps": "7500"
+        }
+      },
+      "output": {
+        "legCount": "0",
+        "legs": [],
+        "idle0": "14",
+        "idle1": "37"
+      }
+    },
+    {
+      "name": "121-random",
+      "input": {
+        "spacing": "1",
+        "sqrtPriceX96": "164196346502909696657136081",
+        "tick": "-123587",
+        "b0": "6728",
+        "b1": "7",
+        "target": {
+          "lower": "-124366",
+          "upper": "-124000",
+          "coreWeightBps": "1"
+        }
+      },
+      "output": {
+        "legCount": "1",
+        "legs": [
+          {
+            "lower": "-124366",
+            "upper": "-124000",
+            "liquidity": "190163",
+            "kind": "1"
+          }
+        ],
+        "idle0": "6728",
+        "idle1": "0"
+      }
+    },
+    {
+      "name": "122-random",
+      "input": {
+        "spacing": "1",
+        "sqrtPriceX96": "8253867425495041872198326700506653",
+        "tick": "231088",
+        "b0": "57958622900170",
+        "b1": "283772",
+        "target": {
+          "lower": "228561",
+          "upper": "229010",
+          "coreWeightBps": "2500"
+        }
+      },
+      "output": {
+        "legCount": "1",
+        "legs": [
+          {
+            "lower": "228561",
+            "upper": "229010",
+            "liquidity": "136",
+            "kind": "1"
+          }
+        ],
+        "idle0": "57958622900170",
+        "idle1": "301"
+      }
+    },
+    {
+      "name": "123-random",
+      "input": {
+        "spacing": "10",
+        "sqrtPriceX96": "1469177646550641441550867777",
+        "tick": "-79757",
+        "b0": "33301131160348640",
+        "b1": "20300832502600617",
+        "target": {
+          "lower": "-78560",
+          "upper": "-76850",
+          "coreWeightBps": "7500"
+        }
+      },
+      "output": {
+        "legCount": "1",
+        "legs": [
+          {
+            "lower": "-78560",
+            "upper": "-76850",
+            "liquidity": "8000627458776587",
+            "kind": "2"
+          }
+        ],
+        "idle0": "2",
+        "idle1": "20300832502600617"
+      }
+    },
+    {
+      "name": "124-random",
+      "input": {
+        "spacing": "60",
+        "sqrtPriceX96": "149988453024883708814655088553015",
+        "tick": "150927",
+        "b0": "13",
+        "b1": "62613",
+        "target": {
+          "lower": "149820",
+          "upper": "154440",
+          "coreWeightBps": "7500"
+        }
+      },
+      "output": {
+        "legCount": "3",
+        "legs": [
+          {
+            "lower": "150900",
+            "upper": "150960",
+            "liquidity": "18264",
+            "kind": "0"
+          },
+          {
+            "lower": "150960",
+            "upper": "154440",
+            "liquidity": "142488",
+            "kind": "2"
+          },
+          {
+            "lower": "149820",
+            "upper": "150900",
+            "liquidity": "157",
+            "kind": "1"
+          }
+        ],
+        "idle0": "0",
+        "idle1": "53"
+      }
+    },
+    {
+      "name": "125-random",
+      "input": {
+        "spacing": "10",
+        "sqrtPriceX96": "1673075565110498611855739038",
+        "tick": "-77158",
+        "b0": "151579328576442595932",
+        "b1": "894779050682865",
+        "target": {
+          "lower": "-76250",
+          "upper": "-72800",
+          "coreWeightBps": "2500"
+        }
+      },
+      "output": {
+        "legCount": "1",
+        "legs": [
+          {
+            "lower": "-76250",
+            "upper": "-72800",
+            "liquidity": "21140994795678087758",
+            "kind": "2"
+          }
+        ],
+        "idle0": "7",
+        "idle1": "894779050682865"
+      }
+    },
+    {
+      "name": "126-random",
+      "input": {
+        "spacing": "1",
+        "sqrtPriceX96": "959247210180575959039272229815",
+        "tick": "49878",
+        "b0": "14427186308791806057525278",
+        "b1": "247767008432988584",
+        "target": {
+          "lower": "44668",
+          "upper": "44969",
+          "coreWeightBps": "0"
+        }
+      },
+      "output": {
+        "legCount": "1",
+        "legs": [
+          {
+            "lower": "44668",
+            "upper": "44969",
+            "liquidity": "1751265082952433665",
+            "kind": "1"
+          }
+        ],
+        "idle0": "14427186308791806057525278",
+        "idle1": "0"
+      }
+    },
+    {
+      "name": "127-random",
+      "input": {
+        "spacing": "10",
+        "sqrtPriceX96": "13676247130429085279797663190095200",
+        "tick": "241188",
+        "b0": "1476429206176288782",
+        "b1": "143445543434468138146549471",
+        "target": {
+          "lower": "238650",
+          "upper": "245670",
+          "coreWeightBps": "2500"
+        }
+      },
+      "output": {
+        "legCount": "3",
+        "legs": [
+          {
+            "lower": "241180",
+            "upper": "241190",
+            "liquidity": "469926474716651582971350",
+            "kind": "0"
+          },
+          {
+            "lower": "241190",
+            "upper": "245670",
+            "liquidity": "1269941029559813542094612",
+            "kind": "2"
+          },
+          {
+            "lower": "238650",
+            "upper": "241180",
+            "liquidity": "5247620799403273526158",
+            "kind": "1"
+          }
+        ],
+        "idle0": "0",
+        "idle1": "53"
+      }
+    },
+    {
+      "name": "128-random",
+      "input": {
+        "spacing": "10",
+        "sqrtPriceX96": "14305734677579147678560587061",
+        "tick": "-34236",
+        "b0": "257706365605232805536645852",
+        "b1": "144541913033052973965",
+        "target": {
+          "lower": "-31540",
+          "upper": "-30820",
+          "coreWeightBps": "10000"
+        }
+      },
+      "output": {
+        "legCount": "1",
+        "legs": [
+          {
+            "lower": "-31540",
+            "upper": "-30820",
+            "liquidity": "1505877566926717957376852078",
+            "kind": "2"
+          }
+        ],
+        "idle0": "0",
+        "idle1": "144541913033052973965"
+      }
+    },
+    {
+      "name": "129-random",
+      "input": {
+        "spacing": "60",
+        "sqrtPriceX96": "45798915782613600472543972985",
+        "tick": "-10962",
+        "b0": "418536577018145876945893",
+        "b1": "15531052533",
+        "target": {
+          "lower": "-15360",
+          "upper": "27840",
+          "coreWeightBps": "10000"
+        }
+      },
+      "output": {
+        "legCount": "2",
+        "legs": [
+          {
+            "lower": "-10980",
+            "upper": "-10920",
+            "liquidity": "29828083921554",
+            "kind": "0"
+          },
+          {
+            "lower": "-10920",
+            "upper": "27840",
+            "liquidity": "283236723541694671974682",
+            "kind": "2"
+          }
+        ],
+        "idle0": "0",
+        "idle1": "0"
+      }
+    },
+    {
+      "name": "130-random",
+      "input": {
+        "spacing": "60",
+        "sqrtPriceX96": "6748042382785819475241824202132356",
+        "tick": "227059",
+        "b0": "8585",
+        "b1": "2743000927772",
+        "target": {
+          "lower": "223620",
+          "upper": "250920",
+          "coreWeightBps": "10000"
+        }
+      },
+      "output": {
+        "legCount": "2",
+        "legs": [
+          {
+            "lower": "227040",
+            "upper": "227100",
+            "liquidity": "32261977857",
+            "kind": "0"
+          },
+          {
+            "lower": "227100",
+            "upper": "250920",
+            "liquidity": "959650308",
+            "kind": "2"
+          }
+        ],
+        "idle0": "0",
+        "idle1": "46"
+      }
+    },
+    {
+      "name": "131-random",
+      "input": {
+        "spacing": "10",
+        "sqrtPriceX96": "13168051654174813219076894716162790",
+        "tick": "240431",
+        "b0": "104280389062791044902050062",
+        "b1": "229052783",
+        "target": {
+          "lower": "239570",
+          "upper": "246420",
+          "coreWeightBps": "9999"
+        }
+      },
+      "output": {
+        "legCount": "3",
+        "legs": [
+          {
+            "lower": "240430",
+            "upper": "240440",
+            "liquidity": "18790799",
+            "kind": "0"
+          },
+          {
+            "lower": "240440",
+            "upper": "246420",
+            "liquidity": "67094631452647261127414338441710",
+            "kind": "2"
+          },
+          {
+            "lower": "239570",
+            "upper": "240430",
+            "liquidity": "3",
+            "kind": "1"
+          }
+        ],
+        "idle0": "0",
+        "idle1": "1942"
+      }
+    },
+    {
+      "name": "132-random",
+      "input": {
+        "spacing": "1",
+        "sqrtPriceX96": "2264188540311122102730289",
+        "tick": "-209268",
+        "b0": "947789462",
+        "b1": "397509430754901097398140129332",
+        "target": {
+          "lower": "-211101",
+          "upper": "-210732",
+          "coreWeightBps": "5000"
+        }
+      },
+      "output": {
+        "legCount": "1",
+        "legs": [
+          {
+            "lower": "-211101",
+            "upper": "-210732",
+            "liquidity": "818712160216257682646269957392399237",
+            "kind": "1"
+          }
+        ],
+        "idle0": "947789462",
+        "idle1": "0"
+      }
+    },
+    {
+      "name": "133-random",
+      "input": {
+        "spacing": "1",
+        "sqrtPriceX96": "37293117274947481437534707068923",
+        "tick": "123090",
+        "b0": "479319068",
+        "b1": "1948271216681153935549764510",
+        "target": {
+          "lower": "125451",
+          "upper": "126129",
+          "coreWeightBps": "0"
+        }
+      },
+      "output": {
+        "legCount": "1",
+        "legs": [
+          {
+            "lower": "125451",
+            "upper": "126129",
+            "liquidity": "7617009666044",
+            "kind": "2"
+          }
+        ],
+        "idle0": "0",
+        "idle1": "1948271216681153935549764510"
+      }
+    },
+    {
+      "name": "134-random",
+      "input": {
+        "spacing": "10",
+        "sqrtPriceX96": "3497252488426693085122798",
+        "tick": "-200573",
+        "b0": "544993989432686",
+        "b1": "491560055864691322473315406",
+        "target": {
+          "lower": "-201360",
+          "upper": "-199300",
+          "coreWeightBps": "10000"
+        }
+      },
+      "output": {
+        "legCount": "2",
+        "legs": [
+          {
+            "lower": "-200580",
+            "upper": "-200570",
+            "liquidity": "217060174512971",
+            "kind": "0"
+          },
+          {
+            "lower": "-201360",
+            "upper": "-200580",
+            "liquidity": "291270222079332209658257084649782",
+            "kind": "1"
+          }
+        ],
+        "idle0": "0",
+        "idle1": "0"
+      }
+    },
+    {
+      "name": "135-random",
+      "input": {
+        "spacing": "1",
+        "sqrtPriceX96": "2146053821578743979460685050",
+        "tick": "-72178",
+        "b0": "1455",
+        "b1": "2285126311654841",
+        "target": {
+          "lower": "-72712",
+          "upper": "-71975",
+          "coreWeightBps": "7500"
+        }
+      },
+      "output": {
+        "legCount": "3",
+        "legs": [
+          {
+            "lower": "-72178",
+            "upper": "-72177",
+            "liquidity": "937506",
+            "kind": "0"
+          },
+          {
+            "lower": "-72177",
+            "upper": "-71975",
+            "liquidity": "978",
+            "kind": "2"
+          },
+          {
+            "lower": "-72712",
+            "upper": "-72178",
+            "liquidity": "3202228369492954639",
+            "kind": "1"
+          }
+        ],
+        "idle0": "0",
+        "idle1": "0"
+      }
+    },
+    {
+      "name": "136-random",
+      "input": {
+        "spacing": "10",
+        "sqrtPriceX96": "757931420051545733576155",
+        "tick": "-231157",
+        "b0": "18118920936256557497900",
+        "b1": "7590122176963740489567",
+        "target": {
+          "lower": "-231500",
+          "upper": "-224230",
+          "coreWeightBps": "1"
+        }
+      },
+      "output": {
+        "legCount": "3",
+        "legs": [
+          {
+            "lower": "-231160",
+            "upper": "-231150",
+            "liquidity": "52965559093068634",
+            "kind": "0"
+          },
+          {
+            "lower": "-231150",
+            "upper": "-224230",
+            "liquidity": "592778193528870443",
+            "kind": "2"
+          },
+          {
+            "lower": "-231500",
+            "upper": "-231160",
+            "liquidity": "47079550575499847363933678441",
+            "kind": "1"
+          }
+        ],
+        "idle0": "27481",
+        "idle1": "0"
+      }
+    },
+    {
+      "name": "137-random",
+      "input": {
+        "spacing": "1",
+        "sqrtPriceX96": "1501755617556028973749355824287714",
+        "tick": "197006",
+        "b0": "30808062098851824",
+        "b1": "5926521898156376",
+        "target": {
+          "lower": "191233",
+          "upper": "191942",
+          "coreWeightBps": "0"
+        }
+      },
+      "output": {
+        "legCount": "1",
+        "legs": [
+          {
+            "lower": "191233",
+            "upper": "191942",
+            "liquidity": "11564341989962",
+            "kind": "1"
+          }
+        ],
+        "idle0": "30808062098851824",
+        "idle1": "103"
+      }
+    },
+    {
+      "name": "138-random",
+      "input": {
+        "spacing": "60",
+        "sqrtPriceX96": "2911536826777075765429258679374",
+        "tick": "72085",
+        "b0": "15503048927",
+        "b1": "72119344136660030427869550273",
+        "target": {
+          "lower": "74640",
+          "upper": "95040",
+          "coreWeightBps": "1"
+        }
+      },
+      "output": {
+        "legCount": "1",
+        "legs": [
+          {
+            "lower": "74640",
+            "upper": "95040",
+            "liquidity": "1012417193919",
+            "kind": "2"
+          }
+        ],
+        "idle0": "0",
+        "idle1": "72119344136660030427869550273"
+      }
+    },
+    {
+      "name": "139-random",
+      "input": {
+        "spacing": "10",
+        "sqrtPriceX96": "395354085707303669362082610283158",
+        "tick": "170312",
+        "b0": "130276092305172",
+        "b1": "87",
+        "target": {
+          "lower": "166240",
+          "upper": "173470",
+          "coreWeightBps": "1"
+        }
+      },
+      "output": {
+        "legCount": "1",
+        "legs": [
+          {
+            "lower": "170320",
+            "upper": "173470",
+            "liquidity": "4462960166457185531",
+            "kind": "2"
+          }
+        ],
+        "idle0": "0",
+        "idle1": "87"
+      }
+    },
+    {
+      "name": "140-random",
+      "input": {
+        "spacing": "60",
+        "sqrtPriceX96": "8086114306920566059222074055797250",
+        "tick": "230678",
+        "b0": "267534",
+        "b1": "56954",
+        "target": {
+          "lower": "229080",
+          "upper": "256620",
+          "coreWeightBps": "1"
+        }
+      },
+      "output": {
+        "legCount": "2",
+        "legs": [
+          {
+            "lower": "230700",
+            "upper": "256620",
+            "liquidity": "37632627817",
+            "kind": "2"
+          },
+          {
+            "lower": "229080",
+            "upper": "230640",
+            "liquidity": "7",
+            "kind": "1"
+          }
+        ],
+        "idle0": "0",
+        "idle1": "3451"
+      }
+    },
+    {
+      "name": "141-random",
+      "input": {
+        "spacing": "10",
+        "sqrtPriceX96": "617269329657742792272006103",
+        "tick": "-97101",
+        "b0": "1760833001181351842742",
+        "b1": "3330416352486607765244385",
+        "target": {
+          "lower": "-102890",
+          "upper": "-101070",
+          "coreWeightBps": "9999"
+        }
+      },
+      "output": {
+        "legCount": "1",
+        "legs": [
+          {
+            "lower": "-102890",
+            "upper": "-101070",
+            "liquidity": "5993574040086310652721471818",
+            "kind": "1"
+          }
+        ],
+        "idle0": "1760833001181351842742",
+        "idle1": "0"
+      }
+    },
+    {
+      "name": "142-random",
+      "input": {
+        "spacing": "1",
+        "sqrtPriceX96": "25351312472620886759127341",
+        "tick": "-160954",
+        "b0": "656505260165",
+        "b1": "39537600933341639843053",
+        "target": {
+          "lower": "-160115",
+          "upper": "-159416",
+          "coreWeightBps": "7500"
+        }
+      },
+      "output": {
+        "legCount": "1",
+        "legs": [
+          {
+            "lower": "-160115",
+            "upper": "-159416",
+            "liquidity": "6378232434",
+            "kind": "2"
+          }
+        ],
+        "idle0": "99",
+        "idle1": "39537600933341639843053"
+      }
+    },
+    {
+      "name": "143-random",
+      "input": {
+        "spacing": "1",
+        "sqrtPriceX96": "42162695022639361453517428",
+        "tick": "-150779",
+        "b0": "767",
+        "b1": "651",
+        "target": {
+          "lower": "-153798",
+          "upper": "-153226",
+          "coreWeightBps": "10000"
+        }
+      },
+      "output": {
+        "legCount": "1",
+        "legs": [
+          {
+            "lower": "-153798",
+            "upper": "-153226",
+            "liquidity": "49037230",
+            "kind": "1"
+          }
+        ],
+        "idle0": "767",
+        "idle1": "0"
+      }
+    },
+    {
+      "name": "144-random",
+      "input": {
+        "spacing": "10",
+        "sqrtPriceX96": "2221255345689643094956020917607312",
+        "tick": "204835",
+        "b0": "540435373529896010",
+        "b1": "1703592741",
+        "target": {
+          "lower": "200220",
+          "upper": "200880",
+          "coreWeightBps": "2500"
+        }
+      },
+      "output": {
+        "legCount": "1",
+        "legs": [
+          {
+            "lower": "200220",
+            "upper": "200880",
+            "liquidity": "2281306",
+            "kind": "1"
+          }
+        ],
+        "idle0": "540435373529896010",
+        "idle1": "473"
+      }
+    },
+    {
+      "name": "145-random",
+      "input": {
+        "spacing": "10",
+        "sqrtPriceX96": "7574601870672447396467129436",
+        "tick": "-46953",
+        "b0": "550477182104495145633720015",
+        "b1": "31740",
+        "target": {
+          "lower": "-51400",
+          "upper": "-49300",
+          "coreWeightBps": "5000"
+        }
+      },
+      "output": {
+        "legCount": "1",
+        "legs": [
+          {
+            "lower": "-51400",
+            "upper": "-49300",
+            "liquidity": "3745601",
+            "kind": "1"
+          }
+        ],
+        "idle0": "550477182104495145633720015",
+        "idle1": "0"
+      }
+    },
+    {
+      "name": "146-random",
+      "input": {
+        "spacing": "10",
+        "sqrtPriceX96": "38365416914653959445849171709",
+        "tick": "-14505",
+        "b0": "479279030517757727283",
+        "b1": "452",
+        "target": {
+          "lower": "-14380",
+          "upper": "-10610",
+          "coreWeightBps": "1"
+        }
+      },
+      "output": {
+        "legCount": "1",
+        "legs": [
+          {
+            "lower": "-14380",
+            "upper": "-10610",
+            "liquidity": "1359390254726205092265",
+            "kind": "2"
+          }
+        ],
+        "idle0": "0",
+        "idle1": "452"
+      }
+    },
+    {
+      "name": "147-random",
+      "input": {
+        "spacing": "1",
+        "sqrtPriceX96": "14894787076764084782813972042951277",
+        "tick": "242895",
+        "b0": "1056134788",
+        "b1": "1227713458798834528263",
+        "target": {
+          "lower": "240306",
+          "upper": "240617",
+          "coreWeightBps": "10000"
+        }
+      },
+      "output": {
+        "legCount": "1",
+        "legs": [
+          {
+            "lower": "240306",
+            "upper": "240617",
+            "liquidity": "474340158646589492",
+            "kind": "1"
+          }
+        ],
+        "idle0": "1056134788",
+        "idle1": "1804"
+      }
+    },
+    {
+      "name": "148-random",
+      "input": {
+        "spacing": "1",
+        "sqrtPriceX96": "211020291044335690481993372836552",
+        "tick": "157755",
+        "b0": "14400596039603865506870805",
+        "b1": "97800508135725567995",
+        "target": {
+          "lower": "158816",
+          "upper": "159000",
+          "coreWeightBps": "10000"
+        }
+      },
+      "output": {
+        "legCount": "1",
+        "legs": [
+          {
+            "lower": "158816",
+            "upper": "159000",
+            "liquidity": "4416555362111877187630845852107",
+            "kind": "2"
+          }
+        ],
+        "idle0": "0",
+        "idle1": "97800508135725567995"
+      }
+    },
+    {
+      "name": "149-random",
+      "input": {
+        "spacing": "1",
+        "sqrtPriceX96": "1793203662526721931608101849997604",
+        "tick": "200553",
+        "b0": "211393604146",
+        "b1": "58226872847580798719123715",
+        "target": {
+          "lower": "202611",
+          "upper": "203007",
+          "coreWeightBps": "0"
+        }
+      },
+      "output": {
+        "legCount": "1",
+        "legs": [
+          {
+            "lower": "202611",
+            "upper": "203007",
+            "liquidity": "270497072979282489",
+            "kind": "2"
+          }
+        ],
+        "idle0": "0",
+        "idle1": "58226872847580798719123715"
+      }
+    },
+    {
+      "name": "150-random",
+      "input": {
+        "spacing": "10",
+        "sqrtPriceX96": "49036128887012661514559145176006",
+        "tick": "128566",
+        "b0": "881560073365934028344533",
+        "b1": "125454375591",
+        "target": {
+          "lower": "128600",
+          "upper": "132900",
+          "coreWeightBps": "10000"
+        }
+      },
+      "output": {
+        "legCount": "1",
+        "legs": [
+          {
+            "lower": "128600",
+            "upper": "132900",
+            "liquidity": "2825252887506646765866067908",
+            "kind": "2"
+          }
+        ],
+        "idle0": "0",
+        "idle1": "125454375591"
+      }
+    }
+  ]
+}
