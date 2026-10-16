@@ -1,0 +1,29 @@
+# --- secrets (never commit) ---
+.env
+.env.*
+!.env.example
+*.key
+*.pem
+
+# --- A (contracts) ---
+contracts/out/
+contracts/cache/
+contracts/broadcast/**/dry-run/
+contracts/lib/
+contracts/.gas-snapshot.tmp
+
+# --- B (web/agent/data) ---
+node_modules/
+web/.next/
+web/out/
+web/.vercel/
+agent/dist/
+.turbo/
+*.log
+data/raw/
+
+# --- OS / editors ---
+.DS_Store
+.idea/
+.vscode/*
+!.vscode/extensions.json
