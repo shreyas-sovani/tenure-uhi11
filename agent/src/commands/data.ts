@@ -14,7 +14,13 @@ import { fetchTimestamps, sortLogs, toDatasetSwap } from '../data/swaps';
 const big = (v: string): bigint => BigInt(v);
 
 interface PoolsRegistry {
-  [key: string]: { chain: string; poolId: string; fee: number; tickSpacing: number; initBlock: number };
+  [key: string]: {
+    chain: string;
+    poolId: string;
+    fee: number;
+    tickSpacing: number;
+    initBlock: number;
+  };
 }
 
 function poolsFile(): string {
@@ -32,53 +38,70 @@ function readPools(): PoolsRegistry {
 export function registerDataCommands(program: Command): void {
   program
     .command('find-pool')
-    .description('Find native-ETH/USDC v4 pools via Initialize events and rank them by recent swap count')
+    .description(
+      'Find native-ETH/USDC v4 pools via Initialize events and rank them by recent swap count',
+    )
     .requiredOption('--chain <chain>', 'unichain | base')
     .option('--from <block>', 'first block to scan (default: chain v4 launch)')
     .option('--to <block>', 'last block to scan (default: --from + 3,000,000)')
-    .option('--activity-blocks <n>', 'window (blocks, ending at head) used to rank by activity', '20000')
+    .option(
+      '--activity-blocks <n>',
+      'window (blocks, ending at head) used to rank by activity',
+      '20000',
+    )
     .option('--save', 'write the result into data/pools.json')
-    .action(async (o: { chain: string; from?: string; to?: string; activityBlocks: string; save?: boolean }) => {
-      const log = makeLogger('find-pool');
-      const cfg = chainConfig(o.chain);
-      const client = makeClient(cfg.rpc);
-      const head = await client.getBlockNumber();
-      const from = o.from ? big(o.from) : cfg.scanFrom;
-      const to = o.to ? big(o.to) : from + 3_000_000n < head ? from + 3_000_000n : head;
-      log.info({ chain: cfg.name, from: String(from), to: String(to) }, 'scanning Initialize events');
-      let last = 0n;
-      const pools = await findEthUsdcPools(client, cfg, from, to, {
-        onProgress: (b) => {
-          if (b - last >= 500_000n) {
-            last = b;
-            log.info({ scanned: String(b) }, 'progress');
-          }
-        },
-      });
-      const win = big(o.activityBlocks);
-      const ranked = [];
-      for (const p of pools) {
-        const swaps = await countSwaps(client, cfg, p.poolId as `0x${string}`, head - win, head);
-        ranked.push({ ...p, recentSwaps: swaps, window: Number(win) });
-      }
-      ranked.sort((a, b) => b.recentSwaps - a.recentSwaps);
-      console.log(JSON.stringify(ranked, null, 2));
-      if (o.save) {
-        const reg = readPools();
-        for (const p of ranked) {
-          reg[`${cfg.name}:${p.poolId}`] = {
-            chain: cfg.name,
-            poolId: p.poolId,
-            fee: p.fee,
-            tickSpacing: p.tickSpacing,
-            initBlock: p.initBlock,
-          };
+    .action(
+      async (o: {
+        chain: string;
+        from?: string;
+        to?: string;
+        activityBlocks: string;
+        save?: boolean;
+      }) => {
+        const log = makeLogger('find-pool');
+        const cfg = chainConfig(o.chain);
+        const client = makeClient(cfg.rpc);
+        const head = await client.getBlockNumber();
+        const from = o.from ? big(o.from) : cfg.scanFrom;
+        const to = o.to ? big(o.to) : from + 3_000_000n < head ? from + 3_000_000n : head;
+        log.info(
+          { chain: cfg.name, from: String(from), to: String(to) },
+          'scanning Initialize events',
+        );
+        let last = 0n;
+        const pools = await findEthUsdcPools(client, cfg, from, to, {
+          onProgress: (b) => {
+            if (b - last >= 500_000n) {
+              last = b;
+              log.info({ scanned: String(b) }, 'progress');
+            }
+          },
+        });
+        const win = big(o.activityBlocks);
+        const ranked = [];
+        for (const p of pools) {
+          const swaps = await countSwaps(client, cfg, p.poolId as `0x${string}`, head - win, head);
+          ranked.push({ ...p, recentSwaps: swaps, window: Number(win) });
         }
-        fs.mkdirSync(dataDir(), { recursive: true });
-        fs.writeFileSync(poolsFile(), JSON.stringify(reg, null, 2) + '\n');
-        log.info({ file: path.relative(repoRoot(), poolsFile()) }, 'saved');
-      }
-    });
+        ranked.sort((a, b) => b.recentSwaps - a.recentSwaps);
+        console.log(JSON.stringify(ranked, null, 2));
+        if (o.save) {
+          const reg = readPools();
+          for (const p of ranked) {
+            reg[`${cfg.name}:${p.poolId}`] = {
+              chain: cfg.name,
+              poolId: p.poolId,
+              fee: p.fee,
+              tickSpacing: p.tickSpacing,
+              initBlock: p.initBlock,
+            };
+          }
+          fs.mkdirSync(dataDir(), { recursive: true });
+          fs.writeFileSync(poolsFile(), JSON.stringify(reg, null, 2) + '\n');
+          log.info({ file: path.relative(repoRoot(), poolsFile()) }, 'saved');
+        }
+      },
+    );
 
   program
     .command('fetch-swaps')
@@ -112,14 +135,22 @@ export function registerDataCommands(program: Command): void {
         const tickSpacing = o.tickSpacing ? Number(o.tickSpacing) : reg?.tickSpacing;
         const fee = o.fee ? Number(o.fee) : reg?.fee;
         if (tickSpacing === undefined || fee === undefined) {
-          throw new Error('unknown tickSpacing/fee: pass --tick-spacing/--fee or run `find-pool --save` first');
+          throw new Error(
+            'unknown tickSpacing/fee: pass --tick-spacing/--fee or run `find-pool --save` first',
+          );
         }
         const head = await client.getBlockNumber();
         const to = o.to ? big(o.to) : head - 10n;
         const concurrency = Number(o.concurrency);
         let progress = 0;
         const fetcher = (w: { from: bigint; to: bigint }) =>
-          client.getLogs({ address: cfg.poolManager, event: SWAP_EVENT, args: { id: poolId }, fromBlock: w.from, toBlock: w.to });
+          client.getLogs({
+            address: cfg.poolManager,
+            event: SWAP_EVENT,
+            args: { id: poolId },
+            fromBlock: w.from,
+            toBlock: w.to,
+          });
         const copts = {
           chunk: cfg.maxLogRange,
           concurrency,
@@ -179,10 +210,21 @@ export function registerDataCommands(program: Command): void {
         };
         const check = validateDataset(ds);
         if (!check.ok) throw new Error(`dataset invalid: ${check.errors.join('; ')}`);
-        const out = path.resolve(process.cwd(), o.out.startsWith('data/') ? path.join(repoRoot(), o.out) : o.out);
+        const out = path.resolve(
+          process.cwd(),
+          o.out.startsWith('data/') ? path.join(repoRoot(), o.out) : o.out,
+        );
         fs.mkdirSync(path.dirname(out), { recursive: true });
         fs.writeFileSync(out, serializeDataset(ds));
-        log.info({ out: path.relative(repoRoot(), out), swaps: swaps.length, from: ds.meta.fromBlock, to: ds.meta.toBlock }, 'dataset written');
+        log.info(
+          {
+            out: path.relative(repoRoot(), out),
+            swaps: swaps.length,
+            from: ds.meta.fromBlock,
+            to: ds.meta.toBlock,
+          },
+          'dataset written',
+        );
       },
     );
 

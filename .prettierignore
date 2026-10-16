@@ -19,3 +19,6 @@ docs/replay
 **/generated
 web/lib/abi
 agent/src/abi
+.github/workflows/contracts.yml
+agent/src/addresses.ts
+web/lib/addresses.ts
