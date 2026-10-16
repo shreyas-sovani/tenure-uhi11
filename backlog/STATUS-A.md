@@ -24,3 +24,21 @@ forge build --sizes                                -> prints; size check OK: all
 FOUNDRY_PROFILE=ci forge test                      -> [PASS] test_Toolchain_ManagerDeployed() ; 1 passed; 0 failed
 ```
 Makefile targets: build test test-deep snapshot snapshot-check sizes local export-abi deploy-unichain verify e2e ci rename (run `make -C contracts <t>`).
+
+### A0.2 — Interface v1 freeze (S0): DONE
+```
+$ forge build                         -> Compiler run successful
+$ make -C contracts export-abi        -> abi/TenureHook.json (126 entries) abi/VolBandProgram.json (2) abi/MockERC20.json (17)
+```
+handoff #2 "S0: interface v1 frozen" in handoffs/A-to-B.md; docs/contracts/interface-v1.md written.
+
+### A0.3 — Contracts CI: workflow committed (.github/workflows/contracts.yml)
+PR https://github.com/shreyas-sovani/tenure-uhi11/pull/1 — first run failed on `forge fmt --check` (fixed by `forge fmt`), re-run result recorded below.
+
+### A0.4 — Local demo pipeline (stub): DONE
+```
+$ anvil & make -C contracts local
+...                                    -> deployments/local.json written (chainId 31337, poolManager, poolSwapTest,
+                                          poolModifyLiquidityTest, hook, weth, usdc, defaultPoolId, blockDeployed)
+```
+Documented in docs/contracts/local-dev.md.

@@ -1,0 +1,46 @@
+name: contracts
+
+on:
+  push:
+    branches: [main]
+    paths: ["contracts/**", "abi/**", ".github/workflows/contracts.yml"]
+  pull_request:
+    paths: ["contracts/**", "abi/**", ".github/workflows/contracts.yml"]
+
+concurrency:
+  group: contracts-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  contracts:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: contracts
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          submodules: recursive
+
+      - uses: foundry-rs/foundry-toolchain@v1
+        with:
+          version: stable
+
+      - name: Format check
+        run: forge fmt --check
+
+      - name: Build + size check (fail if any src contract > 24,576 bytes)
+        run: |
+          forge build --sizes
+          bash scripts/check-sizes.sh
+
+      - name: Tests (profile ci)
+        run: FOUNDRY_PROFILE=ci forge test --no-match-path 'test/replay/*'
+
+      - name: Gas snapshot check (tolerance 5%)
+        run: |
+          if [ -f .gas-snapshot ]; then
+            FOUNDRY_PROFILE=ci forge snapshot --check --tolerance 5 --no-match-path 'test/replay/*'
+          else
+            echo "no .gas-snapshot committed yet (A2.7)"
+          fi
