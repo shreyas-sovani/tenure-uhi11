@@ -57,3 +57,6 @@ runs = 1
 [profile.replay.invariant]
 runs = 1
 depth = 1
+
+[lint]
+lint_on_build = false
