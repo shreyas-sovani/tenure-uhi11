@@ -9,7 +9,6 @@
 contracts/out/
 contracts/cache/
 contracts/broadcast/**/dry-run/
-contracts/lib/
 contracts/.gas-snapshot.tmp
 
 # --- B (web/agent/data) ---
