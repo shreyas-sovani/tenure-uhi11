@@ -13,3 +13,7 @@ Unit decisions you need for fixtures (B0.5): `t, alpha, R, S` WAD; `kDeflate` in
 Make targets live in `contracts/Makefile` (run `make -C contracts local`); there is no root Makefile because the root is not A's area — B's `pnpm demo:local` should shell out to `make -C contracts local`.
 Needed by: B0.3
 Status: open
+
+### #3 A→B · A0.2 addendum
+Notice: before any consumer existed, `Observation` numeric fields were narrowed to `uint128/int128` (S,B,H,R,nav,aum / alpha,t) to halve history storage; ABI re-exported. viem decodes both as `bigint`, so no code change expected. `Checkpoint.navS` is documented as per-share S (WAD, post-fee).
+Status: open

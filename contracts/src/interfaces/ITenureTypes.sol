@@ -85,8 +85,8 @@ struct Checkpoint {
     uint160 sqrtPriceVal;
     uint256 fgg0; // feeGrowthGlobal0X128 (FullRange benchmark) or feeGrowthInside0 of the band (Band benchmark)
     uint256 fgg1;
-    uint256 navS; // strategy NAV (quote units) at checkpoint
-    uint256 navB; // benchmark NAV at checkpoint
+    uint256 navS; // per-share strategy value S (WAD) at checkpoint (post performance-fee)
+    uint256 navB; // benchmark NAV (quote units) at checkpoint
     uint128 lB; // benchmark liquidity
     uint256 bFees0; // accumulated benchmark fees (not compounded)
     uint256 bFees1;
@@ -179,14 +179,14 @@ struct Observation {
     int24 lower;
     int24 upper;
     uint32 ddBps;
-    uint256 S; // per-share strategy value (WAD)
-    uint256 B; // benchmark NAV (quote units)
-    uint256 H; // HODL NAV of the benchmark's initial inventory (quote units)
-    uint256 R; // relative index (WAD)
-    int256 alpha; // per-observation alpha (WAD)
-    int256 t; // evidence score (WAD)
-    uint256 nav; // strategy NAV (quote units; virtual for Shadow)
-    uint256 aum; // real AUM (0 for Shadow)
+    uint128 S; // per-share strategy value (WAD)
+    uint128 B; // benchmark NAV (quote units)
+    uint128 H; // HODL NAV of the benchmark's initial inventory (quote units)
+    uint128 R; // relative index (WAD)
+    int128 alpha; // per-observation alpha (WAD)
+    int128 t; // evidence score (WAD)
+    uint128 nav; // strategy NAV (quote units; virtual for Shadow)
+    uint128 aum; // real AUM (0 for Shadow)
 }
 
 struct CreateParams {
