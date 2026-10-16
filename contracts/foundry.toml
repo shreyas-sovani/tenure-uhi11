@@ -1,0 +1,59 @@
+[profile.default]
+src = "src"
+test = "test"
+script = "script"
+out = "out"
+libs = ["lib"]
+solc_version = "0.8.26"
+evm_version = "cancun"
+via_ir = true
+optimizer = true
+optimizer_runs = 200
+bytecode_hash = "none"
+ffi = false
+gas_limit = "300000000"
+allow_internal_expect_revert = true
+fs_permissions = [
+  { access = "read", path = "../data" },
+  { access = "read", path = "../fixtures" },
+  { access = "read", path = "../deployments" },
+  { access = "read-write", path = "./out" },
+  { access = "read-write", path = "../deployments" },
+  { access = "read-write", path = "../abi" },
+]
+fmt = { line_length = 120, tab_width = 4, bracket_spacing = false, int_types = "long", quote_style = "double", number_underscore = "thousands", multiline_func_header = "attributes_first" }
+# deploy-time size limit is enforced by `forge build --sizes` in `make ci`
+
+[profile.default.fuzz]
+runs = 256
+seed = "0x7e4e"
+
+[profile.default.invariant]
+runs = 64
+depth = 30
+fail_on_revert = false
+
+[profile.ci]
+[profile.ci.fuzz]
+runs = 2000
+seed = "0x7e4e"
+[profile.ci.invariant]
+runs = 128
+depth = 40
+fail_on_revert = false
+
+[profile.deep]
+[profile.deep.fuzz]
+runs = 20000
+seed = "0x7e4e"
+[profile.deep.invariant]
+runs = 256
+depth = 50
+fail_on_revert = false
+
+[profile.replay]
+[profile.replay.fuzz]
+runs = 1
+[profile.replay.invariant]
+runs = 1
+depth = 1
