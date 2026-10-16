@@ -34,10 +34,11 @@ contract VolBandProgram is IStrategyProgram {
             abi.decode(params, (uint256, uint256, uint256, int24, int24, uint16));
 
         // half (ticks) = k * sigma * sqrt(horizon); sigma is WAD ticks/block
-        uint256 halfWad = FixedPointMathLib.mulDiv(k, ctx.sigmaTicksWad, WAD) * FixedPointMathLib.sqrt(horizon * WAD)
-            / 1e9;
+        uint256 halfWad =
+            FixedPointMathLib.mulDiv(k, ctx.sigmaTicksWad, WAD) * FixedPointMathLib.sqrt(horizon * WAD) / 1e9;
         uint256 halfTicks = halfWad / WAD;
-        int256 half = int256(halfTicks > uint256(uint24(type(int24).max)) ? uint256(uint24(type(int24).max)) : halfTicks);
+        int256 half =
+            int256(halfTicks > uint256(uint24(type(int24).max)) ? uint256(uint24(type(int24).max)) : halfTicks);
         if (half < int256(minHalf)) half = int256(minHalf);
         if (half > int256(maxHalf)) half = int256(maxHalf);
 

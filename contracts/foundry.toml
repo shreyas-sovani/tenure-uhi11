@@ -16,7 +16,6 @@ allow_internal_expect_revert = true
 fs_permissions = [
   { access = "read", path = "../data" },
   { access = "read", path = "../fixtures" },
-  { access = "read", path = "../deployments" },
   { access = "read-write", path = "./out" },
   { access = "read-write", path = "../deployments" },
   { access = "read-write", path = "../abi" },

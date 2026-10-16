@@ -38,9 +38,7 @@ interface ITenureHook is ITenureEvents, ITenureErrors {
 
     // ---------------------------------------------------------------- depositors
     function deposit(uint256 id, uint256 amt0, uint256 amt1, uint256 minShares) external returns (uint256 shares);
-    function withdraw(uint256 id, uint256 shares, uint256 min0, uint256 min1)
-        external
-        returns (uint256 a0, uint256 a1);
+    function withdraw(uint256 id, uint256 shares, uint256 min0, uint256 min1) external returns (uint256 a0, uint256 a1);
     function switchStrategy(uint256 fromId, uint256 toId, uint256 shares, uint256 minSharesOut)
         external
         returns (uint256 sharesOut);
