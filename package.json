@@ -1,0 +1,35 @@
+{
+  "name": "tenure",
+  "version": "0.1.0",
+  "private": true,
+  "license": "MIT",
+  "packageManager": "pnpm@9.15.9",
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "ci": "pnpm lint && pnpm typecheck && pnpm test && pnpm build",
+    "lint": "eslint . && prettier --check .",
+    "format": "prettier --write .",
+    "typecheck": "pnpm -r --if-present typecheck",
+    "test": "pnpm -r --if-present test",
+    "build": "pnpm -r --if-present build",
+    "gen": "pnpm --filter @tenure/agent gen",
+    "gen:readme": "pnpm --filter @tenure/agent gen:readme",
+    "readme:check": "pnpm --filter @tenure/agent readme:check",
+    "fixtures": "pnpm --filter @tenure/agent fixtures",
+    "rename": "pnpm --filter @tenure/agent exec tsx src/cli/rename.ts",
+    "tenure": "pnpm --filter @tenure/agent tenure",
+    "demo:local": "pnpm --filter @tenure/agent exec tsx src/cli/demo.ts local",
+    "demo:testnet": "pnpm --filter @tenure/agent exec tsx src/cli/demo.ts testnet"
+  },
+  "devDependencies": {
+    "@eslint/js": "^9.39.5",
+    "eslint": "^9.39.5",
+    "eslint-plugin-react-hooks": "^5.2.0",
+    "globals": "^15.15.0",
+    "prettier": "^3.9.10",
+    "typescript": "^5.9.3",
+    "typescript-eslint": "^8.71.2"
+  }
+}

@@ -20,6 +20,10 @@ agent/dist/
 .turbo/
 *.log
 data/raw/
+coverage/
+*.tsbuildinfo
+next-env.d.ts
+.eslintcache
 
 # --- OS / editors ---
 .DS_Store
