@@ -30,11 +30,11 @@ export const DATA_CHAINS: Record<DataChain, DataChainConfig> = {
     name: 'base',
     chainId: 8453,
     rpcEnv: 'BASE_MAINNET_RPC',
-    rpc: 'https://mainnet.base.org',
+    rpc: 'https://base.gateway.tenderly.co',
     poolManager: '0x498581fF718922c3f8e6A244956aF099B2652b2b',
     usdc: '0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913',
     scanFrom: 25_000_000n,
-    maxLogRange: 10_000n,
+    maxLogRange: 1_000n,
   },
 };
 

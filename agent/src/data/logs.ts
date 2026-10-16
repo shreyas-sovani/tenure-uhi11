@@ -31,7 +31,7 @@ export function splitWindows(from: bigint, to: bigint, chunk: bigint): BlockWind
 
 function isRangeError(err: unknown): boolean {
   const m = (err instanceof Error ? err.message : String(err)).toLowerCase();
-  return /range|limit|too many|exceed|10000|invalid param|response size|query returned more/.test(m);
+  return /range|limit|too many|too large|exceed|10000|invalid param|response size|query returned more/.test(m);
 }
 
 /** Fetch one window; on a range/size error split it in half; otherwise retry with backoff. */

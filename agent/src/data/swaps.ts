@@ -55,7 +55,18 @@ export async function fetchTimestamps(
       const idx = i++;
       if (idx >= uniq.length) return;
       const b = uniq[idx]!;
-      out.set(b, Number(await getTs(b)));
+      let lastErr: unknown;
+      for (let attempt = 0; attempt < 4; attempt++) {
+        try {
+          out.set(b, Number(await getTs(b)));
+          lastErr = undefined;
+          break;
+        } catch (err) {
+          lastErr = err;
+          await new Promise((r) => setTimeout(r, 200 * 2 ** attempt));
+        }
+      }
+      if (lastErr) throw lastErr;
     }
   }
   await Promise.all(Array.from({ length: Math.min(concurrency, uniq.length) }, () => worker()));

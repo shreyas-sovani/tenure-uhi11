@@ -65,6 +65,19 @@ describe('log windowing', () => {
     expect(out[99]).toBe(99n);
   });
 
+  it('treats "response too large" as a split-the-window error', async () => {
+    const out = await fetchChunked(
+      async (w) => {
+        if (w.to - w.from + 1n > 10n) throw new Error('backend response too large');
+        return [w.from];
+      },
+      0n,
+      39n,
+      { chunk: 40n, concurrency: 1, sleep: noSleep, minChunk: 1n },
+    );
+    expect(out.length).toBeGreaterThan(1);
+  });
+
   it('gives up after retries', async () => {
     await expect(
       fetchChunked(async () => Promise.reject(new Error('boom')), 0n, 5n, {
@@ -184,6 +197,15 @@ describe('swap conversion', () => {
     expect(calls).toBe(3);
     expect(m.get(2n)).toBe(20);
     expect((await fetchTimestamps([], async () => 0n)).size).toBe(0);
+    let flaky = 0;
+    const m2 = await fetchTimestamps([7n], async () => {
+      if (++flaky < 2) throw new Error('blip');
+      return 70n;
+    });
+    expect(m2.get(7n)).toBe(70);
+    await expect(
+      fetchTimestamps([9n], async () => Promise.reject(new Error('down'))),
+    ).rejects.toThrow('down');
   });
 });
 

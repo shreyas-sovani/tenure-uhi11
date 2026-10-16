@@ -49,6 +49,7 @@ export function registerDataCommands(program: Command): void {
       'window (blocks, ending at head) used to rank by activity',
       '20000',
     )
+    .option('--chunk <blocks>', 'getLogs window size (default: chain preset)')
     .option('--save', 'write the result into data/pools.json')
     .action(
       async (o: {
@@ -56,10 +57,12 @@ export function registerDataCommands(program: Command): void {
         from?: string;
         to?: string;
         activityBlocks: string;
+        chunk?: string;
         save?: boolean;
       }) => {
         const log = makeLogger('find-pool');
         const cfg = chainConfig(o.chain);
+        if (o.chunk) cfg.maxLogRange = big(o.chunk);
         const client = makeClient(cfg.rpc);
         const head = await client.getBlockNumber();
         const from = o.from ? big(o.from) : cfg.scanFrom;
@@ -115,6 +118,7 @@ export function registerDataCommands(program: Command): void {
     .option('--tick-spacing <n>', 'pool tick spacing (default: from data/pools.json)')
     .option('--fee <n>', 'pool fee (default: from data/pools.json)')
     .option('--concurrency <n>', 'parallel getLogs requests', '6')
+    .option('--chunk <blocks>', 'getLogs window size (default: chain preset)')
     .action(
       async (o: {
         chain: string;
@@ -126,9 +130,11 @@ export function registerDataCommands(program: Command): void {
         tickSpacing?: string;
         fee?: string;
         concurrency: string;
+        chunk?: string;
       }) => {
         const log = makeLogger('fetch-swaps');
         const cfg = chainConfig(o.chain);
+        if (o.chunk) cfg.maxLogRange = big(o.chunk);
         const client = makeClient(cfg.rpc);
         const poolId = o.pool as `0x${string}`;
         const reg = readPools()[`${cfg.name}:${poolId}`];
