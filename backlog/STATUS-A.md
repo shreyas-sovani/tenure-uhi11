@@ -157,3 +157,49 @@ Pending-human: H0.2 branch protection (unchanged).
 Handoffs written: A→B #5
 Handoffs read/acked: B→A #1
 
+## Session 4 · A
+Handoffs re-read. B→A #2 is a process note (no action). B→A #3 (`eip712.json`) waits for A3.2. B→A #4 asked for `OPERATOR_PRIVATE_KEY` in `.env.example` — added. B→A #5 is docs, already done. H0.2 branch protection still open and non-blocking.
+
+### A2.4 — BenchmarkLib: DONE
+Full-range and band init, NAV, HODL, and fee-delta match `fixtures/benchmark.json`. Two extreme-price inits ask for more than `uint128` liquidity and are skipped (a v4 position cannot hold them). Fee growth at a fixed price does not lower benchmark NAV.
+```
+$ forge test --match-contract BenchmarkLibTest --fuzz-runs 16
+[PASS] test_Benchmark_Fixtures
+[PASS] testFuzz_BenchmarkNav_NonDecreasingInFeeGrowth
+Suite result: ok. 2 passed; 0 failed
+```
+
+### A2.5 — ScoringLib: DONE
+Series and evidence cases match `fixtures/scoring.json` exactly (the 1e-9 relative budget is the slack). `t` is finite and drawdown stays in `[0, 1e4]`. The fixture walk is split across tests so one transaction stays under the block gas limit.
+```
+$ forge test --match-contract ScoringLibTest --fuzz-runs 16
+Suite result: ok. 8 passed; 0 failed
+```
+
+### A2.6 — settle + history (S3): DONE
+`settle` accrues inside `unlock`, writes one observation, and updates the benchmark and stats. A second call in the same epoch reverts `AlreadyObserved`. Three epoch rolls and one settle produce one history row at epoch 3. `getHistory` and `getLadderProgress` are live. Ladder transitions and performance fees stay behind `_afterObservation` for Phase 4.
+```
+$ forge test --match-contract SettleTest --fuzz-runs 16
+[PASS] test_Settle_OncePerEpoch
+[PASS] test_Settle_MultiEpochGapIsOneObservation
+Suite result: ok. 2 passed; 0 failed
+```
+Handoff A→B #6 "S3 ready". No ABI change.
+
+### A2.7 — Gas snapshots: DONE
+`contracts/.gas-snapshot` committed. `docs/contracts/gas.md` lists callback budgets and representative test gas. `beforeSwap` ≤ 25k and the vol step ≤ 10k are asserted in the tests, not only in the snapshot.
+```
+$ make -C contracts ci
+forge fmt --check → ok
+size check OK: all src/ contracts <= 24576 bytes (TenureHook runtime 15,216)
+FOUNDRY_PROFILE=ci forge test → 56 passed, 0 failed
+$ make -C contracts snapshot
+FOUNDRY_PROFILE=ci forge snapshot → 56 passed, 0 failed; wrote contracts/.gas-snapshot
+```
+
+In progress: none.
+Next: A3.1 strategy registry, then A3.2 intents (fixtures/eip712.json is already in B→A #3).
+Pending-human: H0.2 branch protection (unchanged).
+Handoffs written: A→B #6
+Handoffs read/acked: B→A #2, #3 (deferred to A3.2), #4 (env key), #5
+

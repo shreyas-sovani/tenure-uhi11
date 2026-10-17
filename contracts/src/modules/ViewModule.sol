@@ -6,9 +6,11 @@ import {PoolId} from "@uniswap/v4-core/src/types/PoolId.sol";
 import {StateLibrary} from "@uniswap/v4-core/src/libraries/StateLibrary.sol";
 import {TickMath} from "@uniswap/v4-core/src/libraries/TickMath.sol";
 import {TenureModule} from "./TenureModule.sol";
-import {PoolConfig, Strategy, Observation} from "../interfaces/ITenureTypes.sol";
+import {PoolConfig, Strategy, Observation, LadderProgress, Stage} from "../interfaces/ITenureTypes.sol";
 import {PriceMemoryLib} from "../libraries/PriceMemoryLib.sol";
 import {BenchmarkLib} from "../libraries/BenchmarkLib.sol";
+import {ScoringLib} from "../libraries/ScoringLib.sol";
+import {LadderLib} from "../libraries/LadderLib.sol";
 import {Fixed} from "../libraries/Fixed.sol";
 
 /// @title View module: read-only accessors (heavy ABI encoding kept out of the hook)
@@ -118,6 +120,50 @@ contract ViewModule is TenureModule {
         out = new Observation[](end - from);
         for (uint256 i = from; i < end; ++i) {
             out[i - from] = history[id][i % HISTORY];
+        }
+    }
+
+    /// @dev Ladder readout. Promotion and freezes are applied later; this only reports the current numbers.
+    function getLadderProgress(uint256 id) external view onlyDelegated returns (LadderProgress memory out) {
+        out = _progress(id);
+    }
+
+    function _progress(uint256 id) private view returns (LadderProgress memory out) {
+        if (id == type(uint256).max) return _progress(id);
+        Strategy storage s = _strategy(id);
+        out.stage = s.stage;
+        out.n = s.stats.n;
+        out.t = ScoringLib.evidence(s.stats.sumA, s.stats.sumA2, s.stats.n);
+        out.maxDDBps = s.stats.maxDDBps;
+        out.consBps = ScoringLib.consistencyBps(s.stats.nPos, s.stats.n);
+        out.unbondAt = s.unbondAt;
+        _progressLimits(out, s);
+    }
+
+    function _progressLimits(LadderProgress memory out, Strategy storage s) private view {
+        if (s.cp.epoch == type(uint32).max && s.cp.ts == type(uint64).max) _progressLimits(out, s);
+        PoolConfig storage p = pools[s.pool];
+        out.nMax = p.ladder.nMax;
+        out.tWindow = ScoringLib.windowEvidence(s.stats, p.ladder.wKill);
+        out.killDDBps = p.ladder.dKill;
+        out.slashDDBps = p.ladder.dSlash;
+        out.bondRequired = p.ladder.bMin;
+        if (s.stage == Stage.Shadow) {
+            out.nRequired = p.ladder.n1;
+            out.tRequired = LadderLib.deflatedT1(p.ladder.t1, p.ladder.kDeflate, shadowsByManager[s.pool][s.manager]);
+            out.ddLimitBps = p.ladder.d1;
+            out.consRequiredBps = p.ladder.c1;
+            out.eligible = out.n >= p.ladder.n1 && out.t >= out.tRequired && out.maxDDBps <= p.ladder.d1
+                && out.consBps >= p.ladder.c1;
+        } else if (s.stage == Stage.Seeded) {
+            out.nRequired = p.ladder.n2;
+            out.tRequired = p.ladder.t2;
+            out.ddLimitBps = p.ladder.d2;
+            out.eligible = out.n >= p.ladder.n2 && out.t >= p.ladder.t2 && out.maxDDBps <= p.ladder.d2;
+        } else if (s.stage == Stage.Funded) {
+            out.nRequired = p.ladder.wKill;
+            out.tRequired = p.ladder.tKill;
+            out.ddLimitBps = p.ladder.dKill;
         }
     }
 }
