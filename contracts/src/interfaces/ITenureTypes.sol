@@ -234,7 +234,7 @@ struct RegisterParams {
 struct ProgramCtx {
     int24 tick;
     int24 valTick;
-    uint64 sigmaTicksWad;
+    uint128 sigmaTicksWad;
     int24 curLower;
     int24 curUpper;
     uint64 lastTargetAt;

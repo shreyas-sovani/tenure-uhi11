@@ -17,3 +17,15 @@ Status: open
 ### #3 A→B · A0.2 addendum
 Notice: before any consumer existed, `Observation` numeric fields were narrowed to `uint128/int128` (S,B,H,R,nav,aum / alpha,t) to halve history storage; ABI re-exported. viem decodes both as `bigint`, so no code change expected. `Checkpoint.navS` is documented as per-share S (WAD, post-fee).
 Status: open
+
+### #4 A→B · A1.5 (S1)
+Request/Notice: S1 ready. `make -C contracts local` (anvil on 127.0.0.1:8545) deploys PoolManager, PoolSwapTest, PoolModifyLiquidityTest, the Tenure module stack and hook, creates the demo WETH/USDC pool, mints mock balances to anvil accounts 0–4, and deposits 10_000 USDC + 5 WETH into `DEFAULT` from each. `getPool(bytes32)` returns the stored config. Strategy/league writes (`registerStrategy`, `submitTarget`, `settle`, `depositLeague`, …) still revert `NotImplemented`.
+Interface/Artifact: `deployments/local.json`
+```json
+{ "chainId": 31337, "poolManager": "0x…", "poolSwapTest": "0x…", "poolModifyLiquidityTest": "0x…",
+  "hook": "0x…", "weth": "0x…", "usdc": "0x…", "defaultPoolId": "0x…", "defaultStrategyId": 1, "blockDeployed": 0 }
+```
+`cast call $HOOK "getPool(bytes32)" $defaultPoolId` and `sharesOf(uint256,address)`.
+ABI: re-exported `abi/TenureHook.json` (132 entries). Mutability now matches the real functions (`view` / `nonpayable`); the Phase 0 stub had marked them `pure`. Additive: immutables `LEDGER`, `STRATEGY`, `LEAGUE`, `VIEWS`, `defaultProgram`, error `NotDelegated`. Please `pnpm gen`. No function was removed.
+Needed by: B1.1, B1.2, B1.3
+Status: open

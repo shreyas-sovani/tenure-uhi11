@@ -4,44 +4,124 @@ pragma solidity 0.8.26;
 import {IHooks} from "@uniswap/v4-core/src/interfaces/IHooks.sol";
 import {IPoolManager} from "@uniswap/v4-core/src/interfaces/IPoolManager.sol";
 import {IUnlockCallback} from "@uniswap/v4-core/src/interfaces/callback/IUnlockCallback.sol";
+import {Hooks} from "@uniswap/v4-core/src/libraries/Hooks.sol";
 import {PoolKey} from "@uniswap/v4-core/src/types/PoolKey.sol";
 import {BalanceDelta} from "@uniswap/v4-core/src/types/BalanceDelta.sol";
-import {BeforeSwapDelta} from "@uniswap/v4-core/src/types/BeforeSwapDelta.sol";
+import {BeforeSwapDelta, BeforeSwapDeltaLibrary} from "@uniswap/v4-core/src/types/BeforeSwapDelta.sol";
 import {ModifyLiquidityParams, SwapParams} from "@uniswap/v4-core/src/types/PoolOperation.sol";
-import {ITenureHook} from "./interfaces/ITenureHook.sol";
+
+import {TenureBase} from "./TenureBase.sol";
 import {
     PoolConfig,
-    Strategy,
     CreateParams,
     RegisterParams,
     Target,
+    Strategy,
     Observation,
     LadderProgress,
     LeagueView
 } from "./interfaces/ITenureTypes.sol";
 
-/// @title Tenure hook (A0.2 interface-freeze STUB: every entry point reverts `NotImplemented`).
-contract TenureHook is ITenureHook, IHooks, IUnlockCallback {
-    IPoolManager public immutable manager;
+/// @title Tenure: a Uniswap v4 hook where LP strategies earn AUM
+/// @notice Owns a pool's liquidity on behalf of depositors and runs the Shadow -> Seeded -> Funded ladder.
+/// @dev The hook is the single address. Clients bind `ITenureHook` (`scripts/export-abi.sh` copies that ABI and
+///      corrects `view` mutability). Forwarders are non-view because a `view` function cannot `delegatecall`.
+/// @dev Hook callbacks, epoch roll and the unlock router live here; every other entry point is forwarded by
+///      `delegatecall` to a module sharing `TenureBase` storage. Unlinked modules revert `NotImplemented`.
+contract TenureHook is TenureBase, IHooks, IUnlockCallback {
+    address public immutable LEDGER;
+    address public immutable STRATEGY;
+    address public immutable LEAGUE;
+    address public immutable VIEWS;
 
-    constructor(IPoolManager pm) {
-        manager = pm;
+    constructor(IPoolManager pm, address program, address ledger, address strategy, address league, address views)
+        TenureBase(pm, program)
+    {
+        LEDGER = ledger;
+        STRATEGY = strategy;
+        LEAGUE = league;
+        VIEWS = views;
+        Hooks.validateHookPermissions(
+            IHooks(address(this)),
+            Hooks.Permissions({
+                beforeInitialize: true,
+                afterInitialize: false,
+                beforeAddLiquidity: true,
+                afterAddLiquidity: false,
+                beforeRemoveLiquidity: false,
+                afterRemoveLiquidity: false,
+                beforeSwap: true,
+                afterSwap: true,
+                beforeDonate: false,
+                afterDonate: false,
+                beforeSwapReturnDelta: false,
+                afterSwapReturnDelta: false,
+                afterAddLiquidityReturnDelta: false,
+                afterRemoveLiquidityReturnDelta: false
+            })
+        );
     }
 
-    // ---- IHooks
-    function beforeInitialize(address, PoolKey calldata, uint160) external pure returns (bytes4) {
-        revert NotImplemented();
+    modifier onlyPoolManager() {
+        if (msg.sender != address(manager)) revert NotPoolManager();
+        _;
     }
 
-    function afterInitialize(address, PoolKey calldata, uint160, int24) external pure returns (bytes4) {
-        revert NotImplemented();
-    }
+    // ===================================================================================================
+    //  Hook callbacks
+    // ===================================================================================================
 
-    function beforeAddLiquidity(address, PoolKey calldata, ModifyLiquidityParams calldata, bytes calldata)
+    function beforeInitialize(address sender, PoolKey calldata, uint160)
         external
-        pure
+        view
+        onlyPoolManager
         returns (bytes4)
     {
+        if (sender != address(this) || _tload(CREATING_SLOT) != 1) revert NotCreatedViaHook();
+        return IHooks.beforeInitialize.selector;
+    }
+
+    function beforeAddLiquidity(address, PoolKey calldata key, ModifyLiquidityParams calldata, bytes calldata)
+        external
+        view
+        onlyPoolManager
+        returns (bytes4)
+    {
+        // The hook's own modifyLiquidity calls skip this callback (v4 `noSelfCall`); anyone else is rejected.
+        if (pools[_cdPoolId(key)].exclusive) revert ExclusivePool();
+        return IHooks.beforeAddLiquidity.selector;
+    }
+
+    function beforeSwap(address, PoolKey calldata key, SwapParams calldata, bytes calldata)
+        external
+        onlyPoolManager
+        returns (bytes4, BeforeSwapDelta, uint24)
+    {
+        _observe(_cdPoolId(key));
+        return (IHooks.beforeSwap.selector, BeforeSwapDeltaLibrary.ZERO_DELTA, 0);
+    }
+
+    function afterSwap(address, PoolKey calldata key, SwapParams calldata, BalanceDelta, bytes calldata)
+        external
+        onlyPoolManager
+        returns (bytes4, int128)
+    {
+        bytes32 pid = _cdPoolId(key);
+        PoolConfig storage p = pools[pid];
+        if (block.timestamp >= uint256(p.epochStart) + p.epochLength) _roll(pid, p);
+        return (IHooks.afterSwap.selector, 0);
+    }
+
+    function _cdPoolId(PoolKey calldata key) private pure returns (bytes32 pid) {
+        assembly ("memory-safe") {
+            let ptr := mload(0x40)
+            calldatacopy(ptr, key, 0xa0)
+            pid := keccak256(ptr, 0xa0)
+        }
+    }
+
+    // callbacks this hook does not use (flags are not set, the PoolManager never calls them)
+    function afterInitialize(address, PoolKey calldata, uint160, int24) external pure returns (bytes4) {
         revert NotImplemented();
     }
 
@@ -75,22 +155,6 @@ contract TenureHook is ITenureHook, IHooks, IUnlockCallback {
         revert NotImplemented();
     }
 
-    function beforeSwap(address, PoolKey calldata, SwapParams calldata, bytes calldata)
-        external
-        pure
-        returns (bytes4, BeforeSwapDelta, uint24)
-    {
-        revert NotImplemented();
-    }
-
-    function afterSwap(address, PoolKey calldata, SwapParams calldata, BalanceDelta, bytes calldata)
-        external
-        pure
-        returns (bytes4, int128)
-    {
-        revert NotImplemented();
-    }
-
     function beforeDonate(address, PoolKey calldata, uint256, uint256, bytes calldata) external pure returns (bytes4) {
         revert NotImplemented();
     }
@@ -99,185 +163,231 @@ contract TenureHook is ITenureHook, IHooks, IUnlockCallback {
         revert NotImplemented();
     }
 
-    function unlockCallback(bytes calldata) external pure returns (bytes memory) {
-        revert NotImplemented();
+    // ===================================================================================================
+    //  Epoch roll (permissionless, O(1))
+    // ===================================================================================================
+
+    function roll(bytes32 poolId) external {
+        PoolConfig storage p = _poolOf(poolId);
+        if (block.timestamp < uint256(p.epochStart) + p.epochLength) revert EpochNotDue();
+        _roll(poolId, p);
     }
 
-    // ---- ITenureHook
-    function createPool(CreateParams calldata) external pure returns (bytes32) {
-        revert NotImplemented();
-    }
-
-    function registerStrategy(RegisterParams calldata) external pure returns (uint256) {
-        revert NotImplemented();
-    }
-
-    function topUpSensorReserve(bytes32, uint256, uint256) external pure {
-        revert NotImplemented();
-    }
-
-    function submitTarget(uint256, Target calldata, uint64, uint64, bytes calldata) external pure {
-        revert NotImplemented();
-    }
-
-    function poke(uint256) external pure {
-        revert NotImplemented();
-    }
-
-    function settle(uint256) external pure {
-        revert NotImplemented();
-    }
-
-    function roll(bytes32) external pure {
-        revert NotImplemented();
-    }
-
-    function postBond(uint256, uint256, uint256) external pure returns (uint256) {
-        revert NotImplemented();
-    }
-
-    function reapply(uint256) external pure {
-        revert NotImplemented();
-    }
-
-    function unbond(uint256) external pure {
-        revert NotImplemented();
-    }
-
-    function retire(uint256) external pure {
-        revert NotImplemented();
-    }
-
-    function fastTrack(uint256) external pure {
-        revert NotImplemented();
-    }
-
-    function deposit(uint256, uint256, uint256, uint256) external pure returns (uint256) {
-        revert NotImplemented();
-    }
-
-    function withdraw(uint256, uint256, uint256, uint256) external pure returns (uint256, uint256) {
-        revert NotImplemented();
-    }
-
-    function switchStrategy(uint256, uint256, uint256, uint256) external pure returns (uint256) {
-        revert NotImplemented();
-    }
-
-    function depositLeague(bytes32, uint256, uint256, uint256) external pure returns (uint256) {
-        revert NotImplemented();
-    }
-
-    function withdrawLeague(bytes32, uint256, uint256, uint256) external pure returns (uint256, uint256) {
-        revert NotImplemented();
-    }
-
-    function rebalanceLeague(bytes32) external pure {
-        revert NotImplemented();
-    }
-
-    function setOperator(uint256, address) external pure {
-        revert NotImplemented();
-    }
-
-    function setFee(uint256, uint16) external pure {
-        revert NotImplemented();
-    }
-
-    function setGate(uint256, address) external pure {
-        revert NotImplemented();
-    }
-
-    function pauseDeposits(bytes32, bool) external pure {
-        revert NotImplemented();
-    }
-
-    // ---- views
     function poolManager() external view returns (address) {
         return address(manager);
     }
 
-    function nextStrategyId() external pure returns (uint256) {
-        revert NotImplemented();
+    // ===================================================================================================
+    //  Unlock router
+    // ===================================================================================================
+
+    function unlockCallback(bytes calldata data) external onlyPoolManager returns (bytes memory) {
+        if (_tload(LOCK_SLOT) != 1) revert Reentrancy();
+        (Action a,,) = abi.decode(data, (Action, address, bytes));
+        address m = _moduleFor(a);
+        (, address who, bytes memory args) = abi.decode(data, (Action, address, bytes));
+        (bool ok, bytes memory ret) =
+            m.delegatecall(abi.encodeWithSignature("executeAction(uint8,address,bytes)", uint8(a), who, args));
+        if (!ok) {
+            assembly ("memory-safe") {
+                revert(add(ret, 0x20), mload(ret))
+            }
+        }
+        return abi.decode(ret, (bytes));
     }
 
-    function getPoolIds() external pure returns (bytes32[] memory) {
-        revert NotImplemented();
+    function _moduleFor(Action a) internal view returns (address m) {
+        if (a <= Action.Withdraw) m = LEDGER;
+        else if (a == Action.Switch || a >= Action.DepositLeague) m = LEAGUE;
+        else m = STRATEGY;
+        if (m == address(0)) revert NotImplemented();
     }
 
-    function getPoolStrategies(bytes32) external pure returns (uint256[] memory) {
-        revert NotImplemented();
+    // ===================================================================================================
+    //  Forwarders (delegatecall into modules; the module's return / revert data is passed through)
+    // ===================================================================================================
+
+    function _fwd(address m) private {
+        if (m == address(0)) revert NotImplemented();
+        assembly ("memory-safe") {
+            calldatacopy(0, 0, calldatasize())
+            let ok := delegatecall(gas(), m, 0, calldatasize(), 0, 0)
+            returndatacopy(0, 0, returndatasize())
+            switch ok
+            case 0 { revert(0, returndatasize()) }
+            default { return(0, returndatasize()) }
+        }
     }
 
-    function getPool(bytes32) external pure returns (PoolConfig memory) {
-        revert NotImplemented();
+    // ---- ledger
+    function createPool(CreateParams calldata) external returns (bytes32) {
+        _fwd(LEDGER);
     }
 
-    function getStrategy(uint256) external pure returns (Strategy memory) {
-        revert NotImplemented();
+    function topUpSensorReserve(bytes32, uint256, uint256) external {
+        _fwd(LEDGER);
     }
 
-    function getStrategyNAV(uint256) external pure returns (uint256, uint256, uint256, uint256) {
-        revert NotImplemented();
+    function deposit(uint256, uint256, uint256, uint256) external returns (uint256) {
+        _fwd(LEDGER);
     }
 
-    function getLadderProgress(uint256) external pure returns (LadderProgress memory) {
-        revert NotImplemented();
+    function withdraw(uint256, uint256, uint256, uint256) external returns (uint256, uint256) {
+        _fwd(LEDGER);
     }
 
-    function getLeague(bytes32) external pure returns (LeagueView memory) {
-        revert NotImplemented();
+    function previewDeposit(uint256, uint256, uint256) external returns (uint256) {
+        _fwd(LEDGER);
     }
 
-    function getHistory(uint256, uint256, uint256) external pure returns (Observation[] memory) {
-        revert NotImplemented();
+    function previewWithdraw(uint256, uint256) external returns (uint256, uint256) {
+        _fwd(LEDGER);
     }
 
-    function historyLength(uint256) external pure returns (uint256) {
-        revert NotImplemented();
+    // ---- strategy (module lands in a later step; selector is frozen)
+    function registerStrategy(RegisterParams calldata) external returns (uint256) {
+        _fwd(STRATEGY);
     }
 
-    function getValuation(bytes32) external pure returns (int24, uint160) {
-        revert NotImplemented();
+    function submitTarget(uint256, Target calldata, uint64, uint64, bytes calldata) external {
+        _fwd(STRATEGY);
     }
 
-    function getVolatility(bytes32) external pure returns (uint64) {
-        revert NotImplemented();
+    function poke(uint256) external {
+        _fwd(STRATEGY);
     }
 
-    function previewDeposit(uint256, uint256, uint256) external pure returns (uint256) {
-        revert NotImplemented();
+    function settle(uint256) external {
+        _fwd(STRATEGY);
     }
 
-    function previewWithdraw(uint256, uint256) external pure returns (uint256, uint256) {
-        revert NotImplemented();
+    function postBond(uint256, uint256, uint256) external returns (uint256) {
+        _fwd(STRATEGY);
     }
 
-    function previewSwitch(uint256, uint256, uint256) external pure returns (uint256) {
-        revert NotImplemented();
+    function reapply(uint256) external {
+        _fwd(STRATEGY);
     }
 
-    function previewDepositLeague(bytes32, uint256, uint256) external pure returns (uint256) {
-        revert NotImplemented();
+    function unbond(uint256) external {
+        _fwd(STRATEGY);
     }
 
-    function sharesOf(uint256, address) external pure returns (uint256) {
-        revert NotImplemented();
+    function retire(uint256) external {
+        _fwd(STRATEGY);
     }
 
-    function leagueSharesOf(bytes32, address) external pure returns (uint256) {
-        revert NotImplemented();
+    function fastTrack(uint256) external {
+        _fwd(STRATEGY);
     }
 
-    function isFastTracked(uint256) external pure returns (bool) {
-        revert NotImplemented();
+    function setOperator(uint256, address) external {
+        _fwd(STRATEGY);
     }
 
-    function DOMAIN_SEPARATOR() external pure returns (bytes32) {
-        revert NotImplemented();
+    function setFee(uint256, uint16) external {
+        _fwd(STRATEGY);
     }
 
-    function intentDigest(uint256, Target calldata, uint64, uint64) external pure returns (bytes32) {
-        revert NotImplemented();
+    function setGate(uint256, address) external {
+        _fwd(STRATEGY);
+    }
+
+    function pauseDeposits(bytes32, bool) external {
+        _fwd(STRATEGY);
+    }
+
+    // ---- league
+    function switchStrategy(uint256, uint256, uint256, uint256) external returns (uint256) {
+        _fwd(LEAGUE);
+    }
+
+    function depositLeague(bytes32, uint256, uint256, uint256) external returns (uint256) {
+        _fwd(LEAGUE);
+    }
+
+    function withdrawLeague(bytes32, uint256, uint256, uint256) external returns (uint256, uint256) {
+        _fwd(LEAGUE);
+    }
+
+    function rebalanceLeague(bytes32) external {
+        _fwd(LEAGUE);
+    }
+
+    function previewSwitch(uint256, uint256, uint256) external returns (uint256) {
+        _fwd(LEAGUE);
+    }
+
+    function previewDepositLeague(bytes32, uint256, uint256) external returns (uint256) {
+        _fwd(LEAGUE);
+    }
+
+    function leagueSharesOf(bytes32, address) external returns (uint256) {
+        _fwd(LEAGUE);
+    }
+
+    function getLeague(bytes32) external returns (LeagueView memory) {
+        _fwd(LEAGUE);
+    }
+
+    // ---- views
+    function nextStrategyId() external returns (uint256) {
+        _fwd(VIEWS);
+    }
+
+    function getPoolIds() external returns (bytes32[] memory) {
+        _fwd(VIEWS);
+    }
+
+    function getPoolStrategies(bytes32) external returns (uint256[] memory) {
+        _fwd(VIEWS);
+    }
+
+    function getPool(bytes32) external returns (PoolConfig memory) {
+        _fwd(VIEWS);
+    }
+
+    function getStrategy(uint256) external returns (Strategy memory) {
+        _fwd(VIEWS);
+    }
+
+    function getStrategyNAV(uint256) external returns (uint256, uint256, uint256, uint256) {
+        _fwd(VIEWS);
+    }
+
+    function getLadderProgress(uint256) external returns (LadderProgress memory) {
+        _fwd(address(0));
+    }
+
+    function getHistory(uint256, uint256, uint256) external returns (Observation[] memory) {
+        _fwd(VIEWS);
+    }
+
+    function historyLength(uint256) external returns (uint256) {
+        _fwd(VIEWS);
+    }
+
+    function getValuation(bytes32) external returns (int24, uint160) {
+        _fwd(VIEWS);
+    }
+
+    function getVolatility(bytes32) external returns (uint128) {
+        _fwd(VIEWS);
+    }
+
+    function sharesOf(uint256, address) external returns (uint256) {
+        _fwd(VIEWS);
+    }
+
+    function isFastTracked(uint256) external returns (bool) {
+        _fwd(VIEWS);
+    }
+
+    function DOMAIN_SEPARATOR() external returns (bytes32) {
+        _fwd(STRATEGY);
+    }
+
+    function intentDigest(uint256, Target calldata, uint64, uint64) external returns (bytes32) {
+        _fwd(STRATEGY);
     }
 }

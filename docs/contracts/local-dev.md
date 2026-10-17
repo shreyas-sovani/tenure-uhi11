@@ -6,7 +6,10 @@ make -C contracts local      # deploys the full stack, writes deployments/local.
 ```
 
 `make local` runs `contracts/script/LocalDemo.s.sol` with anvil account #0 (public test key) and
-`--broadcast`. Override with `RPC_LOCAL=... ANVIL_KEY=...`. Output `deployments/local.json`:
+`--broadcast`. Override with `RPC_LOCAL=... ANVIL_KEY=...`. The script also broadcasts from anvil
+accounts 0–4 (the public default keys): it creates a WETH/USDC pool (tick spacing 10, base fee 3000,
+epoch length 600, quote = USDC), mints mock balances to those five EOAs, and deposits
+10,000 USDC + 5 WETH into `DEFAULT` from each. Output `deployments/local.json`:
 
 ```json
 { "chainId": 31337, "poolManager": "0x…", "poolSwapTest": "0x…", "poolModifyLiquidityTest": "0x…",

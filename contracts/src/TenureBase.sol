@@ -1,0 +1,670 @@
+// SPDX-License-Identifier: MIT
+pragma solidity 0.8.26;
+
+import {IPoolManager} from "@uniswap/v4-core/src/interfaces/IPoolManager.sol";
+import {PoolKey} from "@uniswap/v4-core/src/types/PoolKey.sol";
+import {PoolId, PoolIdLibrary} from "@uniswap/v4-core/src/types/PoolId.sol";
+import {Currency, CurrencyLibrary} from "@uniswap/v4-core/src/types/Currency.sol";
+import {BalanceDelta} from "@uniswap/v4-core/src/types/BalanceDelta.sol";
+import {ModifyLiquidityParams} from "@uniswap/v4-core/src/types/PoolOperation.sol";
+import {StateLibrary} from "@uniswap/v4-core/src/libraries/StateLibrary.sol";
+import {TransientStateLibrary} from "@uniswap/v4-core/src/libraries/TransientStateLibrary.sol";
+import {TickMath} from "@uniswap/v4-core/src/libraries/TickMath.sol";
+import {SafeTransferLib} from "solady/utils/SafeTransferLib.sol";
+
+import {IGate} from "./interfaces/IGate.sol";
+import {IStrategyProgram} from "./interfaces/IStrategyProgram.sol";
+import {ITenureEvents} from "./interfaces/ITenureEvents.sol";
+import {ITenureErrors} from "./interfaces/ITenureErrors.sol";
+import {
+    Stage,
+    PoolConfig,
+    Strategy,
+    Leg,
+    Target,
+    Observation,
+    BenchmarkType,
+    ProgramCtx
+} from "./interfaces/ITenureTypes.sol";
+import {ReshapeLib} from "./libraries/ReshapeLib.sol";
+import {ValueLib} from "./libraries/ValueLib.sol";
+import {BenchmarkLib} from "./libraries/BenchmarkLib.sol";
+import {ScoringLib} from "./libraries/ScoringLib.sol";
+import {PriceMemoryLib} from "./libraries/PriceMemoryLib.sol";
+import {Fixed} from "./libraries/Fixed.sol";
+
+/// @title Tenure storage + shared internals (claims plumbing, positions, NAV)
+/// @dev All inventory lives in the hook's ERC-6909 claims at the PoolManager. Per-strategy `idle0/idle1` is pure
+///      bookkeeping; `_flush` reconciles the transient deltas into claims at the end of every unlock.
+abstract contract TenureBase is ITenureEvents, ITenureErrors {
+    using StateLibrary for IPoolManager;
+    using TransientStateLibrary for IPoolManager;
+    using PoolIdLibrary for PoolKey;
+    using CurrencyLibrary for Currency;
+
+    // ------------------------------------------------------------------ constants
+    uint256 internal constant WAD = 1e18;
+    uint256 internal constant BPS = 1e4;
+    /// @dev Shares per quote-wei at bootstrap: keeps share granularity far below 1 wei of any token so round trips
+    ///      lose a couple of wei at most, whatever the token decimals. Per-share value S is normalized back to WAD.
+    uint256 internal constant SHARE_SCALE = 1e12;
+    uint256 internal constant DEAD_SHARES = 1000;
+    uint256 internal constant HISTORY = 512;
+    uint256 internal constant GATE_GAS = 100_000;
+    uint256 internal constant PROGRAM_GAS = 200_000;
+    uint256 internal constant REG_BURN_BPS = 1000; // 10% of the registration bond burned on retire
+    bytes32 internal constant LOCK_SLOT = keccak256("tenure.lock");
+    bytes32 internal constant CREATING_SLOT = keccak256("tenure.creating");
+
+    enum Action {
+        CreatePool,
+        TopUp,
+        Register,
+        Deposit,
+        Withdraw,
+        Switch,
+        SubmitTarget,
+        Poke,
+        Settle,
+        PostBond,
+        Retire,
+        DepositLeague,
+        WithdrawLeague,
+        RebalanceLeague
+    }
+
+    // ------------------------------------------------------------------ immutables
+    IPoolManager public immutable manager;
+    address public immutable defaultProgram;
+
+    // ------------------------------------------------------------------ storage
+    mapping(bytes32 => PoolConfig) internal pools;
+    bytes32[] internal poolIdList;
+    mapping(bytes32 => uint256[]) internal poolStrategyIds;
+
+    uint256 internal _nextStrategyId = 1;
+    mapping(uint256 => Strategy) internal strategies;
+    /// @dev strategyId => holder => shares (ERC-6909 semantics). Holder `address(0)` carries the dead shares and
+    ///      `address(this)` carries the League's holdings.
+    mapping(uint256 => mapping(address => uint256)) internal shares;
+    mapping(uint256 => bool) internal fastTracked;
+    mapping(bytes32 => mapping(address => uint8)) internal shadowsByManager;
+    mapping(uint256 => uint256) internal regBond; // registration bond held in claims (quote units)
+    mapping(uint256 => bool) internal slashedOnce;
+
+    mapping(uint256 => mapping(uint256 => Observation)) internal history;
+    mapping(uint256 => uint256) internal historyCount;
+    mapping(uint256 => mapping(uint256 => int256)) internal alphaRing;
+
+    /// @dev Shadow legs: last feeGrowthInside snapshot per leg: [2i] token0, [2i+1] token1.
+    mapping(uint256 => uint256[6]) internal fgiLast;
+
+    struct BenchExt {
+        int24 lower;
+        int24 upper;
+        uint128 xB;
+        uint128 yB;
+    }
+
+    mapping(uint256 => BenchExt) internal bench;
+
+    mapping(bytes32 => PriceMemoryLib.Header) internal headers;
+    mapping(bytes32 => mapping(uint256 => uint256)) internal rings;
+
+    struct League {
+        uint256 totalShares;
+        mapping(address => uint256) shares;
+    }
+
+    mapping(bytes32 => League) internal leagues;
+
+    constructor(IPoolManager pm, address program) {
+        manager = pm;
+        defaultProgram = program;
+    }
+
+    // ------------------------------------------------------------------ transient helpers
+    function _tload(bytes32 slot) internal view returns (uint256 v) {
+        assembly {
+            v := tload(slot)
+        }
+    }
+
+    function _tstore(bytes32 slot, uint256 v) internal {
+        assembly {
+            tstore(slot, v)
+        }
+    }
+
+    // ------------------------------------------------------------------ id helpers
+    function _pid(PoolKey memory key) internal pure returns (bytes32) {
+        return PoolId.unwrap(key.toId());
+    }
+
+    function _legSalt(uint256 id, uint256 i) internal pure returns (bytes32) {
+        return bytes32((id << 8) | i);
+    }
+
+    function _strategy(uint256 id) internal view returns (Strategy storage s) {
+        s = strategies[id];
+        if (s.stage == Stage.None) revert UnknownStrategy();
+    }
+
+    function _poolOf(bytes32 pid) internal view returns (PoolConfig storage p) {
+        p = pools[pid];
+        if (p.key.tickSpacing == 0) revert UnknownPool();
+    }
+
+    // ------------------------------------------------------------------ price helpers
+    function _spot(bytes32 pid) internal view returns (uint160 sqrtP, int24 tick) {
+        (sqrtP, tick,,) = manager.getSlot0(PoolId.wrap(pid));
+    }
+
+    /// @dev Pushes the current block-open tick if this block has not been observed. Exact because the tick only
+    ///      changes through swaps, and every swap observes first (`beforeSwap`).
+    function _observe(bytes32 pid) internal {
+        PriceMemoryLib.Header storage h = headers[pid];
+        if (h.lastBlock == uint40(block.number)) return;
+        (, int24 tick) = _spot(pid);
+        PriceMemoryLib.observe(h, rings[pid], tick);
+    }
+
+    function _val(bytes32 pid) internal view returns (int24 valTick, uint160 sqrtVal) {
+        valTick = PriceMemoryLib.valTick(headers[pid]);
+        sqrtVal = TickMath.getSqrtPriceAtTick(valTick);
+    }
+
+    // ------------------------------------------------------------------ claims plumbing (inside unlock)
+    function _pull(Currency c, address from, uint256 amt) internal {
+        if (amt == 0) return;
+        manager.sync(c);
+        SafeTransferLib.safeTransferFrom(Currency.unwrap(c), from, address(manager), amt);
+        if (manager.settle() != amt) revert TokenNotSupported();
+    }
+
+    function _take(Currency c, address to, uint256 amt) internal {
+        if (amt != 0) manager.take(c, to, amt);
+    }
+
+    function _flushCurrency(Currency c) internal {
+        int256 d = manager.currencyDelta(address(this), c);
+        if (d > 0) manager.mint(address(this), c.toId(), uint256(d));
+        else if (d < 0) manager.burn(address(this), c.toId(), uint256(-d));
+    }
+
+    /// @dev Reconciles both currency deltas of a pool into claims. Must end every unlock action.
+    function _flush(PoolConfig storage p) internal {
+        _flushCurrency(p.key.currency0);
+        _flushCurrency(p.key.currency1);
+    }
+
+    function _modify(PoolKey memory key, int24 lo, int24 hi, int256 dl, bytes32 salt)
+        internal
+        returns (int256 a0, int256 a1, uint256 f0, uint256 f1)
+    {
+        // Recursive branch is unreachable; it stops the via-IR inliner from merging this into callers.
+        if (dl == type(int256).min) return _modify(key, lo, hi, dl, salt);
+        (BalanceDelta d, BalanceDelta f) = manager.modifyLiquidity(
+            key, ModifyLiquidityParams({tickLower: lo, tickUpper: hi, liquidityDelta: dl, salt: salt}), ""
+        );
+        a0 = d.amount0();
+        a1 = d.amount1();
+        f0 = uint256(uint128(f.amount0()));
+        f1 = uint256(uint128(f.amount1()));
+    }
+
+    // ------------------------------------------------------------------ fees / accrual
+    /// @dev Pending (unrealized) fees of all legs. Shadow: from stored snapshots; real: from the PoolManager position.
+    function _pending(uint256 id, Strategy storage s) internal view returns (uint256 f0, uint256 f1) {
+        // Recursive branch is unreachable (at most 3 legs); keeps this outlined under via-IR.
+        if (s.legCount > 3) return _pending(id, s);
+        PoolId poolId = PoolId.wrap(s.pool);
+        bool isShadow = s.stage == Stage.Shadow;
+        for (uint8 i; i < s.legCount; ++i) {
+            Leg storage l = s.legs[i];
+            if (l.liquidity == 0) continue;
+            (uint256 g0, uint256 g1) = manager.getFeeGrowthInside(poolId, l.lower, l.upper);
+            uint256 l0;
+            uint256 l1;
+            if (isShadow) {
+                l0 = fgiLast[id][2 * i];
+                l1 = fgiLast[id][2 * i + 1];
+            } else {
+                (, l0, l1) = manager.getPositionInfo(poolId, address(this), l.lower, l.upper, _legSalt(id, i));
+            }
+            f0 += BenchmarkLib.feeDelta(l.liquidity, g0, l0);
+            f1 += BenchmarkLib.feeDelta(l.liquidity, g1, l1);
+        }
+    }
+
+    /// @dev Realizes fees into `idle`. Real: zero-delta poke of every leg. Shadow: from feeGrowthInside snapshots.
+    function _accrue(uint256 id, Strategy storage s, PoolConfig storage p) internal {
+        if (s.legCount == 0) return;
+        if (s.stage == Stage.Shadow) {
+            PoolId poolId = PoolId.wrap(s.pool);
+            for (uint8 i; i < s.legCount; ++i) {
+                Leg storage l = s.legs[i];
+                if (l.liquidity == 0) continue;
+                (uint256 g0, uint256 g1) = manager.getFeeGrowthInside(poolId, l.lower, l.upper);
+                s.idle0 += BenchmarkLib.feeDelta(l.liquidity, g0, fgiLast[id][2 * i]);
+                s.idle1 += BenchmarkLib.feeDelta(l.liquidity, g1, fgiLast[id][2 * i + 1]);
+                fgiLast[id][2 * i] = g0;
+                fgiLast[id][2 * i + 1] = g1;
+            }
+        } else {
+            PoolKey memory key = p.key;
+            for (uint8 i; i < s.legCount; ++i) {
+                Leg storage l = s.legs[i];
+                if (l.liquidity == 0) continue;
+                (,, uint256 f0, uint256 f1) = _modify(key, l.lower, l.upper, 0, _legSalt(id, i));
+                s.idle0 += f0;
+                s.idle1 += f1;
+            }
+        }
+    }
+
+    // ------------------------------------------------------------------ NAV
+    /// @dev Token holdings of a strategy at `sqrtP`: idle (+ unrealized fees) + legs.
+    function _holdings(uint256 id, Strategy storage s, uint160 sqrtP, bool withPending)
+        internal
+        view
+        returns (uint256 a0, uint256 a1)
+    {
+        a0 = s.idle0;
+        a1 = s.idle1;
+        if (withPending) {
+            (uint256 f0, uint256 f1) = _pending(id, s);
+            a0 += f0;
+            a1 += f1;
+        }
+        (uint256 x, uint256 y) = _legAmounts(s, sqrtP);
+        a0 += x;
+        a1 += y;
+    }
+
+    function _legAmounts(Strategy storage s, uint160 sqrtP) internal view returns (uint256 x, uint256 y) {
+        for (uint8 i; i < s.legCount; ++i) {
+            Leg storage l = s.legs[i];
+            if (l.liquidity == 0) continue;
+            (uint256 a, uint256 b) = ValueLib.amountsDownTicks(sqrtP, l.lower, l.upper, l.liquidity);
+            x += a;
+            y += b;
+        }
+    }
+
+    /// @dev Strategy NAV in quote units at `sqrtP`.
+    function _nav(uint256 id, Strategy storage s, PoolConfig storage p, uint160 sqrtP, bool withPending)
+        internal
+        view
+        returns (uint256)
+    {
+        (uint256 a0, uint256 a1) = _holdings(id, s, sqrtP, withPending);
+        return ValueLib.toQuote(a0, a1, sqrtP, p.quoteIsCurrency0);
+    }
+
+    // ------------------------------------------------------------------ reshape (real legs)
+    /// @dev Reduces `L` until the PoolManager's round-up requirement fits in (avail0, avail1).
+    function _fit(int24 lo, int24 hi, uint128 L, uint160 sqrtP, uint256 avail0, uint256 avail1)
+        internal
+        pure
+        returns (uint128)
+    {
+        for (uint256 k; k < 8 && L > 0; ++k) {
+            (uint256 r0, uint256 r1) = ValueLib.amountsUpTicks(sqrtP, lo, hi, L);
+            if (r0 <= avail0 && r1 <= avail1) return L;
+            uint256 cut = 1 + uint256(L) / (1 << 20);
+            L = cut >= L ? 0 : L - uint128(cut);
+        }
+        return 0;
+    }
+
+    /// @dev Burns every real leg into idle (fees included), recomputes legs from idle for the current target and
+    ///      mints them back. Swap-free. Safe when there are no legs.
+    function _reshapeReal(uint256 id, Strategy storage s, PoolConfig storage p, uint160 sqrtP, int24 tick) internal {
+        PoolKey memory key = p.key;
+        for (uint8 i; i < s.legCount; ++i) {
+            Leg storage l = s.legs[i];
+            if (l.liquidity == 0) continue;
+            (int256 a0, int256 a1,,) = _modify(key, l.lower, l.upper, -int256(uint256(l.liquidity)), _legSalt(id, i));
+            s.idle0 += uint256(a0);
+            s.idle1 += uint256(a1);
+            l.liquidity = 0;
+        }
+        s.legCount = 0;
+        if (s.target.lower >= s.target.upper) return;
+
+        (Leg[3] memory nl, uint8 n,,) = ReshapeLib.computeAt(s.idle0, s.idle1, s.target, sqrtP, tick, key.tickSpacing);
+        uint8 w;
+        for (uint8 i; i < n; ++i) {
+            uint128 L = _fit(nl[i].lower, nl[i].upper, nl[i].liquidity, sqrtP, s.idle0, s.idle1);
+            if (L == 0) continue;
+            (int256 a0, int256 a1,,) = _modify(key, nl[i].lower, nl[i].upper, int256(uint256(L)), _legSalt(id, w));
+            s.idle0 -= uint256(-a0);
+            s.idle1 -= uint256(-a1);
+            s.legs[w] = Leg(nl[i].lower, nl[i].upper, L, nl[i].kind);
+            ++w;
+        }
+        s.legCount = w;
+        for (uint8 i = w; i < 3; ++i) {
+            delete s.legs[i];
+        }
+    }
+
+    // ------------------------------------------------------------------ reshape (Shadow: virtual legs + sensors)
+    function _sensorBurn(uint256 id, Strategy storage s, PoolConfig storage p, uint160 sqrtP) internal {
+        PoolKey memory key = p.key;
+        for (uint8 i; i < s.legCount; ++i) {
+            Leg storage l = s.legs[i];
+            if (l.liquidity == 0) continue;
+            (int256 a0, int256 a1,,) = _modify(key, l.lower, l.upper, -1, _legSalt(id, i));
+            p.sensorReserve0 += uint256(a0);
+            p.sensorReserve1 += uint256(a1);
+            // virtual burn at spot
+            (uint256 v0, uint256 v1) = ValueLib.amountsDownTicks(sqrtP, l.lower, l.upper, l.liquidity);
+            s.idle0 += v0;
+            s.idle1 += v1;
+            l.liquidity = 0;
+        }
+        s.legCount = 0;
+    }
+
+    /// @dev Shadow target application: accrue fees, burn sensors + virtual legs, recompute virtual legs from the
+    ///      virtual inventory, mint one 1-wei sensor per leg (from the pool sensor reserve), snapshot feeGrowthInside.
+    function _reshapeShadow(uint256 id, Strategy storage s, PoolConfig storage p, uint160 sqrtP, int24 tick) internal {
+        _accrue(id, s, p);
+        _sensorBurn(id, s, p, sqrtP);
+        if (s.target.lower >= s.target.upper) return;
+
+        PoolKey memory key = p.key;
+        (Leg[3] memory nl, uint8 n, uint256 i0, uint256 i1) =
+            ReshapeLib.computeAt(s.idle0, s.idle1, s.target, sqrtP, tick, key.tickSpacing);
+        s.idle0 = i0;
+        s.idle1 = i1;
+        PoolId poolId = PoolId.wrap(s.pool);
+        for (uint8 i; i < n; ++i) {
+            (int256 a0, int256 a1,,) = _modify(key, nl[i].lower, nl[i].upper, 1, _legSalt(id, i));
+            uint256 r0 = uint256(-a0);
+            uint256 r1 = uint256(-a1);
+            if (r0 > p.sensorReserve0 || r1 > p.sensorReserve1) revert InsufficientSensorReserve();
+            p.sensorReserve0 -= r0;
+            p.sensorReserve1 -= r1;
+            s.legs[i] = nl[i];
+            (uint256 g0, uint256 g1) = manager.getFeeGrowthInside(poolId, nl[i].lower, nl[i].upper);
+            fgiLast[id][2 * i] = g0;
+            fgiLast[id][2 * i + 1] = g1;
+            emit SensorMoved(id, i, nl[i].lower, nl[i].upper);
+        }
+        s.legCount = n;
+        for (uint8 i = n; i < 3; ++i) {
+            delete s.legs[i];
+        }
+    }
+
+    // ------------------------------------------------------------------ checkpoint / benchmark init
+    /// @dev Starts (or restarts) the evaluation window of a strategy: per-share value S, benchmark, stats.
+    function _initCheckpoint(uint256 id, Strategy storage s, PoolConfig storage p, int24 valTick, uint160 sqrtVal)
+        internal
+    {
+        uint256 nav = _nav(id, s, p, sqrtVal, false);
+        uint256 S = s.totalShares == 0 ? WAD : Fixed.mulDiv(nav, WAD * SHARE_SCALE, s.totalShares);
+        BenchmarkLib.Init memory b =
+            BenchmarkLib.init(nav, valTick, sqrtVal, p.key.tickSpacing, p.benchmark, p.bandWidth, p.quoteIsCurrency0);
+        bench[id] = BenchExt(b.lower, b.upper, uint128(b.xB), uint128(b.yB));
+        PoolId poolId = PoolId.wrap(s.pool);
+        (uint256 g0, uint256 g1) = manager.getFeeGrowthGlobals(poolId);
+        (uint256 navB,) = BenchmarkLib.nav(b.liquidity, b.lower, b.upper, 0, 0, sqrtVal, b.xB, b.yB, p.quoteIsCurrency0);
+        s.cp.ts = uint64(block.timestamp);
+        s.cp.epoch = p.epoch;
+        s.cp.sqrtPriceVal = sqrtVal;
+        s.cp.fgg0 = g0;
+        s.cp.fgg1 = g1;
+        s.cp.navS = S;
+        s.cp.navB = navB;
+        s.cp.lB = b.liquidity;
+        s.cp.bFees0 = 0;
+        s.cp.bFees1 = 0;
+        s.cp.lActive = manager.getLiquidity(poolId);
+        ScoringLib.reset(s.stats, S, navB);
+        s.fee.hwmR = WAD;
+    }
+
+    // ------------------------------------------------------------------ epoch roll
+    /// @dev O(1): advances `epoch` by one and snaps `epochStart` to the epoch grid.
+    function _roll(bytes32 pid, PoolConfig storage p) internal {
+        uint256 el = p.epochLength;
+        uint256 es = p.epochStart;
+        uint256 k = (block.timestamp - es) / el;
+        p.epochStart = uint64(es + k * el);
+        uint32 e = p.epoch + 1;
+        p.epoch = e;
+        emit EpochRolled(pid, e, PriceMemoryLib.valTick(headers[pid]));
+    }
+
+    /// @dev Rolls if due; returns whether it rolled.
+    function _rollIfDue(bytes32 pid, PoolConfig storage p) internal returns (bool) {
+        if (block.timestamp < uint256(p.epochStart) + p.epochLength) return false;
+        _roll(pid, p);
+        return true;
+    }
+
+    // ------------------------------------------------------------------ unlock
+    function _unlockAction(Action a, bytes memory args) internal returns (bytes memory ret) {
+        if (_tload(LOCK_SLOT) != 0) revert Reentrancy();
+        _tstore(LOCK_SLOT, 1);
+        ret = manager.unlock(abi.encode(a, msg.sender, args));
+        _tstore(LOCK_SLOT, 0);
+    }
+
+    // ------------------------------------------------------------------ programs (view-only, gas-capped)
+    function _callProgram(Strategy storage s, bytes32 pid, PoolConfig storage p, int24 tick, int24 valTick)
+        internal
+        view
+        returns (Target memory t, bool ok, bool should)
+    {
+        address program = s.program;
+        if (program == address(0)) return (t, false, false);
+        ProgramCtx memory ctx = ProgramCtx({
+            tick: tick,
+            valTick: valTick,
+            sigmaTicksWad: PriceMemoryLib.sigmaWad(headers[pid]),
+            curLower: s.target.lower,
+            curUpper: s.target.upper,
+            lastTargetAt: s.lastTargetAt,
+            epochLength: p.epochLength,
+            tickSpacing: p.key.tickSpacing
+        });
+        bytes memory data = abi.encodeCall(IStrategyProgram.computeTarget, (PoolId.wrap(pid), ctx, s.programParams));
+        uint256 w0;
+        uint256 w1;
+        uint256 w2;
+        uint256 w3;
+        bool success;
+        uint256 gasCap = PROGRAM_GAS;
+        assembly ("memory-safe") {
+            let ptr := mload(0x40)
+            success := staticcall(gasCap, program, add(data, 0x20), mload(data), 0, 0)
+            if lt(returndatasize(), 128) { success := 0 }
+            if success {
+                returndatacopy(ptr, 0, 128)
+                w0 := mload(ptr)
+                w1 := mload(add(ptr, 0x20))
+                w2 := mload(add(ptr, 0x40))
+                w3 := mload(add(ptr, 0x60))
+            }
+        }
+        if (!success) return (t, false, false);
+        bool valid;
+        assembly ("memory-safe") {
+            valid := and(and(eq(signextend(2, w0), w0), eq(signextend(2, w1), w1)), and(lt(w2, 0x10000), lt(w3, 2)))
+        }
+        if (!valid) return (t, false, false);
+        int24 lo = int24(int256(w0));
+        int24 hi = int24(int256(w1));
+        if (lo >= hi || w2 > 10_000) return (t, false, false);
+        int24 sp = p.key.tickSpacing;
+        if (lo % sp != 0 || hi % sp != 0) return (t, false, false);
+        if (lo < TickMath.minUsableTick(sp) || hi > TickMath.maxUsableTick(sp)) return (t, false, false);
+        return (Target({lower: lo, upper: hi, coreWeightBps: uint16(w2)}), true, w3 == 1);
+    }
+
+    // ------------------------------------------------------------------ ledger core
+    struct Px {
+        uint160 sqrtP;
+        int24 tick;
+        uint160 sqrtVal;
+        int24 valTick;
+    }
+
+    function _prices(bytes32 pid) internal returns (Px memory px) {
+        _observe(pid);
+        (px.sqrtP, px.tick) = _spot(pid);
+        (px.valTick, px.sqrtVal) = _val(pid);
+    }
+
+    /// @dev Prices a deposit conservatively (min of spot / valuation for the deposit, max for the NAV) and mints
+    ///      shares to `to`. Caller must already have accrued fees and must reshape afterwards. Tokens must already
+    ///      be credited (pulled).
+    function _depositCore(
+        uint256 id,
+        Strategy storage s,
+        PoolConfig storage p,
+        bytes32 pid,
+        address to,
+        uint256 a0,
+        uint256 a1
+    ) internal returns (uint256 sh) {
+        Px memory px = _prices(pid);
+        uint256 ts = s.totalShares;
+        sh = _quoteShares(id, s, p, a0, a1, px);
+        if (sh == 0) revert ZeroShares();
+        if (ts == 0) {
+            s.totalShares = sh + DEAD_SHARES;
+            shares[id][address(0)] += DEAD_SHARES;
+        } else {
+            s.totalShares = ts + sh;
+        }
+        shares[id][to] += sh;
+        s.idle0 += a0;
+        s.idle1 += a1;
+    }
+
+    function _quoteShares(uint256 id, Strategy storage s, PoolConfig storage p, uint256 a0, uint256 a1, Px memory px)
+        internal
+        view
+        returns (uint256)
+    {
+        bool q0 = p.quoteIsCurrency0;
+        uint256 depMin = Fixed.min(ValueLib.toQuote(a0, a1, px.sqrtVal, q0), ValueLib.toQuote(a0, a1, px.sqrtP, q0));
+        uint256 ts = s.totalShares;
+        if (ts == 0) {
+            uint256 boot = depMin * SHARE_SCALE;
+            return boot > DEAD_SHARES ? boot - DEAD_SHARES : 0;
+        }
+        uint256 navMax = Fixed.max(_nav(id, s, p, px.sqrtVal, true), _nav(id, s, p, px.sqrtP, true));
+        return Fixed.mulDiv(depMin, ts + 1, navMax + 1);
+    }
+
+    /// @dev Pro-rata exit: burns floor(L * sh / total) of every leg (all accrued fees are realized into idle), then
+    ///      pays `sh / total` of idle. Tokens stay as transient credit; the caller takes or redeploys them.
+    function _withdrawCore(uint256 id, Strategy storage s, PoolConfig storage p, address holder, uint256 sh)
+        internal
+        returns (uint256 o0, uint256 o1)
+    {
+        if (sh == 0) revert ZeroShares();
+        uint256 bal = shares[id][holder];
+        if (bal < sh) revert InsufficientShares();
+        if (holder == s.manager && bal - sh < s.bondedShares) revert BondLocked();
+        uint256 ts = s.totalShares;
+        // The last real holder would otherwise leave 1 liquidity unit behind for the dead shares, and that unit
+        // is worth more than a wei. Sweep it so a round trip loses only AMM rounding.
+        bool sweep = bal == sh && ts - sh == shares[id][address(0)];
+        uint256[2] memory out = _burnProRata(id, s, p.key, sh, ts, sweep);
+        o0 = out[0];
+        o1 = out[1];
+        uint256 i0 = sweep ? s.idle0 : Fixed.mulDiv(s.idle0, sh, ts);
+        uint256 i1 = sweep ? s.idle1 : Fixed.mulDiv(s.idle1, sh, ts);
+        s.idle0 -= i0;
+        s.idle1 -= i1;
+        o0 += i0;
+        o1 += i1;
+        shares[id][holder] = bal - sh;
+        s.totalShares = ts - sh;
+    }
+
+    function _burnProRata(uint256 id, Strategy storage s, PoolKey memory key, uint256 sh, uint256 ts, bool sweep)
+        internal
+        returns (uint256[2] memory out)
+    {
+        for (uint8 i; i < s.legCount; ++i) {
+            Leg storage l = s.legs[i];
+            uint128 L = l.liquidity;
+            if (L == 0) continue;
+            uint128 dL = sweep ? L : uint128(Fixed.mulDiv(L, sh, ts));
+            (int256 a0, int256 a1, uint256 f0, uint256 f1) =
+                _modify(key, l.lower, l.upper, -int256(uint256(dL)), _legSalt(id, i));
+            out[0] += uint256(a0) - f0;
+            out[1] += uint256(a1) - f1;
+            s.idle0 += f0;
+            s.idle1 += f1;
+            l.liquidity = L - dL;
+        }
+        if (sweep) {
+            s.legCount = 0;
+            delete s.legs;
+        }
+    }
+
+    // ------------------------------------------------------------------ valuation / gate / preview helpers
+    function _valWithCurrent(bytes32 pid) internal view returns (int24 valTick, uint160 sqrtVal) {
+        (, int24 tick) = _spot(pid);
+        valTick = PriceMemoryLib.valTickWithCurrent(headers[pid], rings[pid], tick);
+        sqrtVal = TickMath.getSqrtPriceAtTick(valTick);
+    }
+
+    /// @dev Gas-capped, failure-tolerant gate check: any revert / malformed return => deny.
+    function _gateAllows(Strategy storage s, address who, uint256 id) internal view returns (bool allowed) {
+        address gate = s.gate;
+        if (gate == address(0)) return true;
+        bytes memory data = abi.encodeCall(IGate.canDeposit, (who, id));
+        uint256 gasCap = GATE_GAS;
+        bool ok;
+        uint256 r;
+        assembly ("memory-safe") {
+            let ptr := mload(0x40)
+            ok := staticcall(gasCap, gate, add(data, 0x20), mload(data), 0, 0)
+            if iszero(eq(returndatasize(), 32)) { ok := 0 }
+            if ok {
+                returndatacopy(ptr, 0, 32)
+                r := mload(ptr)
+            }
+        }
+        return ok && r == 1;
+    }
+
+    function _previewWithdraw(uint256 id, Strategy storage s, uint256 sh)
+        internal
+        view
+        returns (uint256 a0, uint256 a1)
+    {
+        uint256 ts = s.totalShares;
+        if (ts == 0 || sh == 0) return (0, 0);
+        bool sweep = sh + shares[id][address(0)] == ts;
+        (uint160 sqrtP,) = _spot(s.pool);
+        (uint256 f0, uint256 f1) = _pending(id, s);
+        for (uint8 i; i < s.legCount; ++i) {
+            Leg storage l = s.legs[i];
+            if (l.liquidity == 0) continue;
+            uint128 L = sweep ? l.liquidity : uint128(Fixed.mulDiv(l.liquidity, sh, ts));
+            (uint256 x, uint256 y) = ValueLib.amountsDownTicks(sqrtP, l.lower, l.upper, L);
+            a0 += x;
+            a1 += y;
+        }
+        if (sweep) {
+            a0 += s.idle0 + f0;
+            a1 += s.idle1 + f1;
+        } else {
+            a0 += Fixed.mulDiv(s.idle0 + f0, sh, ts);
+            a1 += Fixed.mulDiv(s.idle1 + f1, sh, ts);
+        }
+    }
+}

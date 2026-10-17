@@ -6,6 +6,7 @@ import {Stage} from "./ITenureTypes.sol";
 /// @title Tenure typed errors (interface v1)
 interface ITenureErrors {
     error NotImplemented();
+    error NotDelegated(); // module called directly instead of through the hook
     error NotPoolManager();
     error NotCreatedViaHook(); // direct PoolManager.initialize with this hook
     error ExclusivePool(); // third-party addLiquidity on an exclusive pool

@@ -16,10 +16,10 @@ Source of truth: `contracts/src/interfaces/*.sol`. ABIs: `abi/TenureHook.json`, 
 | `d1,d2,dKill,dSlash,maxDDBps,ddBps` | bps of relative drawdown |
 | `c1`, `consBps` | bps of observations with positive alpha |
 | Value fields (`nav`, `aum`, `B`, `H`, `bMin`, `bondReg`, `shadowV0`) | quote-currency native units |
-| `S` (per-share value) | WAD: `nav * 1e18 / totalShares` |
-| Shares | 1 share ≈ 1 quote-unit at bootstrap (`totalShares` of a Shadow strategy = `shadowV0`, virtual) |
+| `S` (per-share value) | WAD: `nav * 1e18 * 1e12 / totalShares` (shares are scaled by `SHARE_SCALE = 1e12`) |
+| Shares | bootstrap mints `1e12` shares per quote-wei (`SHARE_SCALE`) so round trips lose ≲ 2 wei per token for any decimals; 1000 dead shares at bootstrap; `totalShares` of a Shadow strategy = `shadowV0 * 1e12` (virtual) |
 | Ticks | v4 `int24`; all targets aligned to the pool's `tickSpacing` |
-| `sigmaTicksWad` | WAD ticks/block, saturating at `uint64.max` (≈ 18.4 ticks/block) |
+| `sigmaTicksWad` | WAD ticks/block, `uint128` (`sqrt(ewmaVarWad * WAD)`) |
 
 Quote currency: `PoolConfig.quoteIsCurrency0 ? currency0 : currency1`.
 
