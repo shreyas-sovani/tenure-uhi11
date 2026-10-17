@@ -31,6 +31,7 @@ import {ValueLib} from "./libraries/ValueLib.sol";
 import {BenchmarkLib} from "./libraries/BenchmarkLib.sol";
 import {ScoringLib} from "./libraries/ScoringLib.sol";
 import {PriceMemoryLib} from "./libraries/PriceMemoryLib.sol";
+import {VolLib} from "./libraries/VolLib.sol";
 import {Fixed} from "./libraries/Fixed.sol";
 
 /// @title Tenure storage + shared internals (claims plumbing, positions, NAV)
@@ -55,6 +56,9 @@ abstract contract TenureBase is ITenureEvents, ITenureErrors {
     uint256 internal constant REG_BURN_BPS = 1000; // 10% of the registration bond burned on retire
     bytes32 internal constant LOCK_SLOT = keccak256("tenure.lock");
     bytes32 internal constant CREATING_SLOT = keccak256("tenure.creating");
+    /// @dev Set by `beforeSwap` when it pushed a block-open tick. `afterSwap` consumes it and writes the EWMA.
+    bytes32 internal constant VOL_PENDING = keccak256("tenure.vol.pending");
+    bytes32 internal constant VOL_PREV = keccak256("tenure.vol.prev");
 
     enum Action {
         CreatePool,
@@ -160,13 +164,40 @@ abstract contract TenureBase is ITenureEvents, ITenureErrors {
         (sqrtP, tick,,) = manager.getSlot0(PoolId.wrap(pid));
     }
 
-    /// @dev Pushes the current block-open tick if this block has not been observed. Exact because the tick only
-    ///      changes through swaps, and every swap observes first (`beforeSwap`).
+    /// @dev Pushes the current block-open tick and folds it into realized vol. Used by ledger paths (deposit,
+    ///      withdraw, checkpoint). Swaps defer the EWMA write to `afterSwap` so `beforeSwap` stays under its budget.
     function _observe(bytes32 pid) internal {
+        (bool pushed, int24 prev, int24 tick) = _pushOpen(pid);
+        if (pushed) _writeVol(pid, prev, tick);
+    }
+
+    /// @dev `beforeSwap`: record the block-open tick, leave the EWMA for `afterSwap`.
+    function _observeSwap(bytes32 pid) internal {
+        (bool pushed, int24 prev,) = _pushOpen(pid);
+        if (!pushed) return;
+        _tstore(VOL_PENDING, 1);
+        _tstore(VOL_PREV, uint256(int256(prev)));
+    }
+
+    /// @dev `afterSwap`: one EWMA step for the tick `beforeSwap` just pushed.
+    function _commitSwapVol(bytes32 pid) internal {
+        if (_tload(VOL_PENDING) == 0) return;
+        int24 prev = int24(int256(_tload(VOL_PREV)));
+        _tstore(VOL_PENDING, 0);
+        _writeVol(pid, prev, headers[pid].lastTick);
+    }
+
+    function _pushOpen(bytes32 pid) internal returns (bool pushed, int24 prev, int24 tick) {
         PriceMemoryLib.Header storage h = headers[pid];
-        if (h.lastBlock == uint40(block.number)) return;
-        (, int24 tick) = _spot(pid);
-        PriceMemoryLib.observe(h, rings[pid], tick);
+        if (h.lastBlock == uint40(block.number)) return (false, 0, 0);
+        prev = h.lastTick;
+        (, tick) = _spot(pid);
+        pushed = PriceMemoryLib.observe(h, rings[pid], tick);
+    }
+
+    function _writeVol(bytes32 pid, int24 prev, int24 tick) internal {
+        PriceMemoryLib.Header storage h = headers[pid];
+        h.ewmaVar = VolLib.step(h.ewmaVar, int256(tick) - int256(prev));
     }
 
     function _val(bytes32 pid) internal view returns (int24 valTick, uint160 sqrtVal) {

@@ -29,3 +29,9 @@ Interface/Artifact: `deployments/local.json`
 ABI: re-exported `abi/TenureHook.json` (132 entries). Mutability now matches the real functions (`view` / `nonpayable`); the Phase 0 stub had marked them `pure`. Additive: immutables `LEDGER`, `STRATEGY`, `LEAGUE`, `VIEWS`, `defaultProgram`, error `NotDelegated`. Please `pnpm gen`. No function was removed.
 Needed by: B1.1, B1.2, B1.3
 Status: open
+
+### #5 A→B · A2.1–A2.3
+Request/Notice: Valuation, realized vol, and epoch roll are live. No ABI change (`getValuation` / `getVolatility` / `roll` were already on interface v1). `getVolatility` updates on `afterSwap` (and on deposit/withdraw/checkpoint in the same transaction). A read in the same transaction after `beforeSwap` but before `afterSwap` still shows the previous σ. `getValuation` is the round-half-up mean of the block-open ring and does not include a same-block post-swap tick. `roll` increments `epoch` by 1 when due, including when several epoch lengths have passed.
+Interface/Artifact: `contracts/src/libraries/{PriceMemoryLib,VolLib}.sol`, `docs/contracts/architecture.md`.
+Needed by: B2.1 (history still waits on A2.6 / S3)
+Status: open
