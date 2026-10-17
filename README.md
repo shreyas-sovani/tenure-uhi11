@@ -18,7 +18,7 @@ flowchart LR
   SwapTest --> PM
 ```
 
-Liquidity is hook-owned. A target is at most three legs (core, upper wing, lower wing) reshaped without a swap. Observations land once per epoch. The League holds funded strategies at reputation weights.
+Liquidity is hook-owned. A target is at most three legs (core, upper wing, lower wing) reshaped without a swap. Observations land once per epoch once `settle` is linked; history is empty until then. The League holds funded strategies at reputation weights. Module layout: `docs/contracts/architecture.md`.
 
 ## Ladder
 

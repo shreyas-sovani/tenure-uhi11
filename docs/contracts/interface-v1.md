@@ -17,7 +17,7 @@ Source of truth: `contracts/src/interfaces/*.sol`. ABIs: `abi/TenureHook.json`, 
 | `c1`, `consBps` | bps of observations with positive alpha |
 | Value fields (`nav`, `aum`, `B`, `H`, `bMin`, `bondReg`, `shadowV0`) | quote-currency native units |
 | `S` (per-share value) | WAD: `nav * 1e18 * 1e12 / totalShares` (shares are scaled by `SHARE_SCALE = 1e12`) |
-| Shares | bootstrap mints `1e12` shares per quote-wei (`SHARE_SCALE`) so round trips lose ≲ 2 wei per token for any decimals; 1000 dead shares at bootstrap; `totalShares` of a Shadow strategy = `shadowV0 * 1e12` (virtual) |
+| Shares | bootstrap mints `1e12` shares per quote-wei (`SHARE_SCALE`) so round trips lose ≲ 2 wei per token for any decimals; 1000 dead shares at bootstrap. Shadow registration (not linked yet) will use `totalShares = shadowV0 * 1e12` |
 | Ticks | v4 `int24`; all targets aligned to the pool's `tickSpacing` |
 | `sigmaTicksWad` | WAD ticks/block, `uint128` (`sqrt(ewmaVarWad * WAD)`) |
 
@@ -37,7 +37,7 @@ Quote currency: `PoolConfig.quoteIsCurrency0 ? currency0 : currency1`.
 | `postBond(id, a0, a1) → bondShares` | manager | Shadow → Seeded when eligible (or fast-tracked); converts virtual to real |
 | `reapply(id)` | manager | Frozen → Seeded after cooldown; stats reset |
 | `unbond(id)` | manager | releases bonded shares after Frozen/Retired + cooldown |
-| `retire(id)` | manager | Shadow/Frozen/Seeded exit rules (see `docs/contracts/architecture.md`) |
+| `retire(id)` | manager | Shadow/Frozen/Seeded exit per PRD §7.7 and §7.9 (10% of `bondReg` burned). Not linked yet; see the status table |
 | `fastTrack(id)` | curator | marks a Shadow strategy eligible for `postBond` without evidence thresholds |
 | `deposit(id, a0, a1, minShares) → shares` | anyone | Funded, not frozen, gate ok, not paused; priced conservatively (min of spot and valuation) |
 | `withdraw(id, shares, min0, min1) → (a0, a1)` | holder | pro-rata, always allowed (bonded shares locked) |
@@ -70,7 +70,8 @@ EpochRolled, SensorMoved, OperatorSet, FeeSet, GateSet, DepositsPaused, SensorRe
 
 ## Errors
 
-See `ITenureErrors.sol`. `NotImplemented` is still raised for unused v4 callbacks and for any entry point whose module is unset. `NotDelegated` reverts if a module is called directly instead of through the hook.
+See `ITenureErrors.sol`. `NotImplemented` is the revert for an entry point whose module is not linked yet
+(`STRATEGY` and `LEAGUE` are `address(0)` on the local demo). `NotDelegated` reverts a direct call to a module.
 
 ## Struct reference
 
@@ -81,10 +82,18 @@ leagueTurnoverBps, perfFeeCapBps, curatorCutBps, shadowV0, lastLeagueEpoch`); `C
 `Stats.winSumA/winSumA2` (windowed evidence for the Funded freeze rule); `FeeState.pendingFeeBps/pendingFeeEpoch`;
 `ProgramCtx.tickSpacing`; `Observation` carries `valTick, H, R, nav, aum`.
 
-## Implementation status
+## Implementation status (as of A1.5)
 
-Interface v1 is frozen. As of A1 on `main`, the hook links `LEDGER` and `VIEWS`. These work: `createPool` (and `beforeInitialize` only through it), exclusive `beforeAddLiquidity`, `beforeSwap` / `afterSwap`, `roll`, `deposit`, `withdraw`, `previewDeposit`, `previewWithdraw`, `topUpSensorReserve`, and the views `getPool`, `getPoolIds`, `getPoolStrategies`, `getStrategy`, `getStrategyNAV`, `getHistory`, `historyLength`, `getValuation`, `getVolatility`, `sharesOf`, `nextStrategyId`, `isFastTracked`.
+The ABI is frozen. Behavior below is what the deployed hook does today. Layout of the modules is in
+`docs/contracts/architecture.md`. The local anvil pipeline is in `docs/contracts/local-dev.md`.
 
-`STRATEGY` and `LEAGUE` are not linked, so these revert `NotImplemented`: `registerStrategy`, `submitTarget`, `poke`, `settle`, `postBond`, `reapply`, `unbond`, `retire`, `fastTrack`, `setOperator`, `setFee`, `setGate`, `pauseDeposits`, `DOMAIN_SEPARATOR`, `intentDigest`, `switchStrategy`, `depositLeague`, `withdrawLeague`, `rebalanceLeague`, `previewSwitch`, `previewDepositLeague`, `leagueSharesOf`, `getLeague`. `getLadderProgress` is forwarded to an unset module and reverts the same way.
+| Entry point | State |
+|---|---|
+| `createPool`, `topUpSensorReserve`, `deposit`, `withdraw`, `previewDeposit`, `previewWithdraw` | live (`LedgerModule`) |
+| `roll`, `beforeInitialize`, `beforeAddLiquidity`, `beforeSwap`, `afterSwap` | live on `TenureHook` |
+| `poolManager`, `nextStrategyId`, `getPoolIds`, `getPoolStrategies`, `getPool`, `getStrategy`, `getStrategyNAV`, `getValuation`, `getVolatility`, `sharesOf`, `isFastTracked`, `historyLength`, `getHistory` | live (`ViewModule`). History stays empty until `settle` exists |
+| `registerStrategy`, `submitTarget`, `poke`, `settle`, `postBond`, `reapply`, `unbond`, `retire`, `fastTrack`, `setOperator`, `setFee`, `setGate`, `pauseDeposits`, `DOMAIN_SEPARATOR`, `intentDigest` | revert `NotImplemented` (strategy module not linked) |
+| `switchStrategy`, `depositLeague`, `withdrawLeague`, `rebalanceLeague`, `previewSwitch`, `previewDepositLeague`, `leagueSharesOf`, `getLeague` | revert `NotImplemented` (league module not linked) |
+| `getLadderProgress` | revert `NotImplemented` |
 
-Immutables on the hook: `LEDGER`, `STRATEGY`, `LEAGUE`, `VIEWS`, `defaultProgram`. Share math in the contract uses `SHARE_SCALE = 1e12` (`S = nav * 1e18 * SHARE_SCALE / totalShares`). The TypeScript fixtures still follow the PRD form `S = nav * 1e18 / totalShares`. `docs/contracts/local-dev.md` is the local pipeline.
+`deposit` requires `stage == Funded`, deposits not paused, and a passing gate (no gate is set on `DEFAULT`). The quote value of the deposit is the minimum of spot and valuation; the NAV used for the share price is the maximum of the two. The first deposit into a strategy mints `1000` dead shares to `address(0)` and `depMin * 1e12 - 1000` shares to the depositor (`SHARE_SCALE = 1e12`). A later deposit uses `mulDiv(depMin, totalShares + 1, navMax + 1)`. Withdrawing the last real holder's entire balance burns any leftover 1-liquidity-unit dust so a round trip loses at most 2 wei per token. `beforeAddLiquidity` reverts `ExclusivePool` when `PoolConfig.exclusive` is true; the hook's own `modifyLiquidity` skips that callback. `beforeSwap` records the block-open tick. `afterSwap` rolls the epoch when it is due.
