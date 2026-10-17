@@ -1,6 +1,6 @@
 # Demo video script (≤ 5:00)
 
-The Owner speaks. The shots are in `shotlist.md`. B-roll is recorded later against a live hook; until S1 the UI runs in mock mode (`NEXT_PUBLIC_MOCK=1`).
+The Owner speaks. The shots are in `shotlist.md`. Pool creation, a DEFAULT deposit, and `getPool` can be recorded against `make -C contracts local`. Promotion, fees, freeze, and League still use mock mode (`NEXT_PUBLIC_MOCK=1`) until those modules are linked.
 
 | Time | Say                                                                                                                                                  | On screen                                                               |
 | ---- | ---------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------- |

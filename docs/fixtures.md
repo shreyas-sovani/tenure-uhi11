@@ -138,7 +138,7 @@ ring length), `sqrtPriceVal = TickMath.getSqrtPriceAtTick(valTick)`.
 
 `input {blockOpenTicks:[…]}` → `output {steps:[{d, ewmaVarWad, sigmaWad}]}` (one step per tick after the
 first). `ewma' = λ·ewma/WAD + (WAD−λ)·d²`, `λ = 0.97e18`, `ewma₀ = 0`; `sigmaWad = isqrt(ewma'·WAD)`.
-Note: `sigmaWad` exceeds `uint64` when σ > ~18 ticks/block (PRD's `ProgramCtx.sigmaTicksWad` is `uint64`).
+`ProgramCtx.sigmaTicksWad` is `uint128` on the frozen interface (it was narrowed from the PRD's `uint64` sketch so a WAD σ above ~18 ticks/block still fits). `vol.json` stores the full-precision `sigmaWad` either way.
 
 ### `eip712.json` — `submitTarget` intent digest/signature vectors (PRD §7.14, sync point S4) · 12 cases
 

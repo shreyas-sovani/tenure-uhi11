@@ -1,6 +1,15 @@
 # Smoke test
 
-The six-step fresh-wallet smoke (faucet → mock-token mint → League deposit → follow → switch → withdraw) needs a hook that actually deposits. That is S1 plus the ledger (A1.3), which is not merged. Until then this is the local check:
+`make -C contracts local` (S1, A1.5) creates a WETH/USDC pool and deposits into `DEFAULT` from anvil accounts 0–4. `getPool` and `sharesOf` succeed. League deposit, switch, and strategy registration still revert `NotImplemented`.
+
+What you can do on anvil today:
+
+1. `anvil &` then `make -C contracts local`.
+2. Point a wallet at chain 31337 and open the app (`pnpm --filter @tenure/web dev`).
+3. Read the pool from `deployments/local.json` (`defaultPoolId`, `defaultStrategyId` 1).
+4. `deposit` / `withdraw` on strategy 1. Mock tokens expose `faucet(uint256)`.
+
+What still needs the strategy and league modules, so the UI demo book covers it:
 
 1. `NEXT_PUBLIC_MOCK=1 pnpm --filter @tenure/web dev`
 2. Open `/pools`, `/pool/<demo id>`, `/strategy/2`, `/strategy/6`, `/manage`, `/rules`, `/admin`.
@@ -8,4 +17,4 @@ The six-step fresh-wallet smoke (faucet → mock-token mint → League deposit �
 4. Change the pool on `/rules` and confirm a threshold changes.
 5. On `/strategy/6`, confirm withdraw is not given the frozen-deposit reason.
 
-A Playwright run against anvil is the follow-up once `make -C contracts local` returns a pool that `getPool` can read. Logged as pending in `backlog/HUMAN-TODO-B.md` only for the Owner's optional repeat; the agent reruns the chain smoke itself when S1 is green.
+The six-step fresh-wallet path (faucet → mint → League deposit → follow → switch → withdraw) cannot finish until League and `switchStrategy` are linked. The Owner's optional repeat stays in `backlog/HUMAN-TODO-B.md`.

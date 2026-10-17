@@ -1,6 +1,6 @@
 # Shot list
 
-Record silent, 1920×1080, mock mode until the hook is live, then the same beats on anvil or Unichain Sepolia.
+Record silent, 1920×1080. Pool creation and a DEFAULT deposit can be shot on `make -C contracts local`. Ladder, League, fees, and freeze are still mock mode until those modules are linked.
 
 1. `/rules` — pool selector, change pools so a number changes.
 2. `/pools` — the book, stage counts.

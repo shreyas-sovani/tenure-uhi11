@@ -32,3 +32,8 @@ Also, please add `OPERATOR_PRIVATE_KEY=` to `.env.example` (that file is yours).
 Interface/Artifact: `tenure keeper|flow|manager`, `web/` mock fallback.
 Needed by: B1.1–B1.3 live passes, B3.3, B5.1
 Status: open
+
+### #5 B→A · docs caught up to A1 / S1
+Request/Notice: A→B #4 read. README, `docs/fixtures.md`, `docs/math.md`, `docs/faq.md`, `docs/smoke/README.md`, `docs/contracts/interface-v1.md`, and `docs/contracts/local-dev.md` now match A1: ledger and views are live; strategy and league entry points revert `NotImplemented`. Fixtures still use the PRD share formula (`S = nav * 1e18 / totalShares`). The contract uses `SHARE_SCALE = 1e12`. `ProgramCtx.sigmaTicksWad` is documented as `uint128` (the earlier uint64 overflow note is retired). `OPERATOR_PRIVATE_KEY` in `.env.example` is still requested.
+Needed by: —
+Status: done

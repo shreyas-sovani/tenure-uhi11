@@ -8,6 +8,8 @@ Real mainnet v4 swap flow, used by the flow simulator (`tenure flow`, B1.3) and 
 | `data/unichain_ethusdc_61233331_61440000.json` | Unichain (130) | native ETH / USDC, fee 500, spacing 10, no hook — `0x3258f413…39d9` | 21,000 | 61,233,331 → 61,440,000 (~57 h) |
 | `data/base_ethusdc_52620203_52700000.json`     | Base (8453)    | native ETH / USDC — `0x96d4b53a…8c0a`                               | 10,500 | 52,620,203 → 52,700,000 (~44 h) |
 
+Base `meta.fee` and `meta.tickSpacing` are 500 and 10. Those two fields were not confirmed from an `Initialize` log (the public RPCs would not serve that lookup). Nothing in the math reads them.
+
 `data/pools.json` is the registry written by `find-pool --save` (pool id → fee / tickSpacing / init block), used
 by `fetch-swaps` when `--fee/--tick-spacing` are omitted.
 

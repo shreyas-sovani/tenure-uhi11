@@ -70,7 +70,7 @@ EpochRolled, SensorMoved, OperatorSet, FeeSet, GateSet, DepositsPaused, SensorRe
 
 ## Errors
 
-See `ITenureErrors.sol` (typed, all custom errors; `NotImplemented` only exists in the S0 stub).
+See `ITenureErrors.sol`. `NotImplemented` is still raised for unused v4 callbacks and for any entry point whose module is unset. `NotDelegated` reverts if a module is called directly instead of through the hook.
 
 ## Struct reference
 
@@ -81,7 +81,10 @@ leagueTurnoverBps, perfFeeCapBps, curatorCutBps, shadowV0, lastLeagueEpoch`); `C
 `Stats.winSumA/winSumA2` (windowed evidence for the Funded freeze rule); `FeeState.pendingFeeBps/pendingFeeEpoch`;
 `ProgramCtx.tickSpacing`; `Observation` carries `valTick, H, R, nav, aum`.
 
-## Status
+## Implementation status
 
-Interface v1 is frozen. The `TenureHook` implementation lands step by step (A1…A4); until a step is merged its entry
-points revert (`NotImplemented`). `docs/contracts/local-dev.md` documents the local pipeline.
+Interface v1 is frozen. As of A1 on `main`, the hook links `LEDGER` and `VIEWS`. These work: `createPool` (and `beforeInitialize` only through it), exclusive `beforeAddLiquidity`, `beforeSwap` / `afterSwap`, `roll`, `deposit`, `withdraw`, `previewDeposit`, `previewWithdraw`, `topUpSensorReserve`, and the views `getPool`, `getPoolIds`, `getPoolStrategies`, `getStrategy`, `getStrategyNAV`, `getHistory`, `historyLength`, `getValuation`, `getVolatility`, `sharesOf`, `nextStrategyId`, `isFastTracked`.
+
+`STRATEGY` and `LEAGUE` are not linked, so these revert `NotImplemented`: `registerStrategy`, `submitTarget`, `poke`, `settle`, `postBond`, `reapply`, `unbond`, `retire`, `fastTrack`, `setOperator`, `setFee`, `setGate`, `pauseDeposits`, `DOMAIN_SEPARATOR`, `intentDigest`, `switchStrategy`, `depositLeague`, `withdrawLeague`, `rebalanceLeague`, `previewSwitch`, `previewDepositLeague`, `leagueSharesOf`, `getLeague`. `getLadderProgress` is forwarded to an unset module and reverts the same way.
+
+Immutables on the hook: `LEDGER`, `STRATEGY`, `LEAGUE`, `VIEWS`, `defaultProgram`. Share math in the contract uses `SHARE_SCALE = 1e12` (`S = nav * 1e18 * SHARE_SCALE / totalShares`). The TypeScript fixtures still follow the PRD form `S = nav * 1e18 / totalShares`. `docs/contracts/local-dev.md` is the local pipeline.

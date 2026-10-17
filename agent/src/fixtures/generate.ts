@@ -783,7 +783,7 @@ export function volFixture(): FixtureFile {
   }
   return file(
     'vol/v1',
-    'PRD §7.12 VolLib. For each new block-open tick: d = tick − prev; ewma′ = λ·ewma/WAD + (WAD−λ)·d² with λ = 0.97e18, ewma starts at 0; σ = floor(sqrt(ewma·WAD)) (ticks per block, WAD-scaled). Note σ in WAD can exceed uint64 for σ > ~18 ticks/block.',
+    'PRD §7.12 VolLib. For each new block-open tick: d = tick − prev; ewma′ = λ·ewma/WAD + (WAD−λ)·d² with λ = 0.97e18, ewma starts at 0; σ = floor(sqrt(ewma·WAD)) (ticks per block, WAD-scaled). The on-chain field is uint128 (ITenureTypes.ProgramCtx); this file keeps full-precision sigmaWad.',
     cases,
   );
 }

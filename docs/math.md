@@ -6,6 +6,11 @@ examples is copied from `fixtures/*.json`. Regenerate both with `pnpm fixtures`.
 Units: `WAD = 1e18`. `t`, `alpha`, `R`, `S` are WAD. Drawdowns and consistency are basis points.
 `kDeflate` is in bps (5000 = 0.5). Ladder deflation uses `floor(log2 n)` = bit-length − 1.
 
+The contract scales shares by `SHARE_SCALE = 1e12`, so its per-share `S` is
+`nav * 1e18 * 1e12 / totalShares` (`docs/contracts/interface-v1.md`). These fixtures follow the PRD
+form `S = nav * 1e18 / totalShares` and do not apply that scale.
+`ProgramCtx.sigmaTicksWad` is `uint128`. `vol.json` keeps full-precision `sigmaWad`.
+
 ## 7.1 Valuation
 
 PRD §7.1 valuation tick: mean of the ring (most recent ≤ K block-open ticks), rounded half up (floor((2Σ+K)/(2K)) with K = ring length). Partial rings average over the filled slots.
@@ -16,9 +21,7 @@ First fixture case:
 {
   "name": "001-single",
   "input": {
-    "ring": [
-      "100"
-    ]
+    "ring": ["100"]
   },
   "output": {
     "valTick": "100",
@@ -337,7 +340,7 @@ First fixture case:
 
 ## 7.12 Volatility
 
-PRD §7.12 VolLib. For each new block-open tick: d = tick − prev; ewma′ = λ·ewma/WAD + (WAD−λ)·d² with λ = 0.97e18, ewma starts at 0; σ = floor(sqrt(ewma·WAD)) (ticks per block, WAD-scaled). Note σ in WAD can exceed uint64 for σ > ~18 ticks/block.
+PRD §7.12 VolLib. For each new block-open tick: d = tick − prev; ewma′ = λ·ewma/WAD + (WAD−λ)·d² with λ = 0.97e18, ewma starts at 0; σ = floor(sqrt(ewma·WAD)) (ticks per block, WAD-scaled). The on-chain field is uint128 (ITenureTypes.ProgramCtx); this file keeps full-precision sigmaWad.
 
 First fixture case:
 
@@ -345,18 +348,7 @@ First fixture case:
 {
   "name": "001-constant",
   "input": {
-    "blockOpenTicks": [
-      "500",
-      "500",
-      "500",
-      "500",
-      "500",
-      "500",
-      "500",
-      "500",
-      "500",
-      "500"
-    ]
+    "blockOpenTicks": ["500", "500", "500", "500", "500", "500", "500", "500", "500", "500"]
   },
   "output": {
     "steps": [

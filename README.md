@@ -2,7 +2,7 @@
 
 A prop firm for liquidity providers, enforced by a Uniswap v4 hook. Managers prove themselves in shadow on live flow, earn capital by beating a passive liquidity twin, get paid only above a high-water mark, and get frozen and slashed when they do not.
 
-The interface is frozen (`docs/contracts/interface-v1.md`, `abi/`). The product (this README's web and agent) is built against that ABI. Hook behaviour beyond the stub lands on Agent A's branch and is not claimed here until it is merged.
+The interface is frozen (`docs/contracts/interface-v1.md`, `abi/`). A1 is on `main`: pool creation, exclusive liquidity, reshape, and deposit/withdraw into the pool's `DEFAULT` strategy. Registration, intents, settlement, and the League still revert `NotImplemented` because those modules are not linked yet.
 
 ## Architecture
 
@@ -30,11 +30,11 @@ Shadow, on a refundable registration bond, is scored on live flow with a virtual
 
 ## Addresses
 
-| Chain                 | Status                                                                                         |
-| --------------------- | ---------------------------------------------------------------------------------------------- |
-| Anvil 31337           | `deployments/local.json` from `make -C contracts local` (stub hook until the core hook merges) |
-| Unichain Sepolia 1301 | Not deployed yet                                                                               |
-| Base Sepolia 84532    | Not deployed yet (reserved for the ERC-8004 sink)                                              |
+| Chain                 | Status                                                                                                                                                                                                                                                        |
+| --------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Anvil 31337           | Last `make -C contracts local` snapshot in `deployments/local.json`. Hook `0x7A59FD6b0E5A28d017A6dF5D6Ee6b46937E1a8C0`, pool `0x0da05b69909ff483fffb72ec4bddd326e1e3efeeaa19fb756b1fc8fc38987ad1`, DEFAULT strategy `1`. A fresh anvil run rewrites the file. |
+| Unichain Sepolia 1301 | Not deployed yet                                                                                                                                                                                                                                              |
+| Base Sepolia 84532    | Not deployed yet (reserved for the ERC-8004 sink)                                                                                                                                                                                                             |
 
 `pnpm gen:readme` fills a generated address block when `deployments/unichain-sepolia.json` exists. Until then this table is the source of truth.
 
@@ -45,8 +45,10 @@ Requirements: Node 20, pnpm 9, Foundry (for the contract side).
 ```bash
 pnpm i
 pnpm fixtures          # math fixtures + docs/math.md
+anvil &
+make -C contracts local          # writes deployments/local.json
 pnpm tenure --help
-pnpm --filter @tenure/web dev          # wallet connect, chain reads
+pnpm --filter @tenure/web dev          # Unichain Sepolia by default; switch the wallet to anvil (31337) for the local pool
 NEXT_PUBLIC_MOCK=1 pnpm --filter @tenure/web dev   # demo book, no chain
 ```
 
@@ -72,7 +74,7 @@ Datasets: `data/unichain_ethusdc_61233331_61440000.json` (21,000 swaps) and `dat
 pnpm run ci     # lint, typecheck, agent vitest, web build
 ```
 
-`pnpm ci` is a pnpm builtin, so the script is `pnpm run ci`. Contract tests are `make -C contracts ci` and belong to the protocol side.
+`make -C contracts ci` is the contract suite (32 tests at the A1 merge: create pool, reshape fixtures, deposit/withdraw fuzz, solvency, exclusivity). `pnpm run ci` is lint, typecheck, agent vitest, and the web build. `pnpm ci` is a pnpm builtin, so the script is `pnpm run ci`.
 
 Replay charts render from `replay_results.json` once the Foundry harness (S6) writes it. See `docs/replay/README.md`. There is no replay table in this README yet, because that artifact is not merged.
 
@@ -89,7 +91,7 @@ Uniswap v4-core, v4-periphery, and the v4-template. Solady. OpenZeppelin `uniswa
 
 ## Limitations
 
-Shadow NAV is a counterfactual on other people's flow; it is diluted when the pool is thin (the capacity adjustment is P1 and not claimed as live). The demo uses mock tokens. Valuation is a short block-open mean, not an oracle. Intents can be front-run; lazy apply is P1. Testnet flow is replayed, not organic.
+Shadow accounting and the League are specified and fixture-tested, and they are not executable on the hook yet (`STRATEGY` / `LEAGUE` unset). Shadow NAV, once it lands, is a counterfactual on other people's flow and is diluted when the pool is thin. The local demo uses mock WETH/USDC. Valuation in the reference math is a short block-open mean, not an oracle; the hook's ring is updated in `beforeSwap` but `settle` is not linked, so there is no on-chain observation history yet. Intents can be front-run; lazy apply is P1. Testnet flow is replayed, not organic. No Unichain deployment yet.
 
 ## License
 

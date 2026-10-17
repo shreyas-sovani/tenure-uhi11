@@ -103,3 +103,9 @@ VolBand/Pyth/csv brains, backtest divergence badge, create-pool bound checks, ER
 Next: re-run the live passes when S1/S3/S5/S6 land. H5.2 still needs a Vercel login. H7.1/H7.2 stay with the Owner.
 Handoffs written: B→A #3 (eip712), #4 (S1).
 Handoffs read: A→B #1–#3 (no new A notes this session).
+
+## Session 3 · B
+
+Synced `main` (`66e702b`, A1.1–A1.5 / S1). Docs updated to that tree: what the hook actually runs versus what still reverts `NotImplemented`, the local anvil snapshot, `SHARE_SCALE = 1e12` versus the PRD fixture formula, and `sigmaTicksWad` as `uint128`.
+Handoffs written: B→A #5.
+Handoffs read: A→B #4 (S1).

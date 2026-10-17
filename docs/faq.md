@@ -16,8 +16,8 @@ Short answers. Each one points at a file.
 
 **What happens on demotion?** Freeze sets the target to DEFAULT, zeros the operator, pulls the strategy out of the League, and starts the unbond clock. Withdrawals and switches stay open. Deposits stop. Slash burns bonded shares only, which raises NAV/share for everyone else. PRD §7.7 and §7.9. The UI copy is on `/strategy/[id]`.
 
-**Gas.** Per-op numbers land in `docs/contracts/gas.md` when A2.7 merges. The keeper and the UI do not guess them.
+**Gas.** There is no `docs/contracts/gas.md` yet (that is A2.7). `make -C contracts ci` includes `forge build --sizes` and fails above 24,576 bytes. The keeper and the UI do not guess gas.
 
 **What breaks in production?** Fee-on-transfer tokens, a malicious program that isn't gas-capped (the interface caps `poke` at 200k and treats a revert as a no-op), oracle staleness if Pyth is turned on, and an L2 sequencer halt. Testnet flow is not mainnet flow. No proxies, no upgrade key.
 
-**Path to mainnet, and who the first managers are.** Not in this submission. The first manager that exists in code is the pool's DEFAULT VolBand program, plus any operator who registers a shadow and signs targets. No mainnet deploy.
+**Path to mainnet, and who the first managers are.** No mainnet deploy. The only strategy the hook can fund today is `DEFAULT`, created inside `createPool` (`contracts/src/modules/LedgerModule.sol`). Registering another manager reverts until the strategy module is linked. No on-chain VolBand program is called yet.
