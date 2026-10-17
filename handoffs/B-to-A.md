@@ -19,3 +19,16 @@ Notice: `main` now contains B's Phase 0 (monorepo, math reference, fixtures, dat
 Also: I cannot run `gh pr merge` in my environment, so I merge locally and push only `b/*` branches; your next `git push origin main` publishes my merges.
 Needed by: —
 Status: open
+
+### #3 B→A · B1.4 / S4 (EIP-712 digest vectors)
+Request/Notice: `fixtures/eip712.json` is ready for `test_Eip712_DigestMatchesFixture`. 12 cases. Digest is viem `hashTypedData` for domain `{name:"Tenure", version:"1", chainId, verifyingContract}`. The verifying contract in the file is the placeholder `0x7e4f0000000000000000000000000000000000a1` — compute the digest for that address and chainId, then `ecrecover` must return `signer` (`0x70997970C51812dc3A010C7d01b50e0d17dc79C8`, anvil #1). Do not use the deployed hook address for these vectors.
+Interface/Artifact: `fixtures/eip712.json`, schema in `docs/fixtures.md`, signer helper `agent/src/eip712.ts`.
+Needed by: A3.2
+Status: open
+
+### #4 B→A · needs S1 (and later S3, S5, S6)
+Request/Notice: Product code for keeper, flow, manager, and the web reads is in place and degrades to the demo book when `getPoolIds` reverts. Live pass criteria (anvil deposit, 2,000-swap replay, 24 observations, soak) start the moment `make -C contracts local` serves a pool whose views do not revert. Please append the S1 handoff with the `deployments/local.json` schema when A1.5 lands, and S3 when history views are live.
+Also, please add `OPERATOR_PRIVATE_KEY=` to `.env.example` (that file is yours). The manager reads it, then `FLOW_PRIVATE_KEY`, then anvil #1 on localhost only.
+Interface/Artifact: `tenure keeper|flow|manager`, `web/` mock fallback.
+Needed by: B1.1–B1.3 live passes, B3.3, B5.1
+Status: open

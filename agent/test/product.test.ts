@@ -1,0 +1,149 @@
+import { describe, expect, it } from 'vitest';
+import { humanPriceToTick, pythIsStale } from '../src/brains/pyth';
+import { decideDeposit, decideSwitch, decideWithdraw, divergence } from '../src/ux/reasons';
+import { createPoolErrors, DEMO_CREATE } from '../src/ux/bounds';
+import { reduceControl, initialControl } from '../src/control/state';
+import { registerPlan } from '../src/erc8004';
+import { lineChartPng, replayCharts } from '../src/charts/png';
+
+describe('pyth price to tick', () => {
+  it('maps $2500 ETH to a tick near −198k for 18/6 decimals', () => {
+    const tick = humanPriceToTick({
+      price: 250_000n,
+      priceDecimals: 2,
+      decimals0: 18,
+      decimals1: 6,
+    });
+    expect(tick).toBeGreaterThan(-210_000);
+    expect(tick).toBeLessThan(-190_000);
+  });
+
+  it('treats a publish time older than 60s as stale', () => {
+    expect(pythIsStale(1_000, 1_061)).toBe(true);
+    expect(pythIsStale(1_000, 1_060)).toBe(false);
+  });
+});
+
+describe('depositor button reasons', () => {
+  it('blocks deposits that are not Funded and asks for approvals first', () => {
+    expect(
+      decideDeposit({
+        connected: true,
+        mock: false,
+        stage: 'Shadow',
+        depositsPaused: false,
+        gateDenied: false,
+        amount0: 1n,
+        amount1: 1n,
+        allowance0: 0n,
+        allowance1: 0n,
+      }).reason,
+    ).toMatch(/Funded/);
+    expect(
+      decideDeposit({
+        connected: true,
+        mock: false,
+        stage: 'Frozen',
+        depositsPaused: false,
+        gateDenied: false,
+        amount0: 1n,
+        amount1: 0n,
+        allowance0: 0n,
+        allowance1: 0n,
+      }).reason,
+    ).toMatch(/Frozen/);
+    const step = decideDeposit({
+      connected: true,
+      mock: false,
+      stage: 'Funded',
+      depositsPaused: false,
+      gateDenied: false,
+      amount0: 5n,
+      amount1: 5n,
+      allowance0: 1n,
+      allowance1: 9n,
+    });
+    expect(step.action).toBe('approve0');
+    expect(step.disabled).toBe(false);
+  });
+
+  it('allows withdraw while frozen and blocks a switch into a gated strategy', () => {
+    expect(
+      decideWithdraw({ connected: true, mock: false, shares: 10n, balance: 10n }).disabled,
+    ).toBe(false);
+    expect(
+      decideSwitch({
+        connected: true,
+        mock: false,
+        fromId: '1',
+        toId: '2',
+        shares: 1n,
+        balance: 5n,
+        destStage: 'Funded',
+        destGateDenied: true,
+        destPaused: false,
+      }).reason,
+    ).toMatch(/gate/i);
+  });
+
+  it('flags a live track record that misses the declared backtest', () => {
+    expect(divergence({ alphaBps: 100, ddBps: 500 }, { alphaBps: 200, ddBps: 300 }).worse).toBe(
+      true,
+    );
+    expect(divergence({ alphaBps: 300, ddBps: 100 }, { alphaBps: 200, ddBps: 300 }).worse).toBe(
+      false,
+    );
+  });
+});
+
+describe('create-pool bounds', () => {
+  it('accepts the demo draft and rejects an epoch that is too short', () => {
+    expect(createPoolErrors(DEMO_CREATE)).toEqual([]);
+    expect(createPoolErrors({ ...DEMO_CREATE, epochLength: 10 }).join(' ')).toMatch(/Epoch/);
+  });
+});
+
+describe('flow control', () => {
+  it('starts a preset and stops', () => {
+    const started = reduceControl(initialControl(), { op: 'start', preset: 'fast' });
+    expect(started.running).toBe(true);
+    expect(started.speed).toBe(200);
+    expect(reduceControl(started, { op: 'stop' }).running).toBe(false);
+  });
+});
+
+describe('erc-8004 register helper', () => {
+  it('accepts an https uri and rejects a bare path', () => {
+    expect(registerPlan('https://tenure.example/agent.json').uri).toMatch(/^https:/);
+    expect(() => registerPlan('agent.json')).toThrow(/https/);
+  });
+});
+
+describe('replay charts', () => {
+  it('writes a PNG signature', () => {
+    const png = lineChartPng([
+      {
+        name: 'nav',
+        points: [
+          { x: 0, y: 1 },
+          { x: 1, y: 3 },
+          { x: 2, y: 2 },
+        ],
+        rgb: [245, 185, 74],
+      },
+    ]);
+    expect(png.subarray(0, 8)).toEqual(Buffer.from([137, 80, 78, 71, 13, 10, 26, 10]));
+    const files = replayCharts({
+      strategies: [
+        {
+          name: 'VolBand',
+          history: [{ epoch: 1, nav: '10', benchmark: '9', hodl: '8' }],
+          promotions: [4],
+        },
+      ],
+      sybil: { withDeflation: 1, withoutDeflation: 3 },
+    });
+    expect(Object.keys(files)).toContain('volband-nav.png');
+    expect(Object.keys(files)).toContain('sybil.png');
+  });
+});

@@ -1,11 +1,11 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { describe, expect, it } from 'vitest';
-import { allMathFixtures } from '../src/fixtures/generate';
+import { allMathFixtures, eip712Fixture } from '../src/fixtures/generate';
 import { fixturesDir } from '../src/paths';
 import { Rng } from '../src/fixtures/rng';
 
-const generated = allMathFixtures();
+const generated = { ...allMathFixtures(), 'eip712.json': await eip712Fixture() };
 
 function walk(v: unknown, visit: (x: unknown) => void): void {
   visit(v);
@@ -16,8 +16,8 @@ function walk(v: unknown, visit: (x: unknown) => void): void {
 describe('math fixtures (S2)', () => {
   for (const [name, content] of Object.entries(generated)) {
     describe(name, () => {
-      it('has ≥ 50 cases', () => {
-        expect(content.cases.length).toBeGreaterThanOrEqual(50);
+      it('has enough cases', () => {
+        expect(content.cases.length).toBeGreaterThanOrEqual(name === 'eip712.json' ? 10 : 50);
       });
 
       it('encodes every integer as a decimal string (no JSON numbers, no bigint)', () => {
@@ -54,5 +54,45 @@ describe('rng', () => {
       expect(r.big(5n, 9n) >= 5n).toBe(true);
     }
     expect(['a', 'b']).toContain(r.pick(['a', 'b']));
+  });
+});
+
+import { recoverTypedDataAddress, hashTypedData } from 'viem';
+import { intentDigest, targetTypes, type intentDomain } from '../src/eip712';
+
+describe('eip712 fixture', () => {
+  it('digest equals viem hashTypedData and signature recovers the signer', async () => {
+    const f = generated['eip712.json'];
+    for (const c of f.cases as Array<{
+      input: {
+        domain: ReturnType<typeof intentDomain> & { chainId: string };
+        message: Record<string, string>;
+        signer: `0x${string}`;
+      };
+      output: { digest: `0x${string}`; signature: `0x${string}` };
+    }>) {
+      const domain = { ...c.input.domain, chainId: Number(c.input.domain.chainId) };
+      const message = {
+        strategyId: BigInt(c.input.message.strategyId!),
+        tickLower: Number(c.input.message.tickLower),
+        tickUpper: Number(c.input.message.tickUpper),
+        coreWeightBps: Number(c.input.message.coreWeightBps),
+        nonce: BigInt(c.input.message.nonce!),
+        deadline: BigInt(c.input.message.deadline!),
+      };
+      expect(hashTypedData({ domain, types: targetTypes, primaryType: 'Target', message })).toBe(
+        c.output.digest,
+      );
+      expect(intentDigest(domain.chainId, domain.verifyingContract, message)).toBe(c.output.digest);
+      const recovered = await recoverTypedDataAddress({
+        domain,
+        types: targetTypes,
+        primaryType: 'Target',
+        message,
+        signature: c.output.signature,
+      });
+      expect(recovered).toBe(c.input.signer);
+    }
+    expect(f.cases.length).toBeGreaterThanOrEqual(10);
   });
 });

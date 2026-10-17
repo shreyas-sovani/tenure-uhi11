@@ -140,7 +140,20 @@ ring length), `sqrtPriceVal = TickMath.getSqrtPriceAtTick(valTick)`.
 first). `ewma' = λ·ewma/WAD + (WAD−λ)·d²`, `λ = 0.97e18`, `ewma₀ = 0`; `sigmaWad = isqrt(ewma'·WAD)`.
 Note: `sigmaWad` exceeds `uint64` when σ > ~18 ticks/block (PRD's `ProgramCtx.sigmaTicksWad` is `uint64`).
 
-### `eip712.json` — see B3.1 (placeholder until the manager lands)
+### `eip712.json` — `submitTarget` intent digest/signature vectors (PRD §7.14, sync point S4) · 12 cases
+
+```
+input : { domain:{name:"Tenure",version:"1",chainId,verifyingContract}, primaryType:"Target",
+          types:{Target:[strategyId uint256, tickLower int24, tickUpper int24, coreWeightBps uint16, nonce uint64, deadline uint64]},
+          message:{…}, signerPrivateKey, signer }
+output: { digest, signature }
+```
+
+`digest = keccak256(0x1901 ‖ domainSeparator ‖ structHash)` (viem `hashTypedData`); `signature` is the 65-byte
+`r‖s‖v` secp256k1 signature by anvil's public test key #1 (`signer = 0x70997970C51812dc3A010C7d01b50e0d17dc79C8`).
+`verifyingContract` is a fixed placeholder (`0x7e4f…00a1`); the Solidity test must compute the digest for _that_
+address and `chainId` (vm.chainId or a pure `digestFor(domain, message)` helper), then `ecrecover` must return
+`signer`. B3.1 adds the manager's live signing path on top of the same `agent/src/eip712.ts`.
 
 ## Updating
 

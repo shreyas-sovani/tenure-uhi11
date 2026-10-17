@@ -1,0 +1,174 @@
+'use client';
+
+import { useParams } from 'next/navigation';
+import { CapitalPanel } from '@/components/capital-panel';
+import { NavChart, RangeChart } from '@/components/charts';
+import { Meter } from '@/components/meter';
+import { StageBadge } from '@/components/stage-badge';
+import { divergence } from '@agent/ux/reasons';
+import { bps, quote, shortAddr, tickToQuote } from '@/lib/format';
+import { useWorld } from '@/lib/use-world';
+import { findStrategy, mockStrategies, DEMO_POOL } from '@/lib/world';
+
+export default function StrategyPage() {
+  const params = useParams<{ id: string }>();
+  const world = useWorld();
+  const strategy = findStrategy(params.id);
+  if (!strategy) {
+    return (
+      <p className="text-sm text-muted" role="status">
+        No strategy with that id in the demo book.
+      </p>
+    );
+  }
+  const siblings = mockStrategies(strategy.poolId || DEMO_POOL);
+  const why =
+    strategy.stage === 'Shadow' && !strategy.eligible
+      ? `Not promoted yet: need ${strategy.nRequired} observations (have ${strategy.n}), evidence ${strategy.evidenceRequired.toFixed(2)} (have ${strategy.evidence.toFixed(2)}), drawdown under ${bps(strategy.ddLimitBps)}, consistency ${bps(strategy.consRequiredBps)}.`
+      : strategy.stage === 'Frozen'
+        ? `Frozen because drawdown reached ${bps(strategy.maxDdBps)} against a kill limit of ${bps(strategy.killDdBps)}. Operator is revoked. Withdrawals stay open.`
+        : strategy.stage === 'Seeded'
+          ? `Seeded. Funded needs ${strategy.nRequired} observations, evidence ${strategy.evidenceRequired.toFixed(2)}, drawdown under ${bps(strategy.ddLimitBps)}.`
+          : 'This strategy is Funded. Fees crystallize only when R is above the high-water mark.';
+  const declared =
+    strategy.claimedAlphaBps !== null && strategy.claimedDdBps !== null
+      ? divergence(
+          { alphaBps: Math.round(strategy.evidence * 100), ddBps: strategy.maxDdBps },
+          { alphaBps: strategy.claimedAlphaBps, ddBps: strategy.claimedDdBps },
+        )
+      : null;
+  const fees = strategy.history.filter((h) => h.feeShares > 0);
+  return (
+    <div className="space-y-6">
+      {world.banner ? (
+        <p
+          className="rounded-sm border border-accent/40 bg-accent/10 px-3 py-2 text-sm"
+          role="status"
+        >
+          {world.banner}
+        </p>
+      ) : null}
+      <header className="flex flex-wrap items-center gap-3">
+        <h1 className="text-2xl font-semibold">{strategy.name}</h1>
+        <StageBadge stage={strategy.stage} />
+        {declared?.worse ? (
+          <span
+            className="rounded-sm border border-loss/40 px-2 py-0.5 text-xs text-loss"
+            title="Live evidence is worse than the backtest declared at registration."
+          >
+            Diverges from declared backtest
+          </span>
+        ) : null}
+      </header>
+      <p className="max-w-3xl text-sm text-muted">{why}</p>
+      <dl className="grid grid-cols-2 gap-3 text-sm sm:grid-cols-4">
+        <Stat k="AUM" v={`${quote(strategy.aum, 0)} USDC`} />
+        <Stat k="Fee" v={bps(strategy.feeBps)} />
+        <Stat k="R / HWM" v={`${strategy.r.toFixed(3)} / ${strategy.hwm.toFixed(3)}`} />
+        <Stat k="Price" v={quote(tickToQuote(strategy.history.at(-1)?.valTick ?? 0))} />
+        <Stat k="Manager" v={shortAddr(strategy.manager)} />
+        <Stat
+          k="Operator"
+          v={strategy.operator === strategy.manager ? 'self' : shortAddr(strategy.operator)}
+        />
+        <Stat k="Gate" v={strategy.gate ? shortAddr(strategy.gate) : 'none'} />
+        <Stat k="Range" v={`${strategy.lower} → ${strategy.upper}`} />
+      </dl>
+      <section className="space-y-2 rounded-md border border-line bg-panel p-4">
+        <h2 className="text-sm font-semibold">NAV vs benchmark vs HODL</h2>
+        <NavChart history={strategy.history} />
+      </section>
+      <section className="space-y-2 rounded-md border border-line bg-panel p-4">
+        <h2 className="text-sm font-semibold">Range over price</h2>
+        <RangeChart history={strategy.history} />
+      </section>
+      <section className="grid gap-3 rounded-md border border-line bg-panel p-4 sm:grid-cols-2">
+        <Meter
+          label="Observations"
+          value={strategy.n}
+          max={strategy.nRequired}
+          hint={`${strategy.n} / ${strategy.nRequired}`}
+        />
+        <Meter
+          label="Evidence"
+          value={Math.max(0, strategy.evidence)}
+          max={Math.max(strategy.evidenceRequired, 0.01)}
+          hint={`${strategy.evidence.toFixed(2)} / ${strategy.evidenceRequired.toFixed(2)}`}
+        />
+        <Meter
+          label="Drawdown vs limit"
+          value={strategy.maxDdBps}
+          max={strategy.ddLimitBps || 1}
+          hint={`${bps(strategy.maxDdBps)} / ${bps(strategy.ddLimitBps)}`}
+        />
+        <Meter
+          label="Consistency"
+          value={strategy.consBps}
+          max={10_000}
+          hint={`${bps(strategy.consBps)} / ${bps(strategy.consRequiredBps)}`}
+        />
+      </section>
+      <div className="grid gap-4 lg:grid-cols-[1fr_280px]">
+        <section className="overflow-x-auto rounded-md border border-line">
+          <table className="w-full min-w-[640px] text-left text-xs">
+            <caption className="px-3 py-2 text-left text-sm font-semibold">Observations</caption>
+            <thead className="text-muted">
+              <tr>
+                {['Epoch', 'NAV', 'Benchmark', 'α', 't', 'DD', 'Fee shares'].map((h) => (
+                  <th key={h} className="px-3 py-2 font-medium">
+                    {h}
+                  </th>
+                ))}
+              </tr>
+            </thead>
+            <tbody>
+              {strategy.history
+                .slice(-12)
+                .reverse()
+                .map((h) => (
+                  <tr key={h.epoch} className="border-t border-line">
+                    <td className="num px-3 py-1">{h.epoch}</td>
+                    <td className="num px-3 py-1">{quote(h.nav)}</td>
+                    <td className="num px-3 py-1">{quote(h.benchmark)}</td>
+                    <td className="num px-3 py-1">{bps(h.alphaBps)}</td>
+                    <td className="num px-3 py-1">{h.t.toFixed(2)}</td>
+                    <td className="num px-3 py-1">{bps(h.ddBps)}</td>
+                    <td className="num px-3 py-1">{h.feeShares || '—'}</td>
+                  </tr>
+                ))}
+            </tbody>
+          </table>
+        </section>
+        <div className="space-y-4">
+          <CapitalPanel strategy={strategy} others={siblings} />
+          <section className="rounded-md border border-line bg-panel p-4 text-sm">
+            <h2 className="font-semibold">Fees</h2>
+            {fees.length === 0 ? (
+              <p className="mt-2 text-muted">
+                No crystallization in this window. A gain below the high-water mark pays nothing.
+              </p>
+            ) : (
+              <ul className="mt-2 space-y-1">
+                {fees.map((f) => (
+                  <li key={f.epoch} className="num">
+                    Epoch {f.epoch}: R {f.r.toFixed(3)} vs HWM {f.hwm.toFixed(3)} → {f.feeShares}{' '}
+                    fee shares
+                  </li>
+                ))}
+              </ul>
+            )}
+          </section>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+function Stat({ k, v }: { k: string; v: string }) {
+  return (
+    <div className="rounded-sm border border-line bg-panel px-3 py-2">
+      <dt className="text-xs text-muted">{k}</dt>
+      <dd className="num">{v}</dd>
+    </div>
+  );
+}

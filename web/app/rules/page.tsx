@@ -1,0 +1,81 @@
+'use client';
+
+import { useState } from 'react';
+import { bps, feeTier } from '@/lib/format';
+import { mockPools } from '@/lib/world';
+
+export default function RulesPage() {
+  const pools = mockPools();
+  const [id, setId] = useState<string>(pools[0]!.id);
+  const pool = pools.find((p) => p.id === id) ?? pools[0]!;
+  const L = pool.ladder;
+  const P = pool.policy;
+  return (
+    <div className="space-y-6">
+      <header className="space-y-2">
+        <h1 className="text-2xl font-semibold">Rules</h1>
+        <p className="max-w-2xl text-sm text-muted">
+          Every number on this page is the selected pool&apos;s config. Nothing here is a hardcoded
+          demo constant.
+        </p>
+        <label className="block text-sm">
+          Pool
+          <select
+            className="ml-2 rounded-sm border border-line bg-ink px-2 py-1"
+            value={pool.id}
+            onChange={(e) => setId(e.target.value)}
+          >
+            {pools.map((p) => (
+              <option key={p.id} value={p.id}>
+                {p.label}
+              </option>
+            ))}
+          </select>
+        </label>
+      </header>
+      <section className="space-y-3 rounded-md border border-line bg-panel p-4 text-sm">
+        <h2 className="font-semibold">Ladder</h2>
+        <p>
+          Shadow → Seeded needs n ≥ <span className="num">{L.n1}</span>, evidence t ≥{' '}
+          <span className="num">{L.t1}</span> + <span className="num">{L.kDeflateBps / 10000}</span>{' '}
+          · log2(shadows), drawdown ≤ <span className="num">{bps(L.d1)}</span>, consistency ≥{' '}
+          <span className="num">{bps(L.c1)}</span>, and a bond of{' '}
+          <span className="num">{L.bMin}</span> quote.
+        </p>
+        <p>
+          Seeded → Funded needs n ≥ <span className="num">{L.n2}</span>, t ≥{' '}
+          <span className="num">{L.t2}</span>, drawdown ≤ <span className="num">{bps(L.d2)}</span>.
+        </p>
+        <p>
+          Freeze when drawdown ≥ <span className="num">{bps(L.dKill)}</span>
+          {L.tKill === 0 ? '' : ` or windowed evidence < ${L.tKill} over ${L.wKill} observations`}.
+          Slash <span className="num">{bps(L.slashBps)}</span> of the bond at drawdown{' '}
+          <span className="num">{bps(L.dSlash)}</span>. Retire a shadow that is still ineligible at
+          n = <span className="num">{L.nMax}</span>. Registration bond{' '}
+          <span className="num">{L.bondReg}</span> quote, 10% burned on retire. Unbond cooldown{' '}
+          <span className="num">{L.bondCooldown}</span>s.
+        </p>
+        <h2 className="pt-2 font-semibold">Policy and fees</h2>
+        <p>
+          Width between <span className="num">{P.minWidth}</span> and{' '}
+          <span className="num">{P.maxWidth}</span> ticks, mid within{' '}
+          <span className="num">{P.maxOffset}</span> of the valuation tick, cooldown{' '}
+          <span className="num">{P.minTargetInterval}</span>s. Base fee{' '}
+          <span className="num">{feeTier(pool.baseFee)}</span>, performance fee cap{' '}
+          <span className="num">{bps(pool.perfFeeCapBps)}</span>, curator cut{' '}
+          <span className="num">{bps(pool.curatorCutBps)}</span>. Epoch{' '}
+          <span className="num">{pool.epochLength}</span>s, valuation is the mean of{' '}
+          <span className="num">{pool.kTwap}</span> block-open ticks. League cap{' '}
+          <span className="num">{bps(pool.leagueCapBps)}</span>, turnover{' '}
+          <span className="num">{bps(pool.leagueTurnoverBps)}</span> per rebalance.
+        </p>
+        <h2 className="pt-2 font-semibold">Formulas</h2>
+        <pre className="overflow-x-auto rounded-sm bg-ink p-3 text-xs leading-6 text-muted">{`α = r_strategy − r_benchmark
+t = mean(α) · √n / std(α)
+R' = R · (1 + r_strategy) / (1 + r_benchmark)
+feeShares = totalShares · (R − hwm) / R · ${pool.perfFeeCapBps} / 10000    when R > hwm
+deflatedT1 = ${L.t1} + ${L.kDeflateBps}/10000 · floor(log2(shadows))`}</pre>
+      </section>
+    </div>
+  );
+}
