@@ -19,7 +19,7 @@ export function Header() {
           <Link href="/" className="text-lg font-semibold tracking-tight text-accent">
             {PROJECT_NAME}
           </Link>
-          <nav className="hidden gap-5 text-sm text-muted sm:flex" aria-label="Primary">
+          <nav className="flex flex-wrap gap-4 text-sm text-muted" aria-label="Primary">
             {links.map((l) => (
               <Link key={l.href} href={l.href} className="hover:text-fg">
                 {l.label}

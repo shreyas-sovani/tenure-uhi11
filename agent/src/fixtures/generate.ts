@@ -28,6 +28,8 @@ import {
   type Stage,
   type Stats,
 } from '../math';
+import { privateKeyToAccount } from 'viem/accounts';
+import { intentDigest, intentDomain, signIntent, targetTypes, ANVIL_TEST_KEY_1, type TargetIntent } from '../eip712';
 import { Rng } from './rng';
 
 export interface FixtureFile {
@@ -796,4 +798,49 @@ export function allMathFixtures(): Record<string, FixtureFile> {
     'valuation.json': valuationFixture(),
     'vol.json': volFixture(),
   };
+}
+
+// ───────────────────────────── eip712 (B1.4 / S4) ─────────────────────────────
+export async function eip712Fixture(): Promise<FixtureFile> {
+  const rng = new Rng(1008);
+  const signer = privateKeyToAccount(ANVIL_TEST_KEY_1).address;
+  const hook = '0x7e4f0000000000000000000000000000000000a1' as const;
+  const cases: unknown[] = [];
+  const add = async (name: string, chainId: number, message: TargetIntent) => {
+    cases.push({
+      name,
+      input: {
+        domain: intentDomain(chainId, hook),
+        primaryType: 'Target',
+        types: targetTypes,
+        message,
+        signerPrivateKey: ANVIL_TEST_KEY_1,
+        signer,
+      },
+      output: {
+        digest: intentDigest(chainId, hook, message),
+        signature: await signIntent(ANVIL_TEST_KEY_1, chainId, hook, message),
+      },
+    });
+  };
+  const m = (strategyId: bigint, lo: number, hi: number, core: number, nonce: bigint, deadline: bigint): TargetIntent => ({
+    strategyId, tickLower: lo, tickUpper: hi, coreWeightBps: core, nonce, deadline,
+  });
+  await add('001-basic', 31337, m(1n, -200_000, -190_000, 10_000, 1n, 1_900_000_000n));
+  await add('002-chain-1301', 1301, m(1n, -200_000, -190_000, 10_000, 1n, 1_900_000_000n));
+  await add('003-positive-ticks', 31337, m(2n, 100, 4000, 5000, 7n, 1_900_000_000n));
+  await add('004-negative-lower-only', 31337, m(3n, -887_220, 60, 0, 2n, 1_800_000_000n));
+  await add('005-extremes', 31337, m(2n ** 255n, -887_272, 887_272, 65_535, 2n ** 64n - 1n, 2n ** 64n - 1n));
+  await add('006-zero-values', 31337, m(0n, 0, 10, 0, 0n, 0n));
+  for (let i = 0; i < 6; i++) {
+    const lo = Math.floor(rng.int(-300_000, 200_000) / 10) * 10;
+    await add(`${String(7 + i).padStart(3, '0')}-random`, rng.pick([31337, 1301, 84532]), m(
+      BigInt(rng.int(1, 5000)), lo, lo + 10 * rng.int(1, 4000), rng.int(0, 10_000), BigInt(rng.int(1, 1000)), BigInt(rng.int(1_700_000_000, 2_100_000_000)),
+    ));
+  }
+  return file(
+    'eip712/v1',
+    'PRD §7.14 submitTarget intent. Domain {name:"Tenure", version:"1", chainId, verifyingContract}; type Target(uint256 strategyId,int24 tickLower,int24 tickUpper,uint16 coreWeightBps,uint64 nonce,uint64 deadline). output.digest = viem hashTypedData (= keccak256(0x1901 ‖ domainSeparator ‖ structHash)); output.signature = 65-byte secp256k1 signature (r‖s‖v) by signerPrivateKey (anvil test key #1, public, test only). verifyingContract here is a fixed placeholder address: the Solidity test must build the digest for that address/chainId (not for the deployed hook).',
+    cases,
+  );
 }

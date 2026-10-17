@@ -10,6 +10,7 @@ const nextConfig = {
   // Monorepo: let the web app read ../fixtures, ../deployments at build time.
   outputFileTracingRoot: path.join(here, '..'),
   webpack: (config) => {
+    config.resolve.alias = { ...config.resolve.alias, '@agent': path.join(here, '../agent/src') };
     config.resolve.fallback = { ...config.resolve.fallback, fs: false };
     config.externals.push('pino-pretty', 'lokijs', 'encoding');
     return config;

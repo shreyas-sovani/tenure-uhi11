@@ -1,0 +1,655 @@
+{
+  "schema": "eip712/v1",
+  "description": "PRD §7.14 submitTarget intent. Domain {name:\"Tenure\", version:\"1\", chainId, verifyingContract}; type Target(uint256 strategyId,int24 tickLower,int24 tickUpper,uint16 coreWeightBps,uint64 nonce,uint64 deadline). output.digest = viem hashTypedData (= keccak256(0x1901 ‖ domainSeparator ‖ structHash)); output.signature = 65-byte secp256k1 signature (r‖s‖v) by signerPrivateKey (anvil test key #1, public, test only). verifyingContract here is a fixed placeholder address: the Solidity test must build the digest for that address/chainId (not for the deployed hook).",
+  "generatedBy": "pnpm --filter @tenure/agent fixtures",
+  "cases": [
+    {
+      "name": "001-basic",
+      "input": {
+        "domain": {
+          "name": "Tenure",
+          "version": "1",
+          "chainId": "31337",
+          "verifyingContract": "0x7e4f0000000000000000000000000000000000a1"
+        },
+        "primaryType": "Target",
+        "types": {
+          "Target": [
+            {
+              "name": "strategyId",
+              "type": "uint256"
+            },
+            {
+              "name": "tickLower",
+              "type": "int24"
+            },
+            {
+              "name": "tickUpper",
+              "type": "int24"
+            },
+            {
+              "name": "coreWeightBps",
+              "type": "uint16"
+            },
+            {
+              "name": "nonce",
+              "type": "uint64"
+            },
+            {
+              "name": "deadline",
+              "type": "uint64"
+            }
+          ]
+        },
+        "message": {
+          "strategyId": "1",
+          "tickLower": "-200000",
+          "tickUpper": "-190000",
+          "coreWeightBps": "10000",
+          "nonce": "1",
+          "deadline": "1900000000"
+        },
+        "signerPrivateKey": "0x59c6995e998f97a5a0044966f0945389dc9e86dae88c7a8412f4603b6b78690d",
+        "signer": "0x70997970C51812dc3A010C7d01b50e0d17dc79C8"
+      },
+      "output": {
+        "digest": "0x6dabc45634e32a812d6363c75eb81836c3e39e05f2d260930e12d1003e75fd82",
+        "signature": "0xc81bd4e1a1d56f3316dd40c3d40f81e0e71f539d30dd97b20627898355ec67d2051f71ef814973d56b4615f1f1b575d6d9c5a61ecccf8b19164f72303240cdc81c"
+      }
+    },
+    {
+      "name": "002-chain-1301",
+      "input": {
+        "domain": {
+          "name": "Tenure",
+          "version": "1",
+          "chainId": "1301",
+          "verifyingContract": "0x7e4f0000000000000000000000000000000000a1"
+        },
+        "primaryType": "Target",
+        "types": {
+          "Target": [
+            {
+              "name": "strategyId",
+              "type": "uint256"
+            },
+            {
+              "name": "tickLower",
+              "type": "int24"
+            },
+            {
+              "name": "tickUpper",
+              "type": "int24"
+            },
+            {
+              "name": "coreWeightBps",
+              "type": "uint16"
+            },
+            {
+              "name": "nonce",
+              "type": "uint64"
+            },
+            {
+              "name": "deadline",
+              "type": "uint64"
+            }
+          ]
+        },
+        "message": {
+          "strategyId": "1",
+          "tickLower": "-200000",
+          "tickUpper": "-190000",
+          "coreWeightBps": "10000",
+          "nonce": "1",
+          "deadline": "1900000000"
+        },
+        "signerPrivateKey": "0x59c6995e998f97a5a0044966f0945389dc9e86dae88c7a8412f4603b6b78690d",
+        "signer": "0x70997970C51812dc3A010C7d01b50e0d17dc79C8"
+      },
+      "output": {
+        "digest": "0x45b6610462f15aac0c44bd024cb74f2d0aee88fcc987b4da686a2a1f2e9f4f36",
+        "signature": "0xcea38e0229936bf946ced103ee9354a9247f903b68b762bf1f54b246f6e0e6854b53fa7ab3e18aff127468244b01b9ff7810da03c0de36033a77f433940ff8801c"
+      }
+    },
+    {
+      "name": "003-positive-ticks",
+      "input": {
+        "domain": {
+          "name": "Tenure",
+          "version": "1",
+          "chainId": "31337",
+          "verifyingContract": "0x7e4f0000000000000000000000000000000000a1"
+        },
+        "primaryType": "Target",
+        "types": {
+          "Target": [
+            {
+              "name": "strategyId",
+              "type": "uint256"
+            },
+            {
+              "name": "tickLower",
+              "type": "int24"
+            },
+            {
+              "name": "tickUpper",
+              "type": "int24"
+            },
+            {
+              "name": "coreWeightBps",
+              "type": "uint16"
+            },
+            {
+              "name": "nonce",
+              "type": "uint64"
+            },
+            {
+              "name": "deadline",
+              "type": "uint64"
+            }
+          ]
+        },
+        "message": {
+          "strategyId": "2",
+          "tickLower": "100",
+          "tickUpper": "4000",
+          "coreWeightBps": "5000",
+          "nonce": "7",
+          "deadline": "1900000000"
+        },
+        "signerPrivateKey": "0x59c6995e998f97a5a0044966f0945389dc9e86dae88c7a8412f4603b6b78690d",
+        "signer": "0x70997970C51812dc3A010C7d01b50e0d17dc79C8"
+      },
+      "output": {
+        "digest": "0x595e4d8f3c45abe36c4d498d7196fb3bfb3f5ccc4f241a21ff50c8ab927e633d",
+        "signature": "0x5ee530f84880dab1a1c5125677698926cee11efb4a273d105a882758189144b4145e26a4f8343fe0a89b462499373447341eb66c547d4ec4122a87b996927e8e1c"
+      }
+    },
+    {
+      "name": "004-negative-lower-only",
+      "input": {
+        "domain": {
+          "name": "Tenure",
+          "version": "1",
+          "chainId": "31337",
+          "verifyingContract": "0x7e4f0000000000000000000000000000000000a1"
+        },
+        "primaryType": "Target",
+        "types": {
+          "Target": [
+            {
+              "name": "strategyId",
+              "type": "uint256"
+            },
+            {
+              "name": "tickLower",
+              "type": "int24"
+            },
+            {
+              "name": "tickUpper",
+              "type": "int24"
+            },
+            {
+              "name": "coreWeightBps",
+              "type": "uint16"
+            },
+            {
+              "name": "nonce",
+              "type": "uint64"
+            },
+            {
+              "name": "deadline",
+              "type": "uint64"
+            }
+          ]
+        },
+        "message": {
+          "strategyId": "3",
+          "tickLower": "-887220",
+          "tickUpper": "60",
+          "coreWeightBps": "0",
+          "nonce": "2",
+          "deadline": "1800000000"
+        },
+        "signerPrivateKey": "0x59c6995e998f97a5a0044966f0945389dc9e86dae88c7a8412f4603b6b78690d",
+        "signer": "0x70997970C51812dc3A010C7d01b50e0d17dc79C8"
+      },
+      "output": {
+        "digest": "0x0fabbbf44f3d9fd9050162165190e8f27559a422acf6b4e518a096e5bfa6f5b2",
+        "signature": "0xdd05c8fa9a7084658854ba59e8748dfa983680d8d945a44e650da294316baba6206cb331702f220159ceb12a89dc526339213742b05d049e05e9a9940d6219fe1c"
+      }
+    },
+    {
+      "name": "005-extremes",
+      "input": {
+        "domain": {
+          "name": "Tenure",
+          "version": "1",
+          "chainId": "31337",
+          "verifyingContract": "0x7e4f0000000000000000000000000000000000a1"
+        },
+        "primaryType": "Target",
+        "types": {
+          "Target": [
+            {
+              "name": "strategyId",
+              "type": "uint256"
+            },
+            {
+              "name": "tickLower",
+              "type": "int24"
+            },
+            {
+              "name": "tickUpper",
+              "type": "int24"
+            },
+            {
+              "name": "coreWeightBps",
+              "type": "uint16"
+            },
+            {
+              "name": "nonce",
+              "type": "uint64"
+            },
+            {
+              "name": "deadline",
+              "type": "uint64"
+            }
+          ]
+        },
+        "message": {
+          "strategyId": "57896044618658097711785492504343953926634992332820282019728792003956564819968",
+          "tickLower": "-887272",
+          "tickUpper": "887272",
+          "coreWeightBps": "65535",
+          "nonce": "18446744073709551615",
+          "deadline": "18446744073709551615"
+        },
+        "signerPrivateKey": "0x59c6995e998f97a5a0044966f0945389dc9e86dae88c7a8412f4603b6b78690d",
+        "signer": "0x70997970C51812dc3A010C7d01b50e0d17dc79C8"
+      },
+      "output": {
+        "digest": "0x48f9e2180320f876e588fcc634da051b7333821319fe98c80c72c077048e2a38",
+        "signature": "0xccbf94f7e58a5f114d8411bca40d778fdfe6d98b6f33d7131d229ed00837ebe16317325c24636ad383cff5f5a60cff745ab8ab41bd382f8ef37af842a246f7431c"
+      }
+    },
+    {
+      "name": "006-zero-values",
+      "input": {
+        "domain": {
+          "name": "Tenure",
+          "version": "1",
+          "chainId": "31337",
+          "verifyingContract": "0x7e4f0000000000000000000000000000000000a1"
+        },
+        "primaryType": "Target",
+        "types": {
+          "Target": [
+            {
+              "name": "strategyId",
+              "type": "uint256"
+            },
+            {
+              "name": "tickLower",
+              "type": "int24"
+            },
+            {
+              "name": "tickUpper",
+              "type": "int24"
+            },
+            {
+              "name": "coreWeightBps",
+              "type": "uint16"
+            },
+            {
+              "name": "nonce",
+              "type": "uint64"
+            },
+            {
+              "name": "deadline",
+              "type": "uint64"
+            }
+          ]
+        },
+        "message": {
+          "strategyId": "0",
+          "tickLower": "0",
+          "tickUpper": "10",
+          "coreWeightBps": "0",
+          "nonce": "0",
+          "deadline": "0"
+        },
+        "signerPrivateKey": "0x59c6995e998f97a5a0044966f0945389dc9e86dae88c7a8412f4603b6b78690d",
+        "signer": "0x70997970C51812dc3A010C7d01b50e0d17dc79C8"
+      },
+      "output": {
+        "digest": "0xe78327ba147914c75e39ee57ff63111ecec0214e744552f33aed8055ceb4b0a5",
+        "signature": "0xd006f92f2831de99ea891eb718b616695264875a1cc758ad09f2f600db9fc2393564f2fa38443f9224c98d992c6db7eb64a2f13e2ed4b04fb66c0fa36760e4621b"
+      }
+    },
+    {
+      "name": "007-random",
+      "input": {
+        "domain": {
+          "name": "Tenure",
+          "version": "1",
+          "chainId": "84532",
+          "verifyingContract": "0x7e4f0000000000000000000000000000000000a1"
+        },
+        "primaryType": "Target",
+        "types": {
+          "Target": [
+            {
+              "name": "strategyId",
+              "type": "uint256"
+            },
+            {
+              "name": "tickLower",
+              "type": "int24"
+            },
+            {
+              "name": "tickUpper",
+              "type": "int24"
+            },
+            {
+              "name": "coreWeightBps",
+              "type": "uint16"
+            },
+            {
+              "name": "nonce",
+              "type": "uint64"
+            },
+            {
+              "name": "deadline",
+              "type": "uint64"
+            }
+          ]
+        },
+        "message": {
+          "strategyId": "2504",
+          "tickLower": "85000",
+          "tickUpper": "119120",
+          "coreWeightBps": "4597",
+          "nonce": "595",
+          "deadline": "1759152828"
+        },
+        "signerPrivateKey": "0x59c6995e998f97a5a0044966f0945389dc9e86dae88c7a8412f4603b6b78690d",
+        "signer": "0x70997970C51812dc3A010C7d01b50e0d17dc79C8"
+      },
+      "output": {
+        "digest": "0xb0a062afbaace8988bda7f7f9de4581d6f321fb359750d925ab75985d9a7a374",
+        "signature": "0x580b043323eccf7be05f27905c610c6765f2f7f541b19316d1d29631f135d15a36cd1111c4d59e670b5e514163b8e8ab6c1ff441f0681a001a757948f5bc1f8f1c"
+      }
+    },
+    {
+      "name": "008-random",
+      "input": {
+        "domain": {
+          "name": "Tenure",
+          "version": "1",
+          "chainId": "84532",
+          "verifyingContract": "0x7e4f0000000000000000000000000000000000a1"
+        },
+        "primaryType": "Target",
+        "types": {
+          "Target": [
+            {
+              "name": "strategyId",
+              "type": "uint256"
+            },
+            {
+              "name": "tickLower",
+              "type": "int24"
+            },
+            {
+              "name": "tickUpper",
+              "type": "int24"
+            },
+            {
+              "name": "coreWeightBps",
+              "type": "uint16"
+            },
+            {
+              "name": "nonce",
+              "type": "uint64"
+            },
+            {
+              "name": "deadline",
+              "type": "uint64"
+            }
+          ]
+        },
+        "message": {
+          "strategyId": "1827",
+          "tickLower": "-110060",
+          "tickUpper": "-84270",
+          "coreWeightBps": "8074",
+          "nonce": "227",
+          "deadline": "1715704876"
+        },
+        "signerPrivateKey": "0x59c6995e998f97a5a0044966f0945389dc9e86dae88c7a8412f4603b6b78690d",
+        "signer": "0x70997970C51812dc3A010C7d01b50e0d17dc79C8"
+      },
+      "output": {
+        "digest": "0x198593a15e1875e9bf8550464c57e7d4b5d1033da70fbeacb0f579e3ba15aa8e",
+        "signature": "0x477af8cc7e3ac4f4c8a14f053bd22754c3880e255919cf594d21569023848fa20f1132edfa9c6d26bf3c2ae95c7e89457061b036633772d0fb16295eb34b26501c"
+      }
+    },
+    {
+      "name": "009-random",
+      "input": {
+        "domain": {
+          "name": "Tenure",
+          "version": "1",
+          "chainId": "84532",
+          "verifyingContract": "0x7e4f0000000000000000000000000000000000a1"
+        },
+        "primaryType": "Target",
+        "types": {
+          "Target": [
+            {
+              "name": "strategyId",
+              "type": "uint256"
+            },
+            {
+              "name": "tickLower",
+              "type": "int24"
+            },
+            {
+              "name": "tickUpper",
+              "type": "int24"
+            },
+            {
+              "name": "coreWeightBps",
+              "type": "uint16"
+            },
+            {
+              "name": "nonce",
+              "type": "uint64"
+            },
+            {
+              "name": "deadline",
+              "type": "uint64"
+            }
+          ]
+        },
+        "message": {
+          "strategyId": "2937",
+          "tickLower": "85160",
+          "tickUpper": "99380",
+          "coreWeightBps": "5763",
+          "nonce": "625",
+          "deadline": "1768777744"
+        },
+        "signerPrivateKey": "0x59c6995e998f97a5a0044966f0945389dc9e86dae88c7a8412f4603b6b78690d",
+        "signer": "0x70997970C51812dc3A010C7d01b50e0d17dc79C8"
+      },
+      "output": {
+        "digest": "0x94b848d47299276910f20d2a8f58aa3dbf0c040868de0dd7c167ce224221d5dd",
+        "signature": "0x13120b6318427c23c93d317d0a636382fd93ad03f6658bf0b0ca5220aee3ad990497f35d10acc28df94441eb110112dbad6a4849686f1489621591c13f149fcf1c"
+      }
+    },
+    {
+      "name": "010-random",
+      "input": {
+        "domain": {
+          "name": "Tenure",
+          "version": "1",
+          "chainId": "31337",
+          "verifyingContract": "0x7e4f0000000000000000000000000000000000a1"
+        },
+        "primaryType": "Target",
+        "types": {
+          "Target": [
+            {
+              "name": "strategyId",
+              "type": "uint256"
+            },
+            {
+              "name": "tickLower",
+              "type": "int24"
+            },
+            {
+              "name": "tickUpper",
+              "type": "int24"
+            },
+            {
+              "name": "coreWeightBps",
+              "type": "uint16"
+            },
+            {
+              "name": "nonce",
+              "type": "uint64"
+            },
+            {
+              "name": "deadline",
+              "type": "uint64"
+            }
+          ]
+        },
+        "message": {
+          "strategyId": "4847",
+          "tickLower": "170220",
+          "tickUpper": "193570",
+          "coreWeightBps": "9724",
+          "nonce": "47",
+          "deadline": "1848990328"
+        },
+        "signerPrivateKey": "0x59c6995e998f97a5a0044966f0945389dc9e86dae88c7a8412f4603b6b78690d",
+        "signer": "0x70997970C51812dc3A010C7d01b50e0d17dc79C8"
+      },
+      "output": {
+        "digest": "0x7facbb7b218ac147689bb58d678d801a3338950cffc82b25b73522ec392c6cc6",
+        "signature": "0x8cc13806bb3b53bc7d770782a710dba8cc4e08522314f638b4c05d9a989211f363ff5e0d6975f5bff5dc7fed1818fcb58d8880f4942f6007bc14e99aaf3879ff1b"
+      }
+    },
+    {
+      "name": "011-random",
+      "input": {
+        "domain": {
+          "name": "Tenure",
+          "version": "1",
+          "chainId": "1301",
+          "verifyingContract": "0x7e4f0000000000000000000000000000000000a1"
+        },
+        "primaryType": "Target",
+        "types": {
+          "Target": [
+            {
+              "name": "strategyId",
+              "type": "uint256"
+            },
+            {
+              "name": "tickLower",
+              "type": "int24"
+            },
+            {
+              "name": "tickUpper",
+              "type": "int24"
+            },
+            {
+              "name": "coreWeightBps",
+              "type": "uint16"
+            },
+            {
+              "name": "nonce",
+              "type": "uint64"
+            },
+            {
+              "name": "deadline",
+              "type": "uint64"
+            }
+          ]
+        },
+        "message": {
+          "strategyId": "4058",
+          "tickLower": "-122580",
+          "tickUpper": "-105200",
+          "coreWeightBps": "6872",
+          "nonce": "21",
+          "deadline": "1840566246"
+        },
+        "signerPrivateKey": "0x59c6995e998f97a5a0044966f0945389dc9e86dae88c7a8412f4603b6b78690d",
+        "signer": "0x70997970C51812dc3A010C7d01b50e0d17dc79C8"
+      },
+      "output": {
+        "digest": "0x138cc8480f9d2be2fb11c1b16ad1ff1dd482f7e9c70ec23b04522579ea3f336d",
+        "signature": "0x44867166716028ce21e22bb0712f8295bd38421113c4f00b37edb520d20d3c0b3884e8a39fb1c5062dfb86837a142c804eb5e929af6af573dbf02660e68041301c"
+      }
+    },
+    {
+      "name": "012-random",
+      "input": {
+        "domain": {
+          "name": "Tenure",
+          "version": "1",
+          "chainId": "1301",
+          "verifyingContract": "0x7e4f0000000000000000000000000000000000a1"
+        },
+        "primaryType": "Target",
+        "types": {
+          "Target": [
+            {
+              "name": "strategyId",
+              "type": "uint256"
+            },
+            {
+              "name": "tickLower",
+              "type": "int24"
+            },
+            {
+              "name": "tickUpper",
+              "type": "int24"
+            },
+            {
+              "name": "coreWeightBps",
+              "type": "uint16"
+            },
+            {
+              "name": "nonce",
+              "type": "uint64"
+            },
+            {
+              "name": "deadline",
+              "type": "uint64"
+            }
+          ]
+        },
+        "message": {
+          "strategyId": "3667",
+          "tickLower": "60110",
+          "tickUpper": "96230",
+          "coreWeightBps": "5021",
+          "nonce": "939",
+          "deadline": "1990294554"
+        },
+        "signerPrivateKey": "0x59c6995e998f97a5a0044966f0945389dc9e86dae88c7a8412f4603b6b78690d",
+        "signer": "0x70997970C51812dc3A010C7d01b50e0d17dc79C8"
+      },
+      "output": {
+        "digest": "0x4efb1e5113a24fbcf273bca8b500e4858ad22cab3abf5209829801670cb3f312",
+        "signature": "0xa333cf22340e8c08082877f45a0808aa339085ba61825e4d449f1e8c862c8a940ba90c8c45d014843e4c48e2684d0f9ac59a414edf209be51739dc17491c84b21c"
+      }
+    }
+  ]
+}

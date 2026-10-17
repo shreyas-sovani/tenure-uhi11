@@ -1,0 +1,84 @@
+'use client';
+
+import { useState } from 'react';
+import { useParams } from 'next/navigation';
+import { LeagueCard } from '@/components/league-card';
+import { ReasonButton } from '@/components/reason-button';
+import { StrategyTable } from '@/components/strategy-table';
+import { decideDeposit } from '@agent/ux/reasons';
+import { bps, feeTier, quote, tickToQuote } from '@/lib/format';
+import { isMock } from '@/lib/mock';
+import { useWorld } from '@/lib/use-world';
+import { findPool, mockLeague, mockStrategies } from '@/lib/world';
+import { useAccount } from 'wagmi';
+
+export default function PoolPage() {
+  const params = useParams<{ id: string }>();
+  const world = useWorld();
+  const pool = findPool(params.id);
+  const { isConnected } = useAccount();
+  const [amount, setAmount] = useState('100');
+  if (!pool) {
+    return (
+      <p className="text-sm text-muted" role="status">
+        That id is not in the demo book. A live pool appears here once{' '}
+        <span className="num">getPool</span> succeeds.
+      </p>
+    );
+  }
+  const strategies = mockStrategies(pool.id);
+  const league = mockLeague(pool.id);
+  const decision = decideDeposit({
+    connected: isConnected,
+    mock: isMock(),
+    stage: 'Funded',
+    depositsPaused: pool.depositsPaused,
+    gateDenied: false,
+    amount0: amount ? 1n : 0n,
+    amount1: amount ? 1n : 0n,
+    allowance0: 0n,
+    allowance1: 1n,
+  });
+  return (
+    <div className="space-y-6">
+      {world.banner ? (
+        <p
+          className="rounded-sm border border-accent/40 bg-accent/10 px-3 py-2 text-sm"
+          role="status"
+        >
+          {world.banner}
+        </p>
+      ) : null}
+      <header className="space-y-1">
+        <h1 className="text-2xl font-semibold">{pool.label}</h1>
+        <p className="text-sm text-muted">
+          Valuation {quote(tickToQuote(pool.valuationTick))} USDC/ETH · base fee{' '}
+          {feeTier(pool.baseFee)} · epoch {pool.epoch} · directional fee cap{' '}
+          {bps(pool.dirFeeMaxBps)} of base
+        </p>
+      </header>
+      <div className="grid gap-4 lg:grid-cols-[1fr_280px]">
+        <StrategyTable rows={strategies} />
+        <div className="space-y-4">
+          <LeagueCard league={league} />
+          <section className="space-y-2 rounded-md border border-line bg-panel p-4">
+            <h2 className="text-sm font-semibold">Deposit to League</h2>
+            <label className="block text-xs text-muted">
+              Quote amount
+              <input
+                className="mt-1 w-full rounded-sm border border-line bg-ink px-2 py-1 text-sm"
+                value={amount}
+                onChange={(e) => setAmount(e.target.value)}
+              />
+            </label>
+            <ReasonButton
+              label={decision.disabled ? 'Deposit to League' : decision.label}
+              reason={decision.reason || 'Approves token0, then deposits'}
+              disabled={decision.disabled}
+            />
+          </section>
+        </div>
+      </div>
+    </div>
+  );
+}

@@ -1,0 +1,129 @@
+import { describe, expect, it } from 'vitest';
+import { backoffMs, planKeeper, type KeeperSnap } from '../src/keeper/plan';
+import { actionToCall, executePlan } from '../src/keeper/run';
+
+function snap(over: Partial<KeeperSnap> = {}): KeeperSnap {
+  return {
+    now: 1_700_000_600,
+    epoch: 3,
+    epochStart: 1_700_000_000,
+    epochLength: 600,
+    lastLeagueEpoch: 3,
+    strategies: [
+      { id: 1n, cpEpoch: 3, hasProgram: true },
+      { id: 2n, cpEpoch: 2, hasProgram: false },
+    ],
+    ...over,
+  };
+}
+
+describe('keeper plan', () => {
+  it('orders roll → settle laggards → rebalance → poke when the epoch is due', () => {
+    const actions = planKeeper(snap());
+    expect(actions.map((a) => a.kind)).toEqual([
+      'roll',
+      'settle',
+      'settle',
+      'rebalanceLeague',
+      'poke',
+    ]);
+    expect(
+      actions.filter((a) => a.kind === 'settle').map((a) => (a.kind === 'settle' ? a.id : 0n)),
+    ).toEqual([1n, 2n]);
+  });
+
+  it('skips roll and rebalance when the epoch is current and the league already ran', () => {
+    const actions = planKeeper(snap({ now: 1_700_000_100 }));
+    expect(actions.map((a) => a.kind)).toEqual(['settle', 'poke']);
+    expect(actions[0]).toEqual({ kind: 'settle', id: 2n });
+  });
+
+  it('is idempotent once checkpoints and the league epoch catch up', () => {
+    const actions = planKeeper(
+      snap({
+        now: 1_700_000_100,
+        epoch: 4,
+        epochStart: 1_700_000_600,
+        lastLeagueEpoch: 4,
+        strategies: [
+          { id: 1n, cpEpoch: 4, hasProgram: true },
+          { id: 2n, cpEpoch: 4, hasProgram: false },
+        ],
+      }),
+    );
+    expect(actions).toEqual([{ kind: 'poke', id: 1n }]);
+  });
+
+  it('appends a bounty claim once per target epoch when enabled', () => {
+    const actions = planKeeper(snap({ bountyEpoch: 3 }), { bounty: true });
+    expect(actions.at(-1)).toEqual({ kind: 'claimBounty' });
+    const again = planKeeper(
+      snap({
+        epoch: 4,
+        now: 1_700_000_700,
+        epochStart: 1_700_000_600,
+        bountyEpoch: 4,
+        lastLeagueEpoch: 4,
+        strategies: [],
+      }),
+      {
+        bounty: true,
+      },
+    );
+    expect(again.some((a) => a.kind === 'claimBounty')).toBe(false);
+  });
+
+  it('backs off exponentially and caps at 30s', () => {
+    expect(backoffMs(0)).toBe(250);
+    expect(backoffMs(1)).toBe(500);
+    expect(backoffMs(20)).toBe(30_000);
+  });
+});
+
+describe('keeper execute', () => {
+  it('logs reverts and does not throw', async () => {
+    const report = await executePlan(
+      [{ kind: 'roll' }, { kind: 'settle', id: 1n }],
+      {
+        simulate: async (c) => {
+          if (c.functionName === 'roll') throw new Error('NotImplemented()');
+        },
+        send: async () => '0xabc',
+      },
+      { poolId: `0x${'11'.repeat(32)}`, sleep: async () => {} },
+    );
+    expect(report).toEqual({ sent: 1, skipped: 1, failed: 0 });
+  });
+
+  it('retries transport errors then sends', async () => {
+    let n = 0;
+    const report = await executePlan(
+      [{ kind: 'poke', id: 4n }],
+      {
+        simulate: async () => {
+          n++;
+          if (n < 2) throw new Error('socket hang up');
+        },
+        send: async () => '0xdef',
+      },
+      { poolId: `0x${'11'.repeat(32)}`, sleep: async () => {}, retries: 2 },
+    );
+    expect(report.sent).toBe(1);
+    expect(n).toBe(2);
+  });
+
+  it('skips bounty when the ABI does not have it', async () => {
+    const report = await executePlan(
+      [{ kind: 'claimBounty' }],
+      {
+        simulate: async () => {
+          throw new Error('should not be called');
+        },
+        send: async () => '0x0',
+      },
+      { poolId: `0x${'ab'.repeat(32)}`, supportsBounty: false },
+    );
+    expect(report.skipped).toBe(1);
+    expect(actionToCall({ kind: 'roll' }, `0x${'ab'.repeat(32)}`).functionName).toBe('roll');
+  });
+});

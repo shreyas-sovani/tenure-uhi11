@@ -1,23 +1,27 @@
 import type { Command } from 'commander';
 import { checkAll, generateAll, writeAll } from '../cli/gen-lib';
+import { registerPlan } from '../erc8004';
 import { repoRoot } from '../paths';
+import { registerControl } from './control';
 import { registerDataCommands } from './data';
-
-function stub(program: Command, name: string, description: string): void {
-  program
-    .command(name)
-    .description(`${description} (not implemented yet)`)
-    .action(() => {
-      console.error(`tenure ${name}: not implemented yet`);
-      process.exitCode = 2;
-    });
-}
+import { registerManager } from './manager';
+import { registerOps } from './ops';
 
 export function registerCommands(program: Command): void {
-  stub(program, 'manager', 'Run a strategy manager brain that signs EIP-712 targets');
-  stub(program, 'keeper', 'Keeper loop: roll / settle / rebalanceLeague / poke');
-  stub(program, 'flow', 'Replay a swap dataset through the pool as simulated order flow');
+  registerManager(program);
+  registerOps(program);
+  registerControl(program);
   registerDataCommands(program);
+  program
+    .command('register-agent')
+    .description(
+      'Print the ERC-8004 register(string) arguments for an agent URI (P1, Base Sepolia)',
+    )
+    .requiredOption('--uri <uri>', 'https:// or ipfs:// metadata')
+    .action((o: { uri: string }) => {
+      const plan = registerPlan(o.uri);
+      console.log(JSON.stringify(plan));
+    });
   program
     .command('gen')
     .description('Generate TS ABIs and addresses from abi/ and deployments/')
