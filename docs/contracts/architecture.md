@@ -1,0 +1,59 @@
+# Tenure hook architecture (as of A1.5)
+
+The hook is one address and one ABI (`ITenureHook`). Hook callbacks, epoch roll, and the PoolManager unlock
+router live in `TenureHook`. Every other entry point `delegatecall`s a module that shares `TenureBase` storage.
+Calling a module directly reverts `NotDelegated`.
+
+```
+TenureHook
+  ├── LedgerModule     createPool, topUpSensorReserve, deposit, withdraw, previews
+  ├── EngineModule     reshape / accrue / depositCore / withdrawCore (called by the ledger via delegatecall)
+  ├── ViewModule       getPool, getStrategy, getStrategyNAV, valuation, volatility, shares, history
+  ├── STRATEGY         address(0) until the strategy module is linked — those calls revert NotImplemented
+  └── LEAGUE           address(0) until the league module is linked — those calls revert NotImplemented
+```
+
+`EngineModule` exists so reshape and share math are compiled once. `LedgerModule` reaches it with
+`EngineClient` (`ENGINE.delegatecall`). A deposit accrues, mints shares, and reshapes as separate delegatecalls
+so via-IR can compile each frame.
+
+## Storage
+
+All inventory is the hook's ERC-6909 claims on the PoolManager. `Strategy.idle0/idle1` is bookkeeping.
+`_flush` mints or burns claims to match the transient currency delta at the end of every unlock. Real legs are
+hook-owned positions salted with `bytes32((strategyId << 8) | legIndex)`.
+
+Per-strategy shares use an ERC-6909-style mapping (`strategyId => holder => amount`). `address(0)` holds the
+1000 dead shares minted on the first deposit. `SHARE_SCALE` is `1e12` shares per quote-wei at bootstrap.
+
+`PriceMemoryLib` keeps a ring of the last `kTwap` block-open ticks and an EWMA of squared tick changes
+(`λ = 0.97` WAD). `beforeSwap` pushes the slot0 tick once per block. Valuation is the round-half-up mean of
+the ring.
+
+## Callbacks
+
+| Callback | Behavior |
+|---|---|
+| `beforeInitialize` | reverts `NotCreatedViaHook` unless `createPool` set the transient `tenure.creating` flag |
+| `beforeAddLiquidity` | reverts `ExclusivePool` when `PoolConfig.exclusive` is true. The hook's own `modifyLiquidity` does not hit this callback (`noSelfCall`) |
+| `beforeSwap` | records the block-open tick. Fee override is not applied yet (returns fee `0`) |
+| `afterSwap` | calls `roll` when `block.timestamp >= epochStart + epochLength` |
+
+`roll` is permissionless and O(1): it advances `epoch` by one and snaps `epochStart` onto the epoch grid.
+
+## `createPool`
+
+Validates PRD §4.3 bounds (currency order, spacing in `{1,10,60}`, fee ≤ 1e6, epoch length in `[60s, 7d]`,
+`kTwap` in `[4, 64]`, full-range benchmark only for now, funded cap ≤ 16, fee and league bps caps, ladder and
+policy alignment). Stores `PoolConfig`, initializes the pool with the dynamic-fee flag, sets the base LP fee,
+seeds the price ring with the initial tick, pulls sensor-reserve and optional seed tokens inside `unlock`, and
+creates the `DEFAULT` strategy: stage Funded, manager `address(0)`, program `VolBandProgram`, params
+`(k=3e18, horizon=3600, tau=0.5e18, minHalf=600, maxHalf=6000, coreWeightBps=10000)`. A non-zero `seed0/seed1`
+is the creator's first deposit into `DEFAULT`.
+
+## What is not built yet
+
+Strategy registry, EIP-712 targets, `poke`, `settle`, ladder transitions, performance fees, bonds, league,
+and `switchStrategy` have ABI selectors and revert `NotImplemented`. The pure libraries for benchmark,
+scoring, fees, and the ladder are in `contracts/src/libraries/` and are not yet called from an entry point.
+`ReshapeLib` is the one library covered by fixture tests (`fixtures/reshape.json`).
