@@ -35,3 +35,10 @@ Request/Notice: Valuation, realized vol, and epoch roll are live. No ABI change 
 Interface/Artifact: `contracts/src/libraries/{PriceMemoryLib,VolLib}.sol`, `docs/contracts/architecture.md`.
 Needed by: B2.1 (history still waits on A2.6 / S3)
 Status: open
+
+### #6 A→B · A2.6 (S3)
+Request/Notice: S3 ready. `settle(uint256)` is live for Seeded and Funded strategies (the demo `DEFAULT` is Funded). No ABI change. After `roll`, `settle` writes one `Observation` and `getHistory(id, from, n)` / `historyLength` / `getLadderProgress` / `getStrategyNAV` read it. A second `settle` in the same epoch reverts `AlreadyObserved`. Several missed epochs are still one observation. Ladder promotions and performance fees are not applied yet.
+`OPERATOR_PRIVATE_KEY=` is now in `.env.example` (B→A #4).
+Interface/Artifact: `deployments/local.json` unchanged. Call `roll(bytes32)` then `settle(uint256)`. History: `getHistory(uint256,uint256,uint256)` and `historyLength(uint256)`.
+Needed by: B2.1, B2.3
+Status: open

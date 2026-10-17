@@ -1,4 +1,4 @@
-# Tenure hook architecture (as of A2.3)
+# Tenure hook architecture (as of A2.6)
 
 The hook is one address and one ABI (`ITenureHook`). Hook callbacks, epoch roll, and the PoolManager unlock
 router live in `TenureHook`. Every other entry point `delegatecall`s a module that shares `TenureBase` storage.
@@ -8,7 +8,7 @@ Calling a module directly reverts `NotDelegated`.
 TenureHook
   ├── LedgerModule     createPool, topUpSensorReserve, deposit, withdraw, previews
   ├── EngineModule     reshape / accrue / depositCore / withdrawCore (called by the ledger via delegatecall)
-  ├── ViewModule       getPool, getStrategy, getStrategyNAV, valuation, volatility, shares, history
+  ├── ViewModule       getPool, getStrategy, getStrategyNAV, valuation, volatility, shares, history, ladder progress
   ├── STRATEGY         address(0) until the strategy module is linked — those calls revert NotImplemented
   └── LEAGUE           address(0) until the league module is linked — those calls revert NotImplemented
 ```
@@ -38,6 +38,10 @@ Per-strategy shares use an ERC-6909-style mapping (`strategyId => holder => amou
 | `afterSwap` | writes the realized-vol EWMA step for the tick `beforeSwap` just pushed, then calls `roll` when `block.timestamp >= epochStart + epochLength` |
 
 `roll` is permissionless and O(1): it advances `epoch` by one (several elapsed epoch lengths still count as one epoch) and snaps `epochStart` onto the epoch grid. Gas does not grow with the strategy list.
+
+## Settlement
+
+`settle(id)` is permissionless for Seeded and Funded strategies, and it runs inside `unlock` so the fee poke can call `modifyLiquidity`. It reverts `AlreadyObserved` when `pool.epoch <= checkpoint.epoch`, so a gap of several epochs is still one observation. The body accrues fees, marks the benchmark (full-range or band, fees not compounded), updates `ScoringLib`, and pushes one `Observation` onto a 512-slot ring. `getHistory(id, from, n)` reads that ring. `getLadderProgress` reports the current stats. Ladder transitions and performance fees are left for Phase 4 (`_afterObservation`).
 
 ## `createPool`
 
