@@ -113,3 +113,47 @@ Pending-human: H0.2 branch protection (unchanged).
 Handoffs written: A→B #4
 Handoffs read/acked: B→A #1
 
+## Session 3 · A
+Defaults re-read (`backlog/DECISIONS.md` still unticked). H0.2 branch protection still open. B→A #1 re-read; valuation and vol fixtures used as-is (partial rings are averaged over the given length; σ is full-precision `uint128`).
+
+### A2.1 — PriceMemory / valuation: DONE
+`beforeSwap` records the pre-swap slot0 tick once per block. `getValuation` is the round-half-up mean of the ring. A same-block spike does not enter the ring.
+```
+$ forge test --match-contract 'ValuationLibTest|ValuationHookTest' --fuzz-runs 16
+[PASS] test_Valuation_Fixtures
+[PASS] test_Valuation_SingleBlockSpikeBounded
+[PASS] test_BeforeSwap_GasAtMost25k
+Suite result: ok. 3 passed; 0 failed
+```
+
+### A2.2 — VolLib / afterSwap: DONE
+EWMA (`λ = 0.97e18`) matches `fixtures/vol.json`. `beforeSwap` stashes the previous tick; `afterSwap` writes `ewmaVar`. Deposit/withdraw/checkpoint write it immediately.
+```
+$ forge test --match-contract 'VolLibTest|VolHookTest' --fuzz-runs 16
+[PASS] test_Vol_Fixtures
+[PASS] test_Vol_AfterSwapMatchesBlockOpenStep
+[PASS] test_AfterSwap_VolGasDeltaAtMost10k
+Suite result: ok. 3 passed; 0 failed
+```
+
+### A2.3 — Epoch roll: DONE
+`roll` is permissionless, emits `EpochRolled`, advances one epoch even across a multi-epoch gap, and is lazy in `afterSwap`. Gas with the strategy-id array forced to length 50 stays within 5% of the one-strategy roll. `invariant_RollBounded` (I9) gas ≤ 80k.
+```
+$ forge test --match-contract 'RollTest|RollInvariantTest' --fuzz-runs 16
+Suite result: ok. 6 passed; 0 failed (includes invariant_RollBounded, 64 runs)
+```
+
+```
+$ make -C contracts ci
+forge fmt --check → ok
+size check OK: all src/ contracts <= 24576 bytes (TenureHook runtime 7,907)
+FOUNDRY_PROFILE=ci forge test → 44 passed, 0 failed
+```
+Handoff A→B #5 (no ABI change; vol commits on afterSwap).
+
+In progress: none.
+Next: A2.4 BenchmarkLib fixtures, A2.5 ScoringLib, A2.6 settle + history (S3), A2.7 gas snapshots.
+Pending-human: H0.2 branch protection (unchanged).
+Handoffs written: A→B #5
+Handoffs read/acked: B→A #1
+

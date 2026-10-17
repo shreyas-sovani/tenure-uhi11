@@ -2,14 +2,13 @@
 pragma solidity 0.8.26;
 
 import {Fixed} from "./Fixed.sol";
+import {VolLib} from "./VolLib.sol";
 
-/// @title Oracle-free price memory + realized volatility (PRD §7.1, §7.12)
+/// @title Oracle-free price memory (PRD §7.1)
 /// @notice A ring of the last K block-open ticks (the pool tick at the first swap of a block, which was set by the
 ///         previous block and cannot be changed by the current transaction). The valuation tick is the rounded mean.
-///         Realized volatility is an EWMA of squared changes between consecutive block-open ticks (lambda = 0.97).
+///         Realized volatility lives in `VolLib` and is applied by the caller once per new block-open tick.
 library PriceMemoryLib {
-    uint256 internal constant LAMBDA = 0.97e18;
-    uint256 internal constant ONE_MINUS_LAMBDA = 0.03e18;
     uint256 internal constant PER_WORD = 10; // 10 x int24 per 256-bit word
 
     /// @dev One storage slot: 40 + 8 + 8 + 24 + 32 + 128 = 240 bits.
@@ -53,10 +52,6 @@ library PriceMemoryLib {
 
         h.sum = int32(int256(h.sum) + int256(tick) - int256(old));
         h.head = uint8((uint256(h.head) + 1) % h.k);
-
-        int256 d = int256(tick) - int256(h.lastTick);
-        uint256 d2 = uint256(d * d);
-        h.ewmaVar = uint128((LAMBDA * uint256(h.ewmaVar)) / Fixed.WAD + ONE_MINUS_LAMBDA * d2);
         h.lastTick = tick;
         h.lastBlock = uint40(block.number);
         hs.lastBlock = h.lastBlock;
@@ -91,6 +86,6 @@ library PriceMemoryLib {
 
     /// @dev sigma (ticks per observed block, WAD) = sqrt(ewmaVar * WAD).
     function sigmaWad(Header storage h) internal view returns (uint128) {
-        return uint128(Fixed.sqrtWad(uint256(h.ewmaVar)));
+        return VolLib.sigma(h.ewmaVar);
     }
 }

@@ -97,7 +97,7 @@ contract TenureHook is TenureBase, IHooks, IUnlockCallback {
         onlyPoolManager
         returns (bytes4, BeforeSwapDelta, uint24)
     {
-        _observe(_cdPoolId(key));
+        _observeSwap(_cdPoolId(key));
         return (IHooks.beforeSwap.selector, BeforeSwapDeltaLibrary.ZERO_DELTA, 0);
     }
 
@@ -107,6 +107,7 @@ contract TenureHook is TenureBase, IHooks, IUnlockCallback {
         returns (bytes4, int128)
     {
         bytes32 pid = _cdPoolId(key);
+        _commitSwapVol(pid);
         PoolConfig storage p = pools[pid];
         if (block.timestamp >= uint256(p.epochStart) + p.epochLength) _roll(pid, p);
         return (IHooks.afterSwap.selector, 0);

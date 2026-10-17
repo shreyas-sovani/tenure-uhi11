@@ -1,4 +1,4 @@
-# Tenure hook architecture (as of A1.5)
+# Tenure hook architecture (as of A2.3)
 
 The hook is one address and one ABI (`ITenureHook`). Hook callbacks, epoch roll, and the PoolManager unlock
 router live in `TenureHook`. Every other entry point `delegatecall`s a module that shares `TenureBase` storage.
@@ -26,9 +26,7 @@ hook-owned positions salted with `bytes32((strategyId << 8) | legIndex)`.
 Per-strategy shares use an ERC-6909-style mapping (`strategyId => holder => amount`). `address(0)` holds the
 1000 dead shares minted on the first deposit. `SHARE_SCALE` is `1e12` shares per quote-wei at bootstrap.
 
-`PriceMemoryLib` keeps a ring of the last `kTwap` block-open ticks and an EWMA of squared tick changes
-(`λ = 0.97` WAD). `beforeSwap` pushes the slot0 tick once per block. Valuation is the round-half-up mean of
-the ring.
+`PriceMemoryLib` keeps a ring of the last `kTwap` block-open ticks. The valuation tick is the round-half-up mean of that ring (`floor((2·Σ + K) / (2·K))`). `VolLib` keeps an EWMA of squared changes between consecutive block-open ticks (`λ = 0.97` WAD, `ewma' = λ·ewma/WAD + (WAD−λ)·d²`). `beforeSwap` pushes the slot0 tick once per block and remembers the previous tick in transient storage. `afterSwap` writes the EWMA step, so `getVolatility` observed after the swap transaction includes that block. Ledger paths (deposit, withdraw, checkpoint) write the EWMA immediately because they have no `afterSwap`.
 
 ## Callbacks
 
@@ -36,10 +34,10 @@ the ring.
 |---|---|
 | `beforeInitialize` | reverts `NotCreatedViaHook` unless `createPool` set the transient `tenure.creating` flag |
 | `beforeAddLiquidity` | reverts `ExclusivePool` when `PoolConfig.exclusive` is true. The hook's own `modifyLiquidity` does not hit this callback (`noSelfCall`) |
-| `beforeSwap` | records the block-open tick. Fee override is not applied yet (returns fee `0`) |
-| `afterSwap` | calls `roll` when `block.timestamp >= epochStart + epochLength` |
+| `beforeSwap` | records the block-open tick (pre-swap slot0). Fee override is not applied yet (returns fee `0`). Gas for this callback alone is within 25k |
+| `afterSwap` | writes the realized-vol EWMA step for the tick `beforeSwap` just pushed, then calls `roll` when `block.timestamp >= epochStart + epochLength` |
 
-`roll` is permissionless and O(1): it advances `epoch` by one and snaps `epochStart` onto the epoch grid.
+`roll` is permissionless and O(1): it advances `epoch` by one (several elapsed epoch lengths still count as one epoch) and snaps `epochStart` onto the epoch grid. Gas does not grow with the strategy list.
 
 ## `createPool`
 
