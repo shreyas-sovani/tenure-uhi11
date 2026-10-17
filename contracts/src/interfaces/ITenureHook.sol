@@ -78,7 +78,7 @@ interface ITenureHook is ITenureEvents, ITenureErrors {
     function getHistory(uint256 id, uint256 from, uint256 n) external view returns (Observation[] memory);
     function historyLength(uint256 id) external view returns (uint256);
     function getValuation(bytes32 poolId) external view returns (int24 valTick, uint160 sqrtPriceVal);
-    function getVolatility(bytes32 poolId) external view returns (uint64 sigmaTicksWad);
+    function getVolatility(bytes32 poolId) external view returns (uint128 sigmaTicksWad);
     function previewDeposit(uint256 id, uint256 amt0, uint256 amt1) external view returns (uint256 shares);
     function previewWithdraw(uint256 id, uint256 shares) external view returns (uint256 a0, uint256 a1);
     function previewSwitch(uint256 fromId, uint256 toId, uint256 shares) external view returns (uint256 sharesOut);
