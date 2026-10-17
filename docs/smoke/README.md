@@ -1,6 +1,6 @@
 # Smoke test
 
-`make -C contracts local` (S1, A1.5) creates a WETH/USDC pool and deposits into `DEFAULT` from anvil accounts 0–4. `getPool` and `sharesOf` succeed. League deposit, switch, and strategy registration still revert `NotImplemented`.
+`make -C contracts local` creates a WETH/USDC pool and deposits into `DEFAULT` from anvil accounts 0–4. `getPool` and `sharesOf` succeed. After `roll`, `settle` on strategy 1 writes history (`getHistory`, `getLadderProgress`). League deposit, switch, and strategy registration still revert `NotImplemented`.
 
 What you can do on anvil today:
 

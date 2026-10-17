@@ -55,7 +55,7 @@ is the creator's first deposit into `DEFAULT`.
 
 ## What is not built yet
 
-Strategy registry, EIP-712 targets, `poke`, `settle`, ladder transitions, performance fees, bonds, league,
-and `switchStrategy` have ABI selectors and revert `NotImplemented`. The pure libraries for benchmark,
-scoring, fees, and the ladder are in `contracts/src/libraries/` and are not yet called from an entry point.
-`ReshapeLib` is the one library covered by fixture tests (`fixtures/reshape.json`).
+Strategy registry, EIP-712 targets, `poke`, ladder transitions, performance fees, bonds, the League, and
+`switchStrategy` have ABI selectors and revert `NotImplemented`. `BenchmarkLib` and `ScoringLib` are called
+from `settle`. `FeeLib` and `LadderLib` are fixture-ready and not yet called from an entry point.
+Fixture tests cover `fixtures/{reshape,valuation,vol,benchmark,scoring}.json`. Gas: `docs/contracts/gas.md`.

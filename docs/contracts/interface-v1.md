@@ -32,7 +32,7 @@ Quote currency: `PoolConfig.quoteIsCurrency0 ? currency0 : currency1`.
 | `topUpSensorReserve(pool, a0, a1)` | anyone | adds claims to the sensor reserve |
 | `submitTarget(id, Target, nonce, deadline, sig)` | anyone | EIP-712 signature by manager/operator (ERC-1271 for contract signers); policy-checked; `nonce == strategy.nonce + 1` |
 | `poke(id)` | anyone | program strategies: `computeTarget` (gas-capped view, failures are no-ops) → policy clamp → apply |
-| `settle(id)` | anyone | once per epoch per strategy: accrue, observation, stats, ladder transition, fee crystallization (Funded) |
+| `settle(id)` | anyone | once per epoch per Seeded/Funded strategy: accrue, benchmark, observation, stats. Ladder transitions and Funded fee crystallization are specified and not applied yet |
 | `roll(pool)` | anyone | `epoch++` if due (O(1)); also lazy in `afterSwap` |
 | `postBond(id, a0, a1) → bondShares` | manager | Shadow → Seeded when eligible (or fast-tracked); converts virtual to real |
 | `reapply(id)` | manager | Frozen → Seeded after cooldown; stats reset |

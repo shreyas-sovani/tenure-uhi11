@@ -10,14 +10,14 @@ Short answers. Each one points at a file.
 
 **Sybil shadows.** Registration bond with a 10% burn, `maxShadowsPerManager`, and `deflatedT1 = t1 + kDeflate · floor(log2 n)`. Fixture: `fixtures/ladder.json`. Reference: `agent/src/math/ladder.ts`.
 
-**Valuation manipulation.** Block-open ticks, mean of K, so a single-block spike moves the valuation by about 1/K. `agent/src/math/valuation.ts`, `fixtures/valuation.json`.
+**Valuation manipulation.** Block-open ticks, mean of K, so a single-block spike moves the valuation by less than 1/K. The hook records the pre-swap tick in `beforeSwap` (`docs/contracts/architecture.md`, `fixtures/valuation.json`).
 
 **How is this different from Arrakis, Gamma, Bunni, AlphaGrid?** Those are managers or vaults. Tenure is the pool hiring and firing managers, with the score computed from the pool's own fee growth and a passive twin on the same path. No custom curve, no LDF interpreter.
 
 **What happens on demotion?** Freeze sets the target to DEFAULT, zeros the operator, pulls the strategy out of the League, and starts the unbond clock. Withdrawals and switches stay open. Deposits stop. Slash burns bonded shares only, which raises NAV/share for everyone else. PRD §7.7 and §7.9. The UI copy is on `/strategy/[id]`.
 
-**Gas.** There is no `docs/contracts/gas.md` yet (that is A2.7). `make -C contracts ci` includes `forge build --sizes` and fails above 24,576 bytes. The keeper and the UI do not guess gas.
+**Gas.** `docs/contracts/gas.md` and `contracts/.gas-snapshot`. `beforeSwap` stays within 25k gas when it only records the tick. `make -C contracts ci` fails if any contract exceeds 24,576 bytes. The keeper and the UI do not guess gas.
 
 **What breaks in production?** Fee-on-transfer tokens, a malicious program that isn't gas-capped (the interface caps `poke` at 200k and treats a revert as a no-op), oracle staleness if Pyth is turned on, and an L2 sequencer halt. Testnet flow is not mainnet flow. No proxies, no upgrade key.
 
-**Path to mainnet, and who the first managers are.** No mainnet deploy. `createPool` creates `DEFAULT` (strategy id 1, stage Funded) with program `VolBandProgram` and params `(k=3, horizon=3600, tau=0.5, minHalf=600, maxHalf=6000, core=10000)` (`docs/contracts/architecture.md`). `poke` and `settle` are not linked, so that program is not called yet. Registering another manager reverts `NotImplemented`.
+**Path to mainnet, and who the first managers are.** No mainnet deploy. `createPool` creates `DEFAULT` (strategy id 1, stage Funded) with program `VolBandProgram` and params `(k=3, horizon=3600, tau=0.5, minHalf=600, maxHalf=6000, core=10000)` (`docs/contracts/architecture.md`). `settle` is live on that strategy; `poke` is not linked, so the program is not called yet. Registering another manager reverts `NotImplemented`.
