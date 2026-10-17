@@ -16,8 +16,37 @@ epoch length 600, quote = USDC), mints mock balances to those five EOAs, and dep
   "hook": "0x…", "weth": "0x…", "usdc": "0x…", "defaultPoolId": "0x…", "defaultStrategyId": 1, "blockDeployed": 0 }
 ```
 
-Addresses are deterministic for a fresh anvil + account #0. Tokens are `MockERC20` with a public
-`faucet(uint256)` (≤ 1,000,000 whole tokens per call) and an open `mint(address,uint256)` for local scripts.
+Restart anvil before `make local` when you need those addresses to match a previous run. PoolManager, the
+routers, and the modules are created from account #0, so their addresses follow that account's nonce. The hook
+is CREATE2 via `0x4e59b44847b379578588920cA78FbF26c0B4956C`, mined for
+`BEFORE_INITIALIZE | BEFORE_ADD_LIQUIDITY | BEFORE_SWAP | AFTER_SWAP`. Its address changes when the module
+addresses in the constructor args change.
+
+The script deploys `EngineModule`, `LedgerModule`, and `ViewModule`, and passes `address(0)` for the strategy
+and league modules. Those two addresses are immutables on the hook (`STRATEGY`, `LEAGUE`); entry points that
+forward there revert `NotImplemented`. The JSON records only the hook.
+
+Demo pool: exclusive, tick spacing 10, base fee 3000 (dynamic-fee flag on the key), epoch length 600 seconds,
+`kTwap` 16, quote = USDC, sensor reserve `1e6` of each token, no creator seed. `DEFAULT` is strategy id 1,
+stage Funded, managed by `VolBandProgram` with `(k=3, horizon=3600, tau=0.5, minHalf=600, maxHalf=6000, core=10000)`
+in WAD / ticks. Each of anvil accounts 0–4 is minted 1,000 WETH and 2,000,000 USDC, approves the hook, and
+deposits 5 WETH + 10,000 USDC.
+
+```bash
+source <(jq -r '"HOOK=\(.hook)\nPID=\(.defaultPoolId)"' deployments/local.json)
+cast call "$HOOK" "getPool(bytes32)" "$PID" --rpc-url http://127.0.0.1:8545
+cast call "$HOOK" "sharesOf(uint256,address)(uint256)" 1 0xf39Fd6e51aad88F6F4ce6aB8827279cffFb92266 \
+  --rpc-url http://127.0.0.1:8545
+```
+
+`getPool` returns the stored config. Outside `modifyLiquidity` on this pool reverts `ExclusivePool`.
+`registerStrategy`, `settle`, and the league calls revert `NotImplemented` until those modules are linked.
+Which entry points are live is listed in `docs/contracts/interface-v1.md`.
+
+Tokens are `MockERC20` with a public `faucet(uint256)` (≤ 1,000,000 whole tokens per call) and an open
+`mint(address,uint256)` for local scripts.
 
 Other targets (`make -C contracts <t>`): `build test test-deep snapshot snapshot-check sizes export-abi ci rename`.
-`make rename NAME=Foo` rewrites `PROJECT_NAME` in `contracts/src/Constants.sol` and the `@title` lines.
+`make local` also runs `export-abi`. `export-abi` writes `abi/TenureHook.json` from the implementation artifact
+with `ITenureHook` state mutability applied (reads stay `view`). `make rename NAME=Foo` rewrites `PROJECT_NAME`
+in `contracts/src/Constants.sol` and the `@title` lines.

@@ -138,7 +138,7 @@ ring length), `sqrtPriceVal = TickMath.getSqrtPriceAtTick(valTick)`.
 
 `input {blockOpenTicks:[…]}` → `output {steps:[{d, ewmaVarWad, sigmaWad}]}` (one step per tick after the
 first). `ewma' = λ·ewma/WAD + (WAD−λ)·d²`, `λ = 0.97e18`, `ewma₀ = 0`; `sigmaWad = isqrt(ewma'·WAD)`.
-Note: `sigmaWad` exceeds `uint64` when σ > ~18 ticks/block (PRD's `ProgramCtx.sigmaTicksWad` is `uint64`).
+Note: fixture `sigmaWad` is full precision. On-chain `ProgramCtx.sigmaTicksWad` is `uint128` (see `docs/contracts/interface-v1.md`). `PriceMemoryLib.sigmaWad` returns `uint128(sqrtWad(ewmaVar))`. The PRD sketch used `uint64`, which overflows above ~18 ticks/block.
 
 ### `eip712.json` — see B3.1 (placeholder until the manager lands)
 
