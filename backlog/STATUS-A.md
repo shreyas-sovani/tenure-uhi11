@@ -257,3 +257,28 @@ Pending-human: H0.2 branch protection (unchanged).
 Handoffs written: A→B #8
 Handoffs read/acked: B→A #3
 
+## Session 7 · A
+H0.2 unchanged. Deployer balance unchanged (0.52 ETH on Ethereum Sepolia). Deployment remains A5.1.
+
+### A3.3 — Programs + poke: DONE
+`poke` staticcalls `computeTarget` with a 200k gas cap. A reverting program, a gas bomb, `shouldUpdate == false`, and a target outside geometric policy are no-ops. `VolBandProgram` recenters on `valTick` once spot leaves `tau · half`. `DEFAULT` is already wired to `(k=3, horizon=3600, tau=0.5, minHalf=600, maxHalf=6000, core=10000)` and survives 1,000 random swaps with `poke` every 25 swaps.
+```
+$ forge test --match-contract ProgramTest
+[PASS] test_VolBand_RecentersWhenOutsideTauBand
+[PASS] test_Poke_RecentersDefaultWhenOutsideTauBand
+[PASS] test_Poke_MaliciousProgramIsNoOp
+[PASS] test_Default_PokeSurvivesRandomSwaps
+Suite result: ok. 4 passed; 0 failed
+$ make -C contracts ci
+forge fmt --check → ok
+size check OK (TenureHook 15,336; StrategyModule 6,765)
+FOUNDRY_PROFILE=ci forge test → 71 passed, 0 failed
+```
+Handoff A→B #9.
+
+In progress: none.
+Next: A3.4 Shadow virtual ledger, sensors, and `settle` for Shadow.
+Pending-human: H0.2 branch protection (unchanged).
+Handoffs written: A→B #9
+Handoffs read/acked: none new
+

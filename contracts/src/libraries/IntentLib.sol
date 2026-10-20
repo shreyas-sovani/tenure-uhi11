@@ -80,4 +80,15 @@ library IntentLib {
             if (nowTs < ready) revert ITenureErrors.PolicyCooldown(uint64(ready));
         }
     }
+
+    /// @dev Geometric policy only (alignment, width, core weight, offset). No cooldown.
+    ///      `poke` uses this and skips the update when it is false, instead of reverting.
+    function fits(Target memory t, int24 spacing, Policy memory po, int24 valTick) internal pure returns (bool) {
+        if (spacing == 0 || t.lower >= t.upper || t.lower % spacing != 0 || t.upper % spacing != 0) return false;
+        int256 w = int256(t.upper) - int256(t.lower);
+        if (w < int256(po.minWidth) || w > int256(po.maxWidth) || t.coreWeightBps > 10_000) return false;
+        int256 off = (int256(t.lower) + int256(t.upper)) / 2 - int256(valTick);
+        if (off < 0) off = -off;
+        return off <= int256(po.maxOffset);
+    }
 }

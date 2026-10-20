@@ -1,4 +1,4 @@
-# Tenure hook architecture (as of A3.2)
+# Tenure hook architecture (as of A3.3)
 
 The hook is one address and one ABI (`ITenureHook`). Hook callbacks, epoch roll, and the PoolManager unlock
 router live in `TenureHook`. Every other entry point `delegatecall`s a module that shares `TenureBase` storage.
@@ -75,12 +75,26 @@ cooldown). A passing call stores the target, bumps the nonce, reshapes inside `u
 `TargetApplied`. A Shadow still has no virtual inventory, so reshape records the target and emits
 `legs = 0` until A3.4 seeds `shadowV0` and the 1-wei sensors.
 
-`DOMAIN_SEPARATOR()` and `intentDigest(id, target, nonce, deadline)` are live. `poke`, `postBond`,
+`DOMAIN_SEPARATOR()` and `intentDigest(id, target, nonce, deadline)` are live. `postBond`,
 `reapply`, `unbond`, and `fastTrack` still revert `NotImplemented`.
+
+## Programs
+
+`poke(id)` is permissionless. It `staticcall`s `IStrategyProgram.computeTarget` with a 200_000 gas cap.
+A revert, a short return, or an out-of-gas program is a no-op. So is `shouldUpdate == false`, a retired
+strategy, an intent strategy (`program == address(0)`), and a target that fails geometric policy
+(alignment, width, core weight, offset from `valTick`). A passing target is stored and reshaped inside
+`unlock`, and `TargetApplied` is emitted. `poke` does not use the intent cooldown or the intent nonce.
+
+`VolBandProgram` reads `(k, horizon, tau, minHalf, maxHalf, coreWeightBps)`. Half-width is
+`clamp(k · σ · √horizon, minHalf, maxHalf)` and the center is `valTick`. It asks for an update on the
+first target and whenever `|spot − currentCenter| > tau · currentHalf`. `DEFAULT` is created with
+`(k=3, horizon=3600, tau=0.5, minHalf=600, maxHalf=6000, core=10000)`.
 
 ## What is not built yet
 
-`poke`, ladder transitions, performance fees, the seeded bond, the League, and `switchStrategy` still
-revert `NotImplemented`. `BenchmarkLib` and `ScoringLib` run inside `settle`. `FeeLib` and `LadderLib`
-are fixture-ready and not yet called from an entry point. Fixture tests cover
-`fixtures/{reshape,valuation,vol,benchmark,scoring,eip712}.json`. Gas: `docs/contracts/gas.md`.
+Ladder transitions, performance fees, the seeded bond, Shadow virtual inventory, the League, and
+`switchStrategy` still revert `NotImplemented` or are not wired. `BenchmarkLib` and `ScoringLib` run
+inside `settle`. `FeeLib` and `LadderLib` are fixture-ready and not yet called from an entry point.
+Fixture tests cover `fixtures/{reshape,valuation,vol,benchmark,scoring,eip712}.json`. Gas:
+`docs/contracts/gas.md`.

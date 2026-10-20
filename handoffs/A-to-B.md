@@ -54,3 +54,9 @@ Request/Notice: `submitTarget`, `DOMAIN_SEPARATOR`, and `intentDigest` are live.
 Interface/Artifact: `contracts/src/libraries/IntentLib.sol`, `contracts/src/modules/StrategyModule.sol`. Sign with `intentDigest` (or the same typed data) and call `submitTarget(uint256,Target,uint64,uint64,bytes)`.
 Needed by: B3.1 manager live pass
 Status: open
+
+### #9 A→B · A3.3 programs
+Request/Notice: `poke(uint256)` is live. No ABI change. It asks the strategy's program for a target under a 200k gas cap. A revert, an out-of-gas program, `shouldUpdate == false`, or a target outside geometric policy does nothing and does not revert. A passing target is reshaped and `TargetApplied` is emitted. The intent nonce is not changed. `DEFAULT` uses `VolBandProgram` with `(k=3, horizon=3600, tau=0.5, minHalf=600, maxHalf=6000, core=10000)`. The keeper can call `poke` after `settle`. `postBond` and the league entry points still revert `NotImplemented`.
+Interface/Artifact: `contracts/src/programs/VolBandProgram.sol`. Call `poke(uint256)`.
+Needed by: B2.3 / B3.3 keeper
+Status: open

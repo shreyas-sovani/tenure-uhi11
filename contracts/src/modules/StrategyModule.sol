@@ -10,12 +10,13 @@ import {Stage, Strategy, PoolConfig, Target} from "../interfaces/ITenureTypes.so
 import {IntentLib} from "../libraries/IntentLib.sol";
 import {PriceMemoryLib} from "../libraries/PriceMemoryLib.sol";
 
-/// @title Strategy module: EIP-712 targets (A3.2). Programs, bonds, and the ladder land in later steps.
+/// @title Strategy module: EIP-712 targets (A3.2) and program poke (A3.3). Bonds and the ladder land later.
 contract StrategyModule is EngineClient {
     constructor(IPoolManager pm, address program, address engine) EngineClient(pm, program, engine) {}
 
     function _execute(Action a, address, bytes calldata args) internal override returns (bytes memory) {
         if (a == Action.SubmitTarget) return _cbSubmit(args);
+        if (a == Action.Poke) return _cbPoke(args);
         revert UnknownAction();
     }
 
@@ -55,8 +56,17 @@ contract StrategyModule is EngineClient {
         return _digest(id, t, nonce, deadline);
     }
 
-    function poke(uint256) external view onlyDelegated {
-        revert NotImplemented();
+    /// @dev Asks the strategy program for a target. A reverting or out-of-gas program, a target the program
+    ///      does not want applied, or a target outside pool policy is a no-op. The program call is capped at 200k gas.
+    function poke(uint256 id) external onlyDelegated {
+        Strategy storage s = _strategy(id);
+        if (s.stage == Stage.Retired || s.program == address(0)) return;
+        PoolConfig storage p = pools[s.pool];
+        (, int24 tick) = _spot(s.pool);
+        int24 valTick = PriceMemoryLib.valTick(headers[s.pool]);
+        (Target memory t, bool ok, bool should) = _callProgram(s, s.pool, p, tick, valTick);
+        if (!ok || !should || !IntentLib.fits(t, p.key.tickSpacing, p.policy, valTick)) return;
+        _unlockAction(Action.Poke, abi.encode(id, t));
     }
 
     function postBond(uint256, uint256, uint256) external view onlyDelegated returns (uint256) {
@@ -99,6 +109,17 @@ contract StrategyModule is EngineClient {
     ///      empty inventory records the target and emits `legs = 0`.
     function _cbSubmit(bytes calldata args) internal returns (bytes memory) {
         (uint256 id, Target memory t, uint64 nonce) = abi.decode(args, (uint256, Target, uint64));
+        _apply(id, t, nonce);
+        return "";
+    }
+
+    function _cbPoke(bytes calldata args) internal returns (bytes memory) {
+        (uint256 id, Target memory t) = abi.decode(args, (uint256, Target));
+        _apply(id, t, strategies[id].nonce);
+        return "";
+    }
+
+    function _apply(uint256 id, Target memory t, uint64 nonce) internal {
         Strategy storage s = strategies[id];
         s.target = t;
         s.nonce = nonce;
@@ -106,6 +127,5 @@ contract StrategyModule is EngineClient {
         _engReshape(id);
         emit TargetApplied(id, t.lower, t.upper, t.coreWeightBps, s.legCount);
         _flush(pools[s.pool]);
-        return "";
     }
 }

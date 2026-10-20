@@ -26,7 +26,9 @@ the marginal cost of one storage write.
 | `SettleTest:test_Settle_OncePerEpoch` | 556,727 |
 | `ValuationHookTest:test_BeforeSwap_GasAtMost25k` | 1,262,243 |
 | `VolHookTest:test_AfterSwap_VolGasDeltaAtMost10k` | 1,281,171 |
-| `IntentHookTest:test_SubmitTarget_OperatorAppliesAndReplayReverts` | 510,702 |
+| `IntentHookTest:test_SubmitTarget_OperatorAppliesAndReplayReverts` | 511,089 |
 | `IntentLibTest:test_Eip712_DigestMatchesFixture` | 660,810 |
+| `ProgramTest:test_Poke_RecentersDefaultWhenOutsideTauBand` | 1,725,065 |
+| `ProgramTest:test_Default_PokeSurvivesRandomSwaps` | 64,608,006 |
 
-`TenureHook` runtime size is 15,336 bytes. `StrategyModule` runtime size is 4,669 bytes. The limit is 24,576.
+`TenureHook` runtime size is 15,336 bytes. `StrategyModule` runtime size is 6,765 bytes. The limit is 24,576.

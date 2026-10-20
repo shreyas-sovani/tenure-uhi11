@@ -44,8 +44,9 @@ cast call "$HOOK" "sharesOf(uint256,address)(uint256)" 1 0xf39Fd6e51aad88F6F4ce6
 A second `settle` in that epoch reverts `AlreadyObserved`. `registerStrategy` opens a Shadow strategy
 after pulling `bondReg` of the quote token. `submitTarget` applies an EIP-712 target signed by that
 strategy's manager or operator (`DOMAIN_SEPARATOR` / `intentDigest` match viem `hashTypedData`). `poke`
-still reverts `NotImplemented`. League calls still revert `NotImplemented`. Which entry points are live
-is listed in `docs/contracts/interface-v1.md`.
+asks `VolBandProgram` on `DEFAULT` for a new range and does nothing when the program reverts or the
+spot is still inside the tau band. League calls still revert `NotImplemented`. Which entry points are
+live is listed in `docs/contracts/interface-v1.md`.
 
 Tokens are `MockERC20` with a public `faucet(uint256)` (≤ 1,000,000 whole tokens per call) and an open
 `mint(address,uint256)` for local scripts.

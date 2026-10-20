@@ -71,8 +71,8 @@ EpochRolled, SensorMoved, OperatorSet, FeeSet, GateSet, DepositsPaused, SensorRe
 ## Errors
 
 See `ITenureErrors.sol`. `NotImplemented` is the revert for an entry point whose module is not linked yet
-(`LEAGUE` is `address(0)` on the local demo; `poke` / bond / ladder entry points on `StrategyModule` also
-revert it until those steps land). `NotDelegated` reverts a direct call to a module.
+(`LEAGUE` is `address(0)` on the local demo; bond and ladder entry points on `StrategyModule` also revert
+it until those steps land). `NotDelegated` reverts a direct call to a module.
 
 ## Struct reference
 
@@ -83,7 +83,7 @@ leagueTurnoverBps, perfFeeCapBps, curatorCutBps, shadowV0, lastLeagueEpoch`); `C
 `Stats.winSumA/winSumA2` (windowed evidence for the Funded freeze rule); `FeeState.pendingFeeBps/pendingFeeEpoch`;
 `ProgramCtx.tickSpacing`; `Observation` carries `valTick, H, R, nav, aum`.
 
-## Implementation status (as of A3.2)
+## Implementation status (as of A3.3)
 
 The ABI is frozen. Behavior below is what the deployed hook does today. Layout of the modules is in
 `docs/contracts/architecture.md`. The local anvil pipeline is in `docs/contracts/local-dev.md`.
@@ -96,7 +96,8 @@ The ABI is frozen. Behavior below is what the deployed hook does today. Layout o
 | `settle` | live for Seeded and Funded. Accrues, writes one observation, updates the benchmark and stats. Reverts `AlreadyObserved` in the same epoch and `WrongStage` otherwise. Ladder moves and performance fees are not applied yet |
 | `registerStrategy`, `setOperator`, `setFee`, `setGate`, `retire`, `pauseDeposits` | live. Shadow pays `bondReg` in quote claims. A fee raise waits until the next epoch. `retire` refunds 90% and adds 10% to the sensor reserve. Virtual legs are not created yet |
 | `submitTarget`, `DOMAIN_SEPARATOR`, `intentDigest` | live (`StrategyModule`). EIP-712 signer is the manager or operator (ERC-1271 if that address has code). `nonce == strategy.nonce + 1`, `deadline ≥ now`, then width / alignment / offset / cooldown. Emits `TargetApplied`. A Shadow with no virtual inventory applies the target with `legs = 0` |
-| `poke`, `postBond`, `reapply`, `unbond`, `fastTrack` | revert `NotImplemented` |
+| `poke` | live. Gas-capped program call. A reverting program, `shouldUpdate == false`, or a target outside geometric policy is a no-op. Does not change the intent nonce |
+| `postBond`, `reapply`, `unbond`, `fastTrack` | revert `NotImplemented` |
 | `switchStrategy`, `depositLeague`, `withdrawLeague`, `rebalanceLeague`, `previewSwitch`, `previewDepositLeague`, `leagueSharesOf`, `getLeague` | revert `NotImplemented` (league module not linked) |
 
 `deposit` requires `stage == Funded`, deposits not paused, and a passing gate (no gate is set on `DEFAULT`). The quote value of the deposit is the minimum of spot and valuation; the NAV used for the share price is the maximum of the two. The first deposit into a strategy mints `1000` dead shares to `address(0)` and `depMin * 1e12 - 1000` shares to the depositor (`SHARE_SCALE = 1e12`). A later deposit uses `mulDiv(depMin, totalShares + 1, navMax + 1)`. Withdrawing the last real holder's entire balance burns any leftover 1-liquidity-unit dust so a round trip loses at most 2 wei per token. `beforeAddLiquidity` reverts `ExclusivePool` when `PoolConfig.exclusive` is true; the hook's own `modifyLiquidity` skips that callback. `beforeSwap` records the block-open tick (the pre-swap slot0, once per block). `afterSwap` commits the realized-vol EWMA step (`VolLib`, λ = 0.97) for that tick and rolls the epoch when it is due. A one-block price spike therefore changes `getValuation` by less than `1/kTwap` of the spike. `roll` is permissionless and O(1): it advances `epoch` by one even if several epoch lengths have elapsed, and snaps `epochStart` onto the epoch grid.

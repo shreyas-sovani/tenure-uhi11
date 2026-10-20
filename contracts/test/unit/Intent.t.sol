@@ -168,11 +168,6 @@ contract IntentHookTest is TenureFixture {
         _submit(id, _band(), 1, uint64(block.timestamp + 1 days), opKey);
     }
 
-    function test_Poke_StillUnlinked() public {
-        vm.expectRevert(ITenureErrors.NotImplemented.selector);
-        h.poke(defaultId);
-    }
-
     function _register(address mgr, address operator_) internal returns (uint256 id) {
         vm.prank(mgr);
         id = h.registerStrategy(_params(mgr, operator_));
