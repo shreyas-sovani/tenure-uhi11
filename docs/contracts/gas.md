@@ -19,12 +19,16 @@ the marginal cost of one storage write.
 
 | Test | Gas |
 |---|---|
-| `CreatePoolTest:test_CreatePool_HappyPath` | 1,354,053 |
-| `LedgerTest:test_DepositWithdraw_RoundTrip` | 1,856,933 |
-| `ExclusivityTest:test_Exclusivity_ExternalAddReverts` | 2,042,869 |
-| `RollTest:test_Roll_IsPermissionlessAndEmits` | 1,278,029 |
+| `CreatePoolTest:test_CreatePool_HappyPath` | 1,355,084 |
+| `LedgerTest:test_DepositWithdraw_RoundTrip` | 1,858,421 |
+| `ExclusivityTest:test_Exclusivity_ExternalAddReverts` | 2,044,093 |
+| `RollTest:test_Roll_IsPermissionlessAndEmits` | 1,279,060 |
 | `SettleTest:test_Settle_OncePerEpoch` | 556,727 |
-| `ValuationHookTest:test_BeforeSwap_GasAtMost25k` | 1,261,212 |
-| `VolHookTest:test_AfterSwap_VolGasDeltaAtMost10k` | 1,280,140 |
+| `ValuationHookTest:test_BeforeSwap_GasAtMost25k` | 1,262,243 |
+| `VolHookTest:test_AfterSwap_VolGasDeltaAtMost10k` | 1,281,171 |
+| `IntentHookTest:test_SubmitTarget_OperatorAppliesAndReplayReverts` | 511,089 |
+| `IntentLibTest:test_Eip712_DigestMatchesFixture` | 660,810 |
+| `ProgramTest:test_Poke_RecentersDefaultWhenOutsideTauBand` | 1,725,065 |
+| `ProgramTest:test_Default_PokeSurvivesRandomSwaps` | 64,608,006 |
 
-`TenureHook` runtime size is 15,216 bytes (limit 24,576).
+`TenureHook` runtime size is 15,336 bytes. `StrategyModule` runtime size is 6,765 bytes. The limit is 24,576.

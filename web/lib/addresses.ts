@@ -29,7 +29,7 @@ export const deployments: Record<number, TenureDeployment | undefined> = {
     "usdc": "0x9589f149FDcEe08aB054525EF8228F10CFD359C2",
     "weth": "0x6E6EeECC3F19665769b2d61a797088226B10903e"
   },
-  1301: undefined,
+  11155111: undefined,
   84532: undefined,
 };
 

@@ -1,6 +1,6 @@
 # Smoke test
 
-`make -C contracts local` creates a WETH/USDC pool and deposits into `DEFAULT` from anvil accounts 0–4. `getPool`, `getValuation`, `getVolatility`, and `sharesOf` succeed. After `roll`, `settle` on strategy 1 writes history (`getHistory`, `getLadderProgress`). League deposit, switch, and strategy registration still revert `NotImplemented`.
+`make -C contracts local` creates a WETH/USDC pool and deposits into `DEFAULT` from anvil accounts 0–4. `getPool`, `getValuation`, `getVolatility`, and `sharesOf` succeed. After `roll`, `settle` on strategy 1 writes history (`getHistory`, `getLadderProgress`). `poke` recenters `DEFAULT` when spot leaves the tau band. `registerStrategy` opens a Shadow for `bondReg` of the quote token, and `submitTarget` applies a signed range. League deposit, switch, and `postBond` still revert `NotImplemented`.
 
 What you can do on anvil today:
 

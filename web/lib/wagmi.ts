@@ -2,7 +2,7 @@ import { connectorsForWallets } from '@rainbow-me/rainbowkit';
 import { injectedWallet, rainbowWallet, walletConnectWallet } from '@rainbow-me/rainbowkit/wallets';
 import { createConfig, http } from 'wagmi';
 import { PROJECT_NAME } from './brand';
-import { anvilChain, baseSepolia, defaultChainId, unichainSepolia } from './chains';
+import { anvilChain, baseSepolia, defaultChainId, ethereumSepolia } from './chains';
 
 const projectId = process.env.NEXT_PUBLIC_WALLETCONNECT_PROJECT_ID;
 
@@ -14,11 +14,11 @@ const connectors = connectorsForWallets([{ groupName: 'Wallets', wallets }], {
   projectId: projectId ?? 'injected-only',
 });
 
-const allChains = [unichainSepolia, anvilChain, baseSepolia] as const;
+const allChains = [ethereumSepolia, anvilChain, baseSepolia] as const;
 const preferredId = defaultChainId();
-const preferred = allChains.find((c) => c.id === preferredId) ?? unichainSepolia;
+const preferred = allChains.find((c) => c.id === preferredId) ?? ethereumSepolia;
 const chains = [preferred, ...allChains.filter((c) => c.id !== preferred.id)] as unknown as [
-  typeof unichainSepolia,
+  typeof ethereumSepolia,
   ...typeof allChains,
 ];
 
@@ -26,7 +26,7 @@ export const wagmiConfig = createConfig({
   chains,
   connectors,
   transports: {
-    [unichainSepolia.id]: http(),
+    [ethereumSepolia.id]: http(),
     [anvilChain.id]: http(),
     [baseSepolia.id]: http(),
   },

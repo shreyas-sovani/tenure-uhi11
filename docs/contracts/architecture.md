@@ -1,4 +1,4 @@
-# Tenure hook architecture (as of A2.6)
+# Tenure hook architecture (as of A3.3)
 
 The hook is one address and one ABI (`ITenureHook`). Hook callbacks, epoch roll, and the PoolManager unlock
 router live in `TenureHook`. Every other entry point `delegatecall`s a module that shares `TenureBase` storage.
@@ -6,10 +6,10 @@ Calling a module directly reverts `NotDelegated`.
 
 ```
 TenureHook
-  ├── LedgerModule     createPool, topUpSensorReserve, deposit, withdraw, previews
-  ├── EngineModule     reshape / accrue / depositCore / withdrawCore (called by the ledger via delegatecall)
+  ├── LedgerModule     createPool, topUpSensorReserve, deposit, withdraw, previews, registry
+  ├── EngineModule     reshape / accrue / depositCore / withdrawCore (called via EngineClient delegatecall)
+  ├── StrategyModule   submitTarget, DOMAIN_SEPARATOR, intentDigest
   ├── ViewModule       getPool, getStrategy, getStrategyNAV, valuation, volatility, shares, history, ladder progress
-  ├── STRATEGY         address(0) until the strategy module is linked — those calls revert NotImplemented
   └── LEAGUE           address(0) until the league module is linked — those calls revert NotImplemented
 ```
 
@@ -53,9 +53,48 @@ creates the `DEFAULT` strategy: stage Funded, manager `address(0)`, program `Vol
 `(k=3e18, horizon=3600, tau=0.5e18, minHalf=600, maxHalf=6000, coreWeightBps=10000)`. A non-zero `seed0/seed1`
 is the creator's first deposit into `DEFAULT`.
 
+## Registry
+
+`registerStrategy` pulls `ladder.bondReg` of the quote token into hook claims and opens a Shadow strategy.
+`shadowsByManager` stops at `ladder.maxShadows`. `setFee` lowers immediately; a raise is stored and applied
+on the next manager call once `pool.epoch` reaches `pendingFeeEpoch`. `setGate` is Shadow-only. `retire`
+returns 90% of the bond to the manager and adds the other 10% to the sensor reserve. Virtual legs and
+sensors are not minted yet.
+
+## Intents
+
+`submitTarget(id, target, nonce, deadline, sig)` is permissionless to relay. `IntentLib` builds the EIP-712
+digest for domain `{name: "Tenure", version: "1", chainId, verifyingContract: hook}` and type
+`Target(uint256 strategyId,int24 tickLower,int24 tickUpper,uint16 coreWeightBps,uint64 nonce,uint64 deadline)`.
+The recovered signer must be the manager or the operator. If that address is a contract, ERC-1271
+(`isValidSignature`) is accepted instead. `nonce` must equal `strategy.nonce + 1`. `deadline` must be at
+least `block.timestamp`. Policy checks are width, tick alignment, `coreWeightBps ≤ 10_000`,
+`|mid − valTick| ≤ maxOffset` (mid is the integer midpoint of the range), and
+`block.timestamp − lastTargetAt ≥ minTargetInterval` (the first target, `lastTargetAt == 0`, skips the
+cooldown). A passing call stores the target, bumps the nonce, reshapes inside `unlock`, and emits
+`TargetApplied`. A Shadow still has no virtual inventory, so reshape records the target and emits
+`legs = 0` until A3.4 seeds `shadowV0` and the 1-wei sensors.
+
+`DOMAIN_SEPARATOR()` and `intentDigest(id, target, nonce, deadline)` are live. `postBond`,
+`reapply`, `unbond`, and `fastTrack` still revert `NotImplemented`.
+
+## Programs
+
+`poke(id)` is permissionless. It `staticcall`s `IStrategyProgram.computeTarget` with a 200_000 gas cap.
+A revert, a short return, or an out-of-gas program is a no-op. So is `shouldUpdate == false`, a retired
+strategy, an intent strategy (`program == address(0)`), and a target that fails geometric policy
+(alignment, width, core weight, offset from `valTick`). A passing target is stored and reshaped inside
+`unlock`, and `TargetApplied` is emitted. `poke` does not use the intent cooldown or the intent nonce.
+
+`VolBandProgram` reads `(k, horizon, tau, minHalf, maxHalf, coreWeightBps)`. Half-width is
+`clamp(k · σ · √horizon, minHalf, maxHalf)` and the center is `valTick`. It asks for an update on the
+first target and whenever `|spot − currentCenter| > tau · currentHalf`. `DEFAULT` is created with
+`(k=3, horizon=3600, tau=0.5, minHalf=600, maxHalf=6000, core=10000)`.
+
 ## What is not built yet
 
-Strategy registry, EIP-712 targets, `poke`, ladder transitions, performance fees, bonds, the League, and
-`switchStrategy` have ABI selectors and revert `NotImplemented`. `BenchmarkLib` and `ScoringLib` are called
-from `settle`. `FeeLib` and `LadderLib` are fixture-ready and not yet called from an entry point.
-Fixture tests cover `fixtures/{reshape,valuation,vol,benchmark,scoring}.json`. Gas: `docs/contracts/gas.md`.
+Ladder transitions, performance fees, the seeded bond, Shadow virtual inventory, the League, and
+`switchStrategy` still revert `NotImplemented` or are not wired. `BenchmarkLib` and `ScoringLib` run
+inside `settle`. `FeeLib` and `LadderLib` are fixture-ready and not yet called from an entry point.
+Fixture tests cover `fixtures/{reshape,valuation,vol,benchmark,scoring,eip712}.json`. Gas:
+`docs/contracts/gas.md`.

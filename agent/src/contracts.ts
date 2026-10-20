@@ -23,7 +23,7 @@ export const deploymentSchema = z.object({
 
 export type Deployment = z.infer<typeof deploymentSchema>;
 
-export const DEPLOYMENT_NAMES = ['local', 'unichain-sepolia', 'base-sepolia'] as const;
+export const DEPLOYMENT_NAMES = ['local', 'ethereum-sepolia', 'base-sepolia'] as const;
 export type DeploymentName = (typeof DEPLOYMENT_NAMES)[number];
 
 /** Reads `deployments/<name>.json` at runtime (so a fresh `make local` is picked up without regenerating). */

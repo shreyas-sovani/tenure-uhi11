@@ -58,7 +58,7 @@ Tenure is **not another vault**. It is the allocation and accountability layer t
 ### 2.1 Goals
 
 G1. Win the UHI11 theme prize: deliver the most original, deeply executed, demonstrably working hook in the "Active Management & Curation" theme.
-G2. A fully working end-to-end system on Unichain Sepolia: contracts, agent/keeper, front end, tests, replay evidence.
+G2. A fully working end-to-end system on Ethereum Sepolia: contracts, agent/keeper, front end, tests, replay evidence.
 G3. Zero infrastructure cost.
 G4. Rigor that survives researcher judges: exact accounting, bounded gas, invariant tests, real-data replay.
 
@@ -77,7 +77,7 @@ G4. Rigor that survives researcher judges: exact accounting, bounded gas, invari
 - M3. Alpha-only fee crystallization shown: an epoch where the strategy gains but earns no fee (below HWM or below benchmark) and one where it does.
 - M4. Replay harness over ≥ 20,000 real mainnet swaps with a results table in README (fees, alpha, promotions, gas).
 - M5. Test suite: ≥ 120 tests, ≥ 8 invariants, fuzzing enabled, CI green.
-- M6. Front end live on Vercel against Unichain Sepolia; every user story executable from the UI.
+- M6. Front end live on Vercel against Ethereum Sepolia; every user story executable from the UI.
 
 ---
 
@@ -233,9 +233,9 @@ Priority: **P0 = must ship for submission**, **P1 = should ship (strong differen
 | F15 | **Zero-swap `switchStrategy`** and League reallocation. | Assert no `Swap` event during switch; NAV conserved ± rounding. |
 | F16 | **Epoch roll** permissionless + lazy in `afterSwap`; O(1). | Gas of roll < 60k; `afterSwap` overhead < 25k when no roll. |
 | F17 | **Views & history** for the UI: strategy, pool, League, ladder progress, per-observation ring buffer (512). | Front end needs no indexer. |
-| F18 | **Deployment** to Unichain Sepolia canonical PoolManager with HookMiner; verified source on Uniscan. | Addresses in README; `forge script` reproducible. |
+| F18 | **Deployment** to Ethereum Sepolia canonical PoolManager with HookMiner; verified source on Etherscan. | Addresses in README; `forge script` reproducible. |
 | F19 | **Agent/keeper** CLI: manager mode (VolBand brain signs intents), keeper mode (settle/roll/rebalance/poke), flow mode (replays real swaps). | Runs from one `.env`; documented. |
-| F20 | **Front end**: Pools, League board, Strategy page, Deposit/Withdraw/Switch, Manager console, Ladder rules. | All user stories D1–D6, M1–M8, C1–C2 executable from UI on Unichain Sepolia. |
+| F20 | **Front end**: Pools, League board, Strategy page, Deposit/Withdraw/Switch, Manager console, Ladder rules. | All user stories D1–D6, M1–M8, C1–C2 executable from UI on Ethereum Sepolia. |
 | F21 | **Tests**: unit, fuzz, invariants (≥ 8), gas report; **replay harness** on ≥ 20k real swaps. | CI green; README results table. |
 | F22 | **README** with architecture, math, prior art/credits, partner-integration statement, addresses, how to run. | Meets binary gates. |
 
@@ -248,7 +248,7 @@ Priority: **P0 = must ship for submission**, **P1 = should ship (strong differen
 | S3 | **Token gating** via `IGate` with `AllowlistGate` and `ERC20BalanceGate`. |
 | S4 | **Declared backtest**: manager stores `(hash, claimedAlphaBps, claimedDD)` at registration; UI shows live-vs-declared divergence badge. |
 | S5 | **Lazy apply**: pending target applied in `beforeSwap` (≤ 1 per swap, gas-capped) so rebalances ride on swaps. |
-| S6 | **`PythBandProgram`**: center band on Pyth ETH/USD (Unichain Sepolia) with keeper-pushed updates; staleness guard. |
+| S6 | **`PythBandProgram`**: center band on Pyth ETH/USD (Ethereum Sepolia) with keeper-pushed updates; staleness guard. |
 | S7 | **ERC‑8004 reputation sink** (Base Sepolia deployment): hook calls `giveFeedback(agentId, score, …)` at promotions/freezes with tag `tenure`. |
 | S8 | **Keeper bounty**: small quote-token tip from pool fee reserve for successful `settle/roll`. |
 | S9 | **Shape param** `coreWeightBps` fully supported (reserve part of limiting token for wings). |
@@ -278,7 +278,7 @@ flowchart LR
         Fl[Flow simulator<br/>replays real swaps]
         UI[Next.js front end]
     end
-    subgraph Chain[Unichain Sepolia]
+    subgraph Chain[Ethereum Sepolia]
         PM[(PoolManager)]
         H[TenureHook<br/>callbacks + entry points]
         L1[ReshapeLib]
@@ -640,7 +640,7 @@ Target(uint256 strategyId,int24 tickLower,int24 tickUpper,uint16 coreWeightBps,u
 - `tenure keeper --pool <id>` — loop: `roll` when due → `settle` every strategy with `cp.epoch < epoch` → `rebalanceLeague` → `poke` program strategies.
 - `tenure flow --pool <id> --dataset data/unichain_ethusdc_*.json --scale 0.01 --speed 20x` — replays real swap sequences through `PoolSwapTest`/`UniversalRouter` so the testnet pool has realistic flow during the demo.
 - `tenure fetch-swaps --chain unichain --pool <poolId> --from <block> --to <block>` — pulls `Swap` logs from a public RPC into JSON (used once, committed to `data/`).
-- Config via `.env`: RPC, keys (operator, keeper), addresses (`deployments/unichain-sepolia.json`).
+- Config via `.env`: RPC, keys (operator, keeper), addresses (`deployments/ethereum-sepolia.json`).
 
 ### 8.2 Replay harness (`test/replay/Replay.t.sol`)
 
@@ -658,7 +658,7 @@ Pages:
 5. **/rules** — ladder parameters and formulas rendered from on-chain config (no hardcoding).
 6. **/admin** (curator) — create pool, fast-track, pause deposits, flow simulator controls for the demo.
 
-Data: multicall reads (`getPool`, `getStrategy`, `getHistory(id, from, n)`, `previewDeposit`, `getLeague`); events via `viem.getLogs` with block-range chunking for charts; no server. Wallet: Unichain Sepolia chain config; faucet link.
+Data: multicall reads (`getPool`, `getStrategy`, `getHistory(id, from, n)`, `previewDeposit`, `getLeague`); events via `viem.getLogs` with block-range chunking for charts; no server. Wallet: Ethereum Sepolia chain config; faucet link.
 
 UX requirements: all amounts shown in quote currency with token breakdown; every transaction button disabled with a reason when preconditions fail (stage, gate, cooldown); explicit "this is testnet" banner; dark theme; mobile-usable tables.
 
@@ -666,13 +666,13 @@ UX requirements: all amounts shown in quote currency with token breakdown; every
 
 ## 9. Chain, deployment, environments
 
-- **Primary:** Unichain Sepolia (1301). PoolManager `0x00B036B58a818B1BC34d502D3fE730Db729e62AC`; PositionManager `0xf969aee60879c54baaed9f3ed26147db216fd664`; StateView `0xc199f1072a74d4e905aba1a84d9a45e2546b6222`; Quoter `0x56dcd40a3f2d466f48e7f48bdbe5cc9b92ae4472`; UniversalRouter `0xf70536b3bcc1bd1a972dc186a2cf84cc6da6be5d`; PoolSwapTest `0x9140a78c1a137c7ff1c151ec8231272af78a99a4`; Permit2 `0x000000000022D473030F116dDEE9F6B43aC78BA3`; RPC `https://sepolia.unichain.org`; explorer `sepolia.uniscan.xyz`. Re-verify on `developers.uniswap.org/docs/protocols/v4/deployments` before deploying.
+- **Primary:** Ethereum Sepolia (11155111). PoolManager `0xE03A1074c86CFeDd5C142C4F04F1a1536e203543`; PositionManager `0x429ba70129df741B2Ca2a85BC3A2a3328e5c09b4`; StateView `0xe1dd9c3fa50edb962e442f60dfbc432e24537e4c`; Quoter `0x61b3f2011a92d183c7dbadbda940a7555ccf9227`; UniversalRouter `0x3A9D48AB9751398BbFa63ad67599Bb04e4BdF98b`; PoolSwapTest `0x9b6b46e2c869aa39918db7f52f5557fe577b6eee`; PoolModifyLiquidityTest `0x0c478023803a644c94c4ce1c1e7b9a087e411b0a`; Permit2 `0x000000000022D473030F116dDEE9F6B43aC78BA3`; RPC `https://ethereum-sepolia-rpc.publicnode.com`; explorer `sepolia.etherscan.io`. Re-verify on `developers.uniswap.org/docs/protocols/v4/deployments` before deploying.
 - **Secondary (P1, for ERC‑8004 sink):** Base Sepolia (84532). PoolManager `0x05E73354cFDd6745C338b50BcFDfA3Aa6fA03408`; PositionManager `0x4b2c77d209d3405f41a037ec6c77f7f5b8e2ca80`; ERC‑8004 Identity `0x8004A818BFB912233c491871b3d84c89A494BD9e`, Reputation `0x8004B663056A597Dffe9eCcC1965A193B7388713`.
 - **Tokens:** deploy `MockWETH`/`MockUSDC` (mintable, faucet function) for the demo pool to avoid dependence on third-party testnet tokens; also support any ERC‑20 pair.
-- **Pyth (P1):** Unichain Sepolia `0x2880aB155794e7179c9eE2e38200202908C17B43`; ETH/USD id `0xff61491a931112ddf1bd8147cd1b641375f79f5825126d665480874634fd0ace`; Hermes `https://hermes.pyth.network`.
+- **Pyth (P1):** ETH/USD id `0xff61491a931112ddf1bd8147cd1b641375f79f5825126d665480874634fd0ace` (chain-independent); Hermes `https://hermes.pyth.network`. Read the Ethereum Sepolia price-feed contract from Pyth's EVM address list before deploying `PythBandProgram`. The Unichain Sepolia contract `0x2880aB155794e7179c9eE2e38200202908C17B43` is not the deployment-chain contract.
 - **Hook address mining:** `HookMiner.find(CREATE2_DEPLOYER 0x4e59b44847b379578588920cA78FbF26c0B4956C, flags, creationCode, args)`; deploy via CREATE2; assert `address(hook)` flags.
 - **Toolchain:** Foundry (stable), Solidity `0.8.26`, `v4-core`/`v4-periphery` pinned to the versions in `uniswapfoundation/v4-template`, OpenZeppelin `uniswap-hooks` (optional base), Solady (`FixedPointMathLib`, `SafeTransferLib`). Node 20, pnpm.
-- **Environments:** `local` (anvil, replay), `unichain-sepolia` (demo), `base-sepolia` (P1). `deployments/*.json` consumed by agent and web.
+- **Environments:** `local` (anvil, replay), `ethereum-sepolia` (demo), `base-sepolia` (P1). `deployments/*.json` consumed by agent and web.
 - **Cost:** $0. Faucets: QuickNode (12 h), Circle, thirdweb. Keep 3 funded EOAs (deployer, keeper, flow bot) with ≥ 0.5 ETH each before Demo Day.
 
 ---
@@ -759,7 +759,7 @@ Today is 17 Oct 2026. Production code must be written during the Hookathon (16 N
 | Week | Work |
 |---|---|
 | Oct 17–25 | Follow curriculum; finalize this PRD; sketch storage layout; write TypeScript reference implementations of scoring/fee/reshape math (used later as test fixtures). |
-| Oct 26–Nov 1 | Throwaway spikes in a scratch repo (not submitted): (a) sensor + `getFeeGrowthInside` exactness, (b) claims-based settlement inside `unlock`, (c) HookMiner + Unichain Sepolia deploy, (d) `vm.parseJson` replay loop performance. |
+| Oct 26–Nov 1 | Throwaway spikes in a scratch repo (not submitted): (a) sensor + `getFeeGrowthInside` exactness, (b) claims-based settlement inside `unlock`, (c) HookMiner + Ethereum Sepolia deploy, (d) `vm.parseJson` replay loop performance. |
 | Nov 2–8 | Fetch and clean swap datasets (Unichain mainnet ETH/USDC; Base ETH/USDC) → `data/*.json`; Figma/low-fi UI mockups; README skeleton; set up faucet wallets, Vercel project, GitHub Actions template. |
 | Nov 9–15 | Dry-run the demo narrative; write the test plan as empty test names; prepare pitch deck outline; rest. |
 
@@ -767,7 +767,7 @@ Today is 17 Oct 2026. Production code must be written during the Hookathon (16 N
 
 | Days | Deliverable | Exit criteria |
 |---|---|---|
-| Nov 16–18 | Repo init (public), hook skeleton, pool creation, exclusivity, claims ledger, deposit/withdraw, `ReshapeLib` | F1–F4 unit tests green; deployed to Unichain Sepolia |
+| Nov 16–18 | Repo init (public), hook skeleton, pool creation, exclusivity, claims ledger, deposit/withdraw, `ReshapeLib` | F1–F4 unit tests green; deployed to Ethereum Sepolia |
 | Nov 19–21 | Price memory, vol, epoch roll, benchmark, settle + scoring, history views | F8–F10, F16, F17 green; TS fixtures match |
 | Nov 22–24 | Strategies: registry, intents, programs (VolBand, DEFAULT), Shadow + sensors | F5–F7 green; exactness test passes |
 | Nov 25–26 | Ladder, bond/slash, fees, League, switch | F11–F15 green; invariants I1–I10 running |
@@ -797,13 +797,13 @@ Scope rule: if by Nov 26 any P0 item is red, drop P1 entirely; if by Nov 29 F14 
 
 ### 13.2 README must contain
 
-Title + one-liner; architecture diagram; ladder rules; math (links to §7); addresses (Unichain Sepolia, Base Sepolia if used); how to run (contracts, agent, web, e2e); test summary + replay results table + charts; **Partner integrations** section listing exactly what is in code (e.g., "Unichain Sepolia deployment; Pyth price feeds in `src/programs/PythBandProgram.sol`; ERC‑8004 Reputation Registry in `src/sinks/ERC8004Sink.sol` (Base Sepolia)" or "No partner integrations"); **Prior art and credits** (OpenZeppelin uniswap-hooks, Uniswap v4-template/v4-core/periphery, Solady, τ‑reset paper, prop-firm analogy AlphaGrid/PropFi/Overlay, directional fees Arrakis/VolatilePair, HWM fee mechanics); known limitations (shadow dilution, testnet flow); license (MIT); video link; team.
+Title + one-liner; architecture diagram; ladder rules; math (links to §7); addresses (Ethereum Sepolia, Base Sepolia if used); how to run (contracts, agent, web, e2e); test summary + replay results table + charts; **Partner integrations** section listing exactly what is in code (e.g., "Ethereum Sepolia deployment; Pyth price feeds in `src/programs/PythBandProgram.sol`; ERC‑8004 Reputation Registry in `src/sinks/ERC8004Sink.sol` (Base Sepolia)" or "No partner integrations"); **Prior art and credits** (OpenZeppelin uniswap-hooks, Uniswap v4-template/v4-core/periphery, Solady, τ‑reset paper, prop-firm analogy AlphaGrid/PropFi/Overlay, directional fees Arrakis/VolatilePair, HWM fee mechanics); known limitations (shadow dilution, testnet flow); license (MIT); video link; team.
 
 ### 13.3 Submission checklist
 
 - [ ] Public repo, `main` is the submission branch, tagged `v1.0.0`
 - [ ] Video ≤ 5 min, human voice, link in README and form
-- [ ] Hook deployed on canonical Unichain Sepolia PoolManager; addresses verified on Uniscan
+- [ ] Hook deployed on canonical Ethereum Sepolia PoolManager; addresses verified on Etherscan
 - [ ] `forge test` green in CI; replay results committed
 - [ ] Front end live on Vercel, works with a fresh wallet (faucet + mock token faucet in UI)
 - [ ] README partner statement accurate; credits complete
@@ -836,7 +836,7 @@ Why a hook · Shadow dilution · benchmark choice · Sybil shadows · valuation 
 | # | Decision | Status |
 |---|---|---|
 | D1 | Name: **Tenure** (alternates: Proving Ground, Callup) | Chosen; owner may rename before repo init |
-| D2 | Primary chain: Unichain Sepolia; Base Sepolia only for ERC‑8004 adapter (P1) | Chosen |
+| D2 | Primary chain: Ethereum Sepolia; Base Sepolia only for ERC‑8004 adapter (P1) | Chosen by the Owner on 2026-10-20 |
 | D3 | Benchmark default: full-range passive LP; band optional | Chosen |
 | D4 | Shares: ERC‑6909-style ids inside hook; no ERC‑4626 | Chosen |
 | D5 | Fees: alpha-only HWM on relative index; paid in shares | Chosen |

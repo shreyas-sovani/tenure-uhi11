@@ -15,6 +15,7 @@ import {ITenureHook} from "../src/interfaces/ITenureHook.sol";
 import {VolBandProgram} from "../src/programs/VolBandProgram.sol";
 import {EngineModule} from "../src/modules/EngineModule.sol";
 import {LedgerModule} from "../src/modules/LedgerModule.sol";
+import {StrategyModule} from "../src/modules/StrategyModule.sol";
 import {ViewModule} from "../src/modules/ViewModule.sol";
 import {CreateParams, Ladder, Policy, BenchmarkType} from "../src/interfaces/ITenureTypes.sol";
 
@@ -70,13 +71,14 @@ contract LocalDemo is Script {
         VolBandProgram volBand = new VolBandProgram();
         address engine = address(new EngineModule(IPoolManager(address(pm)), address(volBand)));
         address ledger = address(new LedgerModule(IPoolManager(address(pm)), address(volBand), engine));
+        address strategy = address(new StrategyModule(IPoolManager(address(pm)), address(volBand), engine));
         address views = address(new ViewModule(IPoolManager(address(pm)), address(volBand)));
-        bytes memory args = abi.encode(address(pm), address(volBand), ledger, address(0), address(0), views);
+        bytes memory args = abi.encode(address(pm), address(volBand), ledger, strategy, address(0), views);
         // Forge routes `new {salt}` through the canonical CREATE2 deployer.
         (address expected, bytes32 salt) =
             HookMiner.find(CREATE2_DEPLOYER, HOOK_FLAGS, type(TenureHook).creationCode, args);
         TenureHook hook = new TenureHook{salt: salt}(
-            IPoolManager(address(pm)), address(volBand), ledger, address(0), address(0), views
+            IPoolManager(address(pm)), address(volBand), ledger, strategy, address(0), views
         );
         require(address(hook) == expected, "hook address mismatch");
         o.hook = address(hook);

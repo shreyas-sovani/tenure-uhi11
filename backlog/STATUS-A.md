@@ -1,5 +1,7 @@
 # STATUS-A (append-only)
 
+Owner decision 2026-10-20: the default deployment chain is Ethereum Sepolia (11155111), not Unichain Sepolia. See `docs/contracts/networks.md`. Entries below that name Unichain Sepolia as the deploy target are historical.
+
 ## Session 1 · A
 ### A0.0 — Repo preparation: DONE
 Pass proof:
@@ -202,4 +204,81 @@ Next: A3.1 strategy registry, then A3.2 intents (fixtures/eip712.json is already
 Pending-human: H0.2 branch protection (unchanged).
 Handoffs written: A→B #6
 Handoffs read/acked: B→A #2, #3 (deferred to A3.2), #4 (env key), #5
+
+## Session 5 · A
+Handoffs re-read. B→A #3 still waits on A3.2. H0.2 unchanged.
+
+### A3.1 — Strategy registry: DONE
+`registerStrategy` pulls `bondReg` of the quote token into hook claims, opens a Shadow, and enforces `maxShadows`. `setFee` lowers immediately and queues a raise for the next epoch (applied on the next manager call once that epoch is current). `setGate` is Shadow-only. `retire` refunds 90% and books 10% into the sensor reserve. Virtual legs and sensors are still A3.4. `pauseDeposits` is curator-only.
+```
+$ forge test --match-contract RegistryTest
+[PASS] test_Register_PaysBondAndEmits
+[PASS] test_Register_RejectsStrangerAndFeeCapAndCrowd
+[PASS] test_SetOperator_SetGate_SetFee
+[PASS] test_Retire_ReturnsBondMinusBurn
+[PASS] test_PauseDeposits_CuratorOnly
+Suite result: ok. 5 passed; 0 failed
+$ bash contracts/scripts/check-sizes.sh
+size check OK: all src/ contracts <= 24576 bytes
+```
+Handoff A→B #7. No ABI change (these selectors already existed).
+
+In progress: none.
+Next: A3.2 EIP-712 `submitTarget` against `fixtures/eip712.json`.
+Pending-human: H0.2 branch protection (unchanged).
+Handoffs written: A→B #7
+Handoffs read/acked: B→A #3 (still deferred)
+
+## Session 6 · A
+Handoffs re-read. B→A #3 (`fixtures/eip712.json`) is consumed here. H0.2 unchanged. Deployer in `.env` holds 0.52 ETH on Ethereum Sepolia (above the H5.1 bar of 0.2). Deployment stays at A5.1, after the strategy, shadow, and ladder steps, so the hook that lands on Sepolia is the one the demo runs.
+
+### A3.2 — IntentLib + submitTarget (S4): DONE
+EIP-712 domain `Tenure` / `1` / chainId / hook. Struct hash matches viem `hashTypedData` on all 12 `fixtures/eip712.json` cases, and `ecrecover` returns anvil key #1. `submitTarget` accepts the manager or operator (ERC-1271 when that address has code), requires `nonce == strategy.nonce + 1` and an unexpired deadline, then enforces width, alignment, core weight, offset from `valTick`, and the target cooldown. `TargetApplied` is emitted inside `unlock` after reshape. A Shadow still has no virtual inventory, so `legs` is 0 until A3.4. `poke` and the bond/ladder entry points still revert `NotImplemented`.
+```
+$ forge test --match-contract 'IntentLibTest|IntentHookTest'
+[PASS] test_Eip712_DigestMatchesFixture
+[PASS] test_SubmitTarget_OperatorAppliesAndReplayReverts
+[PASS] test_SubmitTarget_ManagerAndStranger
+[PASS] test_SubmitTarget_PolicyAndDeadline
+[PASS] test_SubmitTarget_Erc1271Manager
+[PASS] test_SubmitTarget_RetiredReverts
+[PASS] test_Poke_StillUnlinked
+Suite result: ok. 7 passed; 0 failed
+$ make -C contracts ci
+forge fmt --check → ok
+size check OK: all src/ contracts <= 24576 bytes (TenureHook runtime 15,336; StrategyModule 4,669)
+FOUNDRY_PROFILE=ci forge test → 68 passed, 0 failed
+```
+Handoff A→B #8.
+
+In progress: none.
+Next: A3.3 `poke` + `VolBandProgram` recentering. H5.1/A5.1 after Phase 4 (deployer already funded).
+Pending-human: H0.2 branch protection (unchanged).
+Handoffs written: A→B #8
+Handoffs read/acked: B→A #3
+
+## Session 7 · A
+H0.2 unchanged. Deployer balance unchanged (0.52 ETH on Ethereum Sepolia). Deployment remains A5.1.
+
+### A3.3 — Programs + poke: DONE
+`poke` staticcalls `computeTarget` with a 200k gas cap. A reverting program, a gas bomb, `shouldUpdate == false`, and a target outside geometric policy are no-ops. `VolBandProgram` recenters on `valTick` once spot leaves `tau · half`. `DEFAULT` is already wired to `(k=3, horizon=3600, tau=0.5, minHalf=600, maxHalf=6000, core=10000)` and survives 1,000 random swaps with `poke` every 25 swaps.
+```
+$ forge test --match-contract ProgramTest
+[PASS] test_VolBand_RecentersWhenOutsideTauBand
+[PASS] test_Poke_RecentersDefaultWhenOutsideTauBand
+[PASS] test_Poke_MaliciousProgramIsNoOp
+[PASS] test_Default_PokeSurvivesRandomSwaps
+Suite result: ok. 4 passed; 0 failed
+$ make -C contracts ci
+forge fmt --check → ok
+size check OK (TenureHook 15,336; StrategyModule 6,765)
+FOUNDRY_PROFILE=ci forge test → 71 passed, 0 failed
+```
+Handoff A→B #9.
+
+In progress: none.
+Next: A3.4 Shadow virtual ledger, sensors, and `settle` for Shadow.
+Pending-human: H0.2 branch protection (unchanged).
+Handoffs written: A→B #9
+Handoffs read/acked: none new
 

@@ -5,7 +5,7 @@ RPC_LOCAL ?= http://127.0.0.1:8545
 # anvil default account #0 (public test key, never a real key)
 ANVIL_KEY ?= 0xac0974bec39a17e36ba4a6b4d238ff944bacb478cbed5efcae784d7bf4f2ff80
 
-.PHONY: build test test-deep snapshot snapshot-check sizes local export-abi deploy-unichain verify e2e ci rename fmt fmt-check
+.PHONY: build test test-deep snapshot snapshot-check sizes local export-abi deploy-sepolia verify e2e ci rename fmt fmt-check
 
 build:
 	forge build
@@ -17,7 +17,7 @@ fmt-check:
 	forge fmt --check
 
 sizes:
-	forge build --sizes | grep -E "^\| (Contract|Tenure|VolBand|Mock|Reshape|Ledger|Shadow|Scoring|League|Ladder|Fee|Intent|Benchmark)" || true
+	forge build --sizes | grep -E "^\| (Contract|Tenure|VolBand|Mock|Reshape|Ledger|Strategy|Shadow|Scoring|League|Ladder|Fee|Intent|Benchmark)" || true
 	@bash scripts/check-sizes.sh
 
 test:
@@ -40,9 +40,10 @@ local:
 	forge script script/LocalDemo.s.sol:LocalDemo --rpc-url $(RPC_LOCAL) --private-key $(ANVIL_KEY) --broadcast --slow
 	bash scripts/export-abi.sh
 
-# Real key is read from the environment only (`priv_key` in ../.env); never printed
-deploy-unichain:
-	bash scripts/deploy-unichain.sh
+# Real key is read from the environment only (`priv_key` in ../.env); never printed.
+# Target chain is Ethereum Sepolia (11155111). Addresses: prd.md §9.
+deploy-sepolia:
+	bash scripts/deploy-sepolia.sh
 
 verify:
 	bash scripts/verify.sh

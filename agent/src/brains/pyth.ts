@@ -36,4 +36,5 @@ export function pythIsStale(publishTime: number, now: number, maxAgeSec = 60): b
 }
 
 export const PYTH_ETH_USD_ID = '0xff61491a931112ddf1bd8147cd1b641375f79f5825126d665480874634fd0ace';
+/** Not the deployment chain. Ethereum Sepolia's Pyth contract is read from Pyth's EVM list before A6.5. */
 export const PYTH_UNICHAIN_SEPOLIA = '0x2880aB155794e7179c9eE2e38200202908C17B43';

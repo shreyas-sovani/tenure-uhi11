@@ -15,6 +15,7 @@ import {
     PoolConfig,
     Strategy,
     CreateParams,
+    RegisterParams,
     Target,
     BenchmarkType,
     Ladder,
@@ -39,6 +40,8 @@ contract LedgerModule is EngineClient {
         if (a == Action.TopUp) return _cbTopUp(who, args);
         if (a == Action.Deposit) return _cbDeposit(who, args);
         if (a == Action.Withdraw) return _cbWithdraw(who, args);
+        if (a == Action.Register) return _cbRegister(who, args);
+        if (a == Action.Retire) return _cbRetire(who, args);
         revert UnknownAction();
     }
 
@@ -252,5 +255,146 @@ contract LedgerModule is EngineClient {
 
     function previewWithdraw(uint256 id, uint256 sh) external view onlyDelegated returns (uint256, uint256) {
         return _previewWithdraw(id, strategies[id], sh);
+    }
+
+    // ===================================================================================================
+    //  Strategy registry (A3.1). Virtual legs and sensors land in A3.4.
+    // ===================================================================================================
+
+    function registerStrategy(RegisterParams calldata r) external onlyDelegated returns (uint256 id) {
+        id = abi.decode(_unlockAction(Action.Register, abi.encode(r)), (uint256));
+    }
+
+    function setOperator(uint256 id, address operator) external onlyDelegated {
+        Strategy storage s = _managed(id);
+        if (s.stage == Stage.Retired) revert WrongStage(s.stage);
+        _syncFee(s);
+        s.operator = operator;
+        emit OperatorSet(id, operator);
+    }
+
+    function setFee(uint256 id, uint16 bps) external onlyDelegated {
+        Strategy storage s = _managed(id);
+        PoolConfig storage p = pools[s.pool];
+        if (bps > p.perfFeeCapBps) revert FeeAboveCap(bps);
+        _syncFee(s);
+        uint32 effective = p.epoch;
+        if (bps <= s.fee.perfFeeBps) {
+            s.fee.perfFeeBps = bps;
+            s.fee.pendingFeeBps = 0;
+            s.fee.pendingFeeEpoch = 0;
+        } else {
+            s.fee.pendingFeeBps = bps;
+            s.fee.pendingFeeEpoch = p.epoch + 1;
+            effective = p.epoch + 1;
+        }
+        emit FeeSet(id, bps, effective);
+    }
+
+    function setGate(uint256 id, address gate) external onlyDelegated {
+        Strategy storage s = _managed(id);
+        if (s.stage != Stage.Shadow) revert WrongStage(s.stage);
+        s.gate = gate;
+        emit GateSet(id, gate);
+    }
+
+    function retire(uint256 id) external onlyDelegated {
+        Strategy storage s = _strategy(id);
+        if (msg.sender != s.manager) revert NotManager();
+        if (s.stage != Stage.Shadow) revert WrongStage(s.stage);
+        _unlockAction(Action.Retire, abi.encode(id));
+    }
+
+    function pauseDeposits(bytes32 poolId, bool paused) external onlyDelegated {
+        PoolConfig storage p = _poolOf(poolId);
+        if (msg.sender != p.curator) revert NotCurator();
+        p.depositsPaused = paused;
+        emit DepositsPaused(poolId, paused);
+    }
+
+    function _cbRegister(address who, bytes calldata args) internal returns (bytes memory) {
+        RegisterParams memory r = abi.decode(args, (RegisterParams));
+        if (who == address(0) || who != r.manager) revert NotManager();
+        PoolConfig storage p = _poolOf(r.pool);
+        if (r.perfFeeBps > p.perfFeeCapBps) revert FeeAboveCap(r.perfFeeBps);
+        if (shadowsByManager[r.pool][who] >= p.ladder.maxShadows) revert TooManyShadows();
+        _checkTarget(p, r.initialTarget);
+
+        uint256 bond = p.ladder.bondReg;
+        Currency q = _quote(p);
+        _pull(q, who, bond);
+
+        uint256 id = _nextStrategyId++;
+        Strategy storage s = strategies[id];
+        s.pool = r.pool;
+        s.manager = who;
+        s.operator = r.operator;
+        s.program = r.program;
+        s.programParams = r.programParams;
+        s.stage = Stage.Shadow;
+        s.stageSince = uint64(block.timestamp);
+        s.gate = r.gate;
+        s.target = r.initialTarget;
+        s.fee.perfFeeBps = r.perfFeeBps;
+        s.fee.hwmR = WAD;
+        s.backtestHash = r.backtestHash;
+        s.claimedAlphaBps = r.claimedAlphaBps;
+        s.claimedDDBps = r.claimedDDBps;
+        s.agentId = r.agentId;
+        s.cp.epoch = p.epoch;
+        regBond[id] = bond;
+        shadowsByManager[r.pool][who] += 1;
+        poolStrategyIds[r.pool].push(id);
+        _flush(p);
+        emit StrategyRegistered(id, r.pool, who, r.program, r.perfFeeBps);
+        return abi.encode(id);
+    }
+
+    function _cbRetire(address who, bytes calldata args) internal returns (bytes memory) {
+        uint256 id = abi.decode(args, (uint256));
+        Strategy storage s = _strategy(id);
+        if (who != s.manager) revert NotManager();
+        if (s.stage != Stage.Shadow) revert WrongStage(s.stage);
+        PoolConfig storage p = pools[s.pool];
+        uint256 bond = regBond[id];
+        uint256 burn = bond * REG_BURN_BPS / BPS;
+        _take(_quote(p), who, bond - burn);
+        if (p.quoteIsCurrency0) p.sensorReserve0 += burn;
+        else p.sensorReserve1 += burn;
+        _flush(p);
+        regBond[id] = 0;
+        if (shadowsByManager[s.pool][who] != 0) shadowsByManager[s.pool][who] -= 1;
+        s.stage = Stage.Retired;
+        s.stageSince = uint64(block.timestamp);
+        emit Retired(id);
+        return "";
+    }
+
+    function _managed(uint256 id) internal view returns (Strategy storage s) {
+        s = _strategy(id);
+        if (msg.sender != s.manager) revert NotManager();
+    }
+
+    /// @dev A queued fee raise takes effect once the pool epoch has reached it.
+    function _syncFee(Strategy storage s) internal {
+        PoolConfig storage p = pools[s.pool];
+        if (s.fee.pendingFeeEpoch != 0 && p.epoch >= s.fee.pendingFeeEpoch) {
+            s.fee.perfFeeBps = s.fee.pendingFeeBps;
+            s.fee.pendingFeeBps = 0;
+            s.fee.pendingFeeEpoch = 0;
+        }
+    }
+
+    function _quote(PoolConfig storage p) internal view returns (Currency) {
+        return p.quoteIsCurrency0 ? p.key.currency0 : p.key.currency1;
+    }
+
+    function _checkTarget(PoolConfig storage p, Target memory t) internal view {
+        if (t.lower == 0 && t.upper == 0) return;
+        int24 sp = p.key.tickSpacing;
+        if (t.lower >= t.upper || t.lower % sp != 0 || t.upper % sp != 0) revert MisalignedTicks();
+        int24 w = t.upper - t.lower;
+        if (w < p.policy.minWidth || w > p.policy.maxWidth) revert PolicyWidth(w);
+        if (t.coreWeightBps > 10_000) revert InvalidTarget();
     }
 }
