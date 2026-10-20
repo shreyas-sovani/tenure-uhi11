@@ -22,9 +22,9 @@ is CREATE2 via `0x4e59b44847b379578588920cA78FbF26c0B4956C`, mined for
 `BEFORE_INITIALIZE | BEFORE_ADD_LIQUIDITY | BEFORE_SWAP | AFTER_SWAP`. Its address changes when the module
 addresses in the constructor args change.
 
-The script deploys `EngineModule`, `LedgerModule`, and `ViewModule`, and passes `address(0)` for the strategy
-and league modules. Those two addresses are immutables on the hook (`STRATEGY`, `LEAGUE`). Entry points that
-forward there revert `NotImplemented`. `settle` does not forward; it runs on the hook. The JSON records only the hook.
+The script deploys `EngineModule`, `LedgerModule`, `StrategyModule`, and `ViewModule`, and passes
+`address(0)` for the league module. `STRATEGY` and `LEAGUE` are immutables on the hook. League entry points
+revert `NotImplemented`. `settle` does not forward; it runs on the hook. The JSON records only the hook.
 
 Demo pool: exclusive, tick spacing 10, base fee 3000 (dynamic-fee flag on the key), epoch length 600 seconds,
 `kTwap` 16, quote = USDC, sensor reserve `1e6` of each token, no creator seed. `DEFAULT` is strategy id 1,
@@ -42,8 +42,10 @@ cast call "$HOOK" "sharesOf(uint256,address)(uint256)" 1 0xf39Fd6e51aad88F6F4ce6
 `getPool` returns the stored config. Outside `modifyLiquidity` on this pool reverts `ExclusivePool`.
 `roll` then `settle(defaultStrategyId)` writes one observation; `getHistory` and `getLadderProgress` read it.
 A second `settle` in that epoch reverts `AlreadyObserved`. `registerStrategy` opens a Shadow strategy
-after pulling `bondReg` of the quote token. League calls still revert `NotImplemented`. Which entry points
-are live is listed in `docs/contracts/interface-v1.md`.
+after pulling `bondReg` of the quote token. `submitTarget` applies an EIP-712 target signed by that
+strategy's manager or operator (`DOMAIN_SEPARATOR` / `intentDigest` match viem `hashTypedData`). `poke`
+still reverts `NotImplemented`. League calls still revert `NotImplemented`. Which entry points are live
+is listed in `docs/contracts/interface-v1.md`.
 
 Tokens are `MockERC20` with a public `faucet(uint256)` (≤ 1,000,000 whole tokens per call) and an open
 `mint(address,uint256)` for local scripts.

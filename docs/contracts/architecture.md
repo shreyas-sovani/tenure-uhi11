@@ -1,4 +1,4 @@
-# Tenure hook architecture (as of A3.1)
+# Tenure hook architecture (as of A3.2)
 
 The hook is one address and one ABI (`ITenureHook`). Hook callbacks, epoch roll, and the PoolManager unlock
 router live in `TenureHook`. Every other entry point `delegatecall`s a module that shares `TenureBase` storage.
@@ -7,9 +7,9 @@ Calling a module directly reverts `NotDelegated`.
 ```
 TenureHook
   ├── LedgerModule     createPool, topUpSensorReserve, deposit, withdraw, previews, registry
-  ├── EngineModule     reshape / accrue / depositCore / withdrawCore (called by the ledger via delegatecall)
+  ├── EngineModule     reshape / accrue / depositCore / withdrawCore (called via EngineClient delegatecall)
+  ├── StrategyModule   submitTarget, DOMAIN_SEPARATOR, intentDigest
   ├── ViewModule       getPool, getStrategy, getStrategyNAV, valuation, volatility, shares, history, ladder progress
-  ├── STRATEGY         address(0) until the strategy module is linked — those calls revert NotImplemented
   └── LEAGUE           address(0) until the league module is linked — those calls revert NotImplemented
 ```
 
@@ -61,9 +61,26 @@ on the next manager call once `pool.epoch` reaches `pendingFeeEpoch`. `setGate` 
 returns 90% of the bond to the manager and adds the other 10% to the sensor reserve. Virtual legs and
 sensors are not minted yet.
 
+## Intents
+
+`submitTarget(id, target, nonce, deadline, sig)` is permissionless to relay. `IntentLib` builds the EIP-712
+digest for domain `{name: "Tenure", version: "1", chainId, verifyingContract: hook}` and type
+`Target(uint256 strategyId,int24 tickLower,int24 tickUpper,uint16 coreWeightBps,uint64 nonce,uint64 deadline)`.
+The recovered signer must be the manager or the operator. If that address is a contract, ERC-1271
+(`isValidSignature`) is accepted instead. `nonce` must equal `strategy.nonce + 1`. `deadline` must be at
+least `block.timestamp`. Policy checks are width, tick alignment, `coreWeightBps ≤ 10_000`,
+`|mid − valTick| ≤ maxOffset` (mid is the integer midpoint of the range), and
+`block.timestamp − lastTargetAt ≥ minTargetInterval` (the first target, `lastTargetAt == 0`, skips the
+cooldown). A passing call stores the target, bumps the nonce, reshapes inside `unlock`, and emits
+`TargetApplied`. A Shadow still has no virtual inventory, so reshape records the target and emits
+`legs = 0` until A3.4 seeds `shadowV0` and the 1-wei sensors.
+
+`DOMAIN_SEPARATOR()` and `intentDigest(id, target, nonce, deadline)` are live. `poke`, `postBond`,
+`reapply`, `unbond`, and `fastTrack` still revert `NotImplemented`.
+
 ## What is not built yet
 
-EIP-712 targets, `poke`, ladder transitions, performance fees, the seeded bond, the League, and
-`switchStrategy` still revert `NotImplemented`. `BenchmarkLib` and `ScoringLib` run inside `settle`.
-`FeeLib` and `LadderLib` are fixture-ready and not yet called from an entry point.
-Fixture tests cover `fixtures/{reshape,valuation,vol,benchmark,scoring}.json`. Gas: `docs/contracts/gas.md`.
+`poke`, ladder transitions, performance fees, the seeded bond, the League, and `switchStrategy` still
+revert `NotImplemented`. `BenchmarkLib` and `ScoringLib` run inside `settle`. `FeeLib` and `LadderLib`
+are fixture-ready and not yet called from an entry point. Fixture tests cover
+`fixtures/{reshape,valuation,vol,benchmark,scoring,eip712}.json`. Gas: `docs/contracts/gas.md`.

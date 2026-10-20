@@ -17,7 +17,7 @@ fmt-check:
 	forge fmt --check
 
 sizes:
-	forge build --sizes | grep -E "^\| (Contract|Tenure|VolBand|Mock|Reshape|Ledger|Shadow|Scoring|League|Ladder|Fee|Intent|Benchmark)" || true
+	forge build --sizes | grep -E "^\| (Contract|Tenure|VolBand|Mock|Reshape|Ledger|Strategy|Shadow|Scoring|League|Ladder|Fee|Intent|Benchmark)" || true
 	@bash scripts/check-sizes.sh
 
 test:

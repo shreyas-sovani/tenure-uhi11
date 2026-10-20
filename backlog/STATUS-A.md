@@ -229,3 +229,31 @@ Pending-human: H0.2 branch protection (unchanged).
 Handoffs written: A→B #7
 Handoffs read/acked: B→A #3 (still deferred)
 
+## Session 6 · A
+Handoffs re-read. B→A #3 (`fixtures/eip712.json`) is consumed here. H0.2 unchanged. Deployer in `.env` holds 0.52 ETH on Ethereum Sepolia (above the H5.1 bar of 0.2). Deployment stays at A5.1, after the strategy, shadow, and ladder steps, so the hook that lands on Sepolia is the one the demo runs.
+
+### A3.2 — IntentLib + submitTarget (S4): DONE
+EIP-712 domain `Tenure` / `1` / chainId / hook. Struct hash matches viem `hashTypedData` on all 12 `fixtures/eip712.json` cases, and `ecrecover` returns anvil key #1. `submitTarget` accepts the manager or operator (ERC-1271 when that address has code), requires `nonce == strategy.nonce + 1` and an unexpired deadline, then enforces width, alignment, core weight, offset from `valTick`, and the target cooldown. `TargetApplied` is emitted inside `unlock` after reshape. A Shadow still has no virtual inventory, so `legs` is 0 until A3.4. `poke` and the bond/ladder entry points still revert `NotImplemented`.
+```
+$ forge test --match-contract 'IntentLibTest|IntentHookTest'
+[PASS] test_Eip712_DigestMatchesFixture
+[PASS] test_SubmitTarget_OperatorAppliesAndReplayReverts
+[PASS] test_SubmitTarget_ManagerAndStranger
+[PASS] test_SubmitTarget_PolicyAndDeadline
+[PASS] test_SubmitTarget_Erc1271Manager
+[PASS] test_SubmitTarget_RetiredReverts
+[PASS] test_Poke_StillUnlinked
+Suite result: ok. 7 passed; 0 failed
+$ make -C contracts ci
+forge fmt --check → ok
+size check OK: all src/ contracts <= 24576 bytes (TenureHook runtime 15,336; StrategyModule 4,669)
+FOUNDRY_PROFILE=ci forge test → 68 passed, 0 failed
+```
+Handoff A→B #8.
+
+In progress: none.
+Next: A3.3 `poke` + `VolBandProgram` recentering. H5.1/A5.1 after Phase 4 (deployer already funded).
+Pending-human: H0.2 branch protection (unchanged).
+Handoffs written: A→B #8
+Handoffs read/acked: B→A #3
+

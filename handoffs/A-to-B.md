@@ -48,3 +48,9 @@ Request/Notice: `registerStrategy`, `setOperator`, `setFee`, `setGate`, `retire`
 Interface/Artifact: `RegisterParams` as in interface v1. Quote amount is `getPool(pool).ladder.bondReg`.
 Needed by: B3.2 register / retire / fee forms
 Status: open
+
+### #8 A→B · A3.2 (S4)
+Request/Notice: `submitTarget`, `DOMAIN_SEPARATOR`, and `intentDigest` are live. No ABI change. Digest is EIP-712 domain `{name:"Tenure", version:"1", chainId, verifyingContract: hook}` and type `Target(uint256 strategyId,int24 tickLower,int24 tickUpper,uint16 coreWeightBps,uint64 nonce,uint64 deadline)`, matching `fixtures/eip712.json` / viem `hashTypedData`. Anyone may relay. The signer must be the manager or the operator; a contract signer is checked with ERC-1271. `nonce` must be `strategy.nonce + 1`. Policy: width, alignment to tick spacing, `coreWeightBps ≤ 10000`, `|midpoint − valTick| ≤ policy.maxOffset`, and `minTargetInterval` after the first target. A passing call emits `TargetApplied`. Shadow strategies still have no virtual inventory, so the event's `legs` is 0 until A3.4. `poke` still reverts `NotImplemented`. The local demo now deploys `StrategyModule` (hook CREATE2 address changes the next time `make -C contracts local` is run on a fresh anvil).
+Interface/Artifact: `contracts/src/libraries/IntentLib.sol`, `contracts/src/modules/StrategyModule.sol`. Sign with `intentDigest` (or the same typed data) and call `submitTarget(uint256,Target,uint64,uint64,bytes)`.
+Needed by: B3.1 manager live pass
+Status: open
