@@ -485,6 +485,7 @@ abstract contract TenureBase is ITenureEvents, ITenureErrors {
         if (p.epoch <= s.cp.epoch) revert AlreadyObserved();
         _accrue(id, s, p);
         _recordSettlement(id, s, p);
+        _flush(p);
     }
 
     function _recordSettlement(uint256 id, Strategy storage s, PoolConfig storage p) internal {

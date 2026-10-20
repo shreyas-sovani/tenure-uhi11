@@ -168,6 +168,17 @@ contract TenureHook is TenureBase, IHooks, IUnlockCallback {
     //  Epoch roll (permissionless, O(1))
     // ===================================================================================================
 
+    /// @dev Ladder transitions run in the strategy module so this contract stays under the size limit.
+    function _afterObservation(uint256 id) internal override {
+        if (STRATEGY == address(0)) return;
+        (bool ok, bytes memory ret) = STRATEGY.delegatecall(abi.encodeWithSignature("applyLadder(uint256)", id));
+        if (!ok) {
+            assembly ("memory-safe") {
+                revert(add(ret, 0x20), mload(ret))
+            }
+        }
+    }
+
     function roll(bytes32 poolId) external {
         PoolConfig storage p = _poolOf(poolId);
         if (block.timestamp < uint256(p.epochStart) + p.epochLength) revert EpochNotDue();
