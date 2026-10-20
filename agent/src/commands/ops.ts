@@ -15,7 +15,7 @@ import type { Command } from 'commander';
 import { mockERC20Abi, tenureHookAbi } from '../abi';
 import { loadDeployment, type DeploymentName } from '../contracts';
 import { makeLogger } from '../log';
-import { planKeeper, type KeeperSnap, type StrategySnap } from '../keeper/plan';
+import { planKeeper, stageCanSettle, type KeeperSnap, type StrategySnap } from '../keeper/plan';
 import { executePlan, addMetrics, type LoopMetrics } from '../keeper/run';
 import { parseScale, replaySwaps, sqrtPriceLimit } from '../flow/replay';
 import { ANVIL_TEST_KEY_0 } from '../eip712';
@@ -46,6 +46,17 @@ export function decodeSlot0(word: Hex): { sqrt: bigint; tick: number } {
   let tick = Number((data >> 160n) & 0xffffffn);
   if (tick >= 0x800000) tick -= 0x1000000;
   return { sqrt, tick };
+}
+
+async function anvilRpc(rpc: string, method: string, params: unknown[]): Promise<void> {
+  const res = await fetch(rpc, {
+    method: 'POST',
+    headers: { 'content-type': 'application/json' },
+    body: JSON.stringify({ jsonrpc: '2.0', id: 1, method, params }),
+  });
+  if (!res.ok) throw new Error(`${method} HTTP ${res.status}`);
+  const body = (await res.json()) as { error?: { message?: string } };
+  if (body.error) throw new Error(body.error.message ?? method);
 }
 
 function parseInterval(raw: string): number {
@@ -104,8 +115,7 @@ async function readSnap(
       id,
       cpEpoch: Number(s.cp.epoch),
       hasProgram: s.program !== '0x0000000000000000000000000000000000000000',
-      // Seeded = 2, Funded = 3. Shadow settle reverts WrongStage until the virtual ledger.
-      settleable: stage === 2 || stage === 3,
+      settleable: stageCanSettle(stage),
     });
   }
   return {
@@ -125,6 +135,7 @@ export function registerOps(program: Command): void {
     .requiredOption('--pool <id>', 'pool id (bytes32)')
     .option('--interval <dur>', 'loop interval', '15s')
     .option('--once', 'run a single pass')
+    .option('--epochs <n>', 'on localhost, warp one epochLength and run this many passes', '1')
     .option('--deployment <name>', 'deployments/<name>.json', 'local')
     .option('--rpc <url>', 'rpc url', 'http://127.0.0.1:8545')
     .option('--metrics-every <n>', 'log a summary every N loops', '4')
@@ -134,6 +145,7 @@ export function registerOps(program: Command): void {
         pool: string;
         interval: string;
         once?: boolean;
+        epochs: string;
         deployment: string;
         rpc: string;
         metricsEvery: string;
@@ -188,6 +200,25 @@ export function registerOps(program: Command): void {
           metrics = addMetrics(metrics, report);
           if (metrics.loops % every === 0) log.info(metrics, 'summary');
         };
+        const epochs = Number(o.epochs);
+        if (!Number.isInteger(epochs) || epochs < 1)
+          throw new Error('--epochs must be a positive integer');
+        if (epochs > 1) {
+          const local = o.rpc.includes('127.0.0.1') || o.rpc.includes('localhost');
+          if (!local) throw new Error('--epochs warps anvil time and only runs on localhost');
+          for (let i = 0; i < epochs; i++) {
+            const pool = await publicClient.readContract({
+              address: dep.hook as Hex,
+              abi: tenureHookAbi,
+              functionName: 'getPool',
+              args: [poolId],
+            });
+            await anvilRpc(o.rpc, 'evm_increaseTime', [Number(pool.epochLength)]);
+            await anvilRpc(o.rpc, 'evm_mine', []);
+            await once();
+          }
+          return;
+        }
         await once();
         if (o.once) return;
         const timer = setInterval(() => {

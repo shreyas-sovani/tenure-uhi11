@@ -4,7 +4,7 @@ Short answers. Each one points at a file.
 
 **Why a hook?** The pool has to own the positions, reject other liquidity, and score managers on the same swaps the depositors eat. A vault sitting beside the pool cannot do that. See `docs/video/why-a-hook.md` and `beforeAddLiquidity` in `docs/contracts/interface-v1.md`.
 
-**Shadow dilution.** A shadow's virtual liquidity earns `feeGrowthInside` as if it were real, which overstates fees when it would have been a large share of the pool. P1 stores `L_active / (L_active + Lv)` and promotes on the adjusted number. The raw number stays visible. Noted in README limitations. The exactness test is A's (backlog A3.4).
+**Shadow dilution.** A shadow's virtual liquidity earns `feeGrowthInside` as if it were real, which overstates fees when it would have been a large share of the pool. P1 stores `L_active / (L_active + Lv)` and promotes on the adjusted number. The raw number stays visible. Noted in README limitations. The exactness test is `contracts/test/unit/Shadow.t.sol`.
 
 **Benchmark choice.** Full-range passive LP started with the same quote value, so inception alpha is zero. A band benchmark is a pool parameter. HODL is display-only (`docs/math.md`, PRD §7.5, `agent/src/math/benchmark.ts`).
 
@@ -20,4 +20,4 @@ Short answers. Each one points at a file.
 
 **What breaks in production?** Fee-on-transfer tokens, a malicious program that isn't gas-capped (the interface caps `poke` at 200k and treats a revert as a no-op), oracle staleness if Pyth is turned on, and an L2 sequencer halt. Testnet flow is not mainnet flow. No proxies, no upgrade key.
 
-**Path to mainnet, and who the first managers are.** No mainnet deploy. `createPool` creates `DEFAULT` (strategy id 1, stage Funded) with program `VolBandProgram` and params `(k=3, horizon=3600, tau=0.5, minHalf=600, maxHalf=6000, core=10000)` (`docs/contracts/architecture.md`). `settle` and `poke` are live on that strategy. Another manager can `registerStrategy` into Shadow by paying `bondReg` and can `submitTarget`. Promoting that shadow (`postBond`, ladder transitions) is not linked yet, and `settle` on a Shadow reverts `WrongStage`.
+**Path to mainnet, and who the first managers are.** No mainnet deploy. `createPool` creates `DEFAULT` (strategy id 1, stage Funded) with program `VolBandProgram` and params `(k=3, horizon=3600, tau=0.5, minHalf=600, maxHalf=6000, core=10000)` (`docs/contracts/architecture.md`). `settle` and `poke` are live on that strategy. Another manager can `registerStrategy` into Shadow (virtual inventory, one sensor per leg) and can `submitTarget`. `settle` writes that shadow's history with `aum = 0`. Promoting it (`postBond`, ladder transitions) is not linked yet.

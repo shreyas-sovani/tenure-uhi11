@@ -228,3 +228,19 @@ poke 0x5be91f1e…  poke 0xe9f9d947…
 
 H5.2 and publishing `origin/main` unchanged. Handoff B→A #8.
 
+## Session 9 · B
+
+Merged `main` at `29e17ca` (A3.4 virtual inventory and sensors). Handoff A→B #10 read. `settle` now accepts a Shadow, so the keeper settles stages Shadow, Seeded, and Funded. `tenure keeper --epochs N` warps `epochLength` on localhost and runs N passes. `pnpm demo:local --fast` prints `--epochs 24`.
+
+`make -C contracts local` hits `MemoryOOG` inside `HookMiner.find` on this bytecode (the salt search allocates until it misses). The same contracts were deployed onto the running anvil by mining the salt off-chain. Hook `0xf7300844…`, pool `0xc8d1f0d2…`.
+```
+$ pnpm tenure register --pool 0xc8d1f0d2… --fee 500          → strategy 2
+$ pnpm tenure register --pool 0xc8d1f0d2… --fee 500 --program volband --k 5 → strategy 3
+$ pnpm tenure keeper --pool 0xc8d1f0d2… --epochs 24
+historyLength  DEFAULT 24   shadow 2  25   shadow 3  25
+rebalanceLeague still reverts NotImplemented, logged, exit 0
+```
+`/manage` and the strategy charts read that history. `postBond` and the League stay disabled.
+
+Handoff B→A #9. H5.2 and publishing `origin/main` unchanged.
+

@@ -1,8 +1,7 @@
 /**
  * Local / testnet orchestration. `pnpm demo:local` prints the steps.
  * A fresh anvil gets DEFAULT as strategy 1 (no manager) and the two `register` lines as 2 and 3.
- * Shadow strategies do not settle until the virtual ledger lands, so the 24-observation
- * pass for those ids waits on that. DEFAULT still settles.
+ * `--fast` warps 24 epoch lengths so each of those strategies can settle.
  */
 import { spawn } from 'node:child_process';
 import path from 'node:path';
@@ -33,7 +32,9 @@ export function demoCommands(opts: DemoOptions): string[] {
     'pnpm tenure register --pool "$POOL" --fee 500',
     'pnpm tenure register --pool "$POOL" --fee 500 --program volband --k 5',
     `pnpm tenure flow --pool "$POOL" --dataset ${dataset} --scale 0.01 --speed ${opts.fast ? 200 : 20} --wallets 3 --limit ${opts.fast ? 500 : 2000}`,
-    'pnpm tenure keeper --pool "$POOL" --interval 15s',
+    opts.fast
+      ? 'pnpm tenure keeper --pool "$POOL" --epochs 24'
+      : 'pnpm tenure keeper --pool "$POOL" --interval 15s',
     'pnpm tenure manager --strategy 2 --brain volband --every 30s',
     'pnpm tenure manager --strategy 3 --brain volband --every 30s --k 5',
     'pnpm --filter @tenure/web dev',

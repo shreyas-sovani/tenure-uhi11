@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { backoffMs, planKeeper, type KeeperSnap } from '../src/keeper/plan';
+import { backoffMs, planKeeper, stageCanSettle, type KeeperSnap } from '../src/keeper/plan';
 import { actionToCall, executePlan } from '../src/keeper/run';
 
 function snap(over: Partial<KeeperSnap> = {}): KeeperSnap {
@@ -73,7 +73,14 @@ describe('keeper plan', () => {
     expect(again.some((a) => a.kind === 'claimBounty')).toBe(false);
   });
 
-  it('skips settle for a shadow that cannot be settled yet', () => {
+  it('settles a shadow and skips a frozen strategy', () => {
+    expect(stageCanSettle(1)).toBe(true);
+    expect(stageCanSettle(2)).toBe(true);
+    expect(stageCanSettle(3)).toBe(true);
+    expect(stageCanSettle(4)).toBe(false);
+  });
+
+  it('skips settle for a strategy marked unsettleable', () => {
     const actions = planKeeper(
       snap({
         now: 1_700_000_100,

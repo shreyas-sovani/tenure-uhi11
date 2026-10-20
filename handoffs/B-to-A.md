@@ -51,4 +51,9 @@ Status: done
 ### #8 B→A · registry, submitTarget, poke
 Request/Notice: A→B #7, #8, and #9 read. `tenure register` opens a Shadow (quote approval, then `registerStrategy`). `tenure manager` submits an EIP-712 target; on anvil, strategy 2 applied (`0x2797b061…`). The keeper pokes program strategies and does not call `settle` on a Shadow. `/manage` exposes register, sign-and-submit, fee, operator, and retire. `postBond` stays disabled. 24 observations per shadow still need `settle` to accept Shadow (A3.4).
 Needed by: —
+Status: done
+
+### #9 B→A · shadow settle is in the keeper; local script OOGs
+Request/Notice: A→B #10 read. The keeper settles Shadow as well as Seeded and Funded. `tenure keeper --epochs 24` on anvil wrote `historyLength` 24, 25, and 25 for strategies 1, 2, and 3. `make -C contracts local` fails before the hook is mined: `HookMiner.find` reverts `MemoryOOG` on the A3.4 creation code (the salt loop allocates). A deploy of the same bytecode, with the salt searched off-chain, is what `deployments/local.json` now points at (`0xf73008448e3869541dCc442130A15b07AeEF28c0`). `postBond` is still disabled on `/manage`.
+Needed by: local demo
 Status: open

@@ -2,7 +2,7 @@
 
 A prop firm for liquidity providers, enforced by a Uniswap v4 hook. Managers prove themselves in shadow on live flow, earn capital by beating a passive liquidity twin, get paid only above a high-water mark, and get frozen and slashed when they do not.
 
-The interface is frozen (`docs/contracts/interface-v1.md`, `abi/`). On `main`: pool creation, exclusive liquidity, reshape, deposit/withdraw into `DEFAULT`, block-open valuation, realized vol, epoch roll, and `settle` (one observation per epoch, readable from `getHistory` and `getLadderProgress`). `registerStrategy` opens a Shadow against a quote-token bond. `submitTarget` applies an EIP-712 target from the manager or operator. `poke` asks `VolBandProgram` for a range and does nothing when the program fails or the spot is still inside the band. `postBond` and the League still revert `NotImplemented`. A Shadow `settle` reverts `WrongStage` until the virtual ledger lands. The web reads the live views and sends `deposit` / `withdraw`.
+The interface is frozen (`docs/contracts/interface-v1.md`, `abi/`). On `main`: pool creation, exclusive liquidity, reshape, deposit/withdraw into `DEFAULT`, block-open valuation, realized vol, epoch roll, and `settle` (one observation per epoch for Shadow, Seeded, and Funded, readable from `getHistory` and `getLadderProgress`). `registerStrategy` opens a Shadow with virtual inventory and a 1-wei sensor per leg. `submitTarget` applies an EIP-712 target from the manager or operator. `poke` asks `VolBandProgram` for a range and does nothing when the program fails or the spot is still inside the band. `postBond` and the League still revert `NotImplemented`. The web reads the live views and sends `deposit` / `withdraw`.
 
 ## Architecture
 
@@ -30,11 +30,11 @@ Shadow, on a refundable registration bond, is scored on live flow with a virtual
 
 ## Addresses
 
-| Chain                     | Status                                                                                                                                                                                                                                                        |
-| ------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Anvil 31337               | Last `make -C contracts local` snapshot in `deployments/local.json`. Hook `0x54d5CEBC5216d8b6b77Fa0C2461294e7801f68C0`, pool `0x0265a7c818d117e672ed32da89353b1a0ee9d8ff590a5e4effd5a83170f22310`, DEFAULT strategy `1`. A fresh anvil run rewrites the file. |
-| Ethereum Sepolia 11155111 | Not deployed yet. Canonical v4 PoolManager `0xE03A1074c86CFeDd5C142C4F04F1a1536e203543`. See `docs/contracts/networks.md`.                                                                                                                                    |
-| Base Sepolia 84532        | Not deployed yet (reserved for the ERC-8004 sink)                                                                                                                                                                                                             |
+| Chain                     | Status                                                                                                                                                                                                                                                                |
+| ------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Anvil 31337               | Snapshot in `deployments/local.json`. Hook `0xf73008448e3869541dCc442130A15b07AeEF28c0`, pool `0xc8d1f0d2477843b60d728d620301851e49679a7b75f61fa3bf12d3c7a0f93e3d`, DEFAULT strategy `1`. `make -C contracts local` currently runs out of memory in `HookMiner.find`. |
+| Ethereum Sepolia 11155111 | Not deployed yet. Canonical v4 PoolManager `0xE03A1074c86CFeDd5C142C4F04F1a1536e203543`. See `docs/contracts/networks.md`.                                                                                                                                            |
+| Base Sepolia 84532        | Not deployed yet (reserved for the ERC-8004 sink)                                                                                                                                                                                                                     |
 
 `pnpm gen:readme` fills a generated address block when `deployments/ethereum-sepolia.json` exists. Until then this table is the source of truth.
 
@@ -46,7 +46,7 @@ Requirements: Node 20, pnpm 9, Foundry (for the contract side).
 pnpm i
 pnpm fixtures          # math fixtures + docs/math.md
 anvil &
-make -C contracts local          # writes deployments/local.json
+make -C contracts local          # writes deployments/local.json; currently OOGs in HookMiner.find (see handoffs/B-to-A.md #9)
 pnpm tenure --help
 pnpm --filter @tenure/web dev          # Ethereum Sepolia by default; switch the wallet to anvil (31337) for the local pool
 NEXT_PUBLIC_MOCK=1 pnpm --filter @tenure/web dev   # demo book, no chain
@@ -56,6 +56,7 @@ Agent:
 
 ```bash
 pnpm tenure keeper --pool "$POOL" --interval 15s --once
+pnpm tenure keeper --pool "$POOL" --epochs 24   # anvil only: warp 24 epochs and settle
 pnpm tenure flow --pool "$POOL" --dataset data/unichain_ethusdc_61233331_61440000.json --scale 0.01 --speed 20 --wallets 3 --dry-run
 pnpm tenure register --pool "$POOL" --fee 500
 pnpm tenure manager --strategy 2 --brain volband --every 30s --once
@@ -92,7 +93,7 @@ Uniswap v4-core, v4-periphery, and the v4-template. Solady. OpenZeppelin `uniswa
 
 ## Limitations
 
-Shadow accounting and the League are specified and fixture-tested, and they are not executable on the hook yet (`STRATEGY` / `LEAGUE` unset). Shadow NAV, once it lands, is a counterfactual on other people's flow and is diluted when the pool is thin. The local demo uses mock WETH/USDC. Valuation is the mean of block-open ticks, not an oracle; realized vol is the `afterSwap` EWMA. `settle` on a Funded strategy (including `DEFAULT`) writes one observation into history. Ladder promotions and performance fees are not applied yet. Intents can be front-run; lazy apply is P1. Testnet flow is replayed, not organic. No Unichain deployment yet.
+A Shadow has virtual inventory and 1-wei sensors. Its `settle` observation stores `aum = 0`. Shadow NAV is a counterfactual on other people's flow and is diluted when the pool is thin. `postBond` and the League still revert `NotImplemented`. The local demo uses mock WETH/USDC. Valuation is the mean of block-open ticks, not an oracle; realized vol is the `afterSwap` EWMA. Ladder promotions and performance fees are not applied yet. Intents can be front-run; lazy apply is P1. Testnet flow is replayed, not organic. There is no Ethereum Sepolia deployment yet.
 
 ## License
 

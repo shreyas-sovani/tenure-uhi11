@@ -5,8 +5,13 @@ export interface StrategySnap {
   /** Checkpoint epoch already settled. */
   cpEpoch: number;
   hasProgram: boolean;
-  /** False for Shadow until the virtual ledger can settle. Omitted means settleable. */
+  /** False when `settle` would revert (Frozen, Retired, None). Omitted means settleable. */
   settleable?: boolean;
+}
+
+/** Shadow, Seeded, and Funded. Frozen and Retired revert `WrongStage`. */
+export function stageCanSettle(stage: number): boolean {
+  return stage === 1 || stage === 2 || stage === 3;
 }
 
 export interface KeeperSnap {

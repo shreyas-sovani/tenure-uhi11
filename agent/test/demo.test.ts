@@ -12,6 +12,9 @@ describe('demo script', () => {
     expect(cmds.some((c) => c.includes('--strategy 2'))).toBe(true);
     expect(cmds.some((c) => c.includes('--strategy 3'))).toBe(true);
     expect(demoCommands({ mode: 'local', fast: true })[0]).toContain('--block-time 1');
+    expect(demoCommands({ mode: 'local', fast: true }).some((c) => c.includes('--epochs 24'))).toBe(
+      true,
+    );
     expect(demoCommands({ mode: 'testnet', fast: false }).join('\n')).toContain('ethereum-sepolia');
   });
 });
