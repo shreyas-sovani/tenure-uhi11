@@ -736,6 +736,7 @@ abstract contract TenureBase is ITenureEvents, ITenureErrors {
         if (sh == 0) revert ZeroShares();
         uint256 bal = shares[id][holder];
         if (bal < sh) revert InsufficientShares();
+        // Bonded shares stay locked through Seeded and Funded, and after Freeze or Retire until `unbond`.
         if (holder == s.manager && bal - sh < s.bondedShares) revert BondLocked();
         uint256 ts = s.totalShares;
         // The last real holder would otherwise leave 1 liquidity unit behind for the dead shares, and that unit

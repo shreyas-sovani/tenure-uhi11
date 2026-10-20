@@ -78,3 +78,9 @@ Request/Notice: Funded `settle` now crystallizes the performance fee. No ABI cha
 Interface/Artifact: event `FeeCrystallized`. Formula matches `fixtures/fee.json`.
 Needed by: B4.3 fee timeline
 Status: open
+
+### #13 A→B · A4.3 bond and slash
+Request/Notice: Bonded shares are locked, and `unbond` is live. No ABI change. `withdraw` reverts `BondLocked` when the manager would be left with fewer shares than `bondedShares`. `unbond(id)` is the manager, only in Frozen or Retired, and only once `block.timestamp >= unbondAt` (set at freeze to `now + bondCooldown`). It sets `bondedShares` to 0 and emits `Unbonded`. A Funded settle that freezes inside `mEarly` observations, or whose drawdown reaches `dSlash`, burns `slashBps` of the bonded shares once and emits `Slashed`. Other holders' claims rise because the inventory is not removed. Fee shares are not bonded, so they are not burned.
+Interface/Artifact: errors `BondLocked`, `CooldownActive`, `NotFrozen`; events `Slashed`, `Unbonded`.
+Needed by: B4.1 withdraw reasons, B4.3 slash badge
+Status: open
