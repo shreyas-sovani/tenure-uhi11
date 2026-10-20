@@ -1,4 +1,4 @@
-# Tenure hook architecture (as of A4.1)
+# Tenure hook architecture (as of A4.2)
 
 The hook is one address and one ABI (`ITenureHook`). Hook callbacks, epoch roll, and the PoolManager unlock
 router live in `TenureHook`. Every other entry point `delegatecall`s a module that shares `TenureBase` storage.
@@ -41,7 +41,7 @@ Per-strategy shares use an ERC-6909-style mapping (`strategyId => holder => amou
 
 ## Settlement
 
-`settle(id)` is permissionless for Seeded and Funded strategies, and it runs inside `unlock` so the fee poke can call `modifyLiquidity`. It reverts `AlreadyObserved` when `pool.epoch <= checkpoint.epoch`, so a gap of several epochs is still one observation. The body accrues fees, marks the benchmark (full-range or band, fees not compounded), updates `ScoringLib`, and pushes one `Observation` onto a 512-slot ring. `getHistory(id, from, n)` reads that ring. `getLadderProgress` reports the current stats. Ladder transitions and performance fees are left for Phase 4 (`_afterObservation`).
+`settle(id)` is permissionless for Shadow, Seeded, and Funded strategies, and it runs inside `unlock` so the fee poke can call `modifyLiquidity`. It reverts `AlreadyObserved` when `pool.epoch <= checkpoint.epoch`, so a gap of several epochs is still one observation. The body accrues trading fees, marks the benchmark, updates `ScoringLib` from the pre-fee per-share value, crystallizes the performance fee for Funded strategies, pushes one `Observation`, then applies the ladder. Currency deltas from the fee poke are flushed before the unlock ends. `getHistory` reads the 512-slot ring. Shadow observations store `aum = 0`.
 
 ## `createPool`
 
@@ -118,11 +118,19 @@ Drawdown at `dKill`, or a Funded window whose evidence is below `tKill`, freezes
 becomes the pool `DEFAULT` target, the operator is cleared, `unbondAt` is set, and the id leaves
 `fundedIds`. The slash flag is computed with the fixture rules and is not yet applied (A4.3).
 
-`settle` flushes currency deltas after the fee poke, so a strategy that has earned fees can be settled.
+## Performance fee
+
+On a Funded `settle`, after `R` is updated from the pre-fee per-share value, `FeeLib.crystallize` runs.
+If `R <= hwmR` nothing is minted and the mark stays. If `R` is above the mark, the fee is
+`totalShares · (R − hwmR) / R · perfFeeBps / 1e4` new shares, split by `curatorCutBps`. The manager's
+shares (or the curator's, when the strategy has no manager) and the curator's shares are minted, `R` is
+diluted by the new supply, and `hwmR` ratchets to that post-fee `R`. A zero performance fee still ratchets
+the mark, so the same outperformance is not charged later. `FeeCrystallized` is emitted only when
+`feeShares > 0`, and that implies the pre-fee `R` was above the previous mark. The observation's `S` stays
+the pre-fee per-share value. No liquidity is removed.
 
 ## What is not built yet
 
-Performance fees, the slash burn, unbonding, the League, and `switchStrategy` still revert `NotImplemented`
-or are not wired. `BenchmarkLib` and `ScoringLib` run inside `settle`. `FeeLib` is fixture-ready and not
-yet called from an entry point. Fixture tests cover
-`fixtures/{reshape,valuation,vol,benchmark,scoring,eip712,ladder}.json`. Gas: `docs/contracts/gas.md`.
+The slash burn, unbonding, the League, and `switchStrategy` still revert `NotImplemented` or are not wired.
+`BenchmarkLib`, `ScoringLib`, and `FeeLib` run inside `settle`. Fixture tests cover
+`fixtures/{reshape,valuation,vol,benchmark,scoring,eip712,ladder,fee}.json`. Gas: `docs/contracts/gas.md`.

@@ -72,3 +72,9 @@ Request/Notice: `postBond`, `fastTrack`, and ladder transitions inside `settle` 
 Interface/Artifact: `getLadderProgress`, `isFastTracked`, events `Promoted`, `Frozen`, `FastTracked`, `BondPosted`, `Retired`.
 Needed by: B4.3 ladder visuals, B3.2 bond button
 Status: open
+
+### #12 A→B · A4.2 performance fee
+Request/Notice: Funded `settle` now crystallizes the performance fee. No ABI change. The observation's `S` is the pre-fee per-share value. If `stats.R` is above `fee.hwmR`, the hook mints `feeShares` to the manager and the curator (`curatorCutBps` of the fee) and emits `FeeCrystallized(id, R_pre, hwm_pre, feeShares)`. `hwmR` becomes the diluted post-fee `R`. A zero `perfFeeBps` still ratchets the mark and emits nothing. No fee is minted when `R` has not beaten the mark. `getStrategy(id).fee.hwmR` and `sharesOf` show the result.
+Interface/Artifact: event `FeeCrystallized`. Formula matches `fixtures/fee.json`.
+Needed by: B4.3 fee timeline
+Status: open

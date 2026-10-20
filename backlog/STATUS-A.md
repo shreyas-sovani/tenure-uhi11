@@ -346,3 +346,28 @@ Pending-human: H0.2 branch protection (unchanged).
 Handoffs written: A→B #11
 Handoffs read/acked: none new
 
+## Session 10 · A
+Handoffs re-read. No new B→A items. H0.2 unchanged. Contract docs now include the performance fee. Deployer still funded; deployment remains A5.1.
+
+### A4.2 — FeeLib high-water mark: DONE
+`FeeLib.crystallize` matches `fixtures/fee.json`. A fee is minted only when pre-fee `R` is above `hwmR`; the mark never decreases, including when `perfFeeBps` is 0 (the mark still ratchets, and nothing is minted). Funded `settle` applies it after scoring and before the observation is stored, so `S` in history is pre-fee. Shares go to the manager and the curator. `test_Funded_NoFeeWhenPerformanceIsFlat` covers a funded settle that does not clear the mark. `test_Funded_CrystallizesFeeInShares` covers a settle that does.
+```
+$ forge test --match-contract 'FeeLibTest|FeeHookTest' --fuzz-runs 64
+[PASS] test_Fee_Fixtures
+[PASS] testFuzz_HwmNeverDecreases
+[PASS] test_Funded_NoFeeWhenPerformanceIsFlat
+[PASS] test_Funded_CrystallizesFeeInShares
+Suite result: ok. 4 passed; 0 failed
+$ make -C contracts ci
+forge fmt --check → ok
+size check OK (TenureHook 16,207; StrategyModule 14,931; LedgerModule 22,218)
+FOUNDRY_PROFILE=ci forge test → 86 passed, 0 failed
+```
+Handoff A→B #12.
+
+In progress: none.
+Next: A4.3 bond lock and slash.
+Pending-human: H0.2 branch protection (unchanged).
+Handoffs written: A→B #12
+Handoffs read/acked: none new
+

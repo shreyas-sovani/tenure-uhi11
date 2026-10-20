@@ -8,13 +8,14 @@ import {SignatureCheckerLib} from "solady/utils/SignatureCheckerLib.sol";
 
 import {EngineClient} from "./EngineClient.sol";
 import {Stage, Strategy, PoolConfig, Target, FreezeReason} from "../interfaces/ITenureTypes.sol";
+import {FeeLib} from "../libraries/FeeLib.sol";
 import {IntentLib} from "../libraries/IntentLib.sol";
 import {LadderLib} from "../libraries/LadderLib.sol";
 import {PriceMemoryLib} from "../libraries/PriceMemoryLib.sol";
 import {ScoringLib} from "../libraries/ScoringLib.sol";
 import {ValueLib} from "../libraries/ValueLib.sol";
 
-/// @title Strategy module: intents, poke, and the ladder (A3.2–A4.1). Slash and unbond land later.
+/// @title Strategy module: intents, poke, the ladder, and the performance fee. Slash and unbond land later.
 contract StrategyModule is EngineClient {
     constructor(IPoolManager pm, address program, address engine) EngineClient(pm, program, engine) {}
 
@@ -143,6 +144,27 @@ contract StrategyModule is EngineClient {
         _engReshape(id);
         emit TargetApplied(id, t.lower, t.upper, t.coreWeightBps, s.legCount);
         _flush(pools[s.pool]);
+    }
+
+    /// @dev Funded only. Mints share-paid fees when `R` is above the high-water mark, then ratchets the mark.
+    ///      No shares are minted when `R` has not beaten the mark, so a fee never appears without alpha.
+    function crystallizeFee(uint256 id) external onlyDelegated {
+        Strategy storage s = strategies[id];
+        if (s.stage != Stage.Funded || s.totalShares == 0) return;
+        uint256 rPre = s.stats.R;
+        uint256 hwmPre = s.fee.hwmR;
+        FeeLib.Result memory f = FeeLib.crystallize(
+            s.totalShares, rPre, hwmPre, s.stats.peakR, s.fee.perfFeeBps, pools[s.pool].curatorCutBps
+        );
+        s.totalShares = f.totalShares;
+        s.stats.R = f.R;
+        s.stats.peakR = f.peakR;
+        s.fee.hwmR = f.hwmR;
+        if (f.feeShares == 0) return;
+        address mgr = s.manager == address(0) ? pools[s.pool].curator : s.manager;
+        if (f.managerShares != 0) shares[id][mgr] += f.managerShares;
+        if (f.curatorShares != 0) shares[id][pools[s.pool].curator] += f.curatorShares;
+        emit FeeCrystallized(id, rPre, hwmPre, f.feeShares);
     }
 
     /// @dev Called from `settle` while the PoolManager unlock is already open.

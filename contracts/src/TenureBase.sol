@@ -470,7 +470,11 @@ abstract contract TenureBase is ITenureEvents, ITenureErrors {
         s.fee.hwmR = WAD;
     }
 
-    /// @dev Phase 4 (ladder, fees) hooks this. Settlement itself does not change stage.
+    /// @dev Funded performance fee, after `R` is updated and before the observation is stored.
+    ///      `S` for that observation stays the pre-fee per-share value. Empty here; the hook delegatecalls out.
+    function _crystallize(uint256) internal virtual {}
+
+    /// @dev Ladder transitions. Empty here; the hook delegatecalls the strategy module.
     function _afterObservation(uint256) internal virtual {}
 
     /// @dev One observation for a Seeded or Funded strategy once the pool epoch has moved past the checkpoint.
@@ -496,6 +500,7 @@ abstract contract TenureBase is ITenureEvents, ITenureErrors {
         uint256 S = _perShare(s, navNow);
         uint256 navB = _applyBench(id, s, p, sqrtVal);
         (int256 alpha, int256 t, uint32 dd) = ScoringLib.observe(s.stats, s.cp.navS, S, s.cp.navB, navB);
+        _crystallize(id);
         _finishSettlement(id, s, p, valTick, sqrtVal, S, navB, alpha, t, dd, navNow);
     }
 
