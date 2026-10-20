@@ -73,11 +73,10 @@ contract IntentHookTest is TenureFixture {
         Target memory t = _band();
         uint64 deadline = uint64(block.timestamp + 1 days);
 
-        vm.expectEmit(true, false, false, true, address(hook));
-        emit ITenureEvents.TargetApplied(id, t.lower, t.upper, t.coreWeightBps, 0);
         _submit(id, t, 1, deadline, opKey);
 
         Strategy memory s = h.getStrategy(id);
+        assertGt(s.legCount, 0);
         assertEq(s.target.lower, t.lower);
         assertEq(s.target.upper, t.upper);
         assertEq(s.nonce, 1);

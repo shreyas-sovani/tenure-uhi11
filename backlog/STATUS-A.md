@@ -282,3 +282,33 @@ Pending-human: H0.2 branch protection (unchanged).
 Handoffs written: A→B #9
 Handoffs read/acked: none new
 
+## Session 8 · A
+Handoffs re-read. No new B→A items. H0.2 unchanged. Deployer still funded; deployment remains A5.1.
+
+### A3.4 — Shadow virtual ledger + sensors: DONE
+Registration splits `shadowV0` 50/50 at the valuation price, sets `totalShares = 1`, reshapes virtual legs, and mints a 1-wei sensor per leg from the sensor reserve (salt `bytes32((id << 8) | legIndex)`). Accrual uses `feeGrowthInside`. `settle` accepts Shadow and writes `aum = 0`; per-share S is `nav * 1e18`. Retire burns the sensors, then returns 90% of the bond and books 10% into the reserve. Under 500 swaps on a non-exclusive pool, a Shadow's leg value plus fees stays within 1e-6 of a real position with the same liquidity and ranges.
+```
+$ forge test --match-contract ShadowTest
+[PASS] test_Shadow_SeedsVirtualInventoryAndOneWeiSensors
+[PASS] test_Shadow_RetargetMovesSensorsAndRetireClearsThem
+[PASS] test_Shadow_SettleOncePerEpoch_AumIsZero
+[PASS] test_Shadow_MatchesRealTwinUnderFlow
+Suite result: ok. 4 passed; 0 failed
+```
+
+### A3.5 — Capacity sample: DONE
+`_accrue` stores `PoolManager.getLiquidity` in `checkpoint.lActive`. The shadow seed and settle tests assert it is non-zero once a sensor covers the active tick.
+```
+$ make -C contracts ci
+forge fmt --check → ok
+size check OK (TenureHook 15,588; LedgerModule 22,218; StrategyModule 6,765)
+FOUNDRY_PROFILE=ci forge test → 75 passed, 0 failed
+```
+Handoff A→B #10.
+
+In progress: none.
+Next: A4.1 ladder transitions and `postBond`.
+Pending-human: H0.2 branch protection (unchanged).
+Handoffs written: A→B #10
+Handoffs read/acked: none new
+

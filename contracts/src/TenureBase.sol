@@ -269,8 +269,18 @@ abstract contract TenureBase is ITenureEvents, ITenureErrors {
         }
     }
 
+    /// @dev Per-share value. Real shares are `SHARE_SCALE` per quote-wei, so S comes back in WAD.
+    ///      A Shadow has one virtual share, so S is the whole NAV scaled by WAD (PRD §7.6).
+    function _perShare(Strategy storage s, uint256 nav) internal view returns (uint256) {
+        if (s.stage == Stage.Shadow) return Fixed.mulDiv(nav, WAD, s.totalShares == 0 ? 1 : s.totalShares);
+        if (s.totalShares == 0) return WAD;
+        return Fixed.mulDiv(nav, WAD * SHARE_SCALE, s.totalShares);
+    }
+
     /// @dev Realizes fees into `idle`. Real: zero-delta poke of every leg. Shadow: from feeGrowthInside snapshots.
+    ///      Samples pool active liquidity into the checkpoint on every accrue.
     function _accrue(uint256 id, Strategy storage s, PoolConfig storage p) internal {
+        s.cp.lActive = manager.getLiquidity(PoolId.wrap(s.pool));
         if (s.legCount == 0) return;
         if (s.stage == Stage.Shadow) {
             PoolId poolId = PoolId.wrap(s.pool);
@@ -438,7 +448,7 @@ abstract contract TenureBase is ITenureEvents, ITenureErrors {
         internal
     {
         uint256 nav = _nav(id, s, p, sqrtVal, false);
-        uint256 S = s.totalShares == 0 ? WAD : Fixed.mulDiv(nav, WAD * SHARE_SCALE, s.totalShares);
+        uint256 S = _perShare(s, nav);
         BenchmarkLib.Init memory b =
             BenchmarkLib.init(nav, valTick, sqrtVal, p.key.tickSpacing, p.benchmark, p.bandWidth, p.quoteIsCurrency0);
         bench[id] = BenchExt(b.lower, b.upper, uint128(b.xB), uint128(b.yB));
@@ -468,7 +478,9 @@ abstract contract TenureBase is ITenureEvents, ITenureErrors {
     function _settle(uint256 id) internal {
         if (id == type(uint256).max) _settle(id); // keep this frame outlined under via-IR
         Strategy storage s = _strategy(id);
-        if (s.stage != Stage.Seeded && s.stage != Stage.Funded) revert WrongStage(s.stage);
+        if (s.stage != Stage.Shadow && s.stage != Stage.Seeded && s.stage != Stage.Funded) {
+            revert WrongStage(s.stage);
+        }
         PoolConfig storage p = _poolOf(s.pool);
         if (p.epoch <= s.cp.epoch) revert AlreadyObserved();
         _accrue(id, s, p);
@@ -480,7 +492,7 @@ abstract contract TenureBase is ITenureEvents, ITenureErrors {
         _observe(s.pool);
         (int24 valTick, uint160 sqrtVal) = _val(s.pool);
         uint256 navNow = _nav(id, s, p, sqrtVal, false);
-        uint256 S = s.totalShares == 0 ? WAD : Fixed.mulDiv(navNow, WAD * SHARE_SCALE, s.totalShares);
+        uint256 S = _perShare(s, navNow);
         uint256 navB = _applyBench(id, s, p, sqrtVal);
         (int256 alpha, int256 t, uint32 dd) = ScoringLib.observe(s.stats, s.cp.navS, S, s.cp.navB, navB);
         _finishSettlement(id, s, p, valTick, sqrtVal, S, navB, alpha, t, dd, navNow);
@@ -568,7 +580,7 @@ abstract contract TenureBase is ITenureEvents, ITenureErrors {
             alpha: int128(alpha),
             t: int128(t),
             nav: uint128(navNow),
-            aum: uint128(navNow)
+            aum: uint128(s.stage == Stage.Shadow ? 0 : navNow)
         });
         historyCount[id] = n + 1;
     }

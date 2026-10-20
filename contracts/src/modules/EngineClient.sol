@@ -46,4 +46,8 @@ abstract contract EngineClient is TenureModule {
     function _engInitCheckpoint(uint256 id) internal {
         _eng(abi.encodeCall(EngineModule.initCheckpoint, (id)));
     }
+
+    function _engSeedShadow(uint256 id) internal {
+        _eng(abi.encodeCall(EngineModule.seedShadow, (id)));
+    }
 }

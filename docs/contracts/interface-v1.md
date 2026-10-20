@@ -83,7 +83,7 @@ leagueTurnoverBps, perfFeeCapBps, curatorCutBps, shadowV0, lastLeagueEpoch`); `C
 `Stats.winSumA/winSumA2` (windowed evidence for the Funded freeze rule); `FeeState.pendingFeeBps/pendingFeeEpoch`;
 `ProgramCtx.tickSpacing`; `Observation` carries `valTick, H, R, nav, aum`.
 
-## Implementation status (as of A3.3)
+## Implementation status (as of A3.4)
 
 The ABI is frozen. Behavior below is what the deployed hook does today. Layout of the modules is in
 `docs/contracts/architecture.md`. The local anvil pipeline is in `docs/contracts/local-dev.md`.
@@ -93,9 +93,9 @@ The ABI is frozen. Behavior below is what the deployed hook does today. Layout o
 | `createPool`, `topUpSensorReserve`, `deposit`, `withdraw`, `previewDeposit`, `previewWithdraw` | live (`LedgerModule`) |
 | `roll`, `beforeInitialize`, `beforeAddLiquidity`, `beforeSwap`, `afterSwap` | live on `TenureHook` |
 | `poolManager`, `nextStrategyId`, `getPoolIds`, `getPoolStrategies`, `getPool`, `getStrategy`, `getStrategyNAV`, `getValuation`, `getVolatility`, `sharesOf`, `isFastTracked`, `historyLength`, `getHistory`, `getLadderProgress` | live. `getHistory` returns observations written by `settle` (last 512) |
-| `settle` | live for Seeded and Funded. Accrues, writes one observation, updates the benchmark and stats. Reverts `AlreadyObserved` in the same epoch and `WrongStage` otherwise. Ladder moves and performance fees are not applied yet |
-| `registerStrategy`, `setOperator`, `setFee`, `setGate`, `retire`, `pauseDeposits` | live. Shadow pays `bondReg` in quote claims. A fee raise waits until the next epoch. `retire` refunds 90% and adds 10% to the sensor reserve. Virtual legs are not created yet |
-| `submitTarget`, `DOMAIN_SEPARATOR`, `intentDigest` | live (`StrategyModule`). EIP-712 signer is the manager or operator (ERC-1271 if that address has code). `nonce == strategy.nonce + 1`, `deadline ≥ now`, then width / alignment / offset / cooldown. Emits `TargetApplied`. A Shadow with no virtual inventory applies the target with `legs = 0` |
+| `settle` | live for Shadow, Seeded, and Funded. Accrues, writes one observation, updates the benchmark and stats. Reverts `AlreadyObserved` in the same epoch and `WrongStage` otherwise. Shadow observations store `aum = 0`. Ladder moves and performance fees are not applied yet |
+| `registerStrategy`, `setOperator`, `setFee`, `setGate`, `retire`, `pauseDeposits` | live. Shadow pays `bondReg` in quote claims, receives virtual inventory `shadowV0` split 50/50, one virtual share, and a 1-wei sensor per leg. A fee raise waits until the next epoch. `retire` burns the sensors, refunds 90%, and adds 10% to the sensor reserve |
+| `submitTarget`, `DOMAIN_SEPARATOR`, `intentDigest` | live (`StrategyModule`). EIP-712 signer is the manager or operator (ERC-1271 if that address has code). `nonce == strategy.nonce + 1`, `deadline ≥ now`, then width / alignment / offset / cooldown. Emits `TargetApplied` and moves Shadow sensors with the new legs |
 | `poke` | live. Gas-capped program call. A reverting program, `shouldUpdate == false`, or a target outside geometric policy is a no-op. Does not change the intent nonce |
 | `postBond`, `reapply`, `unbond`, `fastTrack` | revert `NotImplemented` |
 | `switchStrategy`, `depositLeague`, `withdrawLeague`, `rebalanceLeague`, `previewSwitch`, `previewDepositLeague`, `leagueSharesOf`, `getLeague` | revert `NotImplemented` (league module not linked) |

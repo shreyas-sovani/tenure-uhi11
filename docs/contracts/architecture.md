@@ -1,4 +1,4 @@
-# Tenure hook architecture (as of A3.3)
+# Tenure hook architecture (as of A3.4)
 
 The hook is one address and one ABI (`ITenureHook`). Hook callbacks, epoch roll, and the PoolManager unlock
 router live in `TenureHook`. Every other entry point `delegatecall`s a module that shares `TenureBase` storage.
@@ -58,8 +58,8 @@ is the creator's first deposit into `DEFAULT`.
 `registerStrategy` pulls `ladder.bondReg` of the quote token into hook claims and opens a Shadow strategy.
 `shadowsByManager` stops at `ladder.maxShadows`. `setFee` lowers immediately; a raise is stored and applied
 on the next manager call once `pool.epoch` reaches `pendingFeeEpoch`. `setGate` is Shadow-only. `retire`
-returns 90% of the bond to the manager and adds the other 10% to the sensor reserve. Virtual legs and
-sensors are not minted yet.
+returns 90% of the bond to the manager and adds the other 10% to the sensor reserve, and burns the
+strategy's sensors first.
 
 ## Intents
 
@@ -72,8 +72,8 @@ least `block.timestamp`. Policy checks are width, tick alignment, `coreWeightBps
 `|mid − valTick| ≤ maxOffset` (mid is the integer midpoint of the range), and
 `block.timestamp − lastTargetAt ≥ minTargetInterval` (the first target, `lastTargetAt == 0`, skips the
 cooldown). A passing call stores the target, bumps the nonce, reshapes inside `unlock`, and emits
-`TargetApplied`. A Shadow still has no virtual inventory, so reshape records the target and emits
-`legs = 0` until A3.4 seeds `shadowV0` and the 1-wei sensors.
+`TargetApplied`. A Shadow's reshape burns the old 1-wei sensors, rebuilds the virtual legs, and
+mints a new sensor on each leg.
 
 `DOMAIN_SEPARATOR()` and `intentDigest(id, target, nonce, deadline)` are live. `postBond`,
 `reapply`, `unbond`, and `fastTrack` still revert `NotImplemented`.
@@ -91,10 +91,22 @@ strategy, an intent strategy (`program == address(0)`), and a target that fails 
 first target and whenever `|spot − currentCenter| > tau · currentHalf`. `DEFAULT` is created with
 `(k=3, horizon=3600, tau=0.5, minHalf=600, maxHalf=6000, core=10000)`.
 
+## Shadow ledger
+
+Registration seeds virtual inventory from `shadowV0`, split 50/50 by value at the valuation price
+(`idle_quote = V0/2`, the other token is `(V0/2)/P`). `totalShares` is 1, so per-share S is the whole
+NAV scaled by WAD. `ReshapeLib` turns that inventory into virtual legs. Each leg also gets a 1-wei
+sensor minted from `sensorReserve`, at salt `bytes32((strategyId << 8) | legIndex)` — the same salt real
+legs use. The sensor keeps the ticks initialized so `feeGrowthInside` is exact. Sensor liquidity is not
+part of NAV. Accrual adds `L_virtual · (feeGrowthInside_now − feeGrowthInside_last) / 2^128` into virtual
+idle. `settle` accepts Shadow, writes one observation, and stores real AUM as 0. Retire burns the sensors
+back into the reserve and discards the virtual balances.
+
+Every accrue samples `PoolManager.getLiquidity` into `checkpoint.lActive` for the later capacity adjustment.
+
 ## What is not built yet
 
-Ladder transitions, performance fees, the seeded bond, Shadow virtual inventory, the League, and
-`switchStrategy` still revert `NotImplemented` or are not wired. `BenchmarkLib` and `ScoringLib` run
-inside `settle`. `FeeLib` and `LadderLib` are fixture-ready and not yet called from an entry point.
-Fixture tests cover `fixtures/{reshape,valuation,vol,benchmark,scoring,eip712}.json`. Gas:
-`docs/contracts/gas.md`.
+Ladder transitions, performance fees, the seeded bond, the League, and `switchStrategy` still revert
+`NotImplemented` or are not wired. `BenchmarkLib` and `ScoringLib` run inside `settle`. `FeeLib` and
+`LadderLib` are fixture-ready and not yet called from an entry point. Fixture tests cover
+`fixtures/{reshape,valuation,vol,benchmark,scoring,eip712}.json`. Gas: `docs/contracts/gas.md`.

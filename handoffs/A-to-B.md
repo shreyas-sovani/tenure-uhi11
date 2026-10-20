@@ -60,3 +60,9 @@ Request/Notice: `poke(uint256)` is live. No ABI change. It asks the strategy's p
 Interface/Artifact: `contracts/src/programs/VolBandProgram.sol`. Call `poke(uint256)`.
 Needed by: B2.3 / B3.3 keeper
 Status: open
+
+### #10 A→B · A3.4 shadow ledger
+Request/Notice: A Shadow now has virtual inventory and sensors, and `settle` accepts it. No ABI change. `registerStrategy` splits `getPool(pool).shadowV0` 50/50 at the valuation price, sets `totalShares = 1`, reshapes virtual legs, and mints one 1-wei sensor per leg from the sensor reserve. Per-share S for a Shadow is `NAV * 1e18` (one virtual share). `getHistory` observations for a Shadow have `aum = 0` and `nav` equal to the virtual NAV. `submitTarget` / `poke` move the sensors with the legs. `retire` burns the sensors. `checkpoint.lActive` is the pool's active liquidity at the last accrue. A Shadow's leg value plus fees tracks a real position of the same liquidity and range.
+Interface/Artifact: `Strategy.idle0/idle1` (virtual while stage is Shadow), `Strategy.legs`, `Strategy.totalShares == 1`, `Observation.aum == 0`.
+Needed by: B2.1 history for shadows, B3.2 register
+Status: open

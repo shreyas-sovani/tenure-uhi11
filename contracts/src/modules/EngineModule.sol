@@ -5,6 +5,7 @@ import {IPoolManager} from "@uniswap/v4-core/src/interfaces/IPoolManager.sol";
 import {PoolKey} from "@uniswap/v4-core/src/types/PoolKey.sol";
 import {TenureModule} from "./TenureModule.sol";
 import {Stage, Strategy, PoolConfig} from "../interfaces/ITenureTypes.sol";
+import {ValueLib} from "../libraries/ValueLib.sol";
 
 /// @title Engine module: the heavy shared ledger operations, compiled once
 /// @dev Other modules call these through `EngineClient` (delegatecall), so reshape / accrue / deposit / withdraw code
@@ -61,6 +62,30 @@ contract EngineModule is TenureModule {
         Strategy storage s = strategies[id];
         (uint160 sqrtP,) = _spot(s.pool);
         _sensorBurn(id, s, pools[s.pool], sqrtP);
+    }
+
+    /// @dev Shadow registration: virtual inventory is `shadowV0` split 50/50 at the valuation price, then reshape
+    ///      (virtual legs + 1-wei sensors) and open the checkpoint. One virtual share stands for the whole NAV.
+    function seedShadow(uint256 id) external onlyDelegated {
+        _seedIdle(id);
+        _reenter(abi.encodeCall(this.reshape, (id)));
+        _reenter(abi.encodeCall(this.initCheckpoint, (id)));
+    }
+
+    function _seedIdle(uint256 id) internal {
+        Strategy storage s = strategies[id];
+        PoolConfig storage p = pools[s.pool];
+        _observe(s.pool);
+        (, uint160 sqrtVal) = _val(s.pool);
+        uint256 half = p.shadowV0 / 2;
+        if (p.quoteIsCurrency0) {
+            s.idle0 = half;
+            s.idle1 = ValueLib.token0ToToken1(half, sqrtVal);
+        } else {
+            s.idle1 = half;
+            s.idle0 = ValueLib.token1ToToken0(half, sqrtVal);
+        }
+        s.totalShares = 1;
     }
 
     /// @dev Starts / restarts the evaluation window (S, benchmark, stats) at the current valuation price.

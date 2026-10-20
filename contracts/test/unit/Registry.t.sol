@@ -28,7 +28,8 @@ contract RegistryTest is TenureFixture {
         assertEq(s.operator, bob);
         assertEq(s.fee.perfFeeBps, 100);
         assertEq(usdc.balanceOf(manager1), beforeBal - 25 * USDC_UNIT);
-        assertEq(_quoteClaims(), beforeClaims + 25 * USDC_UNIT);
+        // The 1-wei sensor can consume 1 quote wei from claims. The bond itself is exact.
+        assertApproxEqAbs(_quoteClaims(), beforeClaims + 25 * USDC_UNIT, 2);
     }
 
     function test_Register_RejectsStrangerAndFeeCapAndCrowd() public {
