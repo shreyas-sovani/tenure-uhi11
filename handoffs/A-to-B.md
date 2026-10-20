@@ -66,3 +66,9 @@ Request/Notice: A Shadow now has virtual inventory and sensors, and `settle` acc
 Interface/Artifact: `Strategy.idle0/idle1` (virtual while stage is Shadow), `Strategy.legs`, `Strategy.totalShares == 1`, `Observation.aum == 0`.
 Needed by: B2.1 history for shadows, B3.2 register
 Status: open
+
+### #11 A→B · A4.1 ladder
+Request/Notice: `postBond`, `fastTrack`, and ladder transitions inside `settle` are live. No ABI change. `postBond(id, amt0, amt1)` is the manager. The strategy must be Shadow and either ladder-eligible or `fastTrack`ed by the curator. The deposit's quote value must be at least `ladder.bMin`. It burns sensors, discards virtual balances, mints real bonded shares, and emits `Promoted(Shadow, Seeded)` plus `BondPosted`. `settle` retires a Shadow at `nMax` when it is still not eligible (90% bond back, 10% to the sensor reserve), promotes Seeded→Funded while `fundedIds.length < maxFundedStrategies`, and freezes on `dKill` or a short Funded evidence window (`Frozen`). Slash is not burned yet. `unbond` still reverts `NotImplemented`.
+Interface/Artifact: `getLadderProgress`, `isFastTracked`, events `Promoted`, `Frozen`, `FastTracked`, `BondPosted`, `Retired`.
+Needed by: B4.3 ladder visuals, B3.2 bond button
+Status: open

@@ -312,3 +312,37 @@ Pending-human: H0.2 branch protection (unchanged).
 Handoffs written: A→B #10
 Handoffs read/acked: none new
 
+## Session 9 · A
+Handoffs re-read. No new B→A items. H0.2 unchanged. Docs under `docs/contracts/` now describe the hook through the ladder. Deployer still funded; deployment remains A5.1.
+
+### A3.4 follow-up — `invariant_Sensors`: DONE
+The exactness and reserve tests were already in `ShadowTest`. `invariant_Sensors` now checks that every live Shadow leg has a 1-wei sensor after register and retire handlers.
+```
+$ forge test --match-test invariant_Sensors
+[PASS] invariant_Sensors (runs: 128, calls: 5120)
+```
+
+### A4.1 — Ladder + postBond: DONE
+`LadderLib` matches `fixtures/ladder.json` (deflated threshold and every evaluate branch, including the not-yet cases). `settle` applies the result: retire at `nMax` when still not eligible, Seeded→Funded under the funded cap, and freeze on drawdown or a short Funded window. `postBond` turns an eligible Shadow into Seeded real inventory. `fastTrack` lets the curator skip the evidence check; the bond is still required. Slash is computed and not burned yet (A4.3). `settle` now flushes fee-poke deltas so a strategy that has earned fees can be settled.
+```
+$ forge test --match-contract 'LadderLibTest|LadderHookTest'
+[PASS] test_Ladder_Fixtures
+[PASS] test_PostBond_NotYetThenEligible
+[PASS] test_FastTrack_SkipsEvidenceButRequiresBond
+[PASS] test_Settle_RetiresAtNMaxWhenNotEligible
+[PASS] test_Settle_PromotesSeededToFunded_AndRespectsCap
+[PASS] test_Settle_FreezesFundedWhenWindowEvidenceIsShort
+Suite result: ok. 6 passed; 0 failed
+$ make -C contracts ci
+forge fmt --check → ok
+size check OK (TenureHook 16,144; StrategyModule 14,022; LedgerModule 22,218)
+FOUNDRY_PROFILE=ci forge test → 82 passed, 0 failed
+```
+Handoff A→B #11.
+
+In progress: none.
+Next: A4.2 performance fee (`FeeLib`, fixtures/fee.json).
+Pending-human: H0.2 branch protection (unchanged).
+Handoffs written: A→B #11
+Handoffs read/acked: none new
+

@@ -1,4 +1,4 @@
-# Tenure hook architecture (as of A3.4)
+# Tenure hook architecture (as of A4.1)
 
 The hook is one address and one ABI (`ITenureHook`). Hook callbacks, epoch roll, and the PoolManager unlock
 router live in `TenureHook`. Every other entry point `delegatecall`s a module that shares `TenureBase` storage.
@@ -75,8 +75,8 @@ cooldown). A passing call stores the target, bumps the nonce, reshapes inside `u
 `TargetApplied`. A Shadow's reshape burns the old 1-wei sensors, rebuilds the virtual legs, and
 mints a new sensor on each leg.
 
-`DOMAIN_SEPARATOR()` and `intentDigest(id, target, nonce, deadline)` are live. `postBond`,
-`reapply`, `unbond`, and `fastTrack` still revert `NotImplemented`.
+`DOMAIN_SEPARATOR()` and `intentDigest(id, target, nonce, deadline)` are live. `reapply` and
+`unbond` still revert `NotImplemented`.
 
 ## Programs
 
@@ -104,9 +104,25 @@ back into the reserve and discards the virtual balances.
 
 Every accrue samples `PoolManager.getLiquidity` into `checkpoint.lActive` for the later capacity adjustment.
 
+## Ladder
+
+`settle` ends by calling `LadderLib.evaluate`. A Shadow that is eligible stays a Shadow until the manager
+calls `postBond`. `postBond` checks the quote value of the deposit against `bMin` (skipped only for the
+evidence check when the curator has `fastTrack`ed the id), burns the sensors, discards the virtual
+balances, mints real bonded shares, reshapes, and resets the checkpoint. Stage becomes Seeded.
+
+A Shadow with `n >= nMax` that is still not eligible is retired on `settle`: sensors burned, 90% of the
+registration bond returned, 10% added to the sensor reserve. A Seeded strategy that clears `n2`, `t2`, and
+`d2` becomes Funded and is pushed onto `fundedIds`, unless that list is already at `maxFundedStrategies`.
+Drawdown at `dKill`, or a Funded window whose evidence is below `tKill`, freezes the strategy: the target
+becomes the pool `DEFAULT` target, the operator is cleared, `unbondAt` is set, and the id leaves
+`fundedIds`. The slash flag is computed with the fixture rules and is not yet applied (A4.3).
+
+`settle` flushes currency deltas after the fee poke, so a strategy that has earned fees can be settled.
+
 ## What is not built yet
 
-Ladder transitions, performance fees, the seeded bond, the League, and `switchStrategy` still revert
-`NotImplemented` or are not wired. `BenchmarkLib` and `ScoringLib` run inside `settle`. `FeeLib` and
-`LadderLib` are fixture-ready and not yet called from an entry point. Fixture tests cover
-`fixtures/{reshape,valuation,vol,benchmark,scoring,eip712}.json`. Gas: `docs/contracts/gas.md`.
+Performance fees, the slash burn, unbonding, the League, and `switchStrategy` still revert `NotImplemented`
+or are not wired. `BenchmarkLib` and `ScoringLib` run inside `settle`. `FeeLib` is fixture-ready and not
+yet called from an entry point. Fixture tests cover
+`fixtures/{reshape,valuation,vol,benchmark,scoring,eip712,ladder}.json`. Gas: `docs/contracts/gas.md`.

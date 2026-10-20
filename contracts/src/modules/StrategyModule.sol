@@ -2,21 +2,26 @@
 pragma solidity 0.8.26;
 
 import {IPoolManager} from "@uniswap/v4-core/src/interfaces/IPoolManager.sol";
+import {Currency} from "@uniswap/v4-core/src/types/Currency.sol";
 import {ECDSA} from "solady/utils/ECDSA.sol";
 import {SignatureCheckerLib} from "solady/utils/SignatureCheckerLib.sol";
 
 import {EngineClient} from "./EngineClient.sol";
-import {Stage, Strategy, PoolConfig, Target} from "../interfaces/ITenureTypes.sol";
+import {Stage, Strategy, PoolConfig, Target, FreezeReason} from "../interfaces/ITenureTypes.sol";
 import {IntentLib} from "../libraries/IntentLib.sol";
+import {LadderLib} from "../libraries/LadderLib.sol";
 import {PriceMemoryLib} from "../libraries/PriceMemoryLib.sol";
+import {ScoringLib} from "../libraries/ScoringLib.sol";
+import {ValueLib} from "../libraries/ValueLib.sol";
 
-/// @title Strategy module: EIP-712 targets (A3.2) and program poke (A3.3). Bonds and the ladder land later.
+/// @title Strategy module: intents, poke, and the ladder (A3.2–A4.1). Slash and unbond land later.
 contract StrategyModule is EngineClient {
     constructor(IPoolManager pm, address program, address engine) EngineClient(pm, program, engine) {}
 
-    function _execute(Action a, address, bytes calldata args) internal override returns (bytes memory) {
+    function _execute(Action a, address who, bytes calldata args) internal override returns (bytes memory) {
         if (a == Action.SubmitTarget) return _cbSubmit(args);
         if (a == Action.Poke) return _cbPoke(args);
+        if (a == Action.PostBond) return _cbPostBond(who, args);
         revert UnknownAction();
     }
 
@@ -69,8 +74,23 @@ contract StrategyModule is EngineClient {
         _unlockAction(Action.Poke, abi.encode(id, t));
     }
 
-    function postBond(uint256, uint256, uint256) external view onlyDelegated returns (uint256) {
-        revert NotImplemented();
+    /// @dev Shadow → Seeded. Evidence must already be eligible, unless the curator fast-tracked the strategy.
+    ///      Virtual inventory is discarded; the deposit becomes real bonded shares.
+    function postBond(uint256 id, uint256 amt0, uint256 amt1) external onlyDelegated returns (uint256 sh) {
+        Strategy storage s = _strategy(id);
+        if (msg.sender != s.manager) revert NotManager();
+        if (s.stage != Stage.Shadow) revert WrongStage(s.stage);
+        if (!fastTracked[id] && !_eligibleSeeded(s)) revert NotEligible();
+        sh = abi.decode(_unlockAction(Action.PostBond, abi.encode(id, amt0, amt1)), (uint256));
+    }
+
+    /// @dev Curator override: the next `postBond` may skip the evidence check. The bond is still required.
+    function fastTrack(uint256 id) external onlyDelegated {
+        Strategy storage s = _strategy(id);
+        if (msg.sender != pools[s.pool].curator) revert NotCurator();
+        if (s.stage != Stage.Shadow) revert WrongStage(s.stage);
+        fastTracked[id] = true;
+        emit FastTracked(id, msg.sender);
     }
 
     function reapply(uint256) external view onlyDelegated {
@@ -78,10 +98,6 @@ contract StrategyModule is EngineClient {
     }
 
     function unbond(uint256) external view onlyDelegated {
-        revert NotImplemented();
-    }
-
-    function fastTrack(uint256) external view onlyDelegated {
         revert NotImplemented();
     }
 
@@ -127,5 +143,128 @@ contract StrategyModule is EngineClient {
         _engReshape(id);
         emit TargetApplied(id, t.lower, t.upper, t.coreWeightBps, s.legCount);
         _flush(pools[s.pool]);
+    }
+
+    /// @dev Called from `settle` while the PoolManager unlock is already open.
+    function applyLadder(uint256 id) external onlyDelegated {
+        _applyLadder(id);
+    }
+
+    function _applyLadder(uint256 id) internal {
+        if (id == type(uint256).max) _applyLadder(id);
+        Strategy storage s = strategies[id];
+        if (s.stage != Stage.Shadow && s.stage != Stage.Seeded && s.stage != Stage.Funded) return;
+        PoolConfig storage p = pools[s.pool];
+        LadderLib.Result memory r = _eval(s, p);
+        if (r.retired) {
+            _retireAtCap(id, s, p);
+            return;
+        }
+        if (r.frozen) {
+            _freeze(id, s, p);
+            return;
+        }
+        if (s.stage == Stage.Seeded && r.next == Stage.Funded) _promoteFunded(id, s, p);
+    }
+
+    function _cbPostBond(address who, bytes calldata args) internal returns (bytes memory) {
+        (uint256 id, uint256 a0, uint256 a1) = abi.decode(args, (uint256, uint256, uint256));
+        Strategy storage s = strategies[id];
+        if (who != s.manager) revert NotManager();
+        if (s.stage != Stage.Shadow) revert WrongStage(s.stage);
+        PoolConfig storage p = pools[s.pool];
+        _observe(s.pool);
+        (, uint160 sqrtVal) = _val(s.pool);
+        uint256 quoted = ValueLib.toQuote(a0, a1, sqrtVal, p.quoteIsCurrency0);
+        if (quoted < p.ladder.bMin) revert BelowMinBond(quoted, p.ladder.bMin);
+        _engSensorBurn(id);
+        s.idle0 = 0;
+        s.idle1 = 0;
+        s.totalShares = 0;
+        s.stage = Stage.Seeded;
+        s.stageSince = uint64(block.timestamp);
+        if (shadowsByManager[s.pool][who] != 0) shadowsByManager[s.pool][who] -= 1;
+        _pull(p.key.currency0, who, a0);
+        _pull(p.key.currency1, who, a1);
+        uint256 sh = _engDeposit(id, who, a0, a1);
+        s.bondedShares = sh;
+        _engInitCheckpoint(id);
+        _flush(p);
+        emit Promoted(id, Stage.Shadow, Stage.Seeded);
+        emit BondPosted(id, who, sh, quoted);
+        return abi.encode(sh);
+    }
+
+    function _eligibleSeeded(Strategy storage s) internal view returns (bool) {
+        return _eval(s, pools[s.pool]).eligibleSeeded;
+    }
+
+    function _eval(Strategy storage s, PoolConfig storage p) internal view returns (LadderLib.Result memory) {
+        return LadderLib.evaluate(
+            LadderLib.Input({
+                stage: s.stage,
+                n: s.stats.n,
+                t: ScoringLib.evidence(s.stats.sumA, s.stats.sumA2, s.stats.n),
+                tWindow: ScoringLib.windowEvidence(s.stats, p.ladder.wKill),
+                maxDDBps: s.stats.maxDDBps,
+                consBps: ScoringLib.consistencyBps(s.stats.nPos, s.stats.n),
+                shadowsByManager: shadowsByManager[s.pool][s.manager],
+                fundedCount: p.fundedIds.length,
+                maxFunded: p.maxFundedStrategies
+            }),
+            p.ladder
+        );
+    }
+
+    function _retireAtCap(uint256 id, Strategy storage s, PoolConfig storage p) internal {
+        address mgr = s.manager;
+        _engSensorBurn(id);
+        s.idle0 = 0;
+        s.idle1 = 0;
+        s.totalShares = 0;
+        uint256 bond = regBond[id];
+        uint256 burn = bond * REG_BURN_BPS / BPS;
+        Currency q = p.quoteIsCurrency0 ? p.key.currency0 : p.key.currency1;
+        _take(q, mgr, bond - burn);
+        if (p.quoteIsCurrency0) p.sensorReserve0 += burn;
+        else p.sensorReserve1 += burn;
+        _flush(p);
+        regBond[id] = 0;
+        if (shadowsByManager[s.pool][mgr] != 0) shadowsByManager[s.pool][mgr] -= 1;
+        s.stage = Stage.Retired;
+        s.stageSince = uint64(block.timestamp);
+        emit Retired(id);
+    }
+
+    function _freeze(uint256 id, Strategy storage s, PoolConfig storage p) internal {
+        FreezeReason reason =
+            s.stats.maxDDBps >= p.ladder.dKill ? FreezeReason.DrawdownKill : FreezeReason.WindowEvidence;
+        _removeFunded(p, id);
+        s.target = strategies[p.defaultStrategyId].target;
+        s.operator = address(0);
+        s.unbondAt = uint64(block.timestamp) + p.ladder.bondCooldown;
+        s.stage = Stage.Frozen;
+        s.stageSince = uint64(block.timestamp);
+        _engReshape(id);
+        _flush(p);
+        emit Frozen(id, reason);
+    }
+
+    function _promoteFunded(uint256 id, Strategy storage s, PoolConfig storage p) internal {
+        p.fundedIds.push(id);
+        s.stage = Stage.Funded;
+        s.stageSince = uint64(block.timestamp);
+        _engInitCheckpoint(id);
+        emit Promoted(id, Stage.Seeded, Stage.Funded);
+    }
+
+    function _removeFunded(PoolConfig storage p, uint256 id) internal {
+        uint256 n = p.fundedIds.length;
+        for (uint256 i; i < n; ++i) {
+            if (p.fundedIds[i] != id) continue;
+            p.fundedIds[i] = p.fundedIds[n - 1];
+            p.fundedIds.pop();
+            return;
+        }
     }
 }

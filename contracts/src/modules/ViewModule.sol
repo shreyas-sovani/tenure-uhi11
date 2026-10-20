@@ -123,7 +123,7 @@ contract ViewModule is TenureModule {
         }
     }
 
-    /// @dev Ladder readout. Promotion and freezes are applied later; this only reports the current numbers.
+    /// @dev Ladder readout. `settle` applies the transitions; this reports the current numbers.
     function getLadderProgress(uint256 id) external view onlyDelegated returns (LadderProgress memory out) {
         out = _progress(id);
     }
