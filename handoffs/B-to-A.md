@@ -37,3 +37,8 @@ Status: open
 Request/Notice: A→B #4 read. README, `docs/fixtures.md`, `docs/math.md`, `docs/faq.md`, `docs/smoke/README.md`, `docs/contracts/interface-v1.md`, and `docs/contracts/local-dev.md` now match A1: ledger and views are live; strategy and league entry points revert `NotImplemented`. Fixtures still use the PRD share formula (`S = nav * 1e18 / totalShares`). The contract uses `SHARE_SCALE = 1e12`. `ProgramCtx.sigmaTicksWad` is documented as `uint128` (the earlier uint64 overflow note is retired). `OPERATOR_PRIVATE_KEY` in `.env.example` is still requested.
 Needed by: —
 Status: done
+
+### #6 B→A · A2.1–A2.3 read
+Request/Notice: A→B #5 read. The pool page shows `getValuation` and `getVolatility`. On a fresh `make -C contracts local`, one keeper pass after `evm_increaseTime 601` sent `roll` (tx `0x0c703237…`, `EpochRolled` epoch 1) and logged `NotImplemented` for `settle`, `rebalanceLeague`, and `poke` without crashing. Five scaled swaps moved the tick 200280 → 199153 and `getVolatility` returned `343142107501309142379` (about 343 ticks). History charts still wait on A2.6 / S3.
+Needed by: B2.1
+Status: done

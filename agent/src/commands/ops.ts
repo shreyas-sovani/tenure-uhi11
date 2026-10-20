@@ -1,17 +1,52 @@
 import fs from 'node:fs';
 import path from 'node:path';
-import { createPublicClient, createWalletClient, http, type Hex } from 'viem';
+import {
+  createPublicClient,
+  createWalletClient,
+  encodePacked,
+  http,
+  keccak256,
+  maxUint256,
+  type Address,
+  type Hex,
+} from 'viem';
 import { privateKeyToAccount } from 'viem/accounts';
 import type { Command } from 'commander';
-import { tenureHookAbi } from '../abi';
+import { mockERC20Abi, tenureHookAbi } from '../abi';
 import { loadDeployment, type DeploymentName } from '../contracts';
 import { makeLogger } from '../log';
 import { planKeeper, type KeeperSnap, type StrategySnap } from '../keeper/plan';
 import { executePlan, addMetrics, type LoopMetrics } from '../keeper/run';
-import { parseScale, replaySwaps } from '../flow/replay';
+import { parseScale, replaySwaps, sqrtPriceLimit } from '../flow/replay';
+import { ANVIL_TEST_KEY_0 } from '../eip712';
 import { datasetSchema } from '../data/dataset';
+import { repoRoot } from '../paths';
 import { anvil } from 'viem/chains';
 import { replayCharts } from '../charts/png';
+
+/** PoolManager slot0 via `extsload` (v4 StateLibrary: pools mapping is slot 6). */
+const POOLS_SLOT = `0x${'0'.repeat(63)}6` as Hex;
+const extsloadAbi = [
+  {
+    type: 'function',
+    name: 'extsload',
+    stateMutability: 'view',
+    inputs: [{ name: 'slot', type: 'bytes32' }],
+    outputs: [{ name: '', type: 'bytes32' }],
+  },
+] as const;
+
+export function poolStateSlot(poolId: Hex): Hex {
+  return keccak256(encodePacked(['bytes32', 'bytes32'], [poolId, POOLS_SLOT]));
+}
+
+export function decodeSlot0(word: Hex): { sqrt: bigint; tick: number } {
+  const data = BigInt(word);
+  const sqrt = data & ((1n << 160n) - 1n);
+  let tick = Number((data >> 160n) & 0xffffffn);
+  if (tick >= 0x800000) tick -= 0x1000000;
+  return { sqrt, tick };
+}
 
 function parseInterval(raw: string): number {
   const m = /^(\d+)(ms|s|m)?$/.exec(raw.trim());
@@ -23,14 +58,16 @@ function parseInterval(raw: string): number {
   return n * 1000;
 }
 
-function accountFrom(envName: string) {
+function accountFrom(envName: string, rpc: string) {
   const key = process.env[envName];
-  if (!key) throw new Error(`missing ${envName} in the environment`);
-  return privateKeyToAccount(key as Hex);
+  if (key) return privateKeyToAccount(key as Hex);
+  const local = rpc.includes('127.0.0.1') || rpc.includes('localhost');
+  if (local) return privateKeyToAccount(ANVIL_TEST_KEY_0);
+  throw new Error(`missing ${envName} in the environment`);
 }
 
 function clients(rpc: string, keyEnv: string) {
-  const account = accountFrom(keyEnv);
+  const account = accountFrom(keyEnv, rpc);
   const transport = http(rpc);
   const publicClient = createPublicClient({ chain: anvil, transport });
   const walletClient = createWalletClient({ account, chain: anvil, transport });
@@ -172,8 +209,8 @@ export function registerOps(program: Command): void {
     .option('--max-slippage <bps>', 'sqrt-price limit slack in bps', '100')
     .option('--wallets <n>', 'number of flow wallets (keys derived from FLOW_PRIVATE_KEY)', '3')
     .option('--limit <n>', 'stop after N swaps (0 = all)', '0')
-    .option('--deployment <name>', 'local')
-    .option('--rpc <url>', 'http://127.0.0.1:8545')
+    .option('--deployment <name>', 'deployments/<name>.json', 'local')
+    .option('--rpc <url>', 'rpc url', 'http://127.0.0.1:8545')
     .option('--dry-run', 'plan only, do not send')
     .action(
       async (o: {
@@ -189,7 +226,12 @@ export function registerOps(program: Command): void {
         dryRun?: boolean;
       }) => {
         const log = makeLogger('flow');
-        const raw = JSON.parse(fs.readFileSync(o.dataset, 'utf8'));
+        const datasetPath = path.isAbsolute(o.dataset)
+          ? o.dataset
+          : fs.existsSync(o.dataset)
+            ? o.dataset
+            : path.join(repoRoot(), o.dataset);
+        const raw = JSON.parse(fs.readFileSync(datasetPath, 'utf8'));
         const ds = datasetSchema.parse(raw);
         const limit = Number(o.limit);
         const swaps = limit > 0 ? ds.swaps.slice(0, limit) : ds.swaps;
@@ -212,6 +254,40 @@ export function registerOps(program: Command): void {
           functionName: 'getPool',
           args: [o.pool as Hex],
         });
+        const poolId = o.pool as Hex;
+        const readTick = async () => {
+          const word = await publicClient.readContract({
+            address: dep.poolManager as Address,
+            abi: extsloadAbi,
+            functionName: 'extsload',
+            args: [poolStateSlot(poolId)],
+          });
+          return decodeSlot0(word);
+        };
+        // PoolSwapTest pulls tokens with transferFrom, so the spender is the router, not the manager.
+        const spender = dep.poolSwapTest as Address;
+        const approve = async (token: Address) => {
+          const allowance = await publicClient.readContract({
+            address: token,
+            abi: mockERC20Abi,
+            functionName: 'allowance',
+            args: [account.address, spender],
+          });
+          if (allowance > 0n) return;
+          const hash = await walletClient.writeContract({
+            address: token,
+            abi: mockERC20Abi,
+            functionName: 'approve',
+            args: [spender, maxUint256],
+            account,
+            chain: anvil,
+          });
+          await publicClient.waitForTransactionReceipt({ hash });
+        };
+        await approve(pool.key.currency0);
+        await approve(pool.key.currency1);
+        const before = await readTick();
+        const slippageBps = Number(o.maxSlippage);
         const swapAbi = [
           {
             type: 'function',
@@ -251,53 +327,50 @@ export function registerOps(program: Command): void {
             outputs: [{ name: 'delta', type: 'int256' }],
           },
         ] as const;
+        const priced = async (s: { zeroForOne: boolean; amountSpecified: bigint }) => {
+          const { sqrt } = await readTick();
+          return {
+            zeroForOne: s.zeroForOne,
+            amountSpecified: s.amountSpecified,
+            sqrtPriceLimitX96: sqrtPriceLimit(s.zeroForOne, sqrt, slippageBps),
+          };
+        };
         const report = await replaySwaps(
           swaps,
-          { scalePpm, slippageBps: Number(o.maxSlippage), speed },
+          { scalePpm, slippageBps, speed },
           {
             simulate: async (s) => {
+              const params = await priced(s);
               await publicClient.simulateContract({
                 address: dep.poolSwapTest as Hex,
                 abi: swapAbi,
                 functionName: 'swap',
-                args: [
-                  pool.key,
-                  {
-                    zeroForOne: s.zeroForOne,
-                    amountSpecified: s.amountSpecified,
-                    sqrtPriceLimitX96: s.sqrtPriceLimitX96,
-                  },
-                  { takeClaims: false, settleUsingBurn: false },
-                  '0x',
-                ],
+                args: [pool.key, params, { takeClaims: false, settleUsingBurn: false }, '0x'],
                 account,
               });
             },
             send: async (s) => {
-              await walletClient.writeContract({
+              const params = await priced(s);
+              const hash = await walletClient.writeContract({
                 address: dep.poolSwapTest as Hex,
                 abi: swapAbi,
                 functionName: 'swap',
-                args: [
-                  pool.key,
-                  {
-                    zeroForOne: s.zeroForOne,
-                    amountSpecified: s.amountSpecified,
-                    sqrtPriceLimitX96: s.sqrtPriceLimitX96,
-                  },
-                  { takeClaims: false, settleUsingBurn: false },
-                  '0x',
-                ],
+                args: [pool.key, params, { takeClaims: false, settleUsingBurn: false }, '0x'],
                 account,
                 chain: anvil,
               });
+              await publicClient.waitForTransactionReceipt({ hash });
             },
           },
           { log: (m) => log.warn(m) },
         );
-        const rate = report.planned === 0 ? 0 : report.skipped / report.planned;
-        log.info({ ...report, skipRate: rate }, 'done');
-        if (report.failed > 0) process.exitCode = 1;
+        const after = await readTick();
+        const rate = report.planned === 0 ? 0 : (report.skipped + report.failed) / report.planned;
+        log.info(
+          { ...report, skipRate: rate, tickBefore: before.tick, tickAfter: after.tick },
+          'done',
+        );
+        if (report.failed > 0 || rate >= 0.02) process.exitCode = 1;
       },
     );
 

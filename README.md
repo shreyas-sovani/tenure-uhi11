@@ -2,7 +2,7 @@
 
 A prop firm for liquidity providers, enforced by a Uniswap v4 hook. Managers prove themselves in shadow on live flow, earn capital by beating a passive liquidity twin, get paid only above a high-water mark, and get frozen and slashed when they do not.
 
-The interface is frozen (`docs/contracts/interface-v1.md`, `abi/`). A1 is on `main`: pool creation, exclusive liquidity, reshape, and deposit/withdraw into the pool's `DEFAULT` strategy. Registration, intents, settlement, and the League still revert `NotImplemented` because those modules are not linked yet.
+The interface is frozen (`docs/contracts/interface-v1.md`, `abi/`). The hook creates pools, holds the liquidity, and takes deposits into `DEFAULT`. Valuation is the block-open ring mean, realized vol is the `afterSwap` EWMA, and `roll` advances the epoch. The web reads those views and sends `deposit` / `withdraw`. Registration, intents, `settle`, and the League still revert `NotImplemented`.
 
 ## Architecture
 
@@ -18,7 +18,7 @@ flowchart LR
   SwapTest --> PM
 ```
 
-Liquidity is hook-owned. A target is at most three legs (core, upper wing, lower wing) reshaped without a swap. Observations land once per epoch once `settle` is linked; history is empty until then. The League holds funded strategies at reputation weights. Module layout: `docs/contracts/architecture.md`.
+Liquidity is hook-owned. A target is at most three legs (core, upper wing, lower wing) reshaped without a swap. Observations land once per epoch once `settle` is linked; history is empty until then. The pool page shows `getValuation` and `getVolatility`. The League holds funded strategies at reputation weights. Module layout: `docs/contracts/architecture.md`.
 
 ## Ladder
 
@@ -91,7 +91,7 @@ Uniswap v4-core, v4-periphery, and the v4-template. Solady. OpenZeppelin `uniswa
 
 ## Limitations
 
-Shadow accounting and the League are specified and fixture-tested, and they are not executable on the hook yet (`STRATEGY` / `LEAGUE` unset). Shadow NAV, once it lands, is a counterfactual on other people's flow and is diluted when the pool is thin. The local demo uses mock WETH/USDC. Valuation in the reference math is a short block-open mean, not an oracle; the hook's ring is updated in `beforeSwap` but `settle` is not linked, so there is no on-chain observation history yet. Intents can be front-run; lazy apply is P1. Testnet flow is replayed, not organic. No Unichain deployment yet.
+Shadow accounting and the League are specified and fixture-tested, and they are not executable on the hook yet (`STRATEGY` / `LEAGUE` unset). Shadow NAV, once it lands, is a counterfactual on other people's flow and is diluted when the pool is thin. The local demo uses mock WETH/USDC. Valuation is the block-open ring mean (`getValuation`); realized vol is the EWMA written in `afterSwap` (`getVolatility`). `roll` advances one epoch when it is due. `settle` is not linked, so there is no on-chain observation history yet. Intents can be front-run; lazy apply is P1. Testnet flow is replayed, not organic. No Unichain deployment yet.
 
 ## License
 

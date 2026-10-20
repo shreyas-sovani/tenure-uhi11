@@ -1,12 +1,12 @@
 {
-  "blockDeployed": 42,
+  "blockDeployed": 2090,
   "chainId": 31337,
-  "defaultPoolId": "0x0da05b69909ff483fffb72ec4bddd326e1e3efeeaa19fb756b1fc8fc38987ad1",
+  "defaultPoolId": "0x78faa133a2c197548c1aa9f29c6dce5fb487a11e4be698c7bd086b4d2f11b0a1",
   "defaultStrategyId": 1,
-  "hook": "0x7A59FD6b0E5A28d017A6dF5D6Ee6b46937E1a8C0",
-  "poolManager": "0x84eA74d481Ee0A5332c457a4d796187F6Ba67fEB",
-  "poolModifyLiquidityTest": "0xa82fF9aFd8f496c3d6ac40E2a0F282E47488CFc9",
-  "poolSwapTest": "0x9E545E3C0baAB3E08CdfD552C960A1050f373042",
-  "usdc": "0xc3e53F4d16Ae77Db1c982e75a937B9f60FE63690",
-  "weth": "0xE6E340D132b5f46d1e472DebcD681B2aBc16e57E"
+  "hook": "0x4EE4E14fDF22cb377BFc53b233a46BD1100768C0",
+  "poolManager": "0xdceD252d791De136FAf3252e0768AceF8de2141f",
+  "poolModifyLiquidityTest": "0x30156AA84C298a77DA002A386b2Aa669307F6cCA",
+  "poolSwapTest": "0x993630d22d60ef03b10DC0d82BEA5Aa71Eb66ea2",
+  "usdc": "0x1B5AdE7927F798171F34e94a143113443ec46435",
+  "weth": "0xC3e87A25e4414cDE1D35B2FE9920E09a9f5f944D"
 }

@@ -6,39 +6,55 @@ import { LeagueCard } from '@/components/league-card';
 import { ReasonButton } from '@/components/reason-button';
 import { StrategyTable } from '@/components/strategy-table';
 import { decideDeposit } from '@agent/ux/reasons';
-import { bps, feeTier, quote, tickToQuote } from '@/lib/format';
+import { bps, feeTier, pairPrice, quote } from '@/lib/format';
 import { isMock } from '@/lib/mock';
 import { useWorld } from '@/lib/use-world';
-import { findPool, mockLeague, mockStrategies } from '@/lib/world';
+import { findPool } from '@/lib/world';
 import { useAccount } from 'wagmi';
 
 export default function PoolPage() {
   const params = useParams<{ id: string }>();
   const world = useWorld();
-  const pool = findPool(params.id);
+  const pool =
+    world.pools.find((p) => p.id.toLowerCase() === params.id.toLowerCase()) ??
+    (world.live || world.loading ? undefined : findPool(params.id));
   const { isConnected } = useAccount();
   const [amount, setAmount] = useState('100');
-  if (!pool) {
+  if (world.loading && !pool) {
     return (
       <p className="text-sm text-muted" role="status">
-        That id is not in the demo book. A live pool appears here once{' '}
-        <span className="num">getPool</span> succeeds.
+        Reading getPool.
       </p>
     );
   }
-  const strategies = mockStrategies(pool.id);
-  const league = mockLeague(pool.id);
-  const decision = decideDeposit({
-    connected: isConnected,
-    mock: isMock(),
-    stage: 'Funded',
-    depositsPaused: pool.depositsPaused,
-    gateDenied: false,
-    amount0: amount ? 1n : 0n,
-    amount1: amount ? 1n : 0n,
-    allowance0: 0n,
-    allowance1: 1n,
-  });
+  if (!pool) {
+    return (
+      <p className="text-sm text-muted" role="status">
+        That id is not a pool on this chain, and it is not in the demo book.
+      </p>
+    );
+  }
+  const price = pairPrice(pool.valuationTick, pool.token0, pool.token1);
+  const strategies = world.strategies(pool.id);
+  const league = world.league(pool.id);
+  const leagueClosed = world.live && league.weights.length === 0;
+  const decision = leagueClosed
+    ? {
+        disabled: true,
+        reason: 'depositLeague reverts until the league module is linked.',
+        label: 'Deposit to League',
+      }
+    : decideDeposit({
+        connected: isConnected,
+        mock: isMock(),
+        stage: 'Funded',
+        depositsPaused: pool.depositsPaused,
+        gateDenied: false,
+        amount0: amount ? 1n : 0n,
+        amount1: amount ? 1n : 0n,
+        allowance0: 0n,
+        allowance1: 1n,
+      });
   return (
     <div className="space-y-6">
       {world.banner ? (
@@ -52,7 +68,7 @@ export default function PoolPage() {
       <header className="space-y-1">
         <h1 className="text-2xl font-semibold">{pool.label}</h1>
         <p className="text-sm text-muted">
-          Valuation {quote(tickToQuote(pool.valuationTick))} USDC/ETH · base fee{' '}
+          Valuation {quote(price.price)} {price.label} · σ {quote(pool.sigmaTicks)} ticks · base fee{' '}
           {feeTier(pool.baseFee)} · epoch {pool.epoch} · directional fee cap{' '}
           {bps(pool.dirFeeMaxBps)} of base
         </p>

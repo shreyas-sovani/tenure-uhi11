@@ -5,6 +5,10 @@ import { privateKeyToAccount } from 'viem/accounts';
 export const INTENT_DOMAIN_NAME = 'Tenure';
 export const INTENT_DOMAIN_VERSION = '1';
 
+/** Anvil account #0 (deployer). Public test key, never a real key. */
+export const ANVIL_TEST_KEY_0 =
+  '0xac0974bec39a17e36ba4a6b4d238ff944bacb478cbed5efcae784d7bf4f2ff80' as const;
+
 /** Anvil account #1. Public test key, never a real key. */
 export const ANVIL_TEST_KEY_1 =
   '0x59c6995e998f97a5a0044966f0945389dc9e86dae88c7a8412f4603b6b78690d' as const;

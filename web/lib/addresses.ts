@@ -18,16 +18,16 @@ export interface TenureDeployment {
 /** Deployments by chain id (undefined when the file does not exist yet). */
 export const deployments: Record<number, TenureDeployment | undefined> = {
   31337: {
-    "blockDeployed": 0,
+    "blockDeployed": 2090,
     "chainId": 31337,
-    "defaultPoolId": "0x0000000000000000000000000000000000000000000000000000000000000000",
-    "defaultStrategyId": 0,
-    "hook": "0xeF38B32F2F20F884ACf31b1eDAB68f981224E8c0",
-    "poolManager": "0x9fE46736679d2D9a65F0992F2272dE9f3c7fa6e0",
-    "poolModifyLiquidityTest": "0xDc64a140Aa3E981100a9becA4E685f962f0cF6C9",
-    "poolSwapTest": "0xCf7Ed3AccA5a467e9e704C703E8D87F634fB0Fc9",
-    "usdc": "0xe7f1725E7734CE288F8367e1Bb143E90bb3F0512",
-    "weth": "0x5FbDB2315678afecb367f032d93F642f64180aa3"
+    "defaultPoolId": "0x78faa133a2c197548c1aa9f29c6dce5fb487a11e4be698c7bd086b4d2f11b0a1",
+    "defaultStrategyId": 1,
+    "hook": "0x4EE4E14fDF22cb377BFc53b233a46BD1100768C0",
+    "poolManager": "0xdceD252d791De136FAf3252e0768AceF8de2141f",
+    "poolModifyLiquidityTest": "0x30156AA84C298a77DA002A386b2Aa669307F6cCA",
+    "poolSwapTest": "0x993630d22d60ef03b10DC0d82BEA5Aa71Eb66ea2",
+    "usdc": "0x1B5AdE7927F798171F34e94a143113443ec46435",
+    "weth": "0xC3e87A25e4414cDE1D35B2FE9920E09a9f5f944D"
   },
   1301: undefined,
   84532: undefined,

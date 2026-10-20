@@ -109,3 +109,77 @@ Handoffs read: A→B #1–#3 (no new A notes this session).
 Synced `main` (`66e702b`, A1.1–A1.5 / S1). Docs updated to that tree: what the hook actually runs versus what still reverts `NotImplemented`, the local anvil snapshot, `SHARE_SCALE = 1e12` versus the PRD fixture formula, and `sigmaTicksWad` as `uint128`.
 Handoffs written: B→A #5.
 Handoffs read: A→B #4 (S1).
+
+## Session 4 · B
+
+S1 is serving on the anvil that was already listening (hook `0x7A59FD6b…`, pool `0x0da05b69…`). `pnpm gen` rewrote `addresses.ts` to that deployment. `sigmaTicksWad` in the generated ABI is `uint128`, matching A1.
+
+### B1.1 pages against anvil — reads wired
+`/pools`, `/pool/[id]`, `/rules`, and `/strategy/[id]` render `getPool`, `getValuation`, `getPoolStrategies`, `getStrategy`, and `getStrategyNAV` when those calls succeed. A failed read still shows the demo book, with the reason on screen. League deposit stays disabled because `depositLeague` / `getLeague` revert `NotImplemented`. Charts stay empty until `settle` writes history.
+`NEXT_PUBLIC_CHAIN_ID` is the wagmi default chain, so `31337` reads anvil without a wallet.
+```
+$ NEXT_PUBLIC_CHAIN_ID=31337 pnpm --filter @tenure/web dev --port 3100
+GET /pools 200
+GET /pool/0x0da05b69… 200
+GET /rules 200
+GET /strategy/1 200
+```
+Headless Chrome rendered `/pools` and `/pool/0x0da05b69…`: USDC/WETH, valuation 52,342.26 USDC/ETH, base fee 0.30%, epoch 1, DEFAULT Funded, AUM 101,839, league deposit disabled with the `NotImplemented` reason.
+
+### B1.2 keeper against anvil — one pass, no crash
+```
+$ pnpm tenure keeper --pool 0x0da05b69… --once
+{"actions":["poke"],"epoch":0,"msg":"plan"}
+poke reverted NotImplemented — logged, exit 0
+```
+`roll` was not due. `settle` and `rebalanceLeague` were not planned because the checkpoint and last league epoch already match epoch 0. Both still revert `NotImplemented` when they are planned.
+
+### B1.3 flow — 2,000 swaps
+The router is the token spender, and the sqrt-price limit is computed from the live slot0 (`PoolManager.extsload`, mapping slot 6), not from the dataset's historical price. On localhost, a missing `FLOW_PRIVATE_KEY` uses anvil account 0.
+```
+$ pnpm tenure flow --pool 0x0da05b69… --dataset data/unichain_ethusdc_61233331_61440000.json --scale 0.01 --speed 5000 --limit 2000 --max-slippage 500
+planned 2000  sent 2000  skipped 0  failed 0  skipRate 0
+tickBefore 199680  tickAfter 172079
+real 31.36s
+```
+`--speed 5000` keeps the run inside the 3 minute bound. The dataset's own timestamps at `--speed 20` include multi-second gaps, so that flag does not.
+
+Next: live history, the 24-observation demo, and the keeper soak wait on S3 (`settle` / `getHistory`). H5.2 (Vercel login) and publishing `origin/main` stay in HUMAN-TODO-B.
+
+## Session 5 · B
+
+Merged `01d477e` (A2.1–A2.3). Handoff A→B #5 read. No ABI change. `DECISIONS.md` still unticked. H5.2 still open.
+
+### Volatility on the pool page
+`useWorld` now reads `getVolatility` with the pool. `/pools` and `/pool/[id]` show σ in ticks next to the valuation. README, FAQ, and `docs/smoke/README.md` say valuation, vol, and `roll` are live, and that history still waits on `settle`.
+
+### `roll` on anvil
+Redeployed with `make -C contracts local` (hook `0x4EE4E14f…`, pool `0x78faa133…`). `pnpm gen` picked up `deployments/local.json`.
+```
+$ cast rpc evm_increaseTime 601 && cast rpc evm_mine
+$ pnpm tenure keeper --pool 0x78faa133… --once
+plan: roll, settle, rebalanceLeague, poke (epoch 0)
+roll sent 0x0c703237…  status 1  EpochRolled epoch 1
+settle / rebalanceLeague / poke reverted NotImplemented, logged, exit 0
+$ pnpm tenure flow … --limit 5
+sent 5/5  tick 200280 → 199153
+getVolatility = 343142107501309142379
+getValuation tick = 199764
+```
+
+Next: B2.1 history when S3 (`settle`, `getHistory`) lands. H5.2 and publishing `origin/main` unchanged.
+
+## Session 6 · B
+
+A is on `a/p2-settle` with uncommitted benchmark/scoring/settle tests. No S3 handoff yet, so history stays blocked. D1 and D3 do not wait on that.
+
+### Deposit and withdraw
+The strategy capital panel reads `previewDeposit`, `previewWithdraw`, allowances, and `sharesOf`. It approves the hook, then sends `deposit` / `withdraw` with a bps slippage floor. `switchStrategy` stays disabled. Anvil account 1 round-tripped strategy 1:
+```
+shares before 20031248618000000000001
+previewDeposit 3075851478729914639
+minted         3075851478729914639
+shares after   20031248618000000000001
+deposit  0x4a1e6988…
+withdraw 0xad27d05e…
+```

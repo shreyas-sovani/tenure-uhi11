@@ -1,55 +1,206 @@
 'use client';
 
 import { useState } from 'react';
-import { useAccount } from 'wagmi';
+import { maxUint256, type Address } from 'viem';
+import { useAccount, useReadContract, useWriteContract } from 'wagmi';
 import { ReasonButton } from '@/components/reason-button';
+import { applySlippage, parseTokenAmount } from '@agent/ux/amounts';
 import { decideDeposit, decideSwitch, decideWithdraw } from '@agent/ux/reasons';
-import type { StrategyView } from '@/lib/world';
+import { mockERC20Abi, tenureHookAbi } from '@/lib/abi';
 import { isMock } from '@/lib/mock';
+import { useTenure } from '@/lib/useTenure';
+import type { PoolView, StrategyView } from '@/lib/world';
+
+const ZERO = '0x0000000000000000000000000000000000000000' as Address;
+
+function shareAmount(raw: string): bigint {
+  const whole = raw.trim().split('.')[0] ?? '';
+  if (!/^\d+$/.test(whole)) return 0n;
+  return BigInt(whole);
+}
 
 export function CapitalPanel({
   strategy,
   others,
+  pool,
+  live,
 }: {
   strategy: StrategyView;
   others: StrategyView[];
+  pool?: PoolView;
+  live?: boolean;
 }) {
-  const { isConnected } = useAccount();
+  const { address, isConnected } = useAccount();
+  const tenure = useTenure();
   const mock = isMock();
-  const [amount, setAmount] = useState('1');
+  const chainLive = Boolean(live && pool && tenure.ready && tenure.hook);
+  const [amount0, setAmount0] = useState('1');
+  const [amount1, setAmount1] = useState('1');
   const [shares, setShares] = useState('1');
+  const [slippage, setSlippage] = useState('50');
   const [to, setTo] = useState(others.find((s) => s.id !== strategy.id)?.id ?? strategy.id);
-  const amt = amount.trim() === '' ? 0n : 1n;
-  const shareAmt = shares.trim() === '' || Number(shares) <= 0 ? 0n : 1n;
-  const dest = others.find((s) => s.id === to);
+  const [status, setStatus] = useState('');
+  const { writeContractAsync, isPending } = useWriteContract();
+
+  const hook = tenure.hook ?? ZERO;
+  const id = BigInt(strategy.id);
+  const parsed0 = chainLive && pool ? parseTokenAmount(amount0, pool.token0.decimals) : null;
+  const parsed1 = chainLive && pool ? parseTokenAmount(amount1, pool.token1.decimals) : null;
+  const slipBps = Number(slippage);
+  const shareAmt = shareAmount(shares);
+
+  const allowance0 = useReadContract({
+    address: pool?.token0.address ?? ZERO,
+    abi: mockERC20Abi,
+    functionName: 'allowance',
+    args: [address ?? ZERO, hook],
+    query: { enabled: chainLive && address !== undefined },
+  });
+  const allowance1 = useReadContract({
+    address: pool?.token1.address ?? ZERO,
+    abi: mockERC20Abi,
+    functionName: 'allowance',
+    args: [address ?? ZERO, hook],
+    query: { enabled: chainLive && address !== undefined },
+  });
+  const balance = useReadContract({
+    address: hook,
+    abi: tenureHookAbi,
+    functionName: 'sharesOf',
+    args: [id, address ?? ZERO],
+    query: { enabled: chainLive && address !== undefined },
+  });
+  const previewIn = useReadContract({
+    address: hook,
+    abi: tenureHookAbi,
+    functionName: 'previewDeposit',
+    args: [id, parsed0 ?? 0n, parsed1 ?? 0n],
+    query: {
+      enabled: chainLive && parsed0 !== null && parsed1 !== null && (parsed0 > 0n || parsed1 > 0n),
+    },
+  });
+  const previewOut = useReadContract({
+    address: hook,
+    abi: tenureHookAbi,
+    functionName: 'previewWithdraw',
+    args: [id, shareAmt],
+    query: { enabled: chainLive && shareAmt > 0n },
+  });
+
+  const amt0 = chainLive ? (parsed0 ?? 0n) : amount0.trim() === '' ? 0n : 1n;
+  const amt1 = chainLive ? (parsed1 ?? 0n) : amount1.trim() === '' ? 0n : 1n;
   const deposit = decideDeposit({
     connected: isConnected,
     mock,
     stage: strategy.stage,
-    depositsPaused: false,
+    depositsPaused: pool?.depositsPaused ?? false,
     gateDenied: false,
-    amount0: amt,
-    amount1: amt,
-    allowance0: 0n,
-    allowance1: 0n,
+    amount0: amt0,
+    amount1: amt1,
+    allowance0: chainLive ? (allowance0.data ?? 0n) : 0n,
+    allowance1: chainLive ? (allowance1.data ?? 0n) : 1n,
   });
+  const depositDecision =
+    chainLive && deposit.action === 'deposit' && !previewIn.isSuccess
+      ? { ...deposit, disabled: true, reason: 'Waiting for previewDeposit' }
+      : deposit;
   const withdraw = decideWithdraw({
     connected: isConnected,
     mock,
     shares: shareAmt,
-    balance: 100n,
+    balance: chainLive ? (balance.data ?? 0n) : 100n,
   });
+  const withdrawDecision =
+    chainLive && withdraw.action === 'withdraw' && !previewOut.isSuccess
+      ? { ...withdraw, disabled: true, reason: 'Waiting for previewWithdraw' }
+      : withdraw;
+  const dest = others.find((s) => s.id === to);
   const sw = decideSwitch({
     connected: isConnected,
     mock,
     fromId: strategy.id,
     toId: to,
     shares: shareAmt,
-    balance: 100n,
+    balance: chainLive ? (balance.data ?? 0n) : 100n,
     destStage: dest?.stage ?? 'None',
     destGateDenied: false,
     destPaused: false,
   });
+  const switchDecision = chainLive
+    ? {
+        ...sw,
+        disabled: true,
+        reason: 'switchStrategy reverts until the league module is linked.',
+        label: 'Switch',
+      }
+    : sw;
+
+  async function send(kind: 'deposit' | 'withdraw' | 'faucet') {
+    if (!pool || !tenure.hook) return;
+    setStatus('');
+    try {
+      if (kind === 'faucet') {
+        const h0 = await writeContractAsync({
+          address: pool.token0.address,
+          abi: mockERC20Abi,
+          functionName: 'faucet',
+          args: [1000n * 10n ** BigInt(pool.token0.decimals)],
+        });
+        const h1 = await writeContractAsync({
+          address: pool.token1.address,
+          abi: mockERC20Abi,
+          functionName: 'faucet',
+          args: [1000n * 10n ** BigInt(pool.token1.decimals)],
+        });
+        setStatus(`Minted test ${pool.token0.symbol} ${h0} and ${pool.token1.symbol} ${h1}`);
+        return;
+      }
+      if (kind === 'deposit') {
+        if (depositDecision.action === 'approve0') {
+          const hash = await writeContractAsync({
+            address: pool.token0.address,
+            abi: mockERC20Abi,
+            functionName: 'approve',
+            args: [tenure.hook, maxUint256],
+          });
+          setStatus(`Approve ${pool.token0.symbol} ${hash}`);
+          return;
+        }
+        if (depositDecision.action === 'approve1') {
+          const hash = await writeContractAsync({
+            address: pool.token1.address,
+            abi: mockERC20Abi,
+            functionName: 'approve',
+            args: [tenure.hook, maxUint256],
+          });
+          setStatus(`Approve ${pool.token1.symbol} ${hash}`);
+          return;
+        }
+        const minShares = applySlippage(previewIn.data ?? 0n, slipBps);
+        const hash = await writeContractAsync({
+          address: tenure.hook,
+          abi: tenureHookAbi,
+          functionName: 'deposit',
+          args: [id, parsed0 ?? 0n, parsed1 ?? 0n, minShares],
+        });
+        setStatus(`Deposit ${hash}`);
+        return;
+      }
+      const mins = previewOut.data ?? ([0n, 0n] as const);
+      const hash = await writeContractAsync({
+        address: tenure.hook,
+        abi: tenureHookAbi,
+        functionName: 'withdraw',
+        args: [id, shareAmt, applySlippage(mins[0], slipBps), applySlippage(mins[1], slipBps)],
+      });
+      setStatus(`Withdraw ${hash}`);
+    } catch (err) {
+      setStatus(err instanceof Error ? err.message : String(err));
+    }
+  }
+
+  const token0 = pool?.token0.symbol ?? 'token0';
+  const token1 = pool?.token1.symbol ?? 'token1';
   return (
     <section
       className="space-y-4 rounded-md border border-line bg-panel p-4"
@@ -57,22 +208,52 @@ export function CapitalPanel({
     >
       <h2 className="text-sm font-semibold">Capital</h2>
       <p className="text-xs text-muted">
-        Preview uses the hook&apos;s <span className="num">previewDeposit</span> /{' '}
-        <span className="num">previewWithdraw</span> / <span className="num">previewSwitch</span>{' '}
-        once the chain is live. Mock mode shows the button reasons without sending.
+        {chainLive
+          ? 'Deposit and withdraw call the hook. Switch stays closed until the league module is linked.'
+          : 'Mock mode shows the button reasons without sending.'}
       </p>
+      {chainLive ? (
+        <ReasonButton
+          label="Mint test tokens"
+          reason={isConnected ? '' : 'Connect a wallet'}
+          disabled={!isConnected || isPending}
+          onClick={() => void send('faucet')}
+        />
+      ) : null}
       <label className="block text-xs text-muted">
-        Amount (both tokens, quote units)
+        {token0} amount
         <input
           className="mt-1 w-full rounded-sm border border-line bg-ink px-2 py-1 text-sm"
-          value={amount}
-          onChange={(e) => setAmount(e.target.value)}
+          value={amount0}
+          onChange={(e) => setAmount0(e.target.value)}
           inputMode="decimal"
         />
       </label>
-      <ReasonButton label={deposit.label} reason={deposit.reason} disabled={deposit.disabled} />
+      {chainLive ? (
+        <label className="block text-xs text-muted">
+          {token1} amount
+          <input
+            className="mt-1 w-full rounded-sm border border-line bg-ink px-2 py-1 text-sm"
+            value={amount1}
+            onChange={(e) => setAmount1(e.target.value)}
+            inputMode="decimal"
+          />
+        </label>
+      ) : null}
+      {chainLive && previewIn.data !== undefined ? (
+        <p className="text-xs text-muted">
+          previewDeposit <span className="num">{previewIn.data.toString()}</span> shares
+        </p>
+      ) : null}
+      <ReasonButton
+        label={depositDecision.label}
+        reason={depositDecision.reason}
+        disabled={depositDecision.disabled || isPending}
+        onClick={chainLive ? () => void send('deposit') : undefined}
+      />
       <label className="block text-xs text-muted">
         Shares
+        {chainLive && balance.data !== undefined ? ` (you have ${balance.data.toString()})` : ''}
         <input
           className="mt-1 w-full rounded-sm border border-line bg-ink px-2 py-1 text-sm"
           value={shares}
@@ -80,7 +261,27 @@ export function CapitalPanel({
           inputMode="decimal"
         />
       </label>
-      <ReasonButton label={withdraw.label} reason={withdraw.reason} disabled={withdraw.disabled} />
+      {chainLive && previewOut.data ? (
+        <p className="text-xs text-muted">
+          previewWithdraw <span className="num">{previewOut.data[0].toString()}</span> {token0} /{' '}
+          <span className="num">{previewOut.data[1].toString()}</span> {token1}
+        </p>
+      ) : null}
+      <label className="block text-xs text-muted">
+        Slippage floor (bps)
+        <input
+          className="mt-1 w-full rounded-sm border border-line bg-ink px-2 py-1 text-sm"
+          value={slippage}
+          onChange={(e) => setSlippage(e.target.value)}
+          inputMode="numeric"
+        />
+      </label>
+      <ReasonButton
+        label={withdrawDecision.label}
+        reason={withdrawDecision.reason}
+        disabled={withdrawDecision.disabled || isPending}
+        onClick={chainLive ? () => void send('withdraw') : undefined}
+      />
       <label className="block text-xs text-muted">
         Switch into
         <select
@@ -95,9 +296,18 @@ export function CapitalPanel({
           ))}
         </select>
       </label>
-      <ReasonButton label={sw.label} reason={sw.reason} disabled={sw.disabled} />
+      <ReasonButton
+        label={switchDecision.label}
+        reason={switchDecision.reason}
+        disabled={switchDecision.disabled}
+      />
       {strategy.stage === 'Frozen' ? (
         <p className="text-xs text-loss">Withdrawals stay open while frozen. Deposits do not.</p>
+      ) : null}
+      {status ? (
+        <p className="break-all text-xs text-muted" role="status">
+          {status}
+        </p>
       ) : null}
     </section>
   );

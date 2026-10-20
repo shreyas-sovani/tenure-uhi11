@@ -9,6 +9,17 @@ const COLORS = ['#f5b94a', '#60a5fa', '#4ade80', '#f87171', '#8b95a3'];
 export function LeagueCard({ league }: { league: LeagueView }) {
   const sum = league.weights.reduce((s, w) => s + w.bps, 0);
   const data = league.weights.map((w) => ({ name: w.name, value: w.bps }));
+  if (data.length === 0) {
+    return (
+      <section className="rounded-md border border-line bg-panel p-4" aria-label="League">
+        <h2 className="text-sm font-semibold">League</h2>
+        <p className="mt-2 text-sm text-muted">
+          depositLeague, withdrawLeague, and getLeague revert until the league module is linked.
+          Last rebalance epoch <span className="num">{league.lastRebalanceEpoch}</span>.
+        </p>
+      </section>
+    );
+  }
   return (
     <section className="rounded-md border border-line bg-panel p-4" aria-label="League">
       <div className="flex items-baseline justify-between gap-4">

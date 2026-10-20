@@ -103,6 +103,8 @@ export interface PoolView {
   bandWidth: number;
   kTwap: number;
   valuationTick: number;
+  /** Realized volatility, ticks (WAD σ from `getVolatility`, already scaled). */
+  sigmaTicks: number;
   ladder: LadderView;
   policy: PolicyView;
   token0: { symbol: string; decimals: number; address: Address };
@@ -219,6 +221,7 @@ export function mockPools(): PoolView[] {
       bandWidth: 0,
       kTwap: 16,
       valuationTick: -200_450,
+      sigmaTicks: 18.4,
       ladder: demoLadder,
       policy: demoPolicy,
       token0: { symbol: 'WETH', decimals: 18, address: `0x${'e'.repeat(40)}` as Address },
@@ -244,6 +247,7 @@ export function mockPools(): PoolView[] {
       bandWidth: 0,
       kTwap: 8,
       valuationTick: -199_800,
+      sigmaTicks: 9.1,
       ladder: altLadder,
       policy: { ...demoPolicy, maxWidth: 2000, minTargetInterval: 120 },
       token0: { symbol: 'WETH', decimals: 18, address: `0x${'e'.repeat(40)}` as Address },

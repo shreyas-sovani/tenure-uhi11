@@ -6,22 +6,35 @@ import { NavChart, RangeChart } from '@/components/charts';
 import { Meter } from '@/components/meter';
 import { StageBadge } from '@/components/stage-badge';
 import { divergence } from '@agent/ux/reasons';
-import { bps, quote, shortAddr, tickToQuote } from '@/lib/format';
+import { bps, pairPrice, quote, shortAddr, tickToQuote } from '@/lib/format';
 import { useWorld } from '@/lib/use-world';
-import { findStrategy, mockStrategies, DEMO_POOL } from '@/lib/world';
+import { findStrategy, mockStrategies } from '@/lib/world';
 
 export default function StrategyPage() {
   const params = useParams<{ id: string }>();
   const world = useWorld();
-  const strategy = findStrategy(params.id);
-  if (!strategy) {
+  const strategy = world.loading
+    ? undefined
+    : (world.strategyById(params.id) ?? (world.live ? undefined : findStrategy(params.id)));
+  if (world.loading && !strategy) {
     return (
       <p className="text-sm text-muted" role="status">
-        No strategy with that id in the demo book.
+        Reading getStrategy.
       </p>
     );
   }
-  const siblings = mockStrategies(strategy.poolId || DEMO_POOL);
+  if (!strategy) {
+    return (
+      <p className="text-sm text-muted" role="status">
+        No strategy with that id on this chain or in the demo book.
+      </p>
+    );
+  }
+  const siblings = world.live ? world.strategies(strategy.poolId) : mockStrategies(strategy.poolId);
+  const pool = world.pools.find((p) => p.id.toLowerCase() === strategy.poolId.toLowerCase());
+  const price = pool
+    ? pairPrice(strategy.history.at(-1)?.valTick ?? pool.valuationTick, pool.token0, pool.token1)
+    : { label: 'USDC/ETH', price: tickToQuote(strategy.history.at(-1)?.valTick ?? 0) };
   const why =
     strategy.stage === 'Shadow' && !strategy.eligible
       ? `Not promoted yet: need ${strategy.nRequired} observations (have ${strategy.n}), evidence ${strategy.evidenceRequired.toFixed(2)} (have ${strategy.evidence.toFixed(2)}), drawdown under ${bps(strategy.ddLimitBps)}, consistency ${bps(strategy.consRequiredBps)}.`
@@ -65,7 +78,7 @@ export default function StrategyPage() {
         <Stat k="AUM" v={`${quote(strategy.aum, 0)} USDC`} />
         <Stat k="Fee" v={bps(strategy.feeBps)} />
         <Stat k="R / HWM" v={`${strategy.r.toFixed(3)} / ${strategy.hwm.toFixed(3)}`} />
-        <Stat k="Price" v={quote(tickToQuote(strategy.history.at(-1)?.valTick ?? 0))} />
+        <Stat k="Price" v={`${quote(price.price)} ${price.label}`} />
         <Stat k="Manager" v={shortAddr(strategy.manager)} />
         <Stat
           k="Operator"
@@ -74,14 +87,25 @@ export default function StrategyPage() {
         <Stat k="Gate" v={strategy.gate ? shortAddr(strategy.gate) : 'none'} />
         <Stat k="Range" v={`${strategy.lower} → ${strategy.upper}`} />
       </dl>
-      <section className="space-y-2 rounded-md border border-line bg-panel p-4">
-        <h2 className="text-sm font-semibold">NAV vs benchmark vs HODL</h2>
-        <NavChart history={strategy.history} />
-      </section>
-      <section className="space-y-2 rounded-md border border-line bg-panel p-4">
-        <h2 className="text-sm font-semibold">Range over price</h2>
-        <RangeChart history={strategy.history} />
-      </section>
+      {strategy.history.length === 0 ? (
+        <p
+          className="rounded-sm border border-line bg-panel px-3 py-2 text-sm text-muted"
+          role="status"
+        >
+          No observations yet. getHistory stays empty until settle is linked.
+        </p>
+      ) : (
+        <>
+          <section className="space-y-2 rounded-md border border-line bg-panel p-4">
+            <h2 className="text-sm font-semibold">NAV vs benchmark vs HODL</h2>
+            <NavChart history={strategy.history} />
+          </section>
+          <section className="space-y-2 rounded-md border border-line bg-panel p-4">
+            <h2 className="text-sm font-semibold">Range over price</h2>
+            <RangeChart history={strategy.history} />
+          </section>
+        </>
+      )}
       <section className="grid gap-3 rounded-md border border-line bg-panel p-4 sm:grid-cols-2">
         <Meter
           label="Observations"
@@ -140,7 +164,7 @@ export default function StrategyPage() {
           </table>
         </section>
         <div className="space-y-4">
-          <CapitalPanel strategy={strategy} others={siblings} />
+          <CapitalPanel strategy={strategy} others={siblings} pool={pool} live={world.live} />
           <section className="rounded-md border border-line bg-panel p-4 text-sm">
             <h2 className="font-semibold">Fees</h2>
             {fees.length === 0 ? (
