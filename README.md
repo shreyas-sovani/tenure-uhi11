@@ -18,7 +18,7 @@ flowchart LR
   SwapTest --> PM
 ```
 
-Liquidity is hook-owned. A target is at most three legs (core, upper wing, lower wing) reshaped without a swap. `beforeSwap` records the block-open tick; `afterSwap` updates realized vol and rolls the epoch when it is due. `settle` writes one observation per epoch (`getHistory`, last 512). The pool page shows `getValuation` and `getVolatility`. The League is specified and not linked yet. Module layout: `docs/contracts/architecture.md`.
+Liquidity is hook-owned. A target is at most three legs (core, upper wing, lower wing) reshaped without a swap. `beforeSwap` records the block-open tick; `afterSwap` updates realized vol and rolls the epoch when it is due. `settle` writes one observation per epoch (`getHistory`, last 512). The pool page shows `getValuation` and `getVolatility`. The strategy page charts `getHistory` after `settle`. The League is specified and not linked yet. Module layout: `docs/contracts/architecture.md`.
 
 ## Ladder
 

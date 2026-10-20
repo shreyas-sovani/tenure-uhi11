@@ -10,7 +10,7 @@ import {
   unitsToNumber,
   wadToNumber,
 } from '@agent/chain/view';
-import type { LadderView, PoolView, StrategyView } from '@/lib/world';
+import type { LadderView, ObsView, PoolView, StrategyView } from '@/lib/world';
 
 const ZERO = '0x0000000000000000000000000000000000000000';
 
@@ -218,6 +218,43 @@ export function strategyFromChain(
     bondRequired: ladder.bMin,
     eligible: stage === 'Funded' || stage === 'Seeded',
     history: [],
+  };
+}
+
+export interface ChainObservation {
+  epoch: bigint | number;
+  ts: bigint | number;
+  valTick: bigint | number;
+  lower: bigint | number;
+  upper: bigint | number;
+  ddBps: bigint | number;
+  B: bigint | number;
+  H: bigint | number;
+  R: bigint | number;
+  alpha: bigint | number;
+  t: bigint | number;
+  nav: bigint | number;
+}
+
+/** One `settle` row. Fees are not crystallized yet, so fee shares stay 0 and HWM tracks R. */
+export function observationFromChain(o: ChainObservation, quoteDecimals: number): ObsView {
+  const r = wadToNumber(asBig(o.R));
+  const shown = r === 0 ? 1 : r;
+  return {
+    epoch: num(o.epoch),
+    ts: num(o.ts),
+    valTick: num(o.valTick),
+    lower: num(o.lower),
+    upper: num(o.upper),
+    nav: unitsToNumber(asBig(o.nav), quoteDecimals),
+    benchmark: unitsToNumber(asBig(o.B), quoteDecimals),
+    hodl: unitsToNumber(asBig(o.H), quoteDecimals),
+    alphaBps: wadToNumber(asBig(o.alpha)) * 10_000,
+    t: wadToNumber(asBig(o.t)),
+    ddBps: num(o.ddBps),
+    r: shown,
+    hwm: shown,
+    feeShares: 0,
   };
 }
 

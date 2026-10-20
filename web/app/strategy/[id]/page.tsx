@@ -7,15 +7,32 @@ import { Meter } from '@/components/meter';
 import { StageBadge } from '@/components/stage-badge';
 import { divergence } from '@agent/ux/reasons';
 import { bps, pairPrice, quote, shortAddr, tickToQuote } from '@/lib/format';
+import { quoteDecimalsOf } from '@/lib/chain-view';
+import { useLiveHistory } from '@/lib/use-history';
 import { useWorld } from '@/lib/use-world';
 import { findStrategy, mockStrategies } from '@/lib/world';
 
 export default function StrategyPage() {
   const params = useParams<{ id: string }>();
   const world = useWorld();
-  const strategy = world.loading
+  const lookedUp = world.loading
     ? undefined
     : (world.strategyById(params.id) ?? (world.live ? undefined : findStrategy(params.id)));
+  const poolForHistory = lookedUp
+    ? world.pools.find((p) => p.id.toLowerCase() === lookedUp.poolId.toLowerCase())
+    : undefined;
+  const chain = useLiveHistory(
+    lookedUp?.id ?? '0',
+    Boolean(world.live && lookedUp),
+    poolForHistory ? quoteDecimalsOf(poolForHistory) : 6,
+  );
+  const strategy = lookedUp
+    ? {
+        ...lookedUp,
+        ...(chain.ladder ?? {}),
+        history: world.live ? chain.history : lookedUp.history,
+      }
+    : undefined;
   if (world.loading && !strategy) {
     return (
       <p className="text-sm text-muted" role="status">
@@ -31,7 +48,7 @@ export default function StrategyPage() {
     );
   }
   const siblings = world.live ? world.strategies(strategy.poolId) : mockStrategies(strategy.poolId);
-  const pool = world.pools.find((p) => p.id.toLowerCase() === strategy.poolId.toLowerCase());
+  const pool = poolForHistory;
   const price = pool
     ? pairPrice(strategy.history.at(-1)?.valTick ?? pool.valuationTick, pool.token0, pool.token1)
     : { label: 'USDC/ETH', price: tickToQuote(strategy.history.at(-1)?.valTick ?? 0) };
@@ -92,7 +109,9 @@ export default function StrategyPage() {
           className="rounded-sm border border-line bg-panel px-3 py-2 text-sm text-muted"
           role="status"
         >
-          No observations yet. getHistory stays empty until settle is linked.
+          {chain.loading
+            ? 'Reading getHistory.'
+            : 'No observations yet. Roll the epoch, then settle, and one row appears here.'}
         </p>
       ) : (
         <>

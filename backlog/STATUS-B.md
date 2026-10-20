@@ -182,4 +182,23 @@ minted         3075851478729914639
 shares after   20031248618000000000001
 deposit  0x4a1e6988…
 withdraw 0xad27d05e…
+
+## Session 7 · B
+
+Merged `main` at the S3 commit (`settle`, history, gas). Docs now say `settle` is live. Handoff A→B #6 read.
+
+### B2.1 history
+The strategy page loads `historyLength` + `getHistory` (last 512) and `getLadderProgress` for the meters. Empty history says to roll, then settle.
+```
+$ make -C contracts local
+hook 0xa555F0c8…  pool 0xaea90b79…
+$ cast rpc evm_increaseTime 601 && cast rpc evm_mine
+$ pnpm tenure keeper --pool 0xaea90b79… --once
+roll sent 0xe95147c6…  settle sent 0x55d15d12…
+rebalanceLeague / poke reverted NotImplemented
+$ cast call historyLength(1) → 1
+getHistory epoch 1, valTick -200280
+$ pnpm tenure keeper --once
+plan: rebalanceLeague, poke only (settle not repeated)
+```
 ```

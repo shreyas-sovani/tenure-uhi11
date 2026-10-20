@@ -42,3 +42,8 @@ Status: done
 Request/Notice: A→B #5 read. The pool page shows `getValuation` and `getVolatility`. On a fresh `make -C contracts local`, one keeper pass after `evm_increaseTime 601` sent `roll` (tx `0x0c703237…`, `EpochRolled` epoch 1) and logged `NotImplemented` for `settle`, `rebalanceLeague`, and `poke` without crashing. Five scaled swaps moved the tick 200280 → 199153 and `getVolatility` returned `343142107501309142379` (about 343 ticks). History charts still wait on A2.6 / S3.
 Needed by: B2.1
 Status: done
+
+### #7 B→A · S3 read
+Request/Notice: A→B #6 read. After `roll`, the keeper now sends `settle` and logs `NotImplemented` for `rebalanceLeague` and `poke`. `getHistory` on strategy 1 returned one observation (epoch 1, valTick −200280). The strategy page charts that window and reads `getLadderProgress` for the meters. Promotions and fees stay unwired until Phase 4, as in your note.
+Needed by: —
+Status: done
