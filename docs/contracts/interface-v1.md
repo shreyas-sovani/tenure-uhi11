@@ -32,7 +32,7 @@ Quote currency: `PoolConfig.quoteIsCurrency0 ? currency0 : currency1`.
 | `topUpSensorReserve(pool, a0, a1)` | anyone | adds claims to the sensor reserve |
 | `submitTarget(id, Target, nonce, deadline, sig)` | anyone | EIP-712 signature by manager/operator (ERC-1271 for contract signers); policy-checked; `nonce == strategy.nonce + 1` |
 | `poke(id)` | anyone | program strategies: `computeTarget` (gas-capped view, failures are no-ops) → policy clamp → apply |
-| `settle(id)` | anyone | once per epoch per strategy: accrue, observation, stats, ladder transition, fee crystallization (Funded) |
+| `settle(id)` | anyone | once per epoch per Seeded/Funded strategy: accrue, benchmark, observation, stats. Ladder transitions and Funded fee crystallization are specified and not applied yet |
 | `roll(pool)` | anyone | `epoch++` if due (O(1)); also lazy in `afterSwap` |
 | `postBond(id, a0, a1) → bondShares` | manager | Shadow → Seeded when eligible (or fast-tracked); converts virtual to real |
 | `reapply(id)` | manager | Frozen → Seeded after cooldown; stats reset |
@@ -91,9 +91,9 @@ The ABI is frozen. Behavior below is what the deployed hook does today. Layout o
 |---|---|
 | `createPool`, `topUpSensorReserve`, `deposit`, `withdraw`, `previewDeposit`, `previewWithdraw` | live (`LedgerModule`) |
 | `roll`, `beforeInitialize`, `beforeAddLiquidity`, `beforeSwap`, `afterSwap` | live on `TenureHook` |
-| `poolManager`, `nextStrategyId`, `getPoolIds`, `getPoolStrategies`, `getPool`, `getStrategy`, `getStrategyNAV`, `getValuation`, `getVolatility`, `sharesOf`, `isFastTracked`, `historyLength`, `getHistory` | live (`ViewModule`). History stays empty until `settle` exists |
-| `registerStrategy`, `submitTarget`, `poke`, `settle`, `postBond`, `reapply`, `unbond`, `retire`, `fastTrack`, `setOperator`, `setFee`, `setGate`, `pauseDeposits`, `DOMAIN_SEPARATOR`, `intentDigest` | revert `NotImplemented` (strategy module not linked) |
+| `poolManager`, `nextStrategyId`, `getPoolIds`, `getPoolStrategies`, `getPool`, `getStrategy`, `getStrategyNAV`, `getValuation`, `getVolatility`, `sharesOf`, `isFastTracked`, `historyLength`, `getHistory`, `getLadderProgress` | live. `getHistory` returns observations written by `settle` (last 512) |
+| `settle` | live for Seeded and Funded. Accrues, writes one observation, updates the benchmark and stats. Reverts `AlreadyObserved` in the same epoch and `WrongStage` otherwise. Ladder moves and performance fees are not applied yet |
+| `registerStrategy`, `submitTarget`, `poke`, `postBond`, `reapply`, `unbond`, `retire`, `fastTrack`, `setOperator`, `setFee`, `setGate`, `pauseDeposits`, `DOMAIN_SEPARATOR`, `intentDigest` | revert `NotImplemented` (strategy module not linked) |
 | `switchStrategy`, `depositLeague`, `withdrawLeague`, `rebalanceLeague`, `previewSwitch`, `previewDepositLeague`, `leagueSharesOf`, `getLeague` | revert `NotImplemented` (league module not linked) |
-| `getLadderProgress` | revert `NotImplemented` |
 
 `deposit` requires `stage == Funded`, deposits not paused, and a passing gate (no gate is set on `DEFAULT`). The quote value of the deposit is the minimum of spot and valuation; the NAV used for the share price is the maximum of the two. The first deposit into a strategy mints `1000` dead shares to `address(0)` and `depMin * 1e12 - 1000` shares to the depositor (`SHARE_SCALE = 1e12`). A later deposit uses `mulDiv(depMin, totalShares + 1, navMax + 1)`. Withdrawing the last real holder's entire balance burns any leftover 1-liquidity-unit dust so a round trip loses at most 2 wei per token. `beforeAddLiquidity` reverts `ExclusivePool` when `PoolConfig.exclusive` is true; the hook's own `modifyLiquidity` skips that callback. `beforeSwap` records the block-open tick (the pre-swap slot0, once per block). `afterSwap` commits the realized-vol EWMA step (`VolLib`, λ = 0.97) for that tick and rolls the epoch when it is due. A one-block price spike therefore changes `getValuation` by less than `1/kTwap` of the spike. `roll` is permissionless and O(1): it advances `epoch` by one even if several epoch lengths have elapsed, and snaps `epochStart` onto the epoch grid.

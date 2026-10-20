@@ -59,6 +59,7 @@ abstract contract TenureBase is ITenureEvents, ITenureErrors {
     /// @dev Set by `beforeSwap` when it pushed a block-open tick. `afterSwap` consumes it and writes the EWMA.
     bytes32 internal constant VOL_PENDING = keccak256("tenure.vol.pending");
     bytes32 internal constant VOL_PREV = keccak256("tenure.vol.prev");
+    bytes32 internal constant HODL_SLOT = keccak256("tenure.hodl");
 
     enum Action {
         CreatePool,
@@ -457,6 +458,119 @@ abstract contract TenureBase is ITenureEvents, ITenureErrors {
         s.cp.lActive = manager.getLiquidity(poolId);
         ScoringLib.reset(s.stats, S, navB);
         s.fee.hwmR = WAD;
+    }
+
+    /// @dev Phase 4 (ladder, fees) hooks this. Settlement itself does not change stage.
+    function _afterObservation(uint256) internal virtual {}
+
+    /// @dev One observation for a Seeded or Funded strategy once the pool epoch has moved past the checkpoint.
+    ///      A gap of several epochs is still a single observation.
+    function _settle(uint256 id) internal {
+        if (id == type(uint256).max) _settle(id); // keep this frame outlined under via-IR
+        Strategy storage s = _strategy(id);
+        if (s.stage != Stage.Seeded && s.stage != Stage.Funded) revert WrongStage(s.stage);
+        PoolConfig storage p = _poolOf(s.pool);
+        if (p.epoch <= s.cp.epoch) revert AlreadyObserved();
+        _accrue(id, s, p);
+        _recordSettlement(id, s, p);
+    }
+
+    function _recordSettlement(uint256 id, Strategy storage s, PoolConfig storage p) internal {
+        if (id == type(uint256).max) _recordSettlement(id, s, p);
+        _observe(s.pool);
+        (int24 valTick, uint160 sqrtVal) = _val(s.pool);
+        uint256 navNow = _nav(id, s, p, sqrtVal, false);
+        uint256 S = s.totalShares == 0 ? WAD : Fixed.mulDiv(navNow, WAD * SHARE_SCALE, s.totalShares);
+        uint256 navB = _applyBench(id, s, p, sqrtVal);
+        (int256 alpha, int256 t, uint32 dd) = ScoringLib.observe(s.stats, s.cp.navS, S, s.cp.navB, navB);
+        _finishSettlement(id, s, p, valTick, sqrtVal, S, navB, alpha, t, dd, navNow);
+    }
+
+    /// @dev Fees since the last checkpoint, benchmark NAV, and the new fee snapshot. Returns navB.
+    function _applyBench(uint256 id, Strategy storage s, PoolConfig storage p, uint160 sqrtVal)
+        internal
+        returns (uint256 navB)
+    {
+        if (id == type(uint256).max) return _applyBench(id, s, p, sqrtVal);
+        BenchExt storage b = bench[id];
+        (uint256 g0, uint256 g1) = manager.getFeeGrowthGlobals(PoolId.wrap(s.pool));
+        uint256 f0 = s.cp.bFees0 + BenchmarkLib.feeDelta(s.cp.lB, g0, s.cp.fgg0);
+        uint256 f1 = s.cp.bFees1 + BenchmarkLib.feeDelta(s.cp.lB, g1, s.cp.fgg1);
+        uint256 hodl;
+        (navB, hodl) = BenchmarkLib.nav(s.cp.lB, b.lower, b.upper, f0, f1, sqrtVal, b.xB, b.yB, p.quoteIsCurrency0);
+        s.cp.fgg0 = g0;
+        s.cp.fgg1 = g1;
+        s.cp.bFees0 = f0;
+        s.cp.bFees1 = f1;
+        _tstore(HODL_SLOT, hodl);
+    }
+
+    function _finishSettlement(
+        uint256 id,
+        Strategy storage s,
+        PoolConfig storage p,
+        int24 valTick,
+        uint160 sqrtVal,
+        uint256 S,
+        uint256 navB,
+        int256 alpha,
+        int256 t,
+        uint32 dd,
+        uint256 navNow
+    ) internal {
+        if (id == type(uint256).max) {
+            _finishSettlement(id, s, p, valTick, sqrtVal, S, navB, alpha, t, dd, navNow);
+            return;
+        }
+        ScoringLib.pushWindow(s.stats, alphaRing[id], p.ladder.wKill, alpha);
+        s.cp.ts = uint64(block.timestamp);
+        s.cp.epoch = p.epoch;
+        s.cp.sqrtPriceVal = sqrtVal;
+        s.cp.navS = S;
+        s.cp.navB = navB;
+        s.cp.lActive = manager.getLiquidity(PoolId.wrap(s.pool));
+        uint256 hodl = _tload(HODL_SLOT);
+        _tstore(HODL_SLOT, 0);
+        _pushHistory(id, s, p, valTick, dd, S, navB, hodl, alpha, t, navNow);
+        emit Settled(id, p.epoch, S, navB, alpha, t, dd, navNow, navB);
+        _afterObservation(id);
+    }
+
+    function _pushHistory(
+        uint256 id,
+        Strategy storage s,
+        PoolConfig storage p,
+        int24 valTick,
+        uint32 dd,
+        uint256 S,
+        uint256 navB,
+        uint256 hodl,
+        int256 alpha,
+        int256 t,
+        uint256 navNow
+    ) internal {
+        if (id == type(uint256).max) {
+            _pushHistory(id, s, p, valTick, dd, S, navB, hodl, alpha, t, navNow);
+            return;
+        }
+        uint256 n = historyCount[id];
+        history[id][n % HISTORY] = Observation({
+            epoch: p.epoch,
+            ts: uint64(block.timestamp),
+            valTick: valTick,
+            lower: s.target.lower,
+            upper: s.target.upper,
+            ddBps: dd,
+            S: uint128(S),
+            B: uint128(navB),
+            H: uint128(hodl),
+            R: uint128(s.stats.R),
+            alpha: int128(alpha),
+            t: int128(t),
+            nav: uint128(navNow),
+            aum: uint128(navNow)
+        });
+        historyCount[id] = n + 1;
     }
 
     // ------------------------------------------------------------------ epoch roll

@@ -184,9 +184,12 @@ contract TenureHook is TenureBase, IHooks, IUnlockCallback {
 
     function unlockCallback(bytes calldata data) external onlyPoolManager returns (bytes memory) {
         if (_tload(LOCK_SLOT) != 1) revert Reentrancy();
-        (Action a,,) = abi.decode(data, (Action, address, bytes));
+        (Action a, address who, bytes memory args) = abi.decode(data, (Action, address, bytes));
+        if (a == Action.Settle) {
+            _settle(abi.decode(args, (uint256)));
+            return "";
+        }
         address m = _moduleFor(a);
-        (, address who, bytes memory args) = abi.decode(data, (Action, address, bytes));
         (bool ok, bytes memory ret) =
             m.delegatecall(abi.encodeWithSignature("executeAction(uint8,address,bytes)", uint8(a), who, args));
         if (!ok) {
@@ -258,8 +261,8 @@ contract TenureHook is TenureBase, IHooks, IUnlockCallback {
         _fwd(STRATEGY);
     }
 
-    function settle(uint256) external {
-        _fwd(STRATEGY);
+    function settle(uint256 id) external {
+        _unlockAction(Action.Settle, abi.encode(id));
     }
 
     function postBond(uint256, uint256, uint256) external returns (uint256) {
@@ -357,7 +360,7 @@ contract TenureHook is TenureBase, IHooks, IUnlockCallback {
     }
 
     function getLadderProgress(uint256) external returns (LadderProgress memory) {
-        _fwd(address(0));
+        _fwd(VIEWS);
     }
 
     function getHistory(uint256, uint256, uint256) external returns (Observation[] memory) {

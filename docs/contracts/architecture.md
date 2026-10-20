@@ -1,4 +1,4 @@
-# Tenure hook architecture (as of A2.3)
+# Tenure hook architecture (as of A2.6)
 
 The hook is one address and one ABI (`ITenureHook`). Hook callbacks, epoch roll, and the PoolManager unlock
 router live in `TenureHook`. Every other entry point `delegatecall`s a module that shares `TenureBase` storage.
@@ -8,7 +8,7 @@ Calling a module directly reverts `NotDelegated`.
 TenureHook
   ├── LedgerModule     createPool, topUpSensorReserve, deposit, withdraw, previews
   ├── EngineModule     reshape / accrue / depositCore / withdrawCore (called by the ledger via delegatecall)
-  ├── ViewModule       getPool, getStrategy, getStrategyNAV, valuation, volatility, shares, history
+  ├── ViewModule       getPool, getStrategy, getStrategyNAV, valuation, volatility, shares, history, ladder progress
   ├── STRATEGY         address(0) until the strategy module is linked — those calls revert NotImplemented
   └── LEAGUE           address(0) until the league module is linked — those calls revert NotImplemented
 ```
@@ -39,6 +39,10 @@ Per-strategy shares use an ERC-6909-style mapping (`strategyId => holder => amou
 
 `roll` is permissionless and O(1): it advances `epoch` by one (several elapsed epoch lengths still count as one epoch) and snaps `epochStart` onto the epoch grid. Gas does not grow with the strategy list.
 
+## Settlement
+
+`settle(id)` is permissionless for Seeded and Funded strategies, and it runs inside `unlock` so the fee poke can call `modifyLiquidity`. It reverts `AlreadyObserved` when `pool.epoch <= checkpoint.epoch`, so a gap of several epochs is still one observation. The body accrues fees, marks the benchmark (full-range or band, fees not compounded), updates `ScoringLib`, and pushes one `Observation` onto a 512-slot ring. `getHistory(id, from, n)` reads that ring. `getLadderProgress` reports the current stats. Ladder transitions and performance fees are left for Phase 4 (`_afterObservation`).
+
 ## `createPool`
 
 Validates PRD §4.3 bounds (currency order, spacing in `{1,10,60}`, fee ≤ 1e6, epoch length in `[60s, 7d]`,
@@ -51,7 +55,7 @@ is the creator's first deposit into `DEFAULT`.
 
 ## What is not built yet
 
-Strategy registry, EIP-712 targets, `poke`, `settle`, ladder transitions, performance fees, bonds, league,
-and `switchStrategy` have ABI selectors and revert `NotImplemented`. The pure libraries for benchmark,
-scoring, fees, and the ladder are in `contracts/src/libraries/` and are not yet called from an entry point.
-`ReshapeLib` is the one library covered by fixture tests (`fixtures/reshape.json`).
+Strategy registry, EIP-712 targets, `poke`, ladder transitions, performance fees, bonds, the League, and
+`switchStrategy` have ABI selectors and revert `NotImplemented`. `BenchmarkLib` and `ScoringLib` are called
+from `settle`. `FeeLib` and `LadderLib` are fixture-ready and not yet called from an entry point.
+Fixture tests cover `fixtures/{reshape,valuation,vol,benchmark,scoring}.json`. Gas: `docs/contracts/gas.md`.
