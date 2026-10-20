@@ -1,6 +1,6 @@
 # Smoke test
 
-`make -C contracts local` creates a WETH/USDC pool and deposits into `DEFAULT` from anvil accounts 0–4. `getPool`, `getValuation`, `getVolatility`, and `sharesOf` succeed. After `roll`, `settle` writes history for `DEFAULT` and for a Shadow (`getHistory`, `getLadderProgress`). A Shadow observation has `aum = 0`. `poke` recenters a program strategy when spot leaves the tau band. `registerStrategy` opens a Shadow for `bondReg` of the quote token, seeds virtual inventory, and mints a 1-wei sensor per leg. `submitTarget` applies a signed range. League deposit, switch, and `postBond` still revert `NotImplemented`.
+`make -C contracts local` creates a WETH/USDC pool and deposits into `DEFAULT` from anvil accounts 0–4. `getPool`, `getValuation`, `getVolatility`, and `sharesOf` succeed. After `roll`, `settle` writes history for `DEFAULT` and for a Shadow (`getHistory`, `getLadderProgress`). A Shadow observation has `aum = 0`. `poke` recenters a program strategy when spot leaves the tau band. `registerStrategy` opens a Shadow for `bondReg` of the quote token, seeds virtual inventory, and mints a 1-wei sensor per leg. `submitTarget` applies a signed range. `postBond` promotes an eligible or fast-tracked Shadow. `fastTrack` and `pauseDeposits` are curator calls. League deposit, switch, `unbond`, and slash still do not run.
 
 What you can do on anvil today:
 
@@ -8,7 +8,7 @@ What you can do on anvil today:
 2. Point a wallet at chain 31337 and open the app (`pnpm --filter @tenure/web dev`).
 3. Read the pool from `deployments/local.json` (`defaultPoolId`, `defaultStrategyId` 1).
 4. `deposit` / `withdraw` on strategy 1. Mock tokens expose `faucet(uint256)`.
-5. `/manage` registers a Shadow (approve the quote bond, then `registerStrategy`) and signs `submitTarget`. `postBond` stays disabled.
+5. `/manage` registers a Shadow and signs `submitTarget`. `postBond` enables when the shadow is eligible or fast-tracked. `/admin` fast-tracks and pauses deposits for the curator.
 
 What still needs the ladder and league modules, so the UI demo book covers it:
 

@@ -2,7 +2,7 @@
 
 A prop firm for liquidity providers, enforced by a Uniswap v4 hook. Managers prove themselves in shadow on live flow, earn capital by beating a passive liquidity twin, get paid only above a high-water mark, and get frozen and slashed when they do not.
 
-The interface is frozen (`docs/contracts/interface-v1.md`, `abi/`). On `main`: pool creation, exclusive liquidity, reshape, deposit/withdraw into `DEFAULT`, block-open valuation, realized vol, epoch roll, and `settle` (one observation per epoch for Shadow, Seeded, and Funded, readable from `getHistory` and `getLadderProgress`). `registerStrategy` opens a Shadow with virtual inventory and a 1-wei sensor per leg. `submitTarget` applies an EIP-712 target from the manager or operator. `poke` asks `VolBandProgram` for a range and does nothing when the program fails or the spot is still inside the band. `postBond` and the League still revert `NotImplemented`. The web reads the live views and sends `deposit` / `withdraw`.
+The interface is frozen (`docs/contracts/interface-v1.md`, `abi/`). On `main`: pool creation, exclusive liquidity, reshape, deposit/withdraw into `DEFAULT`, block-open valuation, realized vol, epoch roll, and `settle` (one observation per epoch for Shadow, Seeded, and Funded, readable from `getHistory` and `getLadderProgress`). `registerStrategy` opens a Shadow with virtual inventory and a 1-wei sensor per leg. `submitTarget` applies an EIP-712 target from the manager or operator. `poke` asks `VolBandProgram` for a range and does nothing when the program fails or the spot is still inside the band. `postBond` promotes an eligible or fast-tracked Shadow to Seeded. `fastTrack` and `pauseDeposits` are curator calls. `settle` can also promote Seeded to Funded and freeze on a drawdown breach. Slash is not burned yet, and `unbond` and the League still revert `NotImplemented`. Performance fees are not minted yet. The web reads the live views and sends `deposit`, `withdraw`, `postBond`, `fastTrack`, and `pauseDeposits`.
 
 ## Architecture
 
@@ -93,7 +93,7 @@ Uniswap v4-core, v4-periphery, and the v4-template. Solady. OpenZeppelin `uniswa
 
 ## Limitations
 
-A Shadow has virtual inventory and 1-wei sensors. Its `settle` observation stores `aum = 0`. Shadow NAV is a counterfactual on other people's flow and is diluted when the pool is thin. `postBond` and the League still revert `NotImplemented`. The local demo uses mock WETH/USDC. Valuation is the mean of block-open ticks, not an oracle; realized vol is the `afterSwap` EWMA. Ladder promotions and performance fees are not applied yet. Intents can be front-run; lazy apply is P1. Testnet flow is replayed, not organic. There is no Ethereum Sepolia deployment yet.
+A Shadow has virtual inventory and 1-wei sensors. Its `settle` observation stores `aum = 0`. Shadow NAV is a counterfactual on other people's flow and is diluted when the pool is thin. `settle` promotes, retires, and freezes, and it does not burn a slash yet. Performance-fee shares are not minted yet. `unbond` and the League still revert `NotImplemented`. The local demo uses mock WETH/USDC. Valuation is the mean of block-open ticks, not an oracle; realized vol is the `afterSwap` EWMA. Intents can be front-run; lazy apply is P1. Testnet flow is replayed, not organic. There is no Ethereum Sepolia deployment yet.
 
 ## License
 

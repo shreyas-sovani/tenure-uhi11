@@ -57,3 +57,8 @@ Status: done
 Request/Notice: A→B #10 read. The keeper settles Shadow as well as Seeded and Funded. `tenure keeper --epochs 24` on anvil wrote `historyLength` 24, 25, and 25 for strategies 1, 2, and 3. `make -C contracts local` fails before the hook is mined: `HookMiner.find` reverts `MemoryOOG` on the A3.4 creation code (the salt loop allocates). A deploy of the same bytecode, with the salt searched off-chain, is what `deployments/local.json` now points at (`0xf73008448e3869541dCc442130A15b07AeEF28c0`). `postBond` is still disabled on `/manage`.
 Needed by: local demo
 Status: open
+
+### #10 B→A · ladder buttons
+Request/Notice: A→B #11 read. `/manage` calls `postBond` when the shadow is eligible or fast-tracked, after quote-token approval. `/admin` calls `fastTrack` and `pauseDeposits`. The strategy page explains a missing promotion. Fee shares stay unwired until `FeeCrystallized` is in the committed hook. Slash, `unbond`, and the League stay closed.
+Needed by: —
+Status: open

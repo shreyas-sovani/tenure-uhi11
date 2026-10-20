@@ -14,6 +14,7 @@ import { encodeVolbandParams, DEFAULT_VOLBAND } from '@agent/brains/volband';
 import { intentDomain, targetTypes } from '@agent/eip712';
 import { prepareTarget } from '@agent/policy';
 import { parseWad, registerArgs, ZERO_ADDRESS, ZERO_BYTES32 } from '@agent/register';
+import { parseTokenAmount } from '@agent/ux/amounts';
 import { Meter } from '@/components/meter';
 import { ReasonButton } from '@/components/reason-button';
 import { mockERC20Abi, tenureHookAbi } from '@/lib/abi';
@@ -403,7 +404,38 @@ function TargetForm({
   const [core, setCore] = useState(String(strategy?.coreWeightBps ?? 10000));
   const [fee, setFee] = useState(String(strategy?.feeBps ?? 0));
   const [operator, setOperator] = useState(strategy?.operator ?? '');
+  const [bond0, setBond0] = useState('0');
+  const [bond1, setBond1] = useState('1000');
   const [status, setStatus] = useState('');
+  const sid = BigInt(strategy?.id ?? '0');
+  const tracked = useReadContract({
+    address: hook,
+    abi: tenureHookAbi,
+    functionName: 'isFastTracked',
+    args: [sid],
+    query: { enabled: live && strategy !== undefined },
+  });
+  const ladder = useReadContract({
+    address: hook,
+    abi: tenureHookAbi,
+    functionName: 'getLadderProgress',
+    args: [sid],
+    query: { enabled: live && strategy !== undefined },
+  });
+  const allow0 = useReadContract({
+    address: pool.token0.address,
+    abi: mockERC20Abi,
+    functionName: 'allowance',
+    args: [address ?? ZERO, hook],
+    query: { enabled: live && address !== undefined },
+  });
+  const allow1 = useReadContract({
+    address: pool.token1.address,
+    abi: mockERC20Abi,
+    functionName: 'allowance',
+    args: [address ?? ZERO, hook],
+    query: { enabled: live && address !== undefined },
+  });
   const now = Number(block.data?.timestamp ?? 0);
   const prepared = prepareTarget({
     tickLower: Number(lower),
@@ -527,6 +559,61 @@ function TargetForm({
     }
   }
 
+  const amt0 = parseTokenAmount(bond0, pool.token0.decimals);
+  const amt1 = parseTokenAmount(bond1, pool.token1.decimals);
+  const fastTracked = tracked.data === true;
+  const ladderEligible = ladder.data?.eligible === true;
+  let bondReason = '';
+  let bondLabel = 'Post bond';
+  if (mock) bondReason = 'Mock mode does not send transactions';
+  else if (!live) bondReason = 'This chain has no live pool';
+  else if (!connected) bondReason = 'Connect the manager wallet';
+  else if (!isManager) bondReason = 'Connect the manager wallet';
+  else if (selected.stage !== 'Shadow') bondReason = 'Post bond is only open for a Shadow';
+  else if (ladder.isLoading || tracked.isLoading) bondReason = 'Reading ladder progress';
+  else if (!ladderEligible && !fastTracked)
+    bondReason = 'Not eligible yet. Wait for the ladder, or ask the curator to fast-track.';
+  else if (amt0 === null || amt1 === null) bondReason = 'Enter both bond amounts';
+  else if (amt0 === 0n && amt1 === 0n) bondReason = 'Enter a bond of at least the pool minimum';
+  else if ((allow0.data ?? 0n) < amt0) bondLabel = `Approve ${pool.token0.symbol}`;
+  else if ((allow1.data ?? 0n) < amt1) bondLabel = `Approve ${pool.token1.symbol}`;
+
+  async function sendBond() {
+    if (amt0 === null || amt1 === null) return;
+    setStatus('');
+    try {
+      if ((allow0.data ?? 0n) < amt0) {
+        const hash = await writeContractAsync({
+          address: pool.token0.address,
+          abi: mockERC20Abi,
+          functionName: 'approve',
+          args: [hook, maxUint256],
+        });
+        setStatus(`Approve ${pool.token0.symbol} ${hash}`);
+        return;
+      }
+      if ((allow1.data ?? 0n) < amt1) {
+        const hash = await writeContractAsync({
+          address: pool.token1.address,
+          abi: mockERC20Abi,
+          functionName: 'approve',
+          args: [hook, maxUint256],
+        });
+        setStatus(`Approve ${pool.token1.symbol} ${hash}`);
+        return;
+      }
+      const hash = await writeContractAsync({
+        address: hook,
+        abi: tenureHookAbi,
+        functionName: 'postBond',
+        args: [sid, amt0, amt1],
+      });
+      setStatus(`Bond posted ${hash}. The strategy is Seeded and the shares are locked.`);
+    } catch (err) {
+      setStatus(err instanceof Error ? err.message : String(err));
+    }
+  }
+
   async function sendRetire() {
     setStatus('');
     try {
@@ -635,10 +722,19 @@ function TargetForm({
           disabled={retireReason !== '' || isPending}
           onClick={() => void sendRetire()}
         />
+        <label className="text-xs text-muted">
+          Bond {pool.token0.symbol}
+          <input className={field} value={bond0} onChange={(e) => setBond0(e.target.value)} />
+        </label>
+        <label className="text-xs text-muted">
+          Bond {pool.token1.symbol}
+          <input className={field} value={bond1} onChange={(e) => setBond1(e.target.value)} />
+        </label>
         <ReasonButton
-          label="Post bond"
-          reason="postBond is not linked yet. A Shadow cannot move to Seeded until the ladder module lands."
-          disabled
+          label={bondLabel}
+          reason={bondReason}
+          disabled={bondReason !== '' || isPending}
+          onClick={() => void sendBond()}
         />
       </div>
       {status ? <p className="text-xs text-muted">{status}</p> : null}

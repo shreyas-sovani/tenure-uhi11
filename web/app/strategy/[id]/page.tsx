@@ -54,12 +54,14 @@ export default function StrategyPage() {
     : { label: 'USDC/ETH', price: tickToQuote(strategy.history.at(-1)?.valTick ?? 0) };
   const why =
     strategy.stage === 'Shadow' && !strategy.eligible
-      ? `Not promoted yet: need ${strategy.nRequired} observations (have ${strategy.n}), evidence ${strategy.evidenceRequired.toFixed(2)} (have ${strategy.evidence.toFixed(2)}), drawdown under ${bps(strategy.ddLimitBps)}, consistency ${bps(strategy.consRequiredBps)}.`
+      ? `Not promoted yet: need ${strategy.nRequired} observations (have ${strategy.n}), evidence ${strategy.evidenceRequired.toFixed(2)} (have ${strategy.evidence.toFixed(2)}), drawdown under ${bps(strategy.ddLimitBps)}, consistency ${bps(strategy.consRequiredBps)}. A curator fast-track also opens the bond.`
       : strategy.stage === 'Frozen'
         ? `Frozen because drawdown reached ${bps(strategy.maxDdBps)} against a kill limit of ${bps(strategy.killDdBps)}. Operator is revoked. Withdrawals stay open.`
         : strategy.stage === 'Seeded'
           ? `Seeded. Funded needs ${strategy.nRequired} observations, evidence ${strategy.evidenceRequired.toFixed(2)}, drawdown under ${bps(strategy.ddLimitBps)}.`
-          : 'This strategy is Funded. Fees crystallize only when R is above the high-water mark.';
+          : strategy.stage === 'Shadow' && strategy.eligible
+            ? 'Eligible for Seeded. Post the bond from /manage. A fast-track also opens that button.'
+            : 'This strategy is Funded. Ladder freeze is live. Performance-fee shares are not minted yet.';
   const declared =
     strategy.claimedAlphaBps !== null && strategy.claimedDdBps !== null
       ? divergence(

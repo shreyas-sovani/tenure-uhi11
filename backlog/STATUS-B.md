@@ -244,3 +244,12 @@ rebalanceLeague still reverts NotImplemented, logged, exit 0
 
 Handoff B→A #9. H5.2 and publishing `origin/main` unchanged.
 
+## Session 10 · B
+
+Merged `main` at `b6667b2` (A4.1 ladder). Handoff A→B #11 read. Performance fees in the dirty tree are not in this commit, so the docs still say fee shares are not minted.
+
+`/manage` posts a bond when the shadow is ladder-eligible or `isFastTracked`. `/admin` calls `fastTrack` and `pauseDeposits`. Create pool still only checks bounds. The strategy page says why a shadow is not promoted and points the bond at `/manage`.
+
+Slash burn, `unbond`, and the League stay closed.
+Handoff B→A #10.
+
