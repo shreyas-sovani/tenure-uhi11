@@ -188,9 +188,16 @@ export default function StrategyPage() {
           <CapitalPanel strategy={strategy} others={siblings} pool={pool} live={world.live} />
           <section className="rounded-md border border-line bg-panel p-4 text-sm">
             <h2 className="font-semibold">Fees</h2>
+            {pool && strategy.maxDdBps >= pool.ladder.dSlash ? (
+              <p className="mt-2 text-loss">
+                Drawdown is past the slash line ({bps(pool.ladder.dSlash)}). The hook flags it and
+                does not burn the bond yet.
+              </p>
+            ) : null}
             {fees.length === 0 ? (
               <p className="mt-2 text-muted">
-                No crystallization in this window. A gain below the high-water mark pays nothing.
+                No fee shares in this window. The committed hook does not mint them yet, so a gain
+                does not pay the manager.
               </p>
             ) : (
               <ul className="mt-2 space-y-1">

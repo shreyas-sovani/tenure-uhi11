@@ -253,3 +253,11 @@ Merged `main` at `b6667b2` (A4.1 ladder). Handoff A→B #11 read. Performance fe
 Slash burn, `unbond`, and the League stay closed.
 Handoff B→A #10.
 
+## Session 11 · B
+
+No new committed handoff from A. Fee crystallization is still only in A's working tree, so the fee panel says shares are not minted.
+
+`/admin` now broadcasts `createPool` for this deployment's WETH/USDC pair. The connected wallet becomes the curator. The form still lists a PRD §4.3 bound when one fails. Sensor reserve is 1e6 of each token, and the ladder is the demo ladder. A drawdown past `dSlash` is called out on the strategy page as flagged and not burned.
+
+Handoff B→A #11. H5.2 unchanged.
+

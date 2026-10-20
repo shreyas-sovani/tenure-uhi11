@@ -1,10 +1,12 @@
 'use client';
 
 import { useState } from 'react';
-import { useAccount, useWriteContract } from 'wagmi';
+import { maxUint256, type Address } from 'viem';
+import { useAccount, useReadContract, useWriteContract } from 'wagmi';
+import { getSqrtPriceAtTick } from '@agent/math/tick';
 import { ReasonButton } from '@/components/reason-button';
 import { DEMO_CREATE, createPoolErrors, type CreateDraft } from '@agent/ux/bounds';
-import { tenureHookAbi } from '@/lib/abi';
+import { mockERC20Abi, tenureHookAbi } from '@/lib/abi';
 import { isMock } from '@/lib/mock';
 import { useTenure } from '@/lib/useTenure';
 import { useWorld } from '@/lib/use-world';
@@ -24,6 +26,32 @@ export default function AdminPage() {
   const picked = strategies.find((s) => s.id === trackId) ?? strategies[0];
   const isCurator = !mock && isConnected && address?.toLowerCase() === pool.curator.toLowerCase();
   const [draft, setDraft] = useState<CreateDraft>(DEMO_CREATE);
+  const [tick, setTick] = useState('-200280');
+  const weth = tenure.deployment?.weth;
+  const usdc = tenure.deployment?.usdc;
+  const currency0 = weth && usdc && weth.toLowerCase() < usdc.toLowerCase() ? weth : usdc;
+  const currency1 = currency0 && weth && usdc ? (currency0 === weth ? usdc : weth) : undefined;
+  const hook = tenure.hook;
+  const allow0 = useReadContract({
+    address: (currency0 ?? '0x0000000000000000000000000000000000000000') as Address,
+    abi: mockERC20Abi,
+    functionName: 'allowance',
+    args: [
+      address ?? '0x0000000000000000000000000000000000000000',
+      hook ?? '0x0000000000000000000000000000000000000000',
+    ],
+    query: { enabled: Boolean(currency0 && hook && address) },
+  });
+  const allow1 = useReadContract({
+    address: (currency1 ?? '0x0000000000000000000000000000000000000000') as Address,
+    abi: mockERC20Abi,
+    functionName: 'allowance',
+    args: [
+      address ?? '0x0000000000000000000000000000000000000000',
+      hook ?? '0x0000000000000000000000000000000000000000',
+    ],
+    query: { enabled: Boolean(currency1 && hook && address) },
+  });
   const [preset, setPreset] = useState<'gentle' | 'fast'>('gentle');
   const [control, setControl] = useState('Local control server is not running.');
   const errors = createPoolErrors(draft);
@@ -33,8 +61,19 @@ export default function AdminPage() {
       ? 'Connect the curator wallet'
       : !isCurator
         ? 'Connected wallet is not this pool’s curator'
-        : (errors[0] ?? '');
-  const createReason = curatorReason || 'Create pool is not broadcast from this form yet.';
+        : '';
+  const tickNumber = Number(tick);
+  const createReason = mock
+    ? 'Mock mode does not send transactions'
+    : !isConnected
+      ? 'Connect a wallet. That wallet becomes the curator.'
+      : !hook || !currency0 || !currency1
+        ? 'No deployment for this chain'
+        : !Number.isInteger(tickNumber)
+          ? 'Starting tick must be an integer'
+          : tickOutOfRange(tickNumber)
+            ? 'Starting tick is outside the Uniswap range'
+            : (errors[0] ?? '');
   const fastReason = curatorReason
     ? curatorReason
     : !world.live
@@ -45,6 +84,95 @@ export default function AdminPage() {
           ? 'Fast-track is only for a Shadow'
           : '';
   const onVercel = process.env.NEXT_PUBLIC_VERCEL === '1';
+
+  async function sendCreate() {
+    if (!hook || !currency0 || !currency1 || !address) return;
+    const sensor = 1_000_000n;
+    setStatus('');
+    try {
+      if ((allow0.data ?? 0n) < sensor) {
+        const hash = await writeContractAsync({
+          address: currency0,
+          abi: mockERC20Abi,
+          functionName: 'approve',
+          args: [hook, maxUint256],
+        });
+        setStatus(`Approve token0 ${hash}`);
+        return;
+      }
+      if ((allow1.data ?? 0n) < sensor) {
+        const hash = await writeContractAsync({
+          address: currency1,
+          abi: mockERC20Abi,
+          functionName: 'approve',
+          args: [hook, maxUint256],
+        });
+        setStatus(`Approve token1 ${hash}`);
+        return;
+      }
+      const hash = await writeContractAsync({
+        address: hook,
+        abi: tenureHookAbi,
+        functionName: 'createPool',
+        args: [
+          {
+            currency0,
+            currency1,
+            tickSpacing: draft.tickSpacing,
+            baseFee: draft.baseFee,
+            sqrtPriceX96: getSqrtPriceAtTick(tickNumber),
+            exclusive: true,
+            quoteIsCurrency0: currency0.toLowerCase() === usdc?.toLowerCase(),
+            epochLength: draft.epochLength,
+            kTwap: draft.kTwap,
+            benchmark: 0,
+            bandWidth: 0,
+            dirFeeMaxBps: draft.dirFeeMaxBps,
+            maxFundedStrategies: draft.maxFundedStrategies,
+            leagueCapBps: 4000,
+            leagueTurnoverBps: 2500,
+            perfFeeCapBps: 3000,
+            curatorCutBps: draft.curatorCutBps,
+            shadowV0: 10_000n * 10n ** 6n,
+            ladder: {
+              n1: 24,
+              n2: 12,
+              t1: 2n * 10n ** 18n,
+              t2: 15n * 10n ** 17n,
+              d1: 300,
+              d2: 400,
+              c1: 5500,
+              dKill: 600,
+              wKill: 24,
+              tKill: 0n,
+              dSlash: 1000,
+              slashBps: 5000,
+              mEarly: 12,
+              bMin: 1000n * 10n ** 6n,
+              bondReg: 25n * 10n ** 6n,
+              maxShadows: 8,
+              kDeflate: 5000,
+              nMax: 96,
+              bondCooldown: 3600,
+            },
+            policy: {
+              minWidth: draft.minWidth,
+              maxWidth: draft.maxWidth,
+              maxOffset: 2000,
+              minTargetInterval: 60,
+            },
+            sensorReserve0: sensor,
+            sensorReserve1: sensor,
+            seed0: 0n,
+            seed1: 0n,
+          },
+        ],
+      });
+      setStatus(`Pool created ${hash}. You are the curator. Sensor reserve is 1e6 of each token.`);
+    } catch (err) {
+      setStatus(err instanceof Error ? err.message : String(err));
+    }
+  }
 
   async function sendFastTrack() {
     if (!picked || !tenure.hook) return;
@@ -119,7 +247,19 @@ export default function AdminPage() {
             value={draft.maxFundedStrategies}
             onChange={(n) => setDraft({ ...draft, maxFundedStrategies: n })}
           />
+          <label className="text-xs text-muted">
+            Starting tick
+            <input
+              className="mt-1 w-full rounded-sm border border-line bg-ink px-2 py-1 text-sm text-fg"
+              value={tick}
+              onChange={(e) => setTick(e.target.value)}
+            />
+          </label>
         </div>
+        <p className="text-xs text-muted">
+          Pair is this deployment&apos;s WETH/USDC. The ladder is the demo ladder. Each token
+          approves a 1e6 sensor reserve.
+        </p>
         {errors.length > 0 ? (
           <ul className="list-disc pl-4 text-sm text-loss">
             {errors.map((e) => (
@@ -132,7 +272,8 @@ export default function AdminPage() {
         <ReasonButton
           label="Create pool"
           reason={createReason}
-          disabled={Boolean(createReason) || errors.length > 0}
+          disabled={Boolean(createReason) || isPending}
+          onClick={() => void sendCreate()}
         />
       </section>
       <section className="space-y-3 rounded-md border border-line bg-panel p-4">
@@ -234,6 +375,15 @@ export default function AdminPage() {
       </section>
     </div>
   );
+}
+
+function tickOutOfRange(tick: number): boolean {
+  try {
+    getSqrtPriceAtTick(tick);
+    return false;
+  } catch {
+    return true;
+  }
 }
 
 function Field({

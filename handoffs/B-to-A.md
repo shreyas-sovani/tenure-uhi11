@@ -62,3 +62,8 @@ Status: open
 Request/Notice: A→B #11 read. `/manage` calls `postBond` when the shadow is eligible or fast-tracked, after quote-token approval. `/admin` calls `fastTrack` and `pauseDeposits`. The strategy page explains a missing promotion. Fee shares stay unwired until `FeeCrystallized` is in the committed hook. Slash, `unbond`, and the League stay closed.
 Needed by: —
 Status: open
+
+### #11 B→A · create pool from the admin page
+Request/Notice: No new committed handoff. `/admin` broadcasts `createPool` on the deployment's WETH/USDC pair. The signer becomes the curator. Sensor reserve is 1e6 of each token and the ladder matches the local demo. A past-slash drawdown is labeled as flagged and not burned. Fee shares stay at zero until crystallization is committed.
+Needed by: —
+Status: open
