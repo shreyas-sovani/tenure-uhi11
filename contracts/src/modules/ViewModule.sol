@@ -75,7 +75,7 @@ contract ViewModule is TenureModule {
         returns (uint256 nav, uint256 navPerShare)
     {
         nav = _nav(id, s, pools[s.pool], sqrtVal, true);
-        if (s.totalShares != 0) navPerShare = Fixed.mulDiv(nav, WAD * SHARE_SCALE, s.totalShares);
+        if (s.totalShares != 0 || s.stage == Stage.Shadow) navPerShare = _perShare(s, nav);
     }
 
     function _benchNavView(uint256 id, Strategy storage s, uint160 sqrtVal)

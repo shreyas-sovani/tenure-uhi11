@@ -343,6 +343,7 @@ contract LedgerModule is EngineClient {
         s.agentId = r.agentId;
         s.cp.epoch = p.epoch;
         regBond[id] = bond;
+        _engSeedShadow(id);
         shadowsByManager[r.pool][who] += 1;
         poolStrategyIds[r.pool].push(id);
         _flush(p);
@@ -355,6 +356,10 @@ contract LedgerModule is EngineClient {
         Strategy storage s = _strategy(id);
         if (who != s.manager) revert NotManager();
         if (s.stage != Stage.Shadow) revert WrongStage(s.stage);
+        _engSensorBurn(id);
+        s.idle0 = 0;
+        s.idle1 = 0;
+        s.totalShares = 0;
         PoolConfig storage p = pools[s.pool];
         uint256 bond = regBond[id];
         uint256 burn = bond * REG_BURN_BPS / BPS;
