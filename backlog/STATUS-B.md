@@ -184,6 +184,7 @@ minted         3075851478729914639
 shares after   20031248618000000000001
 deposit  0x4a1e6988…
 withdraw 0xad27d05e…
+```
 
 ## Session 7 · B
 
@@ -203,4 +204,27 @@ getHistory epoch 1, valTick -200280
 $ pnpm tenure keeper --once
 plan: rebalanceLeague, poke only (settle not repeated)
 ```
+
+## Session 8 · B
+
+Merged `main` at `d422651` (A3.1 registry, A3.2 `submitTarget`, A3.3 `poke`). Handoffs A→B #7, #8, #9 read. Wallet default is Ethereum Sepolia.
+
+### B3.1 / B3.2 registration and intents
+`tenure register` approves `bondReg` of the quote token and calls `registerStrategy`. `tenure manager` fits the band to pool policy and sends `submitTarget`. `/manage` does the same from the connected wallet: register (intent or VolBand params), sign the EIP-712 target, `setFee`, `setOperator`, `retire`. `postBond` stays disabled. The keeper settles only Seeded and Funded strategies, and pokes programs.
 ```
+$ make -C contracts local
+hook 0x54d5CEBC…  pool 0x0265a7c8…  STRATEGY linked
+$ pnpm tenure register --pool 0x0265a7c8… --fee 500
+strategy 2  0x3b3eb967…
+$ pnpm tenure register --pool 0x0265a7c8… --fee 500 --program volband --k 5
+strategy 3  0x55bf1632…
+$ pnpm tenure manager --strategy 2 --once --brain volband
+submitTarget 0x2797b061… status 1  lower -200880 upper -199680
+$ pnpm tenure keeper --pool 0x0265a7c8… --once
+plan: poke 1, poke 3 (shadows not settled; league already current)
+poke 0x5be91f1e…  poke 0xe9f9d947…
+```
+`pnpm demo:local` prints register for strategies 2 and 3, then flow, keeper, and two managers. 24 observations on a Shadow still wait on the virtual ledger (`settle` reverts `WrongStage`). DEFAULT can settle.
+
+H5.2 and publishing `origin/main` unchanged. Handoff B→A #8.
+

@@ -8,8 +8,9 @@ What you can do on anvil today:
 2. Point a wallet at chain 31337 and open the app (`pnpm --filter @tenure/web dev`).
 3. Read the pool from `deployments/local.json` (`defaultPoolId`, `defaultStrategyId` 1).
 4. `deposit` / `withdraw` on strategy 1. Mock tokens expose `faucet(uint256)`.
+5. `/manage` registers a Shadow (approve the quote bond, then `registerStrategy`) and signs `submitTarget`. `postBond` stays disabled.
 
-What still needs the strategy and league modules, so the UI demo book covers it:
+What still needs the ladder and league modules, so the UI demo book covers it:
 
 1. `NEXT_PUBLIC_MOCK=1 pnpm --filter @tenure/web dev`
 2. Open `/pools`, `/pool/<demo id>`, `/strategy/2`, `/strategy/6`, `/manage`, `/rules`, `/admin`.

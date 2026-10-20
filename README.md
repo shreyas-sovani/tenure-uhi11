@@ -30,11 +30,11 @@ Shadow, on a refundable registration bond, is scored on live flow with a virtual
 
 ## Addresses
 
-| Chain                 | Status                                                                                                                                                                                                                                                        |
-| --------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Anvil 31337           | Last `make -C contracts local` snapshot in `deployments/local.json`. Hook `0x7A59FD6b0E5A28d017A6dF5D6Ee6b46937E1a8C0`, pool `0x0da05b69909ff483fffb72ec4bddd326e1e3efeeaa19fb756b1fc8fc38987ad1`, DEFAULT strategy `1`. A fresh anvil run rewrites the file. |
-| Ethereum Sepolia 11155111 | Not deployed yet. Canonical v4 PoolManager `0xE03A1074c86CFeDd5C142C4F04F1a1536e203543`. See `docs/contracts/networks.md`. |
-| Base Sepolia 84532        | Not deployed yet (reserved for the ERC-8004 sink)                                                                          |
+| Chain                     | Status                                                                                                                                                                                                                                                        |
+| ------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Anvil 31337               | Last `make -C contracts local` snapshot in `deployments/local.json`. Hook `0x54d5CEBC5216d8b6b77Fa0C2461294e7801f68C0`, pool `0x0265a7c818d117e672ed32da89353b1a0ee9d8ff590a5e4effd5a83170f22310`, DEFAULT strategy `1`. A fresh anvil run rewrites the file. |
+| Ethereum Sepolia 11155111 | Not deployed yet. Canonical v4 PoolManager `0xE03A1074c86CFeDd5C142C4F04F1a1536e203543`. See `docs/contracts/networks.md`.                                                                                                                                    |
+| Base Sepolia 84532        | Not deployed yet (reserved for the ERC-8004 sink)                                                                                                                                                                                                             |
 
 `pnpm gen:readme` fills a generated address block when `deployments/ethereum-sepolia.json` exists. Until then this table is the source of truth.
 
@@ -57,7 +57,8 @@ Agent:
 ```bash
 pnpm tenure keeper --pool "$POOL" --interval 15s --once
 pnpm tenure flow --pool "$POOL" --dataset data/unichain_ethusdc_61233331_61440000.json --scale 0.01 --speed 20 --wallets 3 --dry-run
-pnpm tenure manager --strategy 1 --brain volband --every 30s --once
+pnpm tenure register --pool "$POOL" --fee 500
+pnpm tenure manager --strategy 2 --brain volband --every 30s --once
 pnpm tenure charts --in contracts/out/replay_results.json --out docs/replay
 pnpm tenure control                    # 127.0.0.1:8787 for the admin flow buttons
 pnpm demo:local                        # prints the anvil + make local + flow + keeper + managers sequence

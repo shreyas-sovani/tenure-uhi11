@@ -73,6 +73,19 @@ describe('keeper plan', () => {
     expect(again.some((a) => a.kind === 'claimBounty')).toBe(false);
   });
 
+  it('skips settle for a shadow that cannot be settled yet', () => {
+    const actions = planKeeper(
+      snap({
+        now: 1_700_000_100,
+        strategies: [
+          { id: 1n, cpEpoch: 0, hasProgram: true, settleable: true },
+          { id: 2n, cpEpoch: 0, hasProgram: false, settleable: false },
+        ],
+      }),
+    );
+    expect(actions.filter((a) => a.kind === 'settle')).toEqual([{ kind: 'settle', id: 1n }]);
+  });
+
   it('backs off exponentially and caps at 30s', () => {
     expect(backoffMs(0)).toBe(250);
     expect(backoffMs(1)).toBe(500);

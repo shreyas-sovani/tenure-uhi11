@@ -5,6 +5,8 @@ export interface StrategySnap {
   /** Checkpoint epoch already settled. */
   cpEpoch: number;
   hasProgram: boolean;
+  /** False for Shadow until the virtual ledger can settle. Omitted means settleable. */
+  settleable?: boolean;
 }
 
 export interface KeeperSnap {
@@ -42,7 +44,8 @@ export function planKeeper(snap: KeeperSnap, opts: PlanOptions = {}): KeeperActi
   if (due) actions.push({ kind: 'roll' });
   const targetEpoch = due ? snap.epoch + 1 : snap.epoch;
   for (const s of snap.strategies) {
-    if (s.cpEpoch < targetEpoch) actions.push({ kind: 'settle', id: s.id });
+    if (s.settleable !== false && s.cpEpoch < targetEpoch)
+      actions.push({ kind: 'settle', id: s.id });
   }
   if (snap.lastLeagueEpoch < targetEpoch) actions.push({ kind: 'rebalanceLeague' });
   for (const s of snap.strategies) {

@@ -1,7 +1,8 @@
 /**
- * Local / testnet orchestration. `pnpm demo:local` prints the steps and, with `--execute`,
- * starts anvil, `make -C contracts local`, flow, keeper, two managers, and the web app.
- * Live observations require Agent A's hook (S1+). Until then the script is the one-liner.
+ * Local / testnet orchestration. `pnpm demo:local` prints the steps.
+ * A fresh anvil gets DEFAULT as strategy 1 (no manager) and the two `register` lines as 2 and 3.
+ * Shadow strategies do not settle until the virtual ledger lands, so the 24-observation
+ * pass for those ids waits on that. DEFAULT still settles.
  */
 import { spawn } from 'node:child_process';
 import path from 'node:path';
@@ -16,20 +17,25 @@ export function demoCommands(opts: DemoOptions): string[] {
   const dataset = 'data/unichain_ethusdc_61233331_61440000.json';
   if (opts.mode === 'testnet') {
     return [
+      'pnpm tenure register --pool "$POOL" --fee 500 --deployment ethereum-sepolia --rpc "$ETH_SEPOLIA_RPC"',
+      'pnpm tenure register --pool "$POOL" --fee 500 --program volband --k 5 --deployment ethereum-sepolia --rpc "$ETH_SEPOLIA_RPC"',
       `pnpm tenure flow --pool "$POOL" --dataset ${dataset} --scale 0.01 --speed 20 --wallets 3 --deployment ethereum-sepolia --rpc "$ETH_SEPOLIA_RPC"`,
       'pnpm tenure keeper --pool "$POOL" --interval 15s --deployment ethereum-sepolia --rpc "$ETH_SEPOLIA_RPC"',
-      'pnpm tenure manager --strategy 1 --brain volband --every 30s --deployment ethereum-sepolia --rpc "$ETH_SEPOLIA_RPC"',
-      'pnpm tenure manager --strategy 2 --brain volband --every 30s --k 5 --deployment ethereum-sepolia --rpc "$ETH_SEPOLIA_RPC"',
+      'pnpm tenure manager --strategy 2 --brain volband --every 30s --deployment ethereum-sepolia --rpc "$ETH_SEPOLIA_RPC"',
+      'pnpm tenure manager --strategy 3 --brain volband --every 30s --k 5 --deployment ethereum-sepolia --rpc "$ETH_SEPOLIA_RPC"',
       'pnpm --filter @tenure/web start',
     ];
   }
   return [
     opts.fast ? 'anvil --block-time 1' : 'anvil',
     'make -C contracts local',
+    'pnpm gen',
+    'pnpm tenure register --pool "$POOL" --fee 500',
+    'pnpm tenure register --pool "$POOL" --fee 500 --program volband --k 5',
     `pnpm tenure flow --pool "$POOL" --dataset ${dataset} --scale 0.01 --speed ${opts.fast ? 200 : 20} --wallets 3 --limit ${opts.fast ? 500 : 2000}`,
     'pnpm tenure keeper --pool "$POOL" --interval 15s',
-    'pnpm tenure manager --strategy 1 --brain volband --every 30s',
-    'pnpm tenure manager --strategy 2 --brain volband --every 30s --k 5',
+    'pnpm tenure manager --strategy 2 --brain volband --every 30s',
+    'pnpm tenure manager --strategy 3 --brain volband --every 30s --k 5',
     'pnpm --filter @tenure/web dev',
   ];
 }

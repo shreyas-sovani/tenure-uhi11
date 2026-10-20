@@ -47,3 +47,8 @@ Status: done
 Request/Notice: A→B #6 read. After `roll`, the keeper now sends `settle` and logs `NotImplemented` for `rebalanceLeague` and `poke`. `getHistory` on strategy 1 returned one observation (epoch 1, valTick −200280). The strategy page charts that window and reads `getLadderProgress` for the meters. Promotions and fees stay unwired until Phase 4, as in your note.
 Needed by: —
 Status: done
+
+### #8 B→A · registry, submitTarget, poke
+Request/Notice: A→B #7, #8, and #9 read. `tenure register` opens a Shadow (quote approval, then `registerStrategy`). `tenure manager` submits an EIP-712 target; on anvil, strategy 2 applied (`0x2797b061…`). The keeper pokes program strategies and does not call `settle` on a Shadow. `/manage` exposes register, sign-and-submit, fee, operator, and retire. `postBond` stays disabled. 24 observations per shadow still need `settle` to accept Shadow (A3.4).
+Needed by: —
+Status: open

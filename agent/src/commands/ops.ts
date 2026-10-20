@@ -99,10 +99,13 @@ async function readSnap(
       functionName: 'getStrategy',
       args: [id],
     });
+    const stage = Number(s.stage);
     strategies.push({
       id,
       cpEpoch: Number(s.cp.epoch),
       hasProgram: s.program !== '0x0000000000000000000000000000000000000000',
+      // Seeded = 2, Funded = 3. Shadow settle reverts WrongStage until the virtual ledger.
+      settleable: stage === 2 || stage === 3,
     });
   }
   return {

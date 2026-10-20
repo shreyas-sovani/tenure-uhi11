@@ -7,7 +7,10 @@ describe('demo script', () => {
     expect(cmds[0]).toBe('anvil');
     expect(cmds.some((c) => c.includes('make -C contracts local'))).toBe(true);
     expect(cmds.some((c) => c.includes('tenure keeper'))).toBe(true);
+    expect(cmds.filter((c) => c.includes('tenure register'))).toHaveLength(2);
     expect(cmds.filter((c) => c.includes('tenure manager'))).toHaveLength(2);
+    expect(cmds.some((c) => c.includes('--strategy 2'))).toBe(true);
+    expect(cmds.some((c) => c.includes('--strategy 3'))).toBe(true);
     expect(demoCommands({ mode: 'local', fast: true })[0]).toContain('--block-time 1');
     expect(demoCommands({ mode: 'testnet', fast: false }).join('\n')).toContain('ethereum-sepolia');
   });
