@@ -1,5 +1,7 @@
 # STATUS-A (append-only)
 
+Owner decision 2026-10-20: the default deployment chain is Ethereum Sepolia (11155111), not Unichain Sepolia. See `docs/contracts/networks.md`. Entries below that name Unichain Sepolia as the deploy target are historical.
+
 ## Session 1 · A
 ### A0.0 — Repo preparation: DONE
 Pass proof:

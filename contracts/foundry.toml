@@ -21,6 +21,9 @@ fs_permissions = [
   { access = "read-write", path = "../abi" },
 ]
 fmt = { line_length = 120, tab_width = 4, bracket_spacing = false, int_types = "long", quote_style = "double", number_underscore = "thousands", multiline_func_header = "attributes_first" }
+
+[rpc_endpoints]
+sepolia = "${ETH_SEPOLIA_RPC}"
 # deploy-time size limit is enforced by `forge build --sizes` in `make ci`
 
 [profile.default.fuzz]

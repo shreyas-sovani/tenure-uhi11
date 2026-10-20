@@ -8,7 +8,7 @@
       After completion run: `git fetch && git merge origin/main` in `.worktrees/b` (agent re-checks each session).
 
 - [ ] H5.2 · Vercel project · PENDING-HUMAN (raised early; `vercel` CLI is not installed/authenticated)
-      What you need to do: create a Vercel project from this repo with root directory `web/`, env `NEXT_PUBLIC_CHAIN_ID=1301`, optional `NEXT_PUBLIC_WALLETCONNECT_PROJECT_ID`.
+      What you need to do: create a Vercel project from this repo with root directory `web/`, env `NEXT_PUBLIC_CHAIN_ID=11155111`, optional `NEXT_PUBLIC_WALLETCONNECT_PROJECT_ID`.
       Default applied meanwhile: `docs/deploy-vercel.md` + local `pnpm --filter @tenure/web build && start`; injected-wallet connector works without a WalletConnect id.
       After completion run: `pnpm gen:readme` (fills the live URL once `deployments/vercel.json` exists).
 

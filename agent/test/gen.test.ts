@@ -35,7 +35,7 @@ describe('gen (B0.3)', () => {
     const out = generateAll(root);
     expect(Object.keys(out)).toContain('agent/src/abi/Foo.ts');
     expect(out['web/lib/addresses.ts']).toContain('31337:');
-    expect(out['web/lib/addresses.ts']).toContain('1301: undefined');
+    expect(out['web/lib/addresses.ts']).toContain('11155111: undefined');
     expect(checkAll(root, out).length).toBe(Object.keys(out).length);
     expect(writeAll(root, out).length).toBe(Object.keys(out).length);
     expect(checkAll(root, out)).toEqual([]);

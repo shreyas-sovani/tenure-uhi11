@@ -1,5 +1,7 @@
 # STATUS-B (append-only)
 
+Owner decision 2026-10-20: the default deployment chain is Ethereum Sepolia (11155111). The wallet default in `web/lib/chains.ts` follows that. Entries below that name Unichain Sepolia as the app default are historical. Swap datasets under `data/unichain_ethusdc_*.json` are still Unichain mainnet history used for replay.
+
 Note: `pnpm ci` is a reserved pnpm builtin ("not implemented"), so the CI script is run as **`pnpm run ci`**
 (= lint + typecheck + test + build). Worktree for B: `.worktrees/b` (git-excluded via `.git/info/exclude`).
 

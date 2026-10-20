@@ -16,10 +16,10 @@ export function demoCommands(opts: DemoOptions): string[] {
   const dataset = 'data/unichain_ethusdc_61233331_61440000.json';
   if (opts.mode === 'testnet') {
     return [
-      `pnpm tenure flow --pool "$POOL" --dataset ${dataset} --scale 0.01 --speed 20 --wallets 3 --deployment unichain-sepolia --rpc "$UNICHAIN_SEPOLIA_RPC"`,
-      'pnpm tenure keeper --pool "$POOL" --interval 15s --deployment unichain-sepolia --rpc "$UNICHAIN_SEPOLIA_RPC"',
-      'pnpm tenure manager --strategy 1 --brain volband --every 30s --deployment unichain-sepolia --rpc "$UNICHAIN_SEPOLIA_RPC"',
-      'pnpm tenure manager --strategy 2 --brain volband --every 30s --k 5 --deployment unichain-sepolia --rpc "$UNICHAIN_SEPOLIA_RPC"',
+      `pnpm tenure flow --pool "$POOL" --dataset ${dataset} --scale 0.01 --speed 20 --wallets 3 --deployment ethereum-sepolia --rpc "$ETH_SEPOLIA_RPC"`,
+      'pnpm tenure keeper --pool "$POOL" --interval 15s --deployment ethereum-sepolia --rpc "$ETH_SEPOLIA_RPC"',
+      'pnpm tenure manager --strategy 1 --brain volband --every 30s --deployment ethereum-sepolia --rpc "$ETH_SEPOLIA_RPC"',
+      'pnpm tenure manager --strategy 2 --brain volband --every 30s --k 5 --deployment ethereum-sepolia --rpc "$ETH_SEPOLIA_RPC"',
       'pnpm --filter @tenure/web start',
     ];
   }

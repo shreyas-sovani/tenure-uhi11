@@ -6,8 +6,8 @@ The app is `web/` (Next.js 15). It reads `deployments/*.json` at build time via 
 
 | Name                                   | Value                                                      |
 | -------------------------------------- | ---------------------------------------------------------- |
-| `NEXT_PUBLIC_CHAIN_ID`                 | `1301`                                                     |
-| `NEXT_PUBLIC_UNICHAIN_SEPOLIA_RPC`     | `https://sepolia.unichain.org`                             |
+| `NEXT_PUBLIC_CHAIN_ID`                 | `11155111`                                                 |
+| `NEXT_PUBLIC_ETH_SEPOLIA_RPC`          | `https://ethereum-sepolia-rpc.publicnode.com`              |
 | `NEXT_PUBLIC_WALLETCONNECT_PROJECT_ID` | optional; without it the app uses the injected wallet only |
 | `NEXT_PUBLIC_MOCK`                     | unset in production                                        |
 | `NEXT_PUBLIC_VERCEL`                   | `1` (hides the local flow controls)                        |

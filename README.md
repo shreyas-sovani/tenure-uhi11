@@ -33,10 +33,10 @@ Shadow, on a refundable registration bond, is scored on live flow with a virtual
 | Chain                 | Status                                                                                                                                                                                                                                                        |
 | --------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | Anvil 31337           | Last `make -C contracts local` snapshot in `deployments/local.json`. Hook `0x7A59FD6b0E5A28d017A6dF5D6Ee6b46937E1a8C0`, pool `0x0da05b69909ff483fffb72ec4bddd326e1e3efeeaa19fb756b1fc8fc38987ad1`, DEFAULT strategy `1`. A fresh anvil run rewrites the file. |
-| Unichain Sepolia 1301 | Not deployed yet                                                                                                                                                                                                                                              |
-| Base Sepolia 84532    | Not deployed yet (reserved for the ERC-8004 sink)                                                                                                                                                                                                             |
+| Ethereum Sepolia 11155111 | Not deployed yet. Canonical v4 PoolManager `0xE03A1074c86CFeDd5C142C4F04F1a1536e203543`. See `docs/contracts/networks.md`. |
+| Base Sepolia 84532        | Not deployed yet (reserved for the ERC-8004 sink)                                                                          |
 
-`pnpm gen:readme` fills a generated address block when `deployments/unichain-sepolia.json` exists. Until then this table is the source of truth.
+`pnpm gen:readme` fills a generated address block when `deployments/ethereum-sepolia.json` exists. Until then this table is the source of truth.
 
 ## How to run
 
@@ -48,7 +48,7 @@ pnpm fixtures          # math fixtures + docs/math.md
 anvil &
 make -C contracts local          # writes deployments/local.json
 pnpm tenure --help
-pnpm --filter @tenure/web dev          # Unichain Sepolia by default; switch the wallet to anvil (31337) for the local pool
+pnpm --filter @tenure/web dev          # Ethereum Sepolia by default; switch the wallet to anvil (31337) for the local pool
 NEXT_PUBLIC_MOCK=1 pnpm --filter @tenure/web dev   # demo book, no chain
 ```
 
@@ -61,7 +61,7 @@ pnpm tenure manager --strategy 1 --brain volband --every 30s --once
 pnpm tenure charts --in contracts/out/replay_results.json --out docs/replay
 pnpm tenure control                    # 127.0.0.1:8787 for the admin flow buttons
 pnpm demo:local                        # prints the anvil + make local + flow + keeper + managers sequence
-pnpm demo:testnet                      # the one-liner for Unichain Sepolia once S5 exists
+pnpm demo:testnet                      # the one-liner for Ethereum Sepolia once S5 exists
 ```
 
 `KEEPER_PRIVATE_KEY` and `FLOW_PRIVATE_KEY` come from the environment (see `.env.example`). The manager uses `OPERATOR_PRIVATE_KEY`, then `FLOW_PRIVATE_KEY`, then anvil account #1. Never commit `.env`.

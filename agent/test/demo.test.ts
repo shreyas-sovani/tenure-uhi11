@@ -9,6 +9,6 @@ describe('demo script', () => {
     expect(cmds.some((c) => c.includes('tenure keeper'))).toBe(true);
     expect(cmds.filter((c) => c.includes('tenure manager'))).toHaveLength(2);
     expect(demoCommands({ mode: 'local', fast: true })[0]).toContain('--block-time 1');
-    expect(demoCommands({ mode: 'testnet', fast: false }).join('\n')).toContain('unichain-sepolia');
+    expect(demoCommands({ mode: 'testnet', fast: false }).join('\n')).toContain('ethereum-sepolia');
   });
 });

@@ -2,7 +2,7 @@ import { connectorsForWallets } from '@rainbow-me/rainbowkit';
 import { injectedWallet, rainbowWallet, walletConnectWallet } from '@rainbow-me/rainbowkit/wallets';
 import { createConfig, http } from 'wagmi';
 import { PROJECT_NAME } from './brand';
-import { anvilChain, baseSepolia, unichainSepolia } from './chains';
+import { anvilChain, baseSepolia, ethereumSepolia } from './chains';
 
 const projectId = process.env.NEXT_PUBLIC_WALLETCONNECT_PROJECT_ID;
 
@@ -15,10 +15,10 @@ const connectors = connectorsForWallets([{ groupName: 'Wallets', wallets }], {
 });
 
 export const wagmiConfig = createConfig({
-  chains: [unichainSepolia, anvilChain, baseSepolia],
+  chains: [ethereumSepolia, anvilChain, baseSepolia],
   connectors,
   transports: {
-    [unichainSepolia.id]: http(),
+    [ethereumSepolia.id]: http(),
     [anvilChain.id]: http(),
     [baseSepolia.id]: http(),
   },

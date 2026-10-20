@@ -14,7 +14,7 @@ Read §0 (operating rules) completely before doing anything.
 |---|---|---|
 | `contracts/**` | **A** | Foundry project: `src/`, `test/`, `script/`, `foundry.toml`, `remappings.txt`, `lib/` |
 | `abi/**` | **A** (generated) | Exported ABIs; B reads only |
-| `deployments/**` | **A** (generated) | `local.json`, `unichain-sepolia.json`, `base-sepolia.json`; B reads only |
+| `deployments/**` | **A** (generated) | `local.json`, `ethereum-sepolia.json`, `base-sepolia.json`; B reads only |
 | `docs/contracts/**` | **A** | Contract docs that B includes in README |
 | `.github/workflows/contracts.yml` | **A** | |
 | `handoffs/A-to-B.md`, `backlog/STATUS-A.md` | **A** | Append-only logs |
@@ -80,20 +80,20 @@ Only two things truly wait for a human: recording the demo video (H7.1) and pres
 | S2 | B0.5/B1.4 | A1.2, A2.4–A2.6, A4.2 | `fixtures/*.json` |
 | S3 | A2.6 | B2.1 | history/view functions live locally |
 | S4 | A3.2 ↔ B3.1 | both | `fixtures/eip712.json` (B) ↔ A's digest test |
-| S5 | A5.1 | B5.1, B5.3 | `deployments/unichain-sepolia.json` |
+| S5 | A5.1 | B5.1, B5.3 | `deployments/ethereum-sepolia.json` |
 | S6 | A5.3 | B5.2, B5.3 | `contracts/out/replay_results.json` + `.md` table |
 
 ### 0.7 Human gates summary (all non-blocking except H7.1/H7.2)
 
 | Gate | Default the agents apply | Owner action (tracked in `HUMAN-TODO-*.md`) |
 |---|---|---|
-| H0.1 decisions | name `Tenure`; chain Unichain Sepolia; start now; build 100% new code; P1 order S1,S2,S3,S4,S5,S9,S6,S7,S8 | Confirm or change in `backlog/DECISIONS.md` |
+| H0.1 decisions | name `Tenure`; chain Ethereum Sepolia; start now; build 100% new code; P1 order S1,S2,S3,S4,S5,S9,S6,S7,S8 | Confirm or change in `backlog/DECISIONS.md` |
 | H0.2 repo | A: if `gh auth status` OK → create **private** repo, push, add B; else local worktrees | Create repo / flip to public before submission |
-| H5.1 wallets | A: use `priv_key` from `.env` as deployer if its Unichain Sepolia balance ≥ 0.2 ETH; generate keeper/flow keys; sweep 0.1 ETH each from deployer if funded | Fund addresses printed in HUMAN-TODO via faucets |
+| H5.1 wallets | A: use `priv_key` from `.env` as deployer if its Ethereum Sepolia balance ≥ 0.2 ETH; generate keeper/flow keys; sweep 0.1 ETH each from deployer if funded | Fund addresses printed in HUMAN-TODO via faucets |
 | H5.2 Vercel | B: if `vercel whoami` OK → deploy; else local `pnpm start` + `docs/deploy-vercel.md` | Create Vercel project / set env |
 | H5.3 smoke test | B: self-run with a fresh key funded from the flow wallet using browser automation; log results | Optional human repeat |
 | H6.0 P1 decisions | default order above; Pyth/ERC‑8004 only if testnet funds allow | Reorder/skip |
-| Uniscan verify | A: `forge verify-contract --verifier sourcify` first; Etherscan-style key optional | Provide key if Sourcify fails |
+| Etherscan verify | A: `forge verify-contract --verifier sourcify` first; Etherscan-style key optional | Provide key if Sourcify fails |
 | H7.1 video | B prepares script, shot list, and silent screen recordings (B-roll) | **Record and upload** |
 | H7.2 submit | B prepares `docs/submission.md` with all form fields | **Submit** |
 
@@ -111,12 +111,12 @@ There is no pace or calendar in this backlog; work proceeds step by step until t
 ## Phase 0 — Kickoff & bootstrap
 
 ### A0.0 Repo preparation (first task of Agent A; the only step B waits for)
-**What:** In the workspace root: `git branch -m master main`; create directory skeleton (`contracts/ abi/ deployments/ agent/ web/ data/ fixtures/ docs/contracts docs/ handoffs/ backlog/`) with `.gitkeep`; move `backlog.md` → `backlog/BACKLOG.md` (keep `prd.md`, `analysis.md` at root); verify `.gitignore` ignores `.env` (`git check-ignore .env` must print `.env`); add `.env.example` with variable names only (`priv_key=`, `UNICHAIN_SEPOLIA_RPC=https://sepolia.unichain.org`, `KEEPER_PRIVATE_KEY=`, `FLOW_PRIVATE_KEY=`, `WALLETCONNECT_PROJECT_ID=`); add `LICENSE` (MIT, Owner's name from `git config user.name`); create `backlog/DECISIONS.md` pre-filled with the H0.1 defaults and `- [ ]` confirm boxes; create empty `handoffs/*.md`, `backlog/STATUS-*.md`, `backlog/HUMAN-TODO-*.md`; initial commit.
+**What:** In the workspace root: `git branch -m master main`; create directory skeleton (`contracts/ abi/ deployments/ agent/ web/ data/ fixtures/ docs/contracts docs/ handoffs/ backlog/`) with `.gitkeep`; move `backlog.md` → `backlog/BACKLOG.md` (keep `prd.md`, `analysis.md` at root); verify `.gitignore` ignores `.env` (`git check-ignore .env` must print `.env`); add `.env.example` with variable names only (`priv_key=`, `ETH_SEPOLIA_RPC=https://ethereum-sepolia-rpc.publicnode.com`, `KEEPER_PRIVATE_KEY=`, `FLOW_PRIVATE_KEY=`, `WALLETCONNECT_PROJECT_ID=`); add `LICENSE` (MIT, Owner's name from `git config user.name`); create `backlog/DECISIONS.md` pre-filled with the H0.1 defaults and `- [ ]` confirm boxes; create empty `handoffs/*.md`, `backlog/STATUS-*.md`, `backlog/HUMAN-TODO-*.md`; initial commit.
 **Pass:** `git log --oneline | head -1` shows the commit on `main`; `git check-ignore .env` → `.env`; `git ls-files | grep -c "^.env$"` → `0`; handoff "A0.0 done — B may start" written.
 
 ### H0.1 `[HUMAN NEEDED — non-blocking]` Kickoff decisions
 **What:** Owner confirms (1) whether production code may begin now under Atrium's pre-work rule, (2) alumni/returning status, (3) final project name, (4) primary chain, (5) P1 integration list.
-**Default:** name `Tenure` (kept in one constant per area: `contracts/src/Constants.sol:PROJECT_NAME`, `web/lib/brand.ts`, `agent/src/brand.ts` so a rename is a 3-line change); chain Unichain Sepolia; start now; treat every line as new code; P1 order S1,S2,S3,S4,S5,S9,S6,S7,S8.
+**Default:** name `Tenure` (kept in one constant per area: `contracts/src/Constants.sol:PROJECT_NAME`, `web/lib/brand.ts`, `agent/src/brand.ts` so a rename is a 3-line change); chain Ethereum Sepolia (11155111); start now; treat every line as new code; P1 order S1,S2,S3,S4,S5,S9,S6,S7,S8.
 **Meanwhile:** Agents proceed on defaults. If the Owner later changes the name, A and B each run their rename step (`make rename NAME=…` / `pnpm rename --name …`) — both scripts are created in A0.1/B0.1.
 **Pass (Owner):** boxes ticked in `backlog/DECISIONS.md`. **Pass (agents):** DECISIONS.md read and defaults logged in STATUS.
 
@@ -127,7 +127,7 @@ There is no pace or calendar in this backlog; work proceeds step by step until t
 
 ### A0.1 Foundry project scaffold
 **What:** `contracts/` from `uniswapfoundation/v4-template` layout; pinned deps: `v4-core`, `v4-periphery`, `forge-std`, `solady`, optionally `OpenZeppelin/uniswap-hooks`. `foundry.toml`: `solc 0.8.26`, `evm_version = "cancun"`, `via_ir = true`, `optimizer_runs = 200`, `fs_permissions` read `../data`, `../fixtures`, write `./out`; profiles `default`, `ci` (fuzz runs 2000), `deep` (fuzz 20000, invariant depth 50).
-**How:** `forge init --template` or manual; `remappings.txt`; `Makefile` targets: `build test test-deep snapshot sizes local export-abi deploy-unichain verify e2e ci rename` (`ci` = fmt-check + build --sizes + test; `rename NAME=…` rewrites `PROJECT_NAME` and NatSpec titles).
+**How:** `forge init --template` or manual; `remappings.txt`; `Makefile` targets: `build test test-deep snapshot sizes local export-abi deploy-sepolia verify e2e ci rename` (`ci` = fmt-check + build --sizes + test; `rename NAME=…` rewrites `PROJECT_NAME` and NatSpec titles).
 **Pass:** `forge build` and `forge test` (sample test) green; `forge build --sizes` prints.
 
 ### A0.2 Interface v1 freeze (S0)
@@ -148,8 +148,8 @@ There is no pace or calendar in this backlog; work proceeds step by step until t
 **Pass:** `pnpm i && pnpm ci` green on empty scaffolds.
 
 ### B0.2 App scaffolds
-**What:** `web/`: Next.js 15 App Router, TypeScript strict, Tailwind, shadcn/ui, wagmi v2 + viem, RainbowKit, recharts; chains: anvil (31337), Unichain Sepolia (1301, RPC `https://sepolia.unichain.org`, explorer `https://sepolia.uniscan.xyz`), Base Sepolia (84532). `agent/`: TS, `commander`, `viem`, `zod` env, `vitest`; commands stubbed: `manager`, `keeper`, `flow`, `fetch-swaps`, `gen`.
-**Pass:** `pnpm --filter web dev` shows a page with wallet connect on Unichain Sepolia; `pnpm --filter agent tenure --help` lists commands.
+**What:** `web/`: Next.js 15 App Router, TypeScript strict, Tailwind, shadcn/ui, wagmi v2 + viem, RainbowKit, recharts; chains: anvil (31337), Ethereum Sepolia (11155111, RPC `https://ethereum-sepolia-rpc.publicnode.com`, explorer `https://sepolia.etherscan.io`), Base Sepolia (84532). `agent/`: TS, `commander`, `viem`, `zod` env, `vitest`; commands stubbed: `manager`, `keeper`, `flow`, `fetch-swaps`, `gen`.
+**Pass:** `pnpm --filter web dev` shows a page with wallet connect on Ethereum Sepolia; `pnpm --filter agent tenure --help` lists commands.
 
 ### B0.3 ABI/deployment consumption (needs S0)
 **What:** `pnpm gen` copies `abi/*.json` → `web/lib/abi/*.ts` and `agent/src/abi/*.ts` as `as const`; `deployments/*.json` → typed `addresses.ts`; a `useTenure()` hook and an `agent/src/contracts.ts` factory.
@@ -351,13 +351,13 @@ There is no pace or calendar in this backlog; work proceeds step by step until t
 ## Phase 5 — Testnet deployment & evidence
 
 ### H5.1 `[HUMAN NEEDED — non-blocking]` Fund wallets
-**What:** Three funded EOAs on Unichain Sepolia: `deployer`, `keeper`, `flow`.
-**Default / Meanwhile:** Agent A reads `priv_key` from `.env` as `deployer` and checks `cast balance --rpc-url https://sepolia.unichain.org`. If ≥ 0.2 ETH: proceed to A5.1 immediately; generate `keeper` and `flow` keys with `cast wallet new`, write them to the local `.env` (never committed), and sweep 0.1 ETH to each from the deployer. If < 0.2 ETH: print all three addresses with faucet links (QuickNode, Circle, thirdweb) in `HUMAN-TODO-A.md`, run every deploy script in **dry-run** (`forge script` without `--broadcast`) to prove they work, and continue with A5.3 (replay harness) which needs no chain. Agent B continues on anvil with `pnpm demo:local`. Re-check balances at the start of every session; deploy automatically once funded.
+**What:** Three funded EOAs on Ethereum Sepolia: `deployer`, `keeper`, `flow`.
+**Default / Meanwhile:** Agent A reads `priv_key` from `.env` as `deployer` and checks `cast balance --rpc-url "$ETH_SEPOLIA_RPC"` (default `https://ethereum-sepolia-rpc.publicnode.com`). If ≥ 0.2 ETH: proceed to A5.1 immediately; generate `keeper` and `flow` keys with `cast wallet new`, write them to the local `.env` (never committed), and sweep 0.1 ETH to each from the deployer. If < 0.2 ETH: print all three addresses with the Ethereum Sepolia faucet links in `HUMAN-TODO-A.md`, run every deploy script in **dry-run** (`forge script` without `--broadcast`) to prove they work, and continue with A5.3 (replay harness) which needs no chain. Agent B continues on anvil with `pnpm demo:local`. Re-check balances at the start of every session; deploy automatically once funded.
 **Pass:** `cast balance` ≥ 0.1 ETH for all three (or dry-runs green + HUMAN-TODO entry present).
 
-### A5.1 Deploy to Unichain Sepolia (S5)
-**What:** `script/00_DeployLibs.s.sol`, `01_DeployHook.s.sol` (HookMiner, CREATE2 deployer `0x4e59b44847b379578588920cA78FbF26c0B4956C`), `02_CreatePool.s.sol` (WETH mock/USDC mock pool; a second pool with a third-party testnet pair optional), `03_SeedDemo.s.sol` (DEFAULT seed, sensor reserve), `04_RegisterStrategies.s.sol` (6 strategies: 3 VolBand variants, 2 intent-managed, 1 "far-range" bad one); write `deployments/unichain-sepolia.json`; verify on Uniscan.
-**Pass:** Hook address flags valid; `cast call` on `getPool` works; sources verified via Sourcify (`--verifier sourcify`), falling back to a `PENDING-HUMAN` entry for an Etherscan-style key if Sourcify rejects chain 1301; handoff "S5 ready".
+### A5.1 Deploy to Ethereum Sepolia (S5)
+**What:** `script/00_DeployLibs.s.sol`, `01_DeployHook.s.sol` (HookMiner, CREATE2 deployer `0x4e59b44847b379578588920cA78FbF26c0B4956C`), `02_CreatePool.s.sol` (WETH mock/USDC mock pool; a second pool with a third-party testnet pair optional), `03_SeedDemo.s.sol` (DEFAULT seed, sensor reserve), `04_RegisterStrategies.s.sol` (6 strategies: 3 VolBand variants, 2 intent-managed, 1 "far-range" bad one); write `deployments/ethereum-sepolia.json`; verify on Etherscan. Use the PoolManager in `prd.md` §9.
+**Pass:** Hook address flags valid; `cast call` on `getPool` works; sources verified via Sourcify (`--verifier sourcify`), falling back to a `PENDING-HUMAN` entry for an Etherscan-style key if Sourcify rejects chain 11155111; handoff "S5 ready".
 
 ### A5.2 Testnet e2e script
 **What:** `script/e2e.sh`: runs 04 → waits for `flow` (B) → loops keeper via `cast` for N epochs → asserts promotions/fee/freeze/slash via `cast call` + event logs → prints summary. Uses demo-length epochs (600 s) and a deliberately bad strategy to trigger Freeze/Slash.
@@ -369,7 +369,7 @@ There is no pace or calendar in this backlog; work proceeds step by step until t
 **Pass:** `forge test --mp test/replay/Replay.t.sol --profile replay` green; outputs committed under `docs/replay/` (B copies) or `contracts/out` artifact uploaded in CI.
 
 ### B5.1 Testnet operations (needs S5, H5.1)
-**What:** Run `flow` (dataset-driven, scale tuned so pool depth is realistic), `keeper`, and two `manager` processes against Unichain Sepolia for ≥ 2 hours of continuous operation; keep it running whenever judges may be looking, on a laptop or free tier (e.g., a GitHub Actions scheduled workflow is **not** reliable enough — document a `pnpm demo:testnet` one-liner the Owner can run).
+**What:** Run `flow` (dataset-driven, scale tuned so pool depth is realistic), `keeper`, and two `manager` processes against Ethereum Sepolia for ≥ 2 hours of continuous operation; keep it running whenever judges may be looking, on a laptop or free tier (e.g., a GitHub Actions scheduled workflow is **not** reliable enough — document a `pnpm demo:testnet` one-liner the Owner can run).
 **Pass:** ≥ 12 observations per strategy visible on the live UI; keeper logs clean.
 
 ### B5.2 Charts from replay (needs S6)
@@ -385,12 +385,12 @@ There is no pace or calendar in this backlog; work proceeds step by step until t
 **Pass:** Every question has an answer with a file/test reference.
 
 ### H5.2 `[HUMAN NEEDED — non-blocking]` Vercel project
-**What:** A Vercel project linked to the repo (`web/` root) with `NEXT_PUBLIC_CHAIN_ID=1301`, RPC, WalletConnect project id, preview deploys.
+**What:** A Vercel project linked to the repo (`web/` root) with `NEXT_PUBLIC_CHAIN_ID=11155111`, RPC, WalletConnect project id, preview deploys.
 **Default / Meanwhile:** Agent B runs `vercel whoami`; if authenticated, `vercel link` + `vercel env add` + `vercel --prod` from `web/` and logs done-by-agent. If not, B writes `docs/deploy-vercel.md` (exact clicks + env table), keeps a reproducible `pnpm --filter web build && pnpm --filter web start` path, and uses the WalletConnect-free injected connector so the app works without a project id. README gets a `<!-- VERCEL_URL -->` placeholder that `pnpm gen:readme` fills when `deployments/vercel.json` exists.
 **Pass:** Production URL live (agent or Owner) **or** local production build verified + HUMAN-TODO-B entry present.
 
 ### B5.5 Vercel deploy & smoke
-**What:** `vercel.json`/`next.config` for monorepo; production build reads `deployments/unichain-sepolia.json` at build time; mock mode off; 404/empty states polished.
+**What:** `vercel.json`/`next.config` for monorepo; production build reads `deployments/ethereum-sepolia.json` at build time; mock mode off; 404/empty states polished.
 **Pass:** Lighthouse performance ≥ 80 on `/pool/[id]`; no console errors; chain switch prompt works.
 
 ### H5.3 `[HUMAN NEEDED — non-blocking]` Fresh-wallet smoke test
@@ -424,7 +424,7 @@ There is no pace or calendar in this backlog; work proceeds step by step until t
 **Pass:** Test: applied on next swap; gas cap respected; falls back to `apply(id)`.
 
 ### A6.5 S6 `PythBandProgram`
-**What:** Pyth Unichain Sepolia `0x2880aB155794e7179c9eE2e38200202908C17B43`, ETH/USD id, staleness ≤ 60 s, convert price → tick with token decimals; keeper pushes `updatePriceFeeds` (B6.3).
+**What:** Pyth on Ethereum Sepolia (contract from Pyth's EVM address list, not the Unichain Sepolia address), ETH/USD id, staleness ≤ 60 s, convert price → tick with token decimals; keeper pushes `updatePriceFeeds` (B6.3).
 **Pass:** Fork-less unit tests with a `MockPyth`; testnet poke succeeds with live Hermes data.
 
 ### A6.6 S7 ERC‑8004 sink + Base Sepolia deploy
@@ -517,10 +517,10 @@ Status: open | acked | done
 
 ```
 - [ ] H5.1 · Fund wallets · PENDING-HUMAN · raised at step A5.1 by A
-      What you need to do: send ≥ 0.2 ETH (Unichain Sepolia) to deployer 0x…, keeper 0x…, flow 0x…
-      Links: https://faucet.quicknode.com/unichain · https://faucet.circle.com · https://thirdweb.com/unichain-sepolia
+      What you need to do: send ≥ 0.2 ETH (Ethereum Sepolia) to deployer 0x…, keeper 0x…, flow 0x…
+      Links: https://www.alchemy.com/faucets/ethereum-sepolia · https://faucet.quicknode.com/ethereum/sepolia · https://cloud.google.com/application/web3/faucet/ethereum/sepolia
       Default applied meanwhile: dry-run deploys; replay harness; anvil demo
-      After completion run: `make deploy-unichain && make e2e`   (agent re-checks balances every session)
+      After completion run: `make deploy-sepolia && make e2e`   (agent re-checks balances every session)
 ```
 Mark done by changing `[ ]` to `[x]`; the owning agent executes the "After completion" command in its next session and moves the entry to a "Done" section.
 

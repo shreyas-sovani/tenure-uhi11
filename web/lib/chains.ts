@@ -8,16 +8,16 @@ export const anvilChain = defineChain({
   testnet: true,
 });
 
-export const unichainSepolia = defineChain({
-  id: 1301,
-  name: 'Unichain Sepolia',
+export const ethereumSepolia = defineChain({
+  id: 11155111,
+  name: 'Ethereum Sepolia',
   nativeCurrency: { name: 'Ether', symbol: 'ETH', decimals: 18 },
   rpcUrls: {
     default: {
-      http: [process.env.NEXT_PUBLIC_UNICHAIN_SEPOLIA_RPC ?? 'https://sepolia.unichain.org'],
+      http: [process.env.NEXT_PUBLIC_ETH_SEPOLIA_RPC ?? 'https://ethereum-sepolia-rpc.publicnode.com'],
     },
   },
-  blockExplorers: { default: { name: 'Uniscan', url: 'https://sepolia.uniscan.xyz' } },
+  blockExplorers: { default: { name: 'Etherscan', url: 'https://sepolia.etherscan.io' } },
   testnet: true,
 });
 
@@ -32,12 +32,12 @@ export const baseSepolia = defineChain({
   testnet: true,
 });
 
-export const supportedChains = [unichainSepolia, anvilChain, baseSepolia] as const;
+export const supportedChains = [ethereumSepolia, anvilChain, baseSepolia] as const;
 
 export function defaultChainId(): number {
   const raw = process.env.NEXT_PUBLIC_CHAIN_ID;
-  const id = raw ? Number(raw) : unichainSepolia.id;
-  return supportedChains.some((c) => c.id === id) ? id : unichainSepolia.id;
+  const id = raw ? Number(raw) : ethereumSepolia.id;
+  return supportedChains.some((c) => c.id === id) ? id : ethereumSepolia.id;
 }
 
 export function explorerTx(chainId: number, hash: string): string | undefined {

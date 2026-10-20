@@ -1,5 +1,7 @@
 # UHI11 Hookathon — Research & Analysis
 
+**Deployment chain (Owner, 2026-10-20): Ethereum Sepolia (11155111).** The research below originally recommended Unichain Sepolia. That recommendation is superseded. Current addresses are in `docs/contracts/networks.md` and `prd.md` §9.
+
 **Theme:** Active Management & Curation ("Curated Liquidity")
 **Window:** Hookathon Nov 16 – Dec 3, 2026 · Demo Day Dec 11, 2026 · Today: Oct 17, 2026
 **Constraints from the owner:** testnet only, zero upfront cost, front end required, 100% working end-to-end, highly original, technically deep, "something Uniswap is looking for", no copying of existing hook ideas.
@@ -19,7 +21,7 @@ Why this beats the field:
 | Original idea (30%) | No existing hook, vault, or protocol allocates capital across competing liquidity managers using an **on-chain, oracle-free, adverse-selection-adjusted attribution** computed by the pool itself. "Shadow pods" (paper-trading on live flow via v4 `feeGrowthInside`) are new. The product is the on-chain analogue of a multi-manager "pod shop" (Millennium/Citadel model) — literally the "Wall Street-caliber portfolio management" the theme asks for — with accountability that TradFi can't offer. |
 | Unique execution (25%) | Uses v4 primitives most entrants won't touch: hook-owned per-pod positions (salted), `beforeAddLiquidity` gating for a curated-only pool, a truncated geometric-mean oracle maintained in `afterSwap`, exact per-pod attribution from v4 position accounting, closed-form passive twin, Brinson–Fachler attribution (allocation vs. selection effect) on the front end, and a replay harness that scores pods on thousands of real swaps. |
 | Impact (20%) | Addresses the two live problems in the theme's own source material: (1) the measured **active–passive gap** — passive LPs are structurally extracted by active LPs in concentrated-liquidity pools (arXiv 2609.37963, Sept 2026); (2) **curator accountability** — the Nov 2025 Stream/xUSD collapse showed curated vaults rely on trust and post-hoc blame (Re7, MEV Capital haircuts). Brinson makes curation permissionless *and* accountable, and it is a reusable primitive: attach the hook, and any pool becomes a fund. |
-| Functionality (15%) | Everything runs on Unichain Sepolia with free infra. The design was chosen so that the core scoring is cheap and exact (an epoch-level identity replaces per-swap work). |
+| Functionality (15%) | Everything runs on Ethereum Sepolia with free infra. The design was chosen so that the core scoring is cheap and exact (an epoch-level identity replaces per-swap work). |
 | Presentation (10%) | One-sentence pitch: *"The pool that hires, audits, promotes and fires its own liquidity managers."* The demo has a visible villain (a greedy narrow-range pod picked off by toxic flow) and a hero (a shadow pod that earns promotion). |
 
 The remainder of this document shows the research behind this, the alternatives considered, the second adversarial pass that found flaws in the first pass, and the feasibility/timeline analysis. The PRD (`prd.md`) specifies the product.
@@ -109,13 +111,13 @@ Conclusion: **nobody allocates among competing LP managers using an on-chain, ve
 
 | Need | Choice | Evidence |
 |---|---|---|
-| Chain | **Unichain Sepolia** (1301), RPC `https://sepolia.unichain.org`, explorer `sepolia.uniscan.xyz` | Uniswap docs |
-| v4 addresses | PoolManager `0x00b036b58a818b1bc34d502d3fe730db729e62ac`, PositionManager `0xf969aee60879c54baaed9f3ed26147db216fd664`, StateView `0xc199f1072a74d4e905aba1a84d9a45e2546b6222`, Quoter `0x56dcd40a3f2d466f48e7f48bdbe5cc9b92ae4472`, Universal Router `0xf70536b3bcc1bd1a972dc186a2cf84cc6da6be5d`, PoolSwapTest `0x9140a78c1a137c7ff1c151ec8231272af78a99a4` | Uniswap docs |
-| Gas | QuickNode Unichain Sepolia faucet (free, 12h cooldown); Superchain faucet; bridge Sepolia ETH | faucet.quicknode.com/unichain |
+| Chain | **Ethereum Sepolia** (11155111), RPC `https://ethereum-sepolia-rpc.publicnode.com`, explorer `sepolia.etherscan.io` | Owner decision 2026-10-20; was the fallback row below |
+| v4 addresses | PoolManager `0xE03A1074c86CFeDd5C142C4F04F1a1536e203543`, PositionManager `0x429ba70129df741B2Ca2a85BC3A2a3328e5c09b4`, StateView `0xe1dd9c3fa50edb962e442f60dfbc432e24537e4c`, Quoter `0x61b3f2011a92d183c7dbadbda940a7555ccf9227`, Universal Router `0x3A9D48AB9751398BbFa63ad67599Bb04e4BdF98b`, PoolSwapTest `0x9b6b46e2c869aa39918db7f52f5557fe577b6eee` | Uniswap docs |
+| Gas | Ethereum Sepolia faucets (Alchemy, QuickNode, Google Cloud) | see `docs/contracts/networks.md` |
 | Oracle | **Pyth** on Unichain Sepolia `0x2880aB155794e7179c9eE2e38200202908C17B43`, **sponsored** ETH/USD, USDC/USD, BTC/USD… feeds (1h heartbeat / 1% deviation pushed on-chain for free); Hermes API free | Pyth docs |
 | Agent reputation | **ERC-8004** registries on Unichain Sepolia: Identity `0x8004A818…BD9e`, Reputation `0x8004B663…8713`, Validation `0x8004Cb1B…4272` | erc-8004-contracts PR #55 |
 | Automation (optional) | **Reactive Network Lasna** supports Unichain Sepolia as origin+destination; callback proxy `0x9299472A6399Fd1027ebF067571Eb3e3D7837FC4`; lREACT via faucet (send Sepolia ETH) | dev.reactive.network |
-| Fallback chain | Ethereum Sepolia (PoolManager `0xE03A1074c86CFeDd5C142C4F04F1a1536e203543`) | |
+| Fallback chain | none — Ethereum Sepolia is the deployment chain (PoolManager `0xE03A1074c86CFeDd5C142C4F04F1a1536e203543`) | |
 | Tooling | Foundry, `v4-template`, OpenZeppelin `uniswap-hooks` (credited library), Next.js + wagmi/viem + RainbowKit on Vercel free tier, public RPC | |
 | Historical swap data for backtests | `eth_getLogs` on free public RPCs (Unichain mainnet `https://mainnet.unichain.org`, or Base/Ethereum public nodes) → JSON | |
 
