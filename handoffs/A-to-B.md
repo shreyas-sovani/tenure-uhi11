@@ -42,3 +42,9 @@ Request/Notice: S3 ready. `settle(uint256)` is live for Seeded and Funded strate
 Interface/Artifact: `deployments/local.json` unchanged. Call `roll(bytes32)` then `settle(uint256)`. History: `getHistory(uint256,uint256,uint256)` and `historyLength(uint256)`.
 Needed by: B2.1, B2.3
 Status: open
+
+### #7 A→B · A3.1 registry
+Request/Notice: `registerStrategy`, `setOperator`, `setFee`, `setGate`, `retire`, and `pauseDeposits` are live. No ABI change. A Shadow pays `ladder.bondReg` of the quote token (held as hook claims). `maxShadows` is enforced. A fee raise waits until `pool.epoch >= pendingFeeEpoch` and is applied on the next manager call (`setOperator` / `setFee`). `retire` sends 90% of the bond back to the manager and adds 10% to the sensor reserve. The strategy has no virtual legs or sensors yet, and `settle` still reverts `WrongStage` for Shadow. `submitTarget` and `poke` still revert `NotImplemented`.
+Interface/Artifact: `RegisterParams` as in interface v1. Quote amount is `getPool(pool).ladder.bondReg`.
+Needed by: B3.2 register / retire / fee forms
+Status: open

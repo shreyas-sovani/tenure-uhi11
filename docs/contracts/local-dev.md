@@ -41,8 +41,9 @@ cast call "$HOOK" "sharesOf(uint256,address)(uint256)" 1 0xf39Fd6e51aad88F6F4ce6
 
 `getPool` returns the stored config. Outside `modifyLiquidity` on this pool reverts `ExclusivePool`.
 `roll` then `settle(defaultStrategyId)` writes one observation; `getHistory` and `getLadderProgress` read it.
-A second `settle` in that epoch reverts `AlreadyObserved`. `registerStrategy` and the league calls still
-revert `NotImplemented`. Which entry points are live is listed in `docs/contracts/interface-v1.md`.
+A second `settle` in that epoch reverts `AlreadyObserved`. `registerStrategy` opens a Shadow strategy
+after pulling `bondReg` of the quote token. League calls still revert `NotImplemented`. Which entry points
+are live is listed in `docs/contracts/interface-v1.md`.
 
 Tokens are `MockERC20` with a public `faucet(uint256)` (≤ 1,000,000 whole tokens per call) and an open
 `mint(address,uint256)` for local scripts.

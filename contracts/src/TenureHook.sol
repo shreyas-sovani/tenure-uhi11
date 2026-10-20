@@ -201,7 +201,7 @@ contract TenureHook is TenureBase, IHooks, IUnlockCallback {
     }
 
     function _moduleFor(Action a) internal view returns (address m) {
-        if (a <= Action.Withdraw) m = LEDGER;
+        if (a <= Action.Withdraw || a == Action.Retire) m = LEDGER;
         else if (a == Action.Switch || a >= Action.DepositLeague) m = LEAGUE;
         else m = STRATEGY;
         if (m == address(0)) revert NotImplemented();
@@ -250,7 +250,7 @@ contract TenureHook is TenureBase, IHooks, IUnlockCallback {
 
     // ---- strategy (module lands in a later step; selector is frozen)
     function registerStrategy(RegisterParams calldata) external returns (uint256) {
-        _fwd(STRATEGY);
+        _fwd(LEDGER);
     }
 
     function submitTarget(uint256, Target calldata, uint64, uint64, bytes calldata) external {
@@ -278,7 +278,7 @@ contract TenureHook is TenureBase, IHooks, IUnlockCallback {
     }
 
     function retire(uint256) external {
-        _fwd(STRATEGY);
+        _fwd(LEDGER);
     }
 
     function fastTrack(uint256) external {
@@ -286,19 +286,19 @@ contract TenureHook is TenureBase, IHooks, IUnlockCallback {
     }
 
     function setOperator(uint256, address) external {
-        _fwd(STRATEGY);
+        _fwd(LEDGER);
     }
 
     function setFee(uint256, uint16) external {
-        _fwd(STRATEGY);
+        _fwd(LEDGER);
     }
 
     function setGate(uint256, address) external {
-        _fwd(STRATEGY);
+        _fwd(LEDGER);
     }
 
     function pauseDeposits(bytes32, bool) external {
-        _fwd(STRATEGY);
+        _fwd(LEDGER);
     }
 
     // ---- league

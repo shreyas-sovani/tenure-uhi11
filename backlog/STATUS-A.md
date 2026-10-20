@@ -203,3 +203,27 @@ Pending-human: H0.2 branch protection (unchanged).
 Handoffs written: A→B #6
 Handoffs read/acked: B→A #2, #3 (deferred to A3.2), #4 (env key), #5
 
+## Session 5 · A
+Handoffs re-read. B→A #3 still waits on A3.2. H0.2 unchanged.
+
+### A3.1 — Strategy registry: DONE
+`registerStrategy` pulls `bondReg` of the quote token into hook claims, opens a Shadow, and enforces `maxShadows`. `setFee` lowers immediately and queues a raise for the next epoch (applied on the next manager call once that epoch is current). `setGate` is Shadow-only. `retire` refunds 90% and books 10% into the sensor reserve. Virtual legs and sensors are still A3.4. `pauseDeposits` is curator-only.
+```
+$ forge test --match-contract RegistryTest
+[PASS] test_Register_PaysBondAndEmits
+[PASS] test_Register_RejectsStrangerAndFeeCapAndCrowd
+[PASS] test_SetOperator_SetGate_SetFee
+[PASS] test_Retire_ReturnsBondMinusBurn
+[PASS] test_PauseDeposits_CuratorOnly
+Suite result: ok. 5 passed; 0 failed
+$ bash contracts/scripts/check-sizes.sh
+size check OK: all src/ contracts <= 24576 bytes
+```
+Handoff A→B #7. No ABI change (these selectors already existed).
+
+In progress: none.
+Next: A3.2 EIP-712 `submitTarget` against `fixtures/eip712.json`.
+Pending-human: H0.2 branch protection (unchanged).
+Handoffs written: A→B #7
+Handoffs read/acked: B→A #3 (still deferred)
+
