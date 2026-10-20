@@ -1,4 +1,4 @@
-# Tenure hook architecture (as of A2.6)
+# Tenure hook architecture (as of A3.1)
 
 The hook is one address and one ABI (`ITenureHook`). Hook callbacks, epoch roll, and the PoolManager unlock
 router live in `TenureHook`. Every other entry point `delegatecall`s a module that shares `TenureBase` storage.
@@ -6,7 +6,7 @@ Calling a module directly reverts `NotDelegated`.
 
 ```
 TenureHook
-  ├── LedgerModule     createPool, topUpSensorReserve, deposit, withdraw, previews
+  ├── LedgerModule     createPool, topUpSensorReserve, deposit, withdraw, previews, registry
   ├── EngineModule     reshape / accrue / depositCore / withdrawCore (called by the ledger via delegatecall)
   ├── ViewModule       getPool, getStrategy, getStrategyNAV, valuation, volatility, shares, history, ladder progress
   ├── STRATEGY         address(0) until the strategy module is linked — those calls revert NotImplemented
@@ -53,9 +53,17 @@ creates the `DEFAULT` strategy: stage Funded, manager `address(0)`, program `Vol
 `(k=3e18, horizon=3600, tau=0.5e18, minHalf=600, maxHalf=6000, coreWeightBps=10000)`. A non-zero `seed0/seed1`
 is the creator's first deposit into `DEFAULT`.
 
+## Registry
+
+`registerStrategy` pulls `ladder.bondReg` of the quote token into hook claims and opens a Shadow strategy.
+`shadowsByManager` stops at `ladder.maxShadows`. `setFee` lowers immediately; a raise is stored and applied
+on the next manager call once `pool.epoch` reaches `pendingFeeEpoch`. `setGate` is Shadow-only. `retire`
+returns 90% of the bond to the manager and adds the other 10% to the sensor reserve. Virtual legs and
+sensors are not minted yet.
+
 ## What is not built yet
 
-Strategy registry, EIP-712 targets, `poke`, ladder transitions, performance fees, bonds, the League, and
-`switchStrategy` have ABI selectors and revert `NotImplemented`. `BenchmarkLib` and `ScoringLib` are called
-from `settle`. `FeeLib` and `LadderLib` are fixture-ready and not yet called from an entry point.
+EIP-712 targets, `poke`, ladder transitions, performance fees, the seeded bond, the League, and
+`switchStrategy` still revert `NotImplemented`. `BenchmarkLib` and `ScoringLib` run inside `settle`.
+`FeeLib` and `LadderLib` are fixture-ready and not yet called from an entry point.
 Fixture tests cover `fixtures/{reshape,valuation,vol,benchmark,scoring}.json`. Gas: `docs/contracts/gas.md`.

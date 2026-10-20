@@ -2,7 +2,7 @@
 
 A prop firm for liquidity providers, enforced by a Uniswap v4 hook. Managers prove themselves in shadow on live flow, earn capital by beating a passive liquidity twin, get paid only above a high-water mark, and get frozen and slashed when they do not.
 
-The interface is frozen (`docs/contracts/interface-v1.md`, `abi/`). On `main`: pool creation, exclusive liquidity, reshape, deposit/withdraw into `DEFAULT`, block-open valuation, realized vol, epoch roll, and `settle` (one observation per epoch, readable from `getHistory` and `getLadderProgress`). Registration, intents, `poke`, and the League still revert `NotImplemented`.
+The interface is frozen (`docs/contracts/interface-v1.md`, `abi/`). On `main`: pool creation, exclusive liquidity, reshape, deposit/withdraw into `DEFAULT`, block-open valuation, realized vol, epoch roll, and `settle` (one observation per epoch, readable from `getHistory` and `getLadderProgress`). `registerStrategy` opens a Shadow strategy against a quote-token bond. Intents, `poke`, and the League still revert `NotImplemented`.
 
 ## Architecture
 
