@@ -191,7 +191,12 @@ describe('keeper execute', () => {
     expect(simulations).toBe(2);
     expect(sends).toBe(2);
     expect(report).toEqual({ sent: 1, skipped: 0, failed: 0 });
-    expect(logs).toContainEqual({ action: 'settle', hash: '0xabc', retry: true });
+    expect(logs).toContainEqual({
+      action: 'settle',
+      hash: '0xabc',
+      args: ['1'],
+      retry: true,
+    });
   });
 
   it('skips bounty when the ABI does not have it', async () => {

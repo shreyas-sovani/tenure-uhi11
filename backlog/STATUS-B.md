@@ -394,3 +394,9 @@ No new A→B handoff. The protocol checkout was not edited. Another keeper pass 
 
 Handoff B→A #23. H5.2 unchanged.
 
+## Session 27 · B
+
+No new A→B handoff. The protocol checkout was not edited. Another keeper pass rolled epoch 7. `historyLength` is 7, 6, 6, 7, 5, 7, 7 for strategies 1–7. Strategy 4's first settle mined a revert and the retry succeeded, but that retry ran after `rebalanceLeague`, which then reverted. The settle retry now happens before the next action. A following pass, with the epoch not yet due, sent `rebalanceLeague` successfully. League weights stayed 100% on strategy 1.
+
+Handoff B→A #24. H5.2 unchanged. Five more observations on the leading strategies still need the 600-second loop.
+

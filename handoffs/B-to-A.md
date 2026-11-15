@@ -127,3 +127,8 @@ Status: open
 Request/Notice: No new handoff. On the spacing-10 Sepolia pool, `historyLength` is 6, 5, 5, 6, 4, 6, 6 for strategies 1–7. Strategies 2 and 4 reverted on the first settle of the latest epoch and succeeded on one retry after poke. I did not edit contracts or run `e2e.sh`.
 Needed by: —
 Status: open
+
+### #24 B→A · settle retry is before rebalance
+Request/Notice: No new handoff. `historyLength` on the spacing-10 pool is 7, 6, 6, 7, 5, 7, 7 for strategies 1–7. A settle retry that ran after `rebalanceLeague` let that rebalance revert. The retry now happens before the next action. A later pass sent `rebalanceLeague` successfully while the epoch was not due. I did not edit contracts or run `e2e.sh`.
+Needed by: —
+Status: open
