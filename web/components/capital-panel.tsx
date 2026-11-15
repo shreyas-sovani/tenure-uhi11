@@ -150,7 +150,7 @@ export function CapitalPanel({
     ? {
         ...sw,
         disabled: true,
-        reason: 'switchStrategy reverts until the league module is linked.',
+        reason: 'switchStrategy still reverts.',
         label: 'Switch',
       }
     : sw;
@@ -229,7 +229,7 @@ export function CapitalPanel({
       <h2 className="text-sm font-semibold">Capital</h2>
       <p className="text-xs text-muted">
         {chainLive
-          ? 'Deposit and withdraw call the hook. Switch stays closed until the league module is linked.'
+          ? 'Deposit and withdraw call the hook. Switch stays closed because switchStrategy still reverts.'
           : 'Mock mode shows the button reasons without sending.'}
       </p>
       {chainLive ? (

@@ -85,6 +85,35 @@ describe('keeper plan', () => {
     expect(actions.map((a) => a.kind)).toEqual(['roll', 'settle', 'settle', 'poke']);
   });
 
+  it('settles a behind funded id before rebalanceLeague when the epoch is due', () => {
+    const actions = planKeeper(
+      snap({
+        fundedIds: [2n],
+        strategies: [
+          { id: 1n, cpEpoch: 3, hasProgram: true },
+          { id: 2n, cpEpoch: 2, hasProgram: false, settleable: true },
+        ],
+      }),
+    );
+    const settleAt = actions.findIndex((a) => a.kind === 'settle' && a.id === 2n);
+    const rebalanceAt = actions.findIndex((a) => a.kind === 'rebalanceLeague');
+    expect(settleAt).toBeGreaterThanOrEqual(0);
+    expect(rebalanceAt).toBeGreaterThan(settleAt);
+  });
+
+  it('omits rebalanceLeague when a funded id is behind and not settleable', () => {
+    const actions = planKeeper(
+      snap({
+        fundedIds: [2n],
+        strategies: [
+          { id: 1n, cpEpoch: 3, hasProgram: true },
+          { id: 2n, cpEpoch: 2, hasProgram: false, settleable: false },
+        ],
+      }),
+    );
+    expect(actions.some((a) => a.kind === 'rebalanceLeague')).toBe(false);
+  });
+
   it('skips settle for a strategy marked unsettleable', () => {
     const actions = planKeeper(
       snap({

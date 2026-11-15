@@ -125,6 +125,7 @@ async function readSnap(
     epochLength: Number(pool.epochLength),
     lastLeagueEpoch: Number(pool.lastLeagueEpoch),
     leagueLinked: (await readLeague(publicClient, hook)).toLowerCase() !== ZERO_ADDRESS,
+    fundedIds: pool.fundedIds,
     strategies,
   };
 }

@@ -14,8 +14,8 @@ export function LeagueCard({ league }: { league: LeagueView }) {
       <section className="rounded-md border border-line bg-panel p-4" aria-label="League">
         <h2 className="text-sm font-semibold">League</h2>
         <p className="mt-2 text-sm text-muted">
-          depositLeague, withdrawLeague, and getLeague revert until the league module is linked.
-          Last rebalance epoch <span className="num">{league.lastRebalanceEpoch}</span>.
+          No League weights in this view. Last rebalance epoch{' '}
+          <span className="num">{league.lastRebalanceEpoch}</span>.
         </p>
       </section>
     );

@@ -313,3 +313,12 @@ Product docs now say the League is on the hook. The recorded anvil hook `0xf7300
 
 Handoff B→A #15. H5.2 unchanged.
 
+## Session 17 · B
+
+Switch copy no longer says the League module is missing. `switchStrategy` still reverts on its own. The keeper passes `fundedIds` into the plan and omits `rebalanceLeague` when a funded strategy cannot be current by the end of that pass (`LeagueNotReady`).
+
+```
+$ pnpm --filter @tenure/agent exec vitest run test/keeper.test.ts
+Tests 13 passed
+```
+

@@ -53,7 +53,7 @@ export default function PoolPage() {
   const decision = leagueClosed
     ? {
         disabled: true,
-        reason: 'depositLeague reverts until the league module is linked.',
+        reason: 'Waiting for getLeague.',
         label: 'Deposit to League',
       }
     : decideDeposit({

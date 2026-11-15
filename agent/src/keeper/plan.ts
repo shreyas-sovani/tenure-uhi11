@@ -25,6 +25,12 @@ export interface KeeperSnap {
    * `NotImplemented`. Omitted means the module is linked.
    */
   leagueLinked?: boolean;
+  /**
+   * `pool.fundedIds`. When present, plan `rebalanceLeague` only if every id is in `strategies`
+   * and will be at the target epoch by the end of this plan (already there, or settleable and
+   * behind so settle runs first). Omitted keeps the epoch-only rule.
+   */
+  fundedIds?: readonly bigint[];
   /** Epoch in which a bounty was last claimed. 0 if never. */
   bountyEpoch?: number;
   strategies: StrategySnap[];
@@ -45,7 +51,8 @@ export interface PlanOptions {
 /**
  * roll (if the epoch clock is due) → settle strategies whose checkpoint is behind the
  * epoch that will be current after this plan → rebalanceLeague once per epoch → poke programs.
- * Idempotent: a snap that already reflects those effects yields only pokes.
+ * A funded id that cannot reach that epoch in this plan suppresses rebalance. Idempotent: a snap
+ * that already reflects those effects yields only pokes.
  */
 export function planKeeper(snap: KeeperSnap, opts: PlanOptions = {}): KeeperAction[] {
   if (snap.epochLength <= 0) throw new Error('epochLength must be > 0');
@@ -57,13 +64,32 @@ export function planKeeper(snap: KeeperSnap, opts: PlanOptions = {}): KeeperActi
     if (s.settleable !== false && s.cpEpoch < targetEpoch)
       actions.push({ kind: 'settle', id: s.id });
   }
-  if (snap.leagueLinked !== false && snap.lastLeagueEpoch < targetEpoch)
+  if (
+    snap.leagueLinked !== false &&
+    snap.lastLeagueEpoch < targetEpoch &&
+    fundedIdsReady(snap, targetEpoch)
+  )
     actions.push({ kind: 'rebalanceLeague' });
   for (const s of snap.strategies) {
     if (s.hasProgram) actions.push({ kind: 'poke', id: s.id });
   }
   if (opts.bounty && (snap.bountyEpoch ?? 0) < targetEpoch) actions.push({ kind: 'claimBounty' });
   return actions;
+}
+
+/**
+ * Omitted `fundedIds` is ready. Otherwise every funded id must be in `strategies` and either
+ * already at `targetEpoch`, or settleable and behind so the settle queued above makes it current.
+ */
+function fundedIdsReady(snap: KeeperSnap, targetEpoch: number): boolean {
+  if (snap.fundedIds === undefined) return true;
+  for (const id of snap.fundedIds) {
+    const strategy = snap.strategies.find((s) => s.id === id);
+    if (!strategy) return false;
+    if (strategy.cpEpoch >= targetEpoch) continue;
+    if (strategy.settleable === false) return false;
+  }
+  return true;
 }
 
 /** Exponential backoff capped at 30s. Attempt 0 → 250ms. */
