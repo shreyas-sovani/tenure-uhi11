@@ -16,8 +16,8 @@ Source of truth: `contracts/src/interfaces/*.sol`. ABIs: `abi/TenureHook.json`, 
 | `d1,d2,dKill,dSlash,maxDDBps,ddBps` | bps of relative drawdown |
 | `c1`, `consBps` | bps of observations with positive alpha |
 | Value fields (`nav`, `aum`, `B`, `H`, `bMin`, `bondReg`, `shadowV0`) | quote-currency native units |
-| `S` (per-share value) | WAD: `nav * 1e18 * 1e12 / totalShares` (shares are scaled by `SHARE_SCALE = 1e12`) |
-| Shares | bootstrap mints `1e12` shares per quote-wei (`SHARE_SCALE`) so round trips lose ≲ 2 wei per token for any decimals; 1000 dead shares at bootstrap. Shadow registration (not linked yet) will use `totalShares = shadowV0 * 1e12` |
+| `S` (per-share value) | WAD. Real strategies: `nav * 1e18 * 1e12 / totalShares`. Shadow: `totalShares = 1`, so `S = nav * 1e18` |
+| Shares | first real deposit mints `SHARE_SCALE = 1e12` shares per quote-wei, minus 1000 dead shares sent to `address(0)`. A Shadow has one virtual share for the whole virtual NAV |
 | Ticks | v4 `int24`; all targets aligned to the pool's `tickSpacing` |
 | `sigmaTicksWad` | WAD ticks/block, `uint128` (`sqrt(ewmaVarWad * WAD)`) |
 
@@ -31,13 +31,13 @@ Quote currency: `PoolConfig.quoteIsCurrency0 ? currency0 : currency1`.
 | `registerStrategy(RegisterParams) → id` | manager (`msg.sender == p.manager`) | charges `ladder.bondReg` in quote token, stage = Shadow, builds the virtual ledger at `shadowV0`, mints sensors |
 | `topUpSensorReserve(pool, a0, a1)` | anyone | adds claims to the sensor reserve |
 | `submitTarget(id, Target, nonce, deadline, sig)` | anyone | EIP-712 signature by manager/operator (ERC-1271 for contract signers); policy-checked; `nonce == strategy.nonce + 1` |
-| `poke(id)` | anyone | program strategies: `computeTarget` (gas-capped view, failures are no-ops) → policy clamp → apply |
-| `settle(id)` | anyone | once per epoch per Seeded/Funded strategy: accrue, benchmark, observation, stats. Ladder transitions and Funded fee crystallization are specified and not applied yet |
+| `poke(id)` | anyone | program strategies: `computeTarget` under a 200k gas cap. A revert, `shouldUpdate == false`, or a target outside policy is a no-op |
+| `settle(id)` | anyone | once per epoch for Shadow, Seeded, and Funded: accrue, benchmark, pre-fee observation, Funded performance fee, then the ladder (promote, freeze, retire, one slash) |
 | `roll(pool)` | anyone | `epoch++` if due (O(1)); also lazy in `afterSwap` |
 | `postBond(id, a0, a1) → bondShares` | manager | Shadow → Seeded when eligible (or fast-tracked); converts virtual to real |
-| `reapply(id)` | manager | Frozen → Seeded after cooldown; stats reset |
+| `reapply(id)` | manager | not linked. Intended: Frozen → Seeded after cooldown, stats reset |
 | `unbond(id)` | manager | releases bonded shares after Frozen/Retired + cooldown |
-| `retire(id)` | manager | Shadow/Frozen/Seeded exit per PRD §7.7 and §7.9 (10% of `bondReg` burned). Not linked yet; see the status table |
+| `retire(id)` | manager | Shadow only. Burns sensors, returns 90% of `bondReg`, adds 10% to the sensor reserve |
 | `fastTrack(id)` | curator | marks a Shadow strategy eligible for `postBond` without evidence thresholds |
 | `deposit(id, a0, a1, minShares) → shares` | anyone | Funded, not frozen, gate ok, not paused; priced conservatively (min of spot and valuation) |
 | `withdraw(id, shares, min0, min1) → (a0, a1)` | holder | pro-rata, always allowed (bonded shares locked) |
@@ -103,4 +103,4 @@ The ABI is frozen. Behavior below is what the deployed hook does today. Layout o
 | `reapply` | reverts `NotImplemented` |
 | `switchStrategy`, `depositLeague`, `withdrawLeague`, `rebalanceLeague`, `previewSwitch`, `previewDepositLeague`, `leagueSharesOf`, `getLeague` | revert `NotImplemented` (league module not linked) |
 
-`deposit` requires `stage == Funded`, deposits not paused, and a passing gate (no gate is set on `DEFAULT`). The quote value of the deposit is the minimum of spot and valuation; the NAV used for the share price is the maximum of the two. The first deposit into a strategy mints `1000` dead shares to `address(0)` and `depMin * 1e12 - 1000` shares to the depositor (`SHARE_SCALE = 1e12`). A later deposit uses `mulDiv(depMin, totalShares + 1, navMax + 1)`. Withdrawing the last real holder's entire balance burns any leftover 1-liquidity-unit dust so a round trip loses at most 2 wei per token. `beforeAddLiquidity` reverts `ExclusivePool` when `PoolConfig.exclusive` is true; the hook's own `modifyLiquidity` skips that callback. `beforeSwap` records the block-open tick (the pre-swap slot0, once per block). `afterSwap` commits the realized-vol EWMA step (`VolLib`, λ = 0.97) for that tick and rolls the epoch when it is due. A one-block price spike therefore changes `getValuation` by less than `1/kTwap` of the spike. `roll` is permissionless and O(1): it advances `epoch` by one even if several epoch lengths have elapsed, and snaps `epochStart` onto the epoch grid.
+Share pricing and the hook callbacks are in `docs/contracts/architecture.md`.

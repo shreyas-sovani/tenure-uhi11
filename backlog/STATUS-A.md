@@ -394,3 +394,14 @@ Pending-human: H0.2 branch protection (unchanged).
 Handoffs written: A→B #13
 Handoffs read/acked: none new
 
+## Session 12 · A
+Docs under `docs/contracts/` reconciled to the hook as of A4.3. No contract behavior changed.
+
+Corrected stale statements: Shadow `totalShares` is 1 and `S = nav * 1e18` (not `shadowV0 * 1e12`); `settle` applies the ladder, the performance fee, and one slash; `retire` is live and Shadow-only; the module diagram lists poke, bond, fee, ladder, and slash. Removed `docs/contracts/.gitkeep`. `reapply`, the League, and `switchStrategy` remain unbuilt.
+
+In progress: none.
+Next: A4.4 League shares and rebalance.
+Pending-human: H0.2 branch protection (unchanged).
+Handoffs written: none
+Handoffs read/acked: none new
+
