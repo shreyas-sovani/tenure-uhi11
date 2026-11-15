@@ -25,4 +25,4 @@ Error and disabled states exercised in the UI. Buttons that cannot run render th
 | Flow  | Server down            | "Local control server is not running"                |
 | Flow  | Vercel                 | Controls hidden, "Disabled on Vercel"                |
 
-Chain reads that revert (`getLeague`, registration) show a status banner and the demo book. `getPool` on a local anvil deployment reads the real config. `settle` on `DEFAULT` succeeds after `roll` and then fills `getHistory`.
+`getPool`, `getLeague`, and `registerStrategy` are live on a local anvil deployment. A chain read that still reverts shows a status banner and the demo book. `settle` on `DEFAULT` succeeds after `roll` and then fills `getHistory`.

@@ -428,3 +428,26 @@ Pending-human: H0.2 branch protection (unchanged).
 Handoffs written: A→B #14
 Handoffs read/acked: none new
 
+## Session 14 · A
+Handoffs re-read. No new B→A items. H0.2 unchanged. Contract docs now include `switchStrategy`. Deployer still funded; deployment remains A5.1.
+
+### A4.5 — switchStrategy: DONE
+`switchStrategy` burns the caller's shares in the source and deposits the pro-rata tokens into a Funded destination on the same pool, inside one unlock. No pull, take, or `Swap`. The source may be Seeded, Funded, or Frozen. The destination gate is checked. The manager's bond lock still applies. A frozen source can move out; a frozen destination cannot receive. USDC returns within 2 wei. WETH can be short about one quote-wei of share rounding (7.4e7 wei at the test price) because the manager's bonded shares stay behind and the exit cannot sweep. `previewSwitch` quotes the move and returns 0 when either side has no shares. `reapply` still reverts `NotImplemented`.
+```
+$ forge test --match-contract 'SwitchTest|LeagueHookTest|LeagueLibTest' --fuzz-runs 16
+SwitchTest 3 passed; LeagueHookTest 8 passed; LeagueLibTest 10 passed
+$ forge test --match-contract 'LeagueInvariantTest|BondInvariantTest'
+invariant_ZeroSwapMigration passed; invariant_BondLocked passed
+$ make -C contracts ci
+forge fmt --check → ok
+size check OK (TenureHook 16,207; LeagueModule 18,714; StrategyModule 15,521; LedgerModule 22,218)
+FOUNDRY_PROFILE=ci forge test → 111 passed, 0 failed
+```
+Handoff A→B #15.
+
+In progress: none.
+Next: A4.6 invariant suite I1–I10.
+Pending-human: H0.2 branch protection (unchanged).
+Handoffs written: A→B #15
+Handoffs read/acked: none new
+

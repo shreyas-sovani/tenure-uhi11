@@ -1,6 +1,6 @@
 # Shot list
 
-Record silent, 1920×1080. Pool creation and a DEFAULT deposit can be shot on `make -C contracts local`. Ladder, League, fees, and freeze are still mock mode until those modules are linked.
+Record silent, 1920×1080. Pool creation, a DEFAULT deposit, settle, promotion, fees, freeze, a League deposit, and `switchStrategy` can be shot on `make -C contracts local`.
 
 1. `/rules` — pool selector, change pools so a number changes.
 2. `/pools` — the book, stage counts.

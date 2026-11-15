@@ -1,6 +1,6 @@
 # Smoke test
 
-`make -C contracts local` creates a WETH/USDC pool and deposits into `DEFAULT` from anvil accounts 0–4. `getPool` and `sharesOf` succeed. After `roll`, `settle` on strategy 1 writes history (`getHistory`, `getLadderProgress`). `registerStrategy` opens a Shadow strategy for `bondReg` of the quote token. League deposit and switch still revert `NotImplemented`.
+`make -C contracts local` creates a WETH/USDC pool and deposits into `DEFAULT` from anvil accounts 0–4. `getPool`, `sharesOf`, and `getLeague` succeed. After `roll`, `settle` on strategy 1 writes history (`getHistory`, `getLadderProgress`). `registerStrategy` opens a Shadow strategy for `bondReg` of the quote token. `depositLeague`, `withdrawLeague`, `rebalanceLeague`, and `switchStrategy` are live. `reapply` still reverts `NotImplemented`.
 
 What you can do on anvil today:
 
@@ -17,4 +17,4 @@ What still needs the strategy and league modules, so the UI demo book covers it:
 4. Change the pool on `/rules` and confirm a threshold changes.
 5. On `/strategy/6`, confirm withdraw is not given the frozen-deposit reason.
 
-The six-step fresh-wallet path (faucet → mint → League deposit → follow → switch → withdraw) cannot finish until League and `switchStrategy` are linked. The Owner's optional repeat stays in `backlog/HUMAN-TODO-B.md`.
+The six-step fresh-wallet path (faucet → mint → League deposit → follow a strategy → switch → withdraw) can run against anvil. The Owner's optional repeat stays in `backlog/HUMAN-TODO-B.md`.

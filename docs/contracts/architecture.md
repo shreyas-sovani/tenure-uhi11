@@ -1,4 +1,4 @@
-# Tenure hook architecture (as of A4.4)
+# Tenure hook architecture (as of A4.5)
 
 The hook is one address and one ABI (`ITenureHook`). Hook callbacks, epoch roll, and the PoolManager unlock
 router live in `TenureHook`. Every other entry point `delegatecall`s a module that shares `TenureBase` storage.
@@ -10,7 +10,7 @@ TenureHook          callbacks, roll, settle, unlock router
   ├── EngineModule     reshape, accrue, depositCore, withdrawCore, seedShadow
   ├── StrategyModule   submitTarget, poke, postBond, fastTrack, unbond, performance fee, ladder, slash
   ├── ViewModule       pool, strategy, NAV, valuation, volatility, shares, history, ladder progress
-  └── LeagueModule     depositLeague, withdrawLeague, rebalanceLeague, getLeague
+  └── LeagueModule     depositLeague, withdrawLeague, rebalanceLeague, switchStrategy, getLeague
 ```
 
 `EngineModule` exists so reshape and share math are compiled once. `LedgerModule` and `LeagueModule` reach it
@@ -172,11 +172,24 @@ last real holder also takes the dead-share dust. Withdrawals stay open while dep
 rebalance epoch (`0` before the first rebalance, including a rebalance in epoch 0). `leagueSharesOf` and
 `previewDepositLeague` are live. `previewDepositLeague` prices the deposit at the worse of spot and
 valuation; the mint uses the measured NAV increase, so the preview is a ceiling, not a wei match.
-`switchStrategy` and `previewSwitch` still revert `NotImplemented`.
+
+## Switch
+
+`switchStrategy(from, to, shares, minSharesOut)` burns the caller's shares in `from` and deposits the
+pro-rata tokens into `to` inside one unlock. It does not pull, take, or swap. `from` may be Seeded, Funded,
+or Frozen. `to` must be Funded, on the same pool, and must pass its gate. The same id, a Shadow or Retired
+source, a non-Funded destination, a different pool, paused deposits, a failed gate, a share count that would
+break the manager's bond lock, or `sharesOut < minSharesOut` revert. `Switched` is the event.
+`previewSwitch` quotes the same withdraw and the destination's share price. It does not check the gate, and
+it returns 0 when either strategy has no shares.
+
+A depositor who is not the last holder leaves the manager's bonded shares behind, so the exit cannot sweep
+the last liquidity unit. USDC comes back within 2 wei. WETH can be short about one quote-wei of that
+rounding (about 7.4e7 wei at the test price). The wallet balance does not change during the switch itself.
 
 ## What is not built yet
 
-`switchStrategy`, `previewSwitch`, and `reapply` revert `NotImplemented`.
+`reapply` reverts `NotImplemented`.
 `BenchmarkLib`, `ScoringLib`, and `FeeLib` run inside `settle`. Fixture tests cover
 `fixtures/{reshape,valuation,vol,benchmark,scoring,eip712,ladder,fee}.json`. League weights have no fixture
 file; `LeagueLib` is tested directly. Gas: `docs/contracts/gas.md`.

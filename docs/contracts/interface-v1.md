@@ -70,8 +70,8 @@ EpochRolled, SensorMoved, OperatorSet, FeeSet, GateSet, DepositsPaused, SensorRe
 
 ## Errors
 
-See `ITenureErrors.sol`. `NotImplemented` is the revert for an entry point that is still unwired
-(`switchStrategy`, `previewSwitch`, and `reapply`). `NotDelegated` reverts a direct call to a module.
+See `ITenureErrors.sol`. `NotImplemented` is the revert for `reapply`, which is still unwired.
+`NotDelegated` reverts a direct call to a module.
 
 ## Struct reference
 
@@ -101,6 +101,6 @@ The ABI is frozen. Behavior below is what the deployed hook does today. Layout o
 | `unbond` | live. Manager only, after Frozen or Retired and `block.timestamp >= unbondAt`. Clears `bondedShares`. The tokens come out through `withdraw` |
 | `reapply` | reverts `NotImplemented` |
 | `depositLeague`, `withdrawLeague`, `rebalanceLeague`, `previewDepositLeague`, `leagueSharesOf`, `getLeague` | live (`LeagueModule`). Empty League deposits use target weights; later deposits follow the current book. `rebalanceLeague` is once per epoch, requires funded strategies settled this epoch, and moves at most `leagueTurnoverBps` of League NAV without a swap |
-| `switchStrategy`, `previewSwitch` | revert `NotImplemented` |
+| `switchStrategy`, `previewSwitch` | live (`LeagueModule`). Burns the caller's shares in the source and deposits the pro-rata tokens into a Funded destination on the same pool. No swap. Source may be Seeded, Funded, or Frozen. Destination gate applies. `previewSwitch` returns 0 when either strategy has no shares and does not check the gate |
 
 Share pricing and the hook callbacks are in `docs/contracts/architecture.md`.

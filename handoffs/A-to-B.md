@@ -90,3 +90,9 @@ Request/Notice: `depositLeague`, `withdrawLeague`, `rebalanceLeague`, `getLeague
 Interface/Artifact: events `LeagueDeposit`, `LeagueWithdraw`, `LeagueRebalanced`. Errors `LeagueNotReady`, `LeagueAlreadyRebalanced`. `getLeague` / `leagueSharesOf`.
 Needed by: B4.2 League UI, B4.5 keeper (`roll` → `settle` funded ids and `DEFAULT` when it has capital → `rebalanceLeague` → `poke`)
 Status: open
+
+### #15 A→B · A4.5 switch
+Request/Notice: `switchStrategy` and `previewSwitch` are live. No ABI change. `switchStrategy(from, to, shares, minSharesOut)` burns the caller's shares in `from` and deposits those tokens into `to` in the same unlock. It does not pull, take, or emit `Swap`. `from` may be Seeded, Funded, or Frozen. `to` must be Funded and on the same pool. The destination gate is checked (`GateDenied`). Paused deposits revert `DepositsPausedError`. The same id, a Shadow or Retired source, and a non-Funded destination revert `WrongStage`. A different pool reverts `UnknownPool`. The manager still cannot move shares that would break `bondedShares` (`BondLocked`). `sharesOut < minSharesOut` reverts `SlippageShares`. `Switched(from, to, who, shares, sharesOut)` is emitted. `previewSwitch` does not check the gate and returns 0 when either strategy has no shares. USDC round-trips within 2 wei. WETH can be short about one quote-wei of liquidity rounding when the manager's bond shares remain. `reapply` still reverts `NotImplemented`.
+Interface/Artifact: event `Switched`. Errors `WrongStage`, `UnknownPool`, `GateDenied`, `BondLocked`, `SlippageShares`, `DepositsPausedError`.
+Needed by: B4.1 switch panel (`previewSwitch`, min-out, frozen source, gate on the destination)
+Status: open

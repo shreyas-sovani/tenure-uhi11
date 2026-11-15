@@ -2,7 +2,7 @@
 
 A prop firm for liquidity providers, enforced by a Uniswap v4 hook. Managers prove themselves in shadow on live flow, earn capital by beating a passive liquidity twin, get paid only above a high-water mark, and get frozen and slashed when they do not.
 
-The interface is frozen (`docs/contracts/interface-v1.md`, `abi/`). On `main`: pool creation, exclusive liquidity, reshape, deposit/withdraw, block-open valuation, realized vol, epoch roll, and `settle` (one observation per epoch, readable from `getHistory` and `getLadderProgress`). `registerStrategy` opens a Shadow strategy against a quote-token bond. Intents, `poke`, the ladder, the performance fee, bond lock and slash, and the League (`depositLeague`, `withdrawLeague`, `rebalanceLeague`) are live. `switchStrategy` still reverts `NotImplemented`.
+The interface is frozen (`docs/contracts/interface-v1.md`, `abi/`). On `main`: pool creation, exclusive liquidity, reshape, deposit/withdraw, block-open valuation, realized vol, epoch roll, and `settle` (one observation per epoch, readable from `getHistory` and `getLadderProgress`). `registerStrategy` opens a Shadow strategy against a quote-token bond. Intents, `poke`, the ladder, the performance fee, bond lock and slash, the League (`depositLeague`, `withdrawLeague`, `rebalanceLeague`), and `switchStrategy` are live. `reapply` still reverts `NotImplemented`.
 
 ## Architecture
 
@@ -18,7 +18,7 @@ flowchart LR
   SwapTest --> PM
 ```
 
-Liquidity is hook-owned. A target is at most three legs (core, upper wing, lower wing) reshaped without a swap. `beforeSwap` records the block-open tick; `afterSwap` updates realized vol and rolls the epoch when it is due. `settle` writes one observation per epoch (`getHistory`, last 512). The League holds Funded strategies at capped evidence weights and rebalances without a swap. Module layout: `docs/contracts/architecture.md`.
+Liquidity is hook-owned. A target is at most three legs (core, upper wing, lower wing) reshaped without a swap. `beforeSwap` records the block-open tick; `afterSwap` updates realized vol and rolls the epoch when it is due. `settle` writes one observation per epoch (`getHistory`, last 512). The League holds Funded strategies at capped evidence weights and rebalances without a swap. `switchStrategy` moves a holder's inventory the same way. Module layout: `docs/contracts/architecture.md`.
 
 ## Ladder
 
@@ -91,7 +91,7 @@ Uniswap v4-core, v4-periphery, and the v4-template. Solady. OpenZeppelin `uniswa
 
 ## Limitations
 
-Shadow NAV is a counterfactual on other people's flow and is diluted when the pool is thin. The local demo uses mock WETH/USDC. Valuation is the mean of block-open ticks, not an oracle. Intents can be front-run; lazy apply is P1. `switchStrategy` is not wired yet. Testnet flow is replayed, not organic. The default deploy chain is Ethereum Sepolia; that deployment is still ahead.
+Shadow NAV is a counterfactual on other people's flow and is diluted when the pool is thin. The local demo uses mock WETH/USDC. Valuation is the mean of block-open ticks, not an oracle. Intents can be front-run; lazy apply is P1. `reapply` is not wired yet. Testnet flow is replayed, not organic. The default deploy chain is Ethereum Sepolia; that deployment is still ahead.
 
 ## License
 
