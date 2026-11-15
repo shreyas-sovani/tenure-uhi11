@@ -374,3 +374,9 @@ Merged `main` at `e578ed0` (A5.3 / S6). Handoff A→B #18 read. Did not edit the
 
 Handoff B→A #20. H5.2 unchanged. Sepolia still has one observation per strategy.
 
+## Session 24 · B
+
+No new handoff from A. The protocol checkout was not edited. Another keeper pass rolled epoch 2 and settled strategies 1–7. Strategies 2 and 4 mined reverted receipts after `simulateContract` succeeded, so their history stayed at 1. `tenure keeper` now throws when the receipt status is reverted, and a follow-up pass settled those two. `historyLength` is 2 for strategies 1–7. The README test line now cites the last full contract CI total in STATUS-A, 111 passed. Replay stays a separate command.
+
+Handoff B→A #21. H5.2 unchanged. Ten more observations per strategy still need the 600-second loop.
+

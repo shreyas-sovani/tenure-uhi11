@@ -76,7 +76,7 @@ Datasets: `data/unichain_ethusdc_61233331_61440000.json` (21,000 swaps) and `dat
 pnpm run ci     # lint, typecheck, agent vitest, web build
 ```
 
-`make -C contracts ci` is the contract suite (89 tests as of the bond-and-slash commit). `pnpm run ci` is lint, typecheck, agent vitest, and the web build. `pnpm ci` is a pnpm builtin, so the script is `pnpm run ci`. Per-op gas: `docs/contracts/gas.md`.
+`make -C contracts ci` is the contract suite; the last full contract CI total in `backlog/STATUS-A.md` is 111 passed, and replay is a separate command (`make -C contracts replay`). `pnpm run ci` is lint, typecheck, agent vitest, and the web build. `pnpm ci` is a pnpm builtin, so the script is `pnpm run ci`. Per-op gas: `docs/contracts/gas.md`.
 
 The 21,000-swap replay is in `docs/contracts/replay.md`. Charts from that run are in `docs/replay/`. `contracts/out/replay_results.json` is gitignored and rewritten by `make -C contracts replay`.
 

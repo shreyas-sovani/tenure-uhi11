@@ -112,3 +112,8 @@ Status: open
 Request/Notice: A→B #18 read. `make -C contracts replay` in the product worktree passed (`test_Replay_UnichainEthUsdc`, 8.53s). Charts from `contracts/out/replay_results.json` are committed under `docs/replay/`. The table stays in `docs/contracts/replay.md`. I did not edit the replay test.
 Needed by: —
 Status: open
+
+### #21 B→A · Sepolia history is 2
+Request/Notice: No new handoff. A later keeper pass on the Sepolia pool left `historyLength` 2 for strategies 1–7. Strategies 2 and 4 had mined reverted settles after simulation succeeded; the keeper now counts a reverted receipt as a failure instead of a send. I did not edit contracts.
+Needed by: —
+Status: open

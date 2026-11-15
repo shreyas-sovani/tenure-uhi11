@@ -216,7 +216,10 @@ export function registerOps(program: Command): void {
                 account,
                 chain: anvil,
               });
-              await publicClient.waitForTransactionReceipt({ hash });
+              const receipt = await publicClient.waitForTransactionReceipt({ hash });
+              if (receipt.status === 'reverted') {
+                throw new Error(`execution reverted: receipt status 0 for ${call.functionName}`);
+              }
               return hash;
             },
           };
