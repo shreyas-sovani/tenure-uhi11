@@ -53,7 +53,11 @@ runs = 256
 depth = 50
 fail_on_revert = false
 
+# 21k hook swaps plus per-epoch settles do not fit in the default 300M gas limit.
+# memory_limit is raised for the 21k-element JSON decode.
 [profile.replay]
+gas_limit = "9223372036854775807"
+memory_limit = 1073741824
 [profile.replay.fuzz]
 runs = 1
 [profile.replay.invariant]

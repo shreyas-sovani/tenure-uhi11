@@ -509,3 +509,21 @@ Pending-human: H0.2 branch protection. H5.1 Sourcify verification.
 Handoffs written: A→B #17
 Handoffs read/acked: none new
 
+## Session 18 · A
+H0.2 unchanged. Sourcify still open. No Sepolia transactions.
+
+### A5.3 — replay harness: DONE
+`contracts/test/replay/Replay.t.sol` replays all 21,000 swaps in `data/unichain_ethusdc_61233331_61440000.json` on a local hook. Executed 21,000, skipped 0, about 8.5 seconds. DEFAULT stays Funded. Three VolBand strategies and two intent strategies reach Funded. The far-range strategy retires and never funds. Six sybil clones leave Shadow and none reaches Funded when `kDeflate=5000`. With `kDeflate=0` on the first 4,000 swaps, all six leave Shadow. The ladder is shortened (`n1=8`, `n2=4`) and the pool fee is 1% so DEFAULT's windowed evidence does not freeze it. Amounts are halved and capped. The committed table is `docs/contracts/replay.md`. `contracts/out/` stays gitignored.
+```
+$ make -C contracts replay
+[PASS] test_Replay_UnichainEthUsdc() (gas: 3930271390)
+Suite result: ok. 1 passed; 0 failed; finished in 8.51s
+```
+Handoff A→B #18.
+
+In progress: none.
+Next: A5.2 testnet e2e. The live Sepolia ladder is `n1=24` and epochs are 600 seconds, so that script cannot show promotions until many real epochs have passed.
+Pending-human: H0.2 branch protection. H5.1 Sourcify verification.
+Handoffs written: A→B #18
+Handoffs read/acked: none new
+
