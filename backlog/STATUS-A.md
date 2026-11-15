@@ -346,3 +346,51 @@ Pending-human: H0.2 branch protection (unchanged).
 Handoffs written: A→B #11
 Handoffs read/acked: none new
 
+## Session 10 · A
+Handoffs re-read. No new B→A items. H0.2 unchanged. Contract docs now include the performance fee. Deployer still funded; deployment remains A5.1.
+
+### A4.2 — FeeLib high-water mark: DONE
+`FeeLib.crystallize` matches `fixtures/fee.json`. A fee is minted only when pre-fee `R` is above `hwmR`; the mark never decreases, including when `perfFeeBps` is 0 (the mark still ratchets, and nothing is minted). Funded `settle` applies it after scoring and before the observation is stored, so `S` in history is pre-fee. Shares go to the manager and the curator. `test_Funded_NoFeeWhenPerformanceIsFlat` covers a funded settle that does not clear the mark. `test_Funded_CrystallizesFeeInShares` covers a settle that does.
+```
+$ forge test --match-contract 'FeeLibTest|FeeHookTest' --fuzz-runs 64
+[PASS] test_Fee_Fixtures
+[PASS] testFuzz_HwmNeverDecreases
+[PASS] test_Funded_NoFeeWhenPerformanceIsFlat
+[PASS] test_Funded_CrystallizesFeeInShares
+Suite result: ok. 4 passed; 0 failed
+$ make -C contracts ci
+forge fmt --check → ok
+size check OK (TenureHook 16,207; StrategyModule 14,931; LedgerModule 22,218)
+FOUNDRY_PROFILE=ci forge test → 86 passed, 0 failed
+```
+Handoff A→B #12.
+
+In progress: none.
+Next: A4.3 bond lock and slash.
+Pending-human: H0.2 branch protection (unchanged).
+Handoffs written: A→B #12
+Handoffs read/acked: none new
+
+## Session 11 · A
+Handoffs re-read. No new B→A items. H0.2 unchanged. Contract docs now include the bond lock and slash. Deployer still funded; deployment remains A5.1.
+
+### A4.3 — Bond lock and slash: DONE
+`withdraw` reverts `BondLocked` while the manager's balance would fall below `bondedShares`. `unbond` clears that lock for the manager after Frozen or Retired, once `unbondAt` has passed. A Funded settle that freezes inside `mEarly`, or whose drawdown reaches `dSlash`, burns `slashBps` of the bonded shares once. Inventory stays, so another holder's tokens out for the same shares go up. Fee shares are not bonded. `invariant_BondLocked` holds across manager withdraw attempts. Cumulative burn is half the bond at `slashBps = 5000`, which is within the original bond.
+```
+$ forge test --match-contract 'BondTest|BondInvariantTest' --fuzz-runs 16
+[PASS] test_Bond_LockedUntilUnbond
+[PASS] test_invariant_SlashBounded_AndNavPerShareRises
+[PASS] invariant_BondLocked
+$ make -C contracts ci
+forge fmt --check → ok
+size check OK (TenureHook 16,207; StrategyModule 15,521; LedgerModule 22,218)
+FOUNDRY_PROFILE=ci forge test → 89 passed, 0 failed
+```
+Handoff A→B #13.
+
+In progress: none.
+Next: A4.4 League shares and rebalance.
+Pending-human: H0.2 branch protection (unchanged).
+Handoffs written: A→B #13
+Handoffs read/acked: none new
+

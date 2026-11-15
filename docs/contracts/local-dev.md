@@ -42,7 +42,7 @@ cast call "$HOOK" "sharesOf(uint256,address)(uint256)" 1 0xf39Fd6e51aad88F6F4ce6
 `getPool` returns the stored config. Outside `modifyLiquidity` on this pool reverts `ExclusivePool`.
 `roll` then `settle(defaultStrategyId)` writes one observation; `getHistory` and `getLadderProgress` read it.
 A second `settle` in that epoch reverts `AlreadyObserved`. `settle` also accepts a Shadow strategy,
-writes `aum = 0`, and applies ladder transitions (retire at `nMax`, Seeded→Funded, freeze). `postBond`
+writes `aum = 0`, crystallizes a Funded strategy's performance fee in new shares when `R` is above its high-water mark, and applies ladder transitions (retire at `nMax`, Seeded→Funded, freeze, and a one-time slash of bonded shares). `unbond` releases that lock after the cooldown. `postBond`
 turns an eligible Shadow into Seeded. `fastTrack` is curator-only. `registerStrategy` opens a Shadow strategy after pulling `bondReg` of the quote token,
 seeds virtual inventory, and mints a 1-wei sensor per leg. `submitTarget` applies an EIP-712 target signed by that
 strategy's manager or operator (`DOMAIN_SEPARATOR` / `intentDigest` match viem `hashTypedData`). `poke`

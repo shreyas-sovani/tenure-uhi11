@@ -31,8 +31,8 @@ library FeeLib {
         if (R <= hwmR) return r;
         uint256 outperf = Fixed.mulDiv(R - hwmR, Fixed.WAD, R);
         uint256 feeShares = Fixed.mulDiv(Fixed.mulDiv(totalShares, outperf, Fixed.WAD), perfFeeBps, Fixed.BPS);
-        r.crystallized = true;
         r.feeShares = feeShares;
+        r.crystallized = feeShares > 0;
         r.curatorShares = (feeShares * curatorCutBps) / Fixed.BPS;
         r.managerShares = feeShares - r.curatorShares;
         r.totalShares = totalShares + feeShares;

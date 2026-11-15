@@ -168,10 +168,18 @@ contract TenureHook is TenureBase, IHooks, IUnlockCallback {
     //  Epoch roll (permissionless, O(1))
     // ===================================================================================================
 
+    function _crystallize(uint256 id) internal override {
+        _strategyCall(abi.encodeWithSignature("crystallizeFee(uint256)", id));
+    }
+
     /// @dev Ladder transitions run in the strategy module so this contract stays under the size limit.
     function _afterObservation(uint256 id) internal override {
+        _strategyCall(abi.encodeWithSignature("applyLadder(uint256)", id));
+    }
+
+    function _strategyCall(bytes memory data) private {
         if (STRATEGY == address(0)) return;
-        (bool ok, bytes memory ret) = STRATEGY.delegatecall(abi.encodeWithSignature("applyLadder(uint256)", id));
+        (bool ok, bytes memory ret) = STRATEGY.delegatecall(data);
         if (!ok) {
             assembly ("memory-safe") {
                 revert(add(ret, 0x20), mload(ret))

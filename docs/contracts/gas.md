@@ -23,7 +23,7 @@ the marginal cost of one storage write.
 | `LedgerTest:test_DepositWithdraw_RoundTrip` | 1,860,433 |
 | `ExclusivityTest:test_Exclusivity_ExternalAddReverts` | 2,046,027 |
 | `RollTest:test_Roll_IsPermissionlessAndEmits` | 1,279,060 |
-| `SettleTest:test_Settle_OncePerEpoch` | 592,009 |
+| `SettleTest:test_Settle_OncePerEpoch` | 602,009 |
 | `ValuationHookTest:test_BeforeSwap_GasAtMost25k` | 1,262,243 |
 | `VolHookTest:test_AfterSwap_VolGasDeltaAtMost10k` | 1,281,171 |
 | `IntentHookTest:test_SubmitTarget_OperatorAppliesAndReplayReverts` | 1,263,921 |
@@ -32,5 +32,9 @@ the marginal cost of one storage write.
 | `ShadowTest:test_Shadow_MatchesRealTwinUnderFlow` | 34,306,467 |
 | `LadderHookTest:test_PostBond_NotYetThenEligible` | 2,716,850 |
 | `LadderLibTest:test_Ladder_Fixtures` | 22,001,712 |
+| `FeeHookTest:test_Funded_CrystallizesFeeInShares` | 4,838,045 |
+| `FeeLibTest:test_Fee_Fixtures` | 6,877,313 |
+| `BondTest:test_Bond_LockedUntilUnbond` | 3,202,757 |
+| `BondTest:test_invariant_SlashBounded_AndNavPerShareRises` | 3,675,168 |
 
-`TenureHook` runtime size is 16,144 bytes. `LedgerModule` is 22,218 bytes. `StrategyModule` is 14,022 bytes. The limit is 24,576.
+`TenureHook` runtime size is 16,207 bytes. `LedgerModule` is 22,218 bytes. `StrategyModule` is 15,521 bytes. The limit is 24,576.

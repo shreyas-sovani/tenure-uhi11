@@ -8,13 +8,14 @@ import {SignatureCheckerLib} from "solady/utils/SignatureCheckerLib.sol";
 
 import {EngineClient} from "./EngineClient.sol";
 import {Stage, Strategy, PoolConfig, Target, FreezeReason} from "../interfaces/ITenureTypes.sol";
+import {FeeLib} from "../libraries/FeeLib.sol";
 import {IntentLib} from "../libraries/IntentLib.sol";
 import {LadderLib} from "../libraries/LadderLib.sol";
 import {PriceMemoryLib} from "../libraries/PriceMemoryLib.sol";
 import {ScoringLib} from "../libraries/ScoringLib.sol";
 import {ValueLib} from "../libraries/ValueLib.sol";
 
-/// @title Strategy module: intents, poke, and the ladder (A3.2–A4.1). Slash and unbond land later.
+/// @title Strategy module: intents, poke, the ladder, the performance fee, and the bond.
 contract StrategyModule is EngineClient {
     constructor(IPoolManager pm, address program, address engine) EngineClient(pm, program, engine) {}
 
@@ -97,8 +98,16 @@ contract StrategyModule is EngineClient {
         revert NotImplemented();
     }
 
-    function unbond(uint256) external view onlyDelegated {
-        revert NotImplemented();
+    /// @dev After Freeze or Retire, once `unbondAt` has passed, the manager's shares are no longer locked.
+    function unbond(uint256 id) external onlyDelegated {
+        Strategy storage s = _strategy(id);
+        if (msg.sender != s.manager) revert NotManager();
+        if (s.stage != Stage.Frozen && s.stage != Stage.Retired) revert NotFrozen();
+        if (block.timestamp < s.unbondAt) revert CooldownActive(s.unbondAt);
+        uint256 sh = s.bondedShares;
+        if (sh == 0) return;
+        s.bondedShares = 0;
+        emit Unbonded(id, msg.sender, sh);
     }
 
     function _digest(uint256 id, Target calldata t, uint64 nonce, uint64 deadline) internal view returns (bytes32) {
@@ -145,6 +154,27 @@ contract StrategyModule is EngineClient {
         _flush(pools[s.pool]);
     }
 
+    /// @dev Funded only. Mints share-paid fees when `R` is above the high-water mark, then ratchets the mark.
+    ///      No shares are minted when `R` has not beaten the mark, so a fee never appears without alpha.
+    function crystallizeFee(uint256 id) external onlyDelegated {
+        Strategy storage s = strategies[id];
+        if (s.stage != Stage.Funded || s.totalShares == 0) return;
+        uint256 rPre = s.stats.R;
+        uint256 hwmPre = s.fee.hwmR;
+        FeeLib.Result memory f = FeeLib.crystallize(
+            s.totalShares, rPre, hwmPre, s.stats.peakR, s.fee.perfFeeBps, pools[s.pool].curatorCutBps
+        );
+        s.totalShares = f.totalShares;
+        s.stats.R = f.R;
+        s.stats.peakR = f.peakR;
+        s.fee.hwmR = f.hwmR;
+        if (f.feeShares == 0) return;
+        address mgr = s.manager == address(0) ? pools[s.pool].curator : s.manager;
+        if (f.managerShares != 0) shares[id][mgr] += f.managerShares;
+        if (f.curatorShares != 0) shares[id][pools[s.pool].curator] += f.curatorShares;
+        emit FeeCrystallized(id, rPre, hwmPre, f.feeShares);
+    }
+
     /// @dev Called from `settle` while the PoolManager unlock is already open.
     function applyLadder(uint256 id) external onlyDelegated {
         _applyLadder(id);
@@ -160,6 +190,7 @@ contract StrategyModule is EngineClient {
             _retireAtCap(id, s, p);
             return;
         }
+        if (r.slash) _slash(id, s, p);
         if (r.frozen) {
             _freeze(id, s, p);
             return;
@@ -234,6 +265,22 @@ contract StrategyModule is EngineClient {
         s.stage = Stage.Retired;
         s.stageSince = uint64(block.timestamp);
         emit Retired(id);
+    }
+
+    /// @dev Burns `slashBps` of the bonded shares. Inventory stays, so every other holder's claim rises.
+    ///      Fee shares are not part of `bondedShares`, so they are not burned.
+    function _slash(uint256 id, Strategy storage s, PoolConfig storage p) internal {
+        if (slashedOnce[id] || s.bondedShares == 0) return;
+        uint256 burn = s.bondedShares * p.ladder.slashBps / BPS;
+        uint256 bal = shares[id][s.manager];
+        if (burn > bal) burn = bal;
+        if (burn > s.totalShares) burn = s.totalShares;
+        if (burn == 0) return;
+        shares[id][s.manager] = bal - burn;
+        s.totalShares -= burn;
+        s.bondedShares -= burn;
+        slashedOnce[id] = true;
+        emit Slashed(id, burn);
     }
 
     function _freeze(uint256 id, Strategy storage s, PoolConfig storage p) internal {

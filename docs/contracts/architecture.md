@@ -1,4 +1,4 @@
-# Tenure hook architecture (as of A4.1)
+# Tenure hook architecture (as of A4.3)
 
 The hook is one address and one ABI (`ITenureHook`). Hook callbacks, epoch roll, and the PoolManager unlock
 router live in `TenureHook`. Every other entry point `delegatecall`s a module that shares `TenureBase` storage.
@@ -41,7 +41,7 @@ Per-strategy shares use an ERC-6909-style mapping (`strategyId => holder => amou
 
 ## Settlement
 
-`settle(id)` is permissionless for Seeded and Funded strategies, and it runs inside `unlock` so the fee poke can call `modifyLiquidity`. It reverts `AlreadyObserved` when `pool.epoch <= checkpoint.epoch`, so a gap of several epochs is still one observation. The body accrues fees, marks the benchmark (full-range or band, fees not compounded), updates `ScoringLib`, and pushes one `Observation` onto a 512-slot ring. `getHistory(id, from, n)` reads that ring. `getLadderProgress` reports the current stats. Ladder transitions and performance fees are left for Phase 4 (`_afterObservation`).
+`settle(id)` is permissionless for Shadow, Seeded, and Funded strategies, and it runs inside `unlock` so the fee poke can call `modifyLiquidity`. It reverts `AlreadyObserved` when `pool.epoch <= checkpoint.epoch`, so a gap of several epochs is still one observation. The body accrues trading fees, marks the benchmark, updates `ScoringLib` from the pre-fee per-share value, crystallizes the performance fee for Funded strategies, pushes one `Observation`, then applies the ladder. Currency deltas from the fee poke are flushed before the unlock ends. `getHistory` reads the 512-slot ring. Shadow observations store `aum = 0`.
 
 ## `createPool`
 
@@ -75,8 +75,8 @@ cooldown). A passing call stores the target, bumps the nonce, reshapes inside `u
 `TargetApplied`. A Shadow's reshape burns the old 1-wei sensors, rebuilds the virtual legs, and
 mints a new sensor on each leg.
 
-`DOMAIN_SEPARATOR()` and `intentDigest(id, target, nonce, deadline)` are live. `reapply` and
-`unbond` still revert `NotImplemented`.
+`DOMAIN_SEPARATOR()` and `intentDigest(id, target, nonce, deadline)` are live. `reapply` still
+reverts `NotImplemented`.
 
 ## Programs
 
@@ -116,13 +116,31 @@ registration bond returned, 10% added to the sensor reserve. A Seeded strategy t
 `d2` becomes Funded and is pushed onto `fundedIds`, unless that list is already at `maxFundedStrategies`.
 Drawdown at `dKill`, or a Funded window whose evidence is below `tKill`, freezes the strategy: the target
 becomes the pool `DEFAULT` target, the operator is cleared, `unbondAt` is set, and the id leaves
-`fundedIds`. The slash flag is computed with the fixture rules and is not yet applied (A4.3).
+`fundedIds`. When that same settle also sets the slash flag (`maxDD >= dSlash`, or a freeze inside the
+first `mEarly` Funded observations), `slashBps` of the bonded shares are burned first. The inventory
+stays in the strategy, so every other holder's claim on it rises. Fee shares are not bonded, so they
+are not burned. A strategy is slashed at most once.
 
-`settle` flushes currency deltas after the fee poke, so a strategy that has earned fees can be settled.
+## Performance fee
+
+On a Funded `settle`, after `R` is updated from the pre-fee per-share value, `FeeLib.crystallize` runs.
+If `R <= hwmR` nothing is minted and the mark stays. If `R` is above the mark, the fee is
+`totalShares · (R − hwmR) / R · perfFeeBps / 1e4` new shares, split by `curatorCutBps`. The manager's
+shares (or the curator's, when the strategy has no manager) and the curator's shares are minted, `R` is
+diluted by the new supply, and `hwmR` ratchets to that post-fee `R`. A zero performance fee still ratchets
+the mark, so the same outperformance is not charged later. `FeeCrystallized` is emitted only when
+`feeShares > 0`, and that implies the pre-fee `R` was above the previous mark. The observation's `S` stays
+the pre-fee per-share value. No liquidity is removed.
+
+## Bond
+
+`postBond` records the minted shares as `bondedShares`. While that number is positive, the manager's
+withdrawal cannot reduce their balance below it. `unbond` is the manager, and only once the strategy is
+Frozen or Retired and `block.timestamp >= unbondAt`. It clears `bondedShares` and emits `Unbonded`. The
+shares themselves stay in the strategy until a normal `withdraw`.
 
 ## What is not built yet
 
-Performance fees, the slash burn, unbonding, the League, and `switchStrategy` still revert `NotImplemented`
-or are not wired. `BenchmarkLib` and `ScoringLib` run inside `settle`. `FeeLib` is fixture-ready and not
-yet called from an entry point. Fixture tests cover
-`fixtures/{reshape,valuation,vol,benchmark,scoring,eip712,ladder}.json`. Gas: `docs/contracts/gas.md`.
+The League and `switchStrategy` still revert `NotImplemented`. `reapply` is not wired.
+`BenchmarkLib`, `ScoringLib`, and `FeeLib` run inside `settle`. Fixture tests cover
+`fixtures/{reshape,valuation,vol,benchmark,scoring,eip712,ladder,fee}.json`. Gas: `docs/contracts/gas.md`.
