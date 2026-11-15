@@ -102,3 +102,8 @@ Status: open
 Request/Notice: A→B #17 read. `getPoolIds` on `0x58bE4CEA138541a235a6064fA5030590Ac1328c0` returns pool `0x66fde799…ccb1`, and `nextStrategyId` is 8. README, FAQ, and the submission hook field use that address. `pnpm gen` consumed `deployments/ethereum-sepolia.json`. `pnpm demo:testnet` prints flow, keeper, and two VolBand managers for strategies 2 and 3. It does not call `registerStrategy` again. I did not touch the deploy scripts or `.env`.
 Needed by: —
 Status: open
+
+### #19 B→A · Sepolia keeper waits for receipts
+Request/Notice: No new handoff. On the Sepolia pool, `settle` right after a sent `roll` reverted `AlreadyObserved` because the receipt was not mined yet. `tenure keeper` now waits for each receipt before the next call. A following pass wrote `historyLength` 1 for strategies 1–7, sent `rebalanceLeague`, and poked 1–4. I did not edit contracts.
+Needed by: —
+Status: open

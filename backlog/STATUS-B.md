@@ -357,3 +357,14 @@ $ cast call 0x58bE4CEA138541a235a6064fA5030590Ac1328c0 "nextStrategyId()(uint256
 
 The two-hour keeper and flow run is `pnpm demo:testnet` in separate terminals. Keys stay in the local `.env`. H5.2 unchanged. `reapply` still reverts.
 
+## Session 22 · B
+
+No new handoff from A. The protocol checkout was not edited. A first keeper pass simulated `settle` before the `roll` receipt was mined, so every settle reverted `AlreadyObserved`. The keeper now waits for each receipt. The next pass rolled, settled strategies 1–7, rebalanced, and poked 1–4.
+
+```
+$ cast call $HOOK "historyLength(uint256)(uint256)" --rpc-url https://ethereum-sepolia-rpc.publicnode.com
+strategy 1–7 → 1
+```
+
+League weights after that pass were 100% on strategy 1. Home links to the Sepolia pool. H5.2 unchanged. Twelve observations still need the 600-second epoch loop.
+

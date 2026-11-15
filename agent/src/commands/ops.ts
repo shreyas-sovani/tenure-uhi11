@@ -216,6 +216,7 @@ export function registerOps(program: Command): void {
                 account,
                 chain: anvil,
               });
+              await publicClient.waitForTransactionReceipt({ hash });
               return hash;
             },
           };
