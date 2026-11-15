@@ -166,6 +166,34 @@ describe('keeper execute', () => {
     expect(n).toBe(2);
   });
 
+  it('retries a reverted settle send once', async () => {
+    let simulations = 0;
+    let sends = 0;
+    const logs: Record<string, unknown>[] = [];
+    const report = await executePlan(
+      [{ kind: 'settle', id: 1n }],
+      {
+        simulate: async () => {
+          simulations += 1;
+        },
+        send: async () => {
+          sends += 1;
+          if (sends === 1) throw new Error('execution reverted: receipt status 0');
+          return '0xabc';
+        },
+      },
+      {
+        poolId: `0x${'11'.repeat(32)}`,
+        sleep: async () => {},
+        log: (fields) => logs.push(fields),
+      },
+    );
+    expect(simulations).toBe(2);
+    expect(sends).toBe(2);
+    expect(report).toEqual({ sent: 1, skipped: 0, failed: 0 });
+    expect(logs).toContainEqual({ action: 'settle', hash: '0xabc', retry: true });
+  });
+
   it('skips bounty when the ABI does not have it', async () => {
     const report = await executePlan(
       [{ kind: 'claimBounty' }],

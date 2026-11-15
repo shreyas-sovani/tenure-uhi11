@@ -45,7 +45,9 @@ export function actionToCall(action: KeeperAction, poolId: Hex): KeeperCall {
 
 /**
  * Simulate-then-send. Reverts are logged and skipped (stub hooks must not crash the loop).
- * Transport errors retry with backoff. A revert is not retried.
+ * Transport errors retry with backoff. A revert is not retried, except `settle`: the first
+ * revert is held, then that settle is simulated and sent once more after the plan. A mined
+ * receipt can revert after simulation succeeds; a later attempt in the same epoch can succeed.
  */
 export async function executePlan(
   actions: KeeperAction[],
@@ -56,6 +58,7 @@ export async function executePlan(
   const retries = opts.retries ?? 3;
   const wait = opts.sleep ?? sleep;
   const log = opts.log ?? (() => {});
+  const retrySettles: KeeperCall[] = [];
   for (const action of actions) {
     if (action.kind === 'claimBounty' && !opts.supportsBounty) {
       log({ action: action.kind }, 'bounty call not in the frozen ABI yet — skipped');
@@ -78,7 +81,8 @@ export async function executePlan(
             { action: action.kind, err: err instanceof Error ? err.message : String(err) },
             'reverted',
           );
-          report.skipped++;
+          if (action.kind === 'settle') retrySettles.push(call);
+          else report.skipped++;
           sent = true;
           break;
         }
@@ -95,6 +99,23 @@ export async function executePlan(
       }
     }
     if (!sent) report.failed++;
+  }
+  for (const call of retrySettles) {
+    try {
+      await sender.simulate(call);
+      const hash = await sender.send(call);
+      log({ action: 'settle', hash, retry: true }, 'sent');
+      report.sent++;
+    } catch (err) {
+      const text = err instanceof Error ? err.message : String(err);
+      if (isRevert(err)) {
+        log({ action: 'settle', err: text, retry: true }, 'reverted');
+        report.skipped++;
+      } else {
+        log({ action: 'settle', err: text, retry: true }, 'failed');
+        report.failed++;
+      }
+    }
   }
   return report;
 }
