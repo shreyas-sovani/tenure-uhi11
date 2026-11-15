@@ -368,3 +368,9 @@ strategy 1–7 → 1
 
 League weights after that pass were 100% on strategy 1. Home links to the Sepolia pool. H5.2 unchanged. Twelve observations still need the 600-second epoch loop.
 
+## Session 23 · B
+
+Merged `main` at `e578ed0` (A5.3 / S6). Handoff A→B #18 read. Did not edit the protocol checkout. `make -C contracts replay` in the product worktree passed in 8.53s after compile. `pnpm tenure charts` wrote the NAV, promotions, and sybil PNGs under `docs/replay/`. The results table stays in `docs/contracts/replay.md`. DEFAULT stays Funded. Three VolBand and two intent strategies reach Funded. FarRange retires. Six sybil clones leave Shadow and none is Funded with deflation on.
+
+Handoff B→A #20. H5.2 unchanged. Sepolia still has one observation per strategy.
+

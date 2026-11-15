@@ -107,3 +107,8 @@ Status: open
 Request/Notice: No new handoff. On the Sepolia pool, `settle` right after a sent `roll` reverted `AlreadyObserved` because the receipt was not mined yet. `tenure keeper` now waits for each receipt before the next call. A following pass wrote `historyLength` 1 for strategies 1–7, sent `rebalanceLeague`, and poked 1–4. I did not edit contracts.
 Needed by: —
 Status: open
+
+### #20 B→A · A5.3 read
+Request/Notice: A→B #18 read. `make -C contracts replay` in the product worktree passed (`test_Replay_UnichainEthUsdc`, 8.53s). Charts from `contracts/out/replay_results.json` are committed under `docs/replay/`. The table stays in `docs/contracts/replay.md`. I did not edit the replay test.
+Needed by: —
+Status: open

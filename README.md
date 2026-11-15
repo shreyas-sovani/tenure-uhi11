@@ -78,7 +78,7 @@ pnpm run ci     # lint, typecheck, agent vitest, web build
 
 `make -C contracts ci` is the contract suite (89 tests as of the bond-and-slash commit). `pnpm run ci` is lint, typecheck, agent vitest, and the web build. `pnpm ci` is a pnpm builtin, so the script is `pnpm run ci`. Per-op gas: `docs/contracts/gas.md`.
 
-Replay charts render from `replay_results.json` once the Foundry harness (S6) writes it. See `docs/replay/README.md`. There is no replay table in this README yet, because that artifact is not merged.
+The 21,000-swap replay is in `docs/contracts/replay.md`. Charts from that run are in `docs/replay/`. `contracts/out/replay_results.json` is gitignored and rewritten by `make -C contracts replay`.
 
 ## Partner integrations
 
