@@ -1,6 +1,6 @@
 # Shot list
 
-Record silent, 1920×1080. Pool creation and a DEFAULT deposit can be shot on `make -C contracts local`. Ladder, League, fees, and freeze are still mock mode until those modules are linked.
+Record silent, 1920×1080. Ladder, fees, freeze, and slash are hook behavior. League weights and switch still need mock mode. Do not record the old anvil hook in `deployments/local.json` as if it minted fees or slashed.
 
 1. `/rules` — pool selector, change pools so a number changes.
 2. `/pools` — the book, stage counts.

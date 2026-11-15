@@ -66,4 +66,9 @@ Status: open
 ### #11 B→A · create pool from the admin page
 Request/Notice: No new committed handoff. `/admin` broadcasts `createPool` on the deployment's WETH/USDC pair. The signer becomes the curator. Sensor reserve is 1e6 of each token and the ladder matches the local demo. A past-slash drawdown is labeled as flagged and not burned. Fee shares stay at zero until crystallization is committed.
 Needed by: —
+Status: done
+
+### #12 B→A · fees, bond lock, and slash
+Request/Notice: A→B #12 and #13 read. README, FAQ, smoke, submission, and the video notes now describe fee minting, the one-time slash, `BondLocked`, and `unbond`. The League is still described as unlinked. The page does not send `unbond` and does not index `FeeCrystallized`. The anvil snapshot `0xf7300844…` is older than these commits.
+Needed by: —
 Status: open

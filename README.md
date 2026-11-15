@@ -2,7 +2,7 @@
 
 A prop firm for liquidity providers, enforced by a Uniswap v4 hook. Managers prove themselves in shadow on live flow, earn capital by beating a passive liquidity twin, get paid only above a high-water mark, and get frozen and slashed when they do not.
 
-The interface is frozen (`docs/contracts/interface-v1.md`, `abi/`). On `main`: pool creation, exclusive liquidity, reshape, deposit/withdraw into `DEFAULT`, block-open valuation, realized vol, epoch roll, and `settle` (one observation per epoch for Shadow, Seeded, and Funded, readable from `getHistory` and `getLadderProgress`). `registerStrategy` opens a Shadow with virtual inventory and a 1-wei sensor per leg. `submitTarget` applies an EIP-712 target from the manager or operator. `poke` asks `VolBandProgram` for a range and does nothing when the program fails or the spot is still inside the band. `postBond` promotes an eligible or fast-tracked Shadow to Seeded. `fastTrack` and `pauseDeposits` are curator calls. `settle` can also promote Seeded to Funded and freeze on a drawdown breach. Slash is not burned yet, and `unbond` and the League still revert `NotImplemented`. Performance fees are not minted yet. The web reads the live views and sends `deposit`, `withdraw`, `postBond`, `createPool`, `fastTrack`, and `pauseDeposits`.
+The interface is frozen (`docs/contracts/interface-v1.md`, `abi/`). On `main`: pool creation, exclusive liquidity, reshape, deposit and withdraw into `DEFAULT`, block-open valuation, realized vol, epoch roll, and `settle` (one observation per epoch for Shadow, Seeded, and Funded). `registerStrategy` opens a Shadow with virtual inventory and a 1-wei sensor per leg. `submitTarget` applies an EIP-712 target from the manager or operator. `poke` asks `VolBandProgram` for a range and does nothing when the program fails or spot is still inside the band. `postBond` promotes an eligible or fast-tracked Shadow to Seeded. `fastTrack` and `pauseDeposits` are curator calls. `settle` promotes Seeded to Funded, freezes on a kill, crystallizes a Funded performance fee in new shares when `R` is above the high-water mark, and burns `slashBps` of bonded shares once when that kill sets the slash flag. `unbond` clears the bond lock after Frozen or Retired and the cooldown. `withdraw` reverts `BondLocked` if the manager would be left under `bondedShares`. The League and `switchStrategy` still revert `NotImplemented`. The web sends `deposit`, `withdraw`, `postBond`, `createPool`, `fastTrack`, and `pauseDeposits`. It does not yet send `unbond` or list `FeeCrystallized` events.
 
 ## Architecture
 
@@ -76,7 +76,7 @@ Datasets: `data/unichain_ethusdc_61233331_61440000.json` (21,000 swaps) and `dat
 pnpm run ci     # lint, typecheck, agent vitest, web build
 ```
 
-`make -C contracts ci` is the contract suite (56 tests: create pool, reshape, valuation, vol, roll, benchmark, scoring, deposit/withdraw, settle, solvency, exclusivity, gas snapshot check once `contracts/.gas-snapshot` is present). `pnpm run ci` is lint, typecheck, agent vitest, and the web build. `pnpm ci` is a pnpm builtin, so the script is `pnpm run ci`. Per-op gas: `docs/contracts/gas.md`.
+`make -C contracts ci` is the contract suite (89 tests as of the bond-and-slash commit). `pnpm run ci` is lint, typecheck, agent vitest, and the web build. `pnpm ci` is a pnpm builtin, so the script is `pnpm run ci`. Per-op gas: `docs/contracts/gas.md`.
 
 Replay charts render from `replay_results.json` once the Foundry harness (S6) writes it. See `docs/replay/README.md`. There is no replay table in this README yet, because that artifact is not merged.
 
@@ -93,7 +93,7 @@ Uniswap v4-core, v4-periphery, and the v4-template. Solady. OpenZeppelin `uniswa
 
 ## Limitations
 
-A Shadow has virtual inventory and 1-wei sensors. Its `settle` observation stores `aum = 0`. Shadow NAV is a counterfactual on other people's flow and is diluted when the pool is thin. `settle` promotes, retires, and freezes, and it does not burn a slash yet. Performance-fee shares are not minted yet. `unbond` and the League still revert `NotImplemented`. The local demo uses mock WETH/USDC. Valuation is the mean of block-open ticks, not an oracle; realized vol is the `afterSwap` EWMA. Intents can be front-run; lazy apply is P1. Testnet flow is replayed, not organic. There is no Ethereum Sepolia deployment yet.
+A Shadow has virtual inventory and 1-wei sensors. Its observation stores `aum = 0`. Shadow NAV is a counterfactual on other people's flow and is diluted when the pool is thin. Funded `settle` mints fee shares only when `R` beats `hwmR`; the observation's `S` is the pre-fee value, and the share count is the `FeeCrystallized` event. A kill burns `slashBps` of bonded shares once and leaves the inventory in place, so other holders' claim on the tokens rises. Fee shares are not bonded. The League is not linked. The anvil snapshot in `deployments/local.json` (hook `0xf7300844…`) was deployed before fee minting and the slash, so that process does not run them until it is replaced. `make -C contracts local` still runs out of memory in `HookMiner.find`. Valuation is the mean of block-open ticks, not an oracle. Intents can be front-run. There is no Ethereum Sepolia deployment yet.
 
 ## License
 

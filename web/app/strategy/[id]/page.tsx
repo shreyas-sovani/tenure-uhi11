@@ -61,7 +61,7 @@ export default function StrategyPage() {
           ? `Seeded. Funded needs ${strategy.nRequired} observations, evidence ${strategy.evidenceRequired.toFixed(2)}, drawdown under ${bps(strategy.ddLimitBps)}.`
           : strategy.stage === 'Shadow' && strategy.eligible
             ? 'Eligible for Seeded. Post the bond from /manage. A fast-track also opens that button.'
-            : 'This strategy is Funded. Ladder freeze is live. Performance-fee shares are not minted yet.';
+            : 'This strategy is Funded. Settle mints fee shares only when R is above the high-water mark, and a kill can freeze it and slash the bond once.';
   const declared =
     strategy.claimedAlphaBps !== null && strategy.claimedDdBps !== null
       ? divergence(
@@ -190,14 +190,15 @@ export default function StrategyPage() {
             <h2 className="font-semibold">Fees</h2>
             {pool && strategy.maxDdBps >= pool.ladder.dSlash ? (
               <p className="mt-2 text-loss">
-                Drawdown is past the slash line ({bps(pool.ladder.dSlash)}). The hook flags it and
-                does not burn the bond yet.
+                Drawdown is past the slash line ({bps(pool.ladder.dSlash)}). A kill burns{' '}
+                {bps(pool.ladder.slashBps)} of the bonded shares once.
               </p>
             ) : null}
             {fees.length === 0 ? (
               <p className="mt-2 text-muted">
-                No fee shares in this window. The committed hook does not mint them yet, so a gain
-                does not pay the manager.
+                No fee-share rows in this window. Funded settle mints them only when R beats the
+                high-water mark. The count is the FeeCrystallized event, which this page does not
+                list yet.
               </p>
             ) : (
               <ul className="mt-2 space-y-1">

@@ -236,7 +236,7 @@ export interface ChainObservation {
   nav: bigint | number;
 }
 
-/** One `settle` row. Fees are not crystallized yet, so fee shares stay 0 and HWM tracks R. */
+/** One `settle` row. Fee shares are the `FeeCrystallized` event, not a field on the observation. */
 export function observationFromChain(o: ChainObservation, quoteDecimals: number): ObsView {
   const r = wadToNumber(asBig(o.R));
   const shown = r === 0 ? 1 : r;

@@ -1,6 +1,6 @@
 # Demo video script (≤ 5:00)
 
-The Owner speaks. The shots are in `shotlist.md`. Pool creation, a DEFAULT deposit, and `getPool` can be recorded against `make -C contracts local`. Promotion, fees, freeze, and League still use mock mode (`NEXT_PUBLIC_MOCK=1`) until those modules are linked.
+The Owner speaks. The shots are in `shotlist.md`. Pool creation, deposit, shadow registration, `postBond`, Funded fee minting, freeze, and slash are in the hook. League deposit and `switchStrategy` still need mock mode (`NEXT_PUBLIC_MOCK=1`). `make -C contracts local` currently runs out of memory in `HookMiner.find`; the last successful anvil snapshot predates the fee and slash.
 
 | Time | Say                                                                                                                                                  | On screen                                                               |
 | ---- | ---------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------- |

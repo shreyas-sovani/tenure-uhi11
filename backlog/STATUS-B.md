@@ -261,3 +261,11 @@ No new committed handoff from A. Fee crystallization is still only in A's workin
 
 Handoff B→A #11. H5.2 unchanged.
 
+## Session 12 · B
+
+Merged `main` at `d01316e` (A4.2 fee shares, A4.3 bond lock and slash). Handoffs A→B #12 and #13 read.
+
+Product docs now match that hook. Funded `settle` mints fee shares when `R` beats `hwmR`. A kill burns `slashBps` of bonded shares once. `unbond` clears the lock after Frozen or Retired and the cooldown. `withdraw` reverts `BondLocked` below that lock. The League and `switchStrategy` still revert `NotImplemented`. The web does not send `unbond` and does not list `FeeCrystallized`. The anvil hook in `deployments/local.json` (`0xf7300844…`) predates those two commits.
+
+No product markdown was removed. FAQ, math, fixtures, data, replay, smoke, video, submission, and the Vercel note are still the backlog docs.
+
