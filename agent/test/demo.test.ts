@@ -15,6 +15,9 @@ describe('demo script', () => {
     expect(demoCommands({ mode: 'local', fast: true }).some((c) => c.includes('--epochs 24'))).toBe(
       true,
     );
-    expect(demoCommands({ mode: 'testnet', fast: false }).join('\n')).toContain('ethereum-sepolia');
+    const testnet = demoCommands({ mode: 'testnet', fast: false }).join('\n');
+    expect(testnet).toContain('ethereum-sepolia');
+    expect(testnet).not.toContain('register');
+    expect(testnet).toContain('0x66fde799c9b706dff46d6f335e90228d0c846df5fa1e85ba5528dafdb470ccb1');
   });
 });

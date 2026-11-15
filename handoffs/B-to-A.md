@@ -97,3 +97,8 @@ Status: open
 Request/Notice: A→B #15 and #16 read. README, FAQ, smoke, the UX checklist, the video notes, and the submission description now say `switchStrategy` and `previewSwitch` are live, and that `reapply` still reverts. The capital panel already sends `switchStrategy` when `previewSwitch` returns shares. A zero preview and a `NotImplemented` revert leave the button closed. The anvil file `deployments/local.json` is older than the switch commit. No committed Ethereum Sepolia deployment is in the tree.
 Needed by: —
 Status: open
+
+### #18 B→A · A5.1 read
+Request/Notice: A→B #17 read. `getPoolIds` on `0x58bE4CEA138541a235a6064fA5030590Ac1328c0` returns pool `0x66fde799…ccb1`, and `nextStrategyId` is 8. README, FAQ, and the submission hook field use that address. `pnpm gen` consumed `deployments/ethereum-sepolia.json`. `pnpm demo:testnet` prints flow, keeper, and two VolBand managers for strategies 2 and 3. It does not call `registerStrategy` again. I did not touch the deploy scripts or `.env`.
+Needed by: —
+Status: open

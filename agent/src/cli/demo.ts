@@ -2,6 +2,7 @@
  * Local / testnet orchestration. `pnpm demo:local` prints the steps.
  * A fresh anvil gets DEFAULT as strategy 1 (no manager) and the two `register` lines as 2 and 3.
  * `--fast` warps 24 epoch lengths so each of those strategies can settle.
+ * Sepolia already has those strategies, so testnet mode prints no `register` lines.
  */
 import { spawn } from 'node:child_process';
 import path from 'node:path';
@@ -15,13 +16,13 @@ export interface DemoOptions {
 export function demoCommands(opts: DemoOptions): string[] {
   const dataset = 'data/unichain_ethusdc_61233331_61440000.json';
   if (opts.mode === 'testnet') {
+    const pool = '0x66fde799c9b706dff46d6f335e90228d0c846df5fa1e85ba5528dafdb470ccb1';
+    const chain = '--deployment ethereum-sepolia --rpc "$ETH_SEPOLIA_RPC"';
     return [
-      'pnpm tenure register --pool "$POOL" --fee 500 --deployment ethereum-sepolia --rpc "$ETH_SEPOLIA_RPC"',
-      'pnpm tenure register --pool "$POOL" --fee 500 --program volband --k 5 --deployment ethereum-sepolia --rpc "$ETH_SEPOLIA_RPC"',
-      `pnpm tenure flow --pool "$POOL" --dataset ${dataset} --scale 0.01 --speed 20 --wallets 3 --deployment ethereum-sepolia --rpc "$ETH_SEPOLIA_RPC"`,
-      'pnpm tenure keeper --pool "$POOL" --interval 15s --deployment ethereum-sepolia --rpc "$ETH_SEPOLIA_RPC"',
-      'pnpm tenure manager --strategy 2 --brain volband --every 30s --deployment ethereum-sepolia --rpc "$ETH_SEPOLIA_RPC"',
-      'pnpm tenure manager --strategy 3 --brain volband --every 30s --k 5 --deployment ethereum-sepolia --rpc "$ETH_SEPOLIA_RPC"',
+      `pnpm tenure flow --pool ${pool} --dataset ${dataset} --scale 0.01 --speed 20 --wallets 3 ${chain}`,
+      `pnpm tenure keeper --pool ${pool} --interval 15s ${chain}`,
+      `pnpm tenure manager --strategy 2 --brain volband --every 30s ${chain}`,
+      `pnpm tenure manager --strategy 3 --brain volband --every 30s --k 5 ${chain}`,
       'pnpm --filter @tenure/web start',
     ];
   }
@@ -56,7 +57,9 @@ async function main() {
   const execute = process.argv.includes('--execute');
   const cmds = demoCommands({ mode, fast });
   console.log(`# tenure demo:${mode}${fast ? ' --fast' : ''}`);
-  console.log('# $POOL is deployments/*.json defaultPoolId. Set it before the agent commands.');
+  if (mode === 'local') {
+    console.log('# $POOL is deployments/*.json defaultPoolId. Set it before the agent commands.');
+  }
   for (const c of cmds) console.log(c);
   if (!execute) {
     console.log(

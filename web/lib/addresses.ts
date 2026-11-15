@@ -29,7 +29,33 @@ export const deployments: Record<number, TenureDeployment | undefined> = {
     "defaultStrategyId": 1,
     "blockDeployed": 2256
   },
-  11155111: undefined,
+  11155111: {
+    "chainId": 11155111,
+    "poolManager": "0xE03A1074c86CFeDd5C142C4F04F1a1536e203543",
+    "deployer": "0xFeAf5C921996FC53f4DEf35e181E766e6D74690A",
+    "keeper": "0xD74973fd5724db75206AB40992aCe24c658B1869",
+    "flow": "0xa24941d26Ec54F98c1bc4c1294FC332a3e50825E",
+    "weth": "0xc6c7e9785adac4087fc871d58e1258f31fa92256",
+    "usdc": "0x82D2C7168a98cfD53BA2cb33B6175fB0a45879bE",
+    "program": "0x83ee93675B62c350bc0783224138181bB6ED4c1f",
+    "engine": "0x1Bf59A934ea80B2230A6a5936E13171dC2C88Fa4",
+    "ledger": "0x484E54c1cB5908EF66464ADCceCD7B5CA76b4436",
+    "strategy": "0xb1E557681DbF97fd03C5C4f5aDf2B921ffeC7F6d",
+    "views": "0x2aD12f3021a8D4A79c27b78c1a739edf17Ec6bb5",
+    "league": "0xdD2618b37044e9befD73B11AEa6bF5557A1E4967",
+    "hook": "0x58bE4CEA138541a235a6064fA5030590Ac1328c0",
+    "defaultPoolId": "0x66fde799c9b706dff46d6f335e90228d0c846df5fa1e85ba5528dafdb470ccb1",
+    "defaultStrategyId": 1,
+    "strategies": [
+      2,
+      3,
+      4,
+      5,
+      6,
+      7
+    ],
+    "blockDeployed": 12142044
+  },
   84532: undefined,
 };
 

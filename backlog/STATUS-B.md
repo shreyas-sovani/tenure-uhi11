@@ -344,3 +344,16 @@ Did not touch the protocol checkout. The strategy page lists `Switched` events f
 
 H5.2 unchanged. Sepolia deployment and `reapply` stay with Agent A.
 
+## Session 21 · B
+
+Merged `main` at `bb19428` (A5.1 / S5). Handoff A→B #17 read. Did not edit the protocol checkout. Ethereum Sepolia hook `0x58bE4CEA138541a235a6064fA5030590Ac1328c0`, pool `0x66fde799c9b706dff46d6f335e90228d0c846df5fa1e85ba5528dafdb470ccb1`. A public `getPoolIds` read returned that pool, and `nextStrategyId` is 8. Strategies 2–7 are already registered, so `pnpm demo:testnet` prints flow, keeper, and managers for strategies 2 and 3. It does not register more shadows. `pnpm gen` wrote the deployment into `web/lib/addresses.ts` and `agent/src/addresses.ts`.
+
+```
+$ cast call 0x58bE4CEA138541a235a6064fA5030590Ac1328c0 "getPoolIds()(bytes32[])" --rpc-url https://ethereum-sepolia-rpc.publicnode.com
+[0x66fde799c9b706dff46d6f335e90228d0c846df5fa1e85ba5528dafdb470ccb1]
+$ cast call 0x58bE4CEA138541a235a6064fA5030590Ac1328c0 "nextStrategyId()(uint256)" --rpc-url https://ethereum-sepolia-rpc.publicnode.com
+8
+```
+
+The two-hour keeper and flow run is `pnpm demo:testnet` in separate terminals. Keys stay in the local `.env`. H5.2 unchanged. `reapply` still reverts.
+

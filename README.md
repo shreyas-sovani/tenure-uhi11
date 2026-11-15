@@ -33,10 +33,10 @@ Shadow, on a refundable registration bond, is scored on live flow with a virtual
 | Chain                     | Status                                                                                                                                                                                                                                                                |
 | ------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | Anvil 31337               | Snapshot in `deployments/local.json`. Hook `0xf73008448e3869541dCc442130A15b07AeEF28c0`, pool `0xc8d1f0d2477843b60d728d620301851e49679a7b75f61fa3bf12d3c7a0f93e3d`, DEFAULT strategy `1`. `make -C contracts local` currently runs out of memory in `HookMiner.find`. |
-| Ethereum Sepolia 11155111 | Not deployed yet. Canonical v4 PoolManager `0xE03A1074c86CFeDd5C142C4F04F1a1536e203543`. See `docs/contracts/networks.md`.                                                                                                                                            |
+| Ethereum Sepolia 11155111 | Hook `0x58bE4CEA138541a235a6064fA5030590Ac1328c0` on PoolManager `0xE03A1074c86CFeDd5C142C4F04F1a1536e203543`. Pool `0x66fde799c9b706dff46d6f335e90228d0c846df5fa1e85ba5528dafdb470ccb1`. Addresses: `deployments/ethereum-sepolia.json`.                             |
 | Base Sepolia 84532        | Not deployed yet (reserved for the ERC-8004 sink)                                                                                                                                                                                                                     |
 
-`pnpm gen:readme` fills a generated address block when `deployments/ethereum-sepolia.json` exists. Until then this table is the source of truth.
+`pnpm gen:readme` can refresh the address block from `deployments/ethereum-sepolia.json`. This table matches that file.
 
 ## How to run
 
@@ -63,7 +63,7 @@ pnpm tenure manager --strategy 2 --brain volband --every 30s --once
 pnpm tenure charts --in contracts/out/replay_results.json --out docs/replay
 pnpm tenure control                    # 127.0.0.1:8787 for the admin flow buttons
 pnpm demo:local                        # prints the anvil + make local + flow + keeper + managers sequence
-pnpm demo:testnet                      # the one-liner for Ethereum Sepolia once S5 exists
+pnpm demo:testnet                      # prints flow, keeper, and two managers for the Sepolia pool
 ```
 
 `KEEPER_PRIVATE_KEY` and `FLOW_PRIVATE_KEY` come from the environment (see `.env.example`). The manager uses `OPERATOR_PRIVATE_KEY`, then `FLOW_PRIVATE_KEY`, then anvil account #1. Never commit `.env`.
@@ -93,7 +93,7 @@ Uniswap v4-core, v4-periphery, and the v4-template. Solady. OpenZeppelin `uniswa
 
 ## Limitations
 
-A Shadow has virtual inventory and 1-wei sensors. Its observation stores `aum = 0`. Shadow NAV is a counterfactual on other people's flow and is diluted when the pool is thin. Funded `settle` mints fee shares only when `R` beats `hwmR`; the observation's `S` is the pre-fee value, and the share count is the `FeeCrystallized` event. A kill burns `slashBps` of bonded shares once and leaves the inventory in place, so other holders' claim on the tokens rises. Fee shares are not bonded. `reapply` is not wired. The anvil snapshot in `deployments/local.json` (hook `0xf7300844…`) was deployed before fee minting, the slash, the League, and `switchStrategy`, so that process does not run them until it is replaced. `make -C contracts local` still runs out of memory in `HookMiner.find`. Valuation is the mean of block-open ticks, not an oracle. Intents can be front-run. There is no committed Ethereum Sepolia deployment yet.
+A Shadow has virtual inventory and 1-wei sensors. Its observation stores `aum = 0`. Shadow NAV is a counterfactual on other people's flow and is diluted when the pool is thin. Funded `settle` mints fee shares only when `R` beats `hwmR`; the observation's `S` is the pre-fee value, and the share count is the `FeeCrystallized` event. A kill burns `slashBps` of bonded shares once and leaves the inventory in place, so other holders' claim on the tokens rises. Fee shares are not bonded. `reapply` is not wired. The anvil snapshot in `deployments/local.json` (hook `0xf7300844…`) was deployed before fee minting, the slash, the League, and `switchStrategy`. `make -C contracts local` still runs out of memory in `HookMiner.find`. Valuation is the mean of block-open ticks, not an oracle. Intents can be front-run. The Ethereum Sepolia hook is `0x58bE4CEA138541a235a6064fA5030590Ac1328c0`. Sourcify verification is still open.
 
 ## License
 

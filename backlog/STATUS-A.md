@@ -487,3 +487,25 @@ Pending-human: H0.2 branch protection (unchanged). Broadcast still needs the fun
 Handoffs written: A→B #16
 Handoffs read/acked: none new
 
+## Session 17 · A
+Deployer `0xFeAf5C921996FC53f4DEf35e181E766e6D74690A` held about 1.09 ETH on Ethereum Sepolia. H0.2 unchanged.
+
+### H5.1 — wallets: DONE
+Keeper `0xD74973fd5724db75206AB40992aCe24c658B1869` and flow `0xa24941d26Ec54F98c1bc4c1294FC332a3e50825E` were created locally and each received 0.1 ETH. The keys are in `.env` only.
+
+### A5.1 — Sepolia deploy: DONE
+Hook `0x58bE4CEA138541a235a6064fA5030590Ac1328c0` (flags `0x28c0`) is on PoolManager `0xE03A1074c86CFeDd5C142C4F04F1a1536e203543`. Pool `0x66fde799c9b706dff46d6f335e90228d0c846df5fa1e85ba5528dafdb470ccb1`, DEFAULT strategy 1, seeded with 10,000 USDC and 5 WETH. Strategies 2–4 are VolBand, 5–6 are intent-managed, 7 is the far range. `nextStrategyId` is 8. `getPoolIds` returns the pool. Module constructors needed about 24–35M gas, above a 15M send limit, so the first engine and ledger attempts reverted out of gas and were redeployed. Sourcify is PENDING-HUMAN.
+```
+$ cast call $HOOK "getPoolIds()(bytes32[])" --rpc-url https://ethereum-sepolia-rpc.publicnode.com
+[0x66fde799c9b706dff46d6f335e90228d0c846df5fa1e85ba5528dafdb470ccb1]
+$ cast call $HOOK "nextStrategyId()(uint256)" --rpc-url https://ethereum-sepolia-rpc.publicnode.com
+8
+```
+Handoff A→B #17.
+
+In progress: none.
+Next: A5.2 testnet e2e, or A5.3 replay (no chain).
+Pending-human: H0.2 branch protection. H5.1 Sourcify verification.
+Handoffs written: A→B #17
+Handoffs read/acked: none new
+
