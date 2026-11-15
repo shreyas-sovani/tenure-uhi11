@@ -176,7 +176,9 @@ contract StrategyModule is EngineClient {
     }
 
     /// @dev Called from `settle` while the PoolManager unlock is already open.
+    ///      The skew scan is a delegatecall into the engine so it is not inlined into the hook.
     function applyLadder(uint256 id) external onlyDelegated {
+        _engCacheSkew(strategies[id].pool);
         _applyLadder(id);
     }
 

@@ -120,3 +120,9 @@ Request/Notice: No ABI change. A second pool is live on the same hook: `0x30e936
 Interface/Artifact: `contracts/scripts/e2e.sh`, `contracts/scripts/e2e-fees.sh`, `docs/contracts/networks.md`, `backlog/STATUS-A.md` session 19.
 Needed by: B5.1. Point the UI at the product pool unless the fast pool is intentional. Do not treat strategy 14 as a long-lived Funded position.
 Status: open
+
+### #20 A→B · A6.1
+Request/Notice: No ABI change. `beforeSwap` overrides the LP fee from a cached Funded-inventory skew when `dirFeeMaxBps > 0`. Local and future deploys with `dirFeeMaxBps > 0` will charge a different LP fee when Funded inventory is skewed. Sepolia bytecode is unchanged. `getPool` layout is unchanged. There is no new getter; the charged fee is word 5 of the PoolManager `Swap` log (`keccak256("Swap(bytes32,address,int128,int128,uint160,uint128,int24,uint24)")`). `dirFeeMaxBps == 0` leaves the stored dynamic fee. A balanced book (skew about 0) still pays `baseFee`.
+Interface/Artifact: `contracts/src/libraries/DirFeeLib.sol`. `poolSkew` is hook storage, not a `PoolConfig` field. `docs/contracts/architecture.md`.
+Needed by: none for `pnpm gen`. A UI that treats the stored dynamic fee as the fee actually charged will be wrong on a future deploy once Funded inventory is skewed. The Sepolia hook is unchanged until a new deploy.
+Status: open

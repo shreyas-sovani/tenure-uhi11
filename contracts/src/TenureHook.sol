@@ -11,6 +11,7 @@ import {BeforeSwapDelta, BeforeSwapDeltaLibrary} from "@uniswap/v4-core/src/type
 import {ModifyLiquidityParams, SwapParams} from "@uniswap/v4-core/src/types/PoolOperation.sol";
 
 import {TenureBase} from "./TenureBase.sol";
+import {DirFeeLib} from "./libraries/DirFeeLib.sol";
 import {
     PoolConfig,
     CreateParams,
@@ -92,13 +93,19 @@ contract TenureHook is TenureBase, IHooks, IUnlockCallback {
         return IHooks.beforeAddLiquidity.selector;
     }
 
-    function beforeSwap(address, PoolKey calldata key, SwapParams calldata, bytes calldata)
+    function beforeSwap(address, PoolKey calldata key, SwapParams calldata params, bytes calldata)
         external
         onlyPoolManager
         returns (bytes4, BeforeSwapDelta, uint24)
     {
-        _observeSwap(_cdPoolId(key));
-        return (IHooks.beforeSwap.selector, BeforeSwapDeltaLibrary.ZERO_DELTA, 0);
+        bytes32 pid = _cdPoolId(key);
+        _observeSwap(pid);
+        PoolConfig storage p = pools[pid];
+        // `dirFeeMaxBps == 0` leaves the stored dynamic fee (no override flag). The holdings scan is not here.
+        uint24 fee = p.dirFeeMaxBps == 0
+            ? 0
+            : DirFeeLib.overrideFee(p.baseFee, p.dirFeeMaxBps, poolSkew[pid], params.zeroForOne);
+        return (IHooks.beforeSwap.selector, BeforeSwapDeltaLibrary.ZERO_DELTA, fee);
     }
 
     function afterSwap(address, PoolKey calldata key, SwapParams calldata, BalanceDelta, bytes calldata)

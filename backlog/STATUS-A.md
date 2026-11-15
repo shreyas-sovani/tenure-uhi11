@@ -568,3 +568,24 @@ Pending-human: H0.2 branch protection. H5.1 Sourcify verification.
 Handoffs written: A→B #19
 Handoffs read/acked: none new
 
+## Session 20 · A
+H0.2 unchanged. Sourcify still open. No Sepolia transactions.
+
+### A6.1 — directional inventory fee: DONE
+`DirFeeLib` holds the quote conversion and the fee word. `poolSkew` is storage on `TenureBase`, not a `PoolConfig` field, so the `getPool` word layout is unchanged (words 20/21/22 stay `epochLength`, `epoch`, `epochStart`). The scan runs at the end of `reshape` and `withdrawCore`, and `applyLadder` delegatecalls `EngineModule.cacheSkew` at the start of every settle so the loop is not compiled into `TenureHook`. `beforeSwap` still records the block-open tick, then returns the override when `dirFeeMaxBps > 0`. No new getter and no hook ABI change. The live Sepolia hook does not have this until a new deploy.
+
+Worked example, base 3000, `dirFeeMaxBps` 3000, skew +1e18: zeroForOne fee 3900, oneForZero fee 2100. Skew −1e18 flips those. `dirFeeMaxBps` 20000 with skew −1e18 clamps the zeroForOne factor below 0, so the fee is 0 (override flag still set). `dirFeeMaxBps` 30000 with skew +1e18 clamps to 2×base = 6000. `dirFeeMaxBps` 0 returns 0 with no flag. Warmed `beforeSwap` gas with a non-zero cached skew minus the `dirFeeMaxBps == 0` path is 878 (4271 − 3393). Runtime size: `TenureHook` 16,537 bytes, `EngineModule` 16,259 bytes. No existing test assertion was changed.
+```
+$ make -C contracts ci
+forge fmt --check                                  -> ok
+forge build --sizes                                -> size check OK: all src/ contracts <= 24576 bytes
+FOUNDRY_PROFILE=ci forge test                      -> 119 passed; 0 failed; 0 skipped
+```
+Handoff A→B #20.
+
+In progress: none.
+Next: A6.2 capacity-adjusted shadow estimate.
+Pending-human: H0.2 branch protection. H5.1 Sourcify verification.
+Handoffs written: A→B #20
+Handoffs read/acked: B→A #1–#5 re-read, nothing new
+

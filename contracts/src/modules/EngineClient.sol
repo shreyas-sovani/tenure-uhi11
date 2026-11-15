@@ -50,4 +50,8 @@ abstract contract EngineClient is TenureModule {
     function _engSeedShadow(uint256 id) internal {
         _eng(abi.encodeCall(EngineModule.seedShadow, (id)));
     }
+
+    function _engCacheSkew(bytes32 pid) internal {
+        _eng(abi.encodeCall(EngineModule.cacheSkew, (pid)));
+    }
 }
