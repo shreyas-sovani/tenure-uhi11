@@ -20,6 +20,11 @@ export interface KeeperSnap {
   epochStart: number;
   epochLength: number;
   lastLeagueEpoch: number;
+  /**
+   * False when the `LEAGUE` immutable is the zero address, so `rebalanceLeague` would revert
+   * `NotImplemented`. Omitted means the module is linked.
+   */
+  leagueLinked?: boolean;
   /** Epoch in which a bounty was last claimed. 0 if never. */
   bountyEpoch?: number;
   strategies: StrategySnap[];
@@ -52,7 +57,8 @@ export function planKeeper(snap: KeeperSnap, opts: PlanOptions = {}): KeeperActi
     if (s.settleable !== false && s.cpEpoch < targetEpoch)
       actions.push({ kind: 'settle', id: s.id });
   }
-  if (snap.lastLeagueEpoch < targetEpoch) actions.push({ kind: 'rebalanceLeague' });
+  if (snap.leagueLinked !== false && snap.lastLeagueEpoch < targetEpoch)
+    actions.push({ kind: 'rebalanceLeague' });
   for (const s of snap.strategies) {
     if (s.hasProgram) actions.push({ kind: 'poke', id: s.id });
   }

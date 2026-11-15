@@ -80,6 +80,11 @@ describe('keeper plan', () => {
     expect(stageCanSettle(4)).toBe(false);
   });
 
+  it('skips rebalance while the league module is unlinked', () => {
+    const actions = planKeeper(snap({ leagueLinked: false }));
+    expect(actions.map((a) => a.kind)).toEqual(['roll', 'settle', 'settle', 'poke']);
+  });
+
   it('skips settle for a strategy marked unsettleable', () => {
     const actions = planKeeper(
       snap({

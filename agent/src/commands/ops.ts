@@ -124,14 +124,30 @@ async function readSnap(
     epochStart: Number(pool.epochStart),
     epochLength: Number(pool.epochLength),
     lastLeagueEpoch: Number(pool.lastLeagueEpoch),
+    leagueLinked: (await readLeague(publicClient, hook)).toLowerCase() !== ZERO_ADDRESS,
     strategies,
   };
+}
+
+const ZERO_ADDRESS = '0x0000000000000000000000000000000000000000';
+
+async function readLeague(
+  publicClient: ReturnType<typeof createPublicClient>,
+  hook: Hex,
+): Promise<string> {
+  return publicClient.readContract({
+    address: hook,
+    abi: tenureHookAbi,
+    functionName: 'LEAGUE',
+  });
 }
 
 export function registerOps(program: Command): void {
   program
     .command('keeper')
-    .description('roll → settle laggards → rebalanceLeague → poke. Reverts are logged, not thrown.')
+    .description(
+      'roll → settle laggards → rebalanceLeague when LEAGUE is set → poke. Reverts are logged, not thrown.',
+    )
     .requiredOption('--pool <id>', 'pool id (bytes32)')
     .option('--interval <dur>', 'loop interval', '15s')
     .option('--once', 'run a single pass')
@@ -197,6 +213,30 @@ export function registerOps(program: Command): void {
             supportsBounty: false,
             log: (fields, msg) => log.info(fields, msg),
           });
+          if (snap.leagueLinked) {
+            try {
+              const view = await publicClient.readContract({
+                address: dep.hook as Hex,
+                abi: tenureHookAbi,
+                functionName: 'getLeague',
+                args: [poolId],
+              });
+              log.info(
+                {
+                  nav: view.nav.toString(),
+                  ids: view.ids.map((id) => id.toString()),
+                  weightsBps: view.weightsBps.map((weight) => weight.toString()),
+                  epoch: Number(view.lastRebalanceEpoch),
+                },
+                'league',
+              );
+            } catch (err) {
+              log.info(
+                { err: err instanceof Error ? err.message : String(err) },
+                'league read failed',
+              );
+            }
+          }
           metrics = addMetrics(metrics, report);
           if (metrics.loops % every === 0) log.info(metrics, 'summary');
         };

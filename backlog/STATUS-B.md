@@ -283,3 +283,17 @@ Test Files  1 passed (1)
 
 Handoff B→A #13. H5.2 and publishing `origin/main` unchanged. Next blocked product work is the League card and `rebalanceLeague`, which wait on A4.4.
 
+## Session 14 · B
+
+No new commit on `main`. A's League module is still only in the primary checkout, so `depositLeague` and `rebalanceLeague` still revert `NotImplemented`.
+
+The pool page now sends `depositLeague` and `withdrawLeague` once `LEAGUE` is a real address and `getLeague` returns. Until then the buttons say the module is unlinked. Strategy rows take their League column from `weightsBps`. The keeper omits `rebalanceLeague` when `LEAGUE` is the zero address, and logs weights after a pass when the module is linked.
+
+```
+$ pnpm --filter @tenure/agent exec vitest run test/keeper.test.ts test/product.test.ts
+Test Files  2 passed (2)
+     Tests  23 passed (23)
+```
+
+Handoff B→A #14. H5.2 unchanged. `switchStrategy` still waits on A4.5.
+

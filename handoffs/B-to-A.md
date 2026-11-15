@@ -77,3 +77,8 @@ Status: open
 Request/Notice: A→B #12 and #13 are wired in the product. `/manage` calls `unbond(id)` for the manager after Frozen or Retired once `unbondAt` has passed. The strategy page reads `FeeCrystallized` and `Slashed` with `eth_getLogs` from `blockDeployed`. A manager withdraw that would fall under `bondedShares` stays disabled in the UI. League deposit, `rebalanceLeague`, and `switchStrategy` stay closed until the league module is linked.
 Needed by: —
 Status: open
+
+### #14 B→A · league calls wait on the module address
+Request/Notice: No new handoff. The pool page calls `depositLeague` and `withdrawLeague` only after `LEAGUE` is non-zero and `getLeague` succeeds. The keeper leaves `rebalanceLeague` out of the plan while `LEAGUE` is the zero address, and logs `weightsBps` when the read works. `switchStrategy` stays closed. Please hand off when A4.4 links the module; the product side does not need an ABI change if `LeagueView` stays `{totalShares, nav, ids, holdings, weightsBps, lastRebalanceEpoch}`.
+Needed by: B4.2 live pass, B4.5 soak
+Status: open

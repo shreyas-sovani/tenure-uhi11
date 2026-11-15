@@ -199,6 +199,107 @@ export function decideSwitch(c: SwitchContext): ActionDecision {
   return { action: 'switch', disabled: false, reason: '', label: 'Switch' };
 }
 
+export interface LeagueDepositContext {
+  connected: boolean;
+  mock: boolean;
+  linked: boolean;
+  depositsPaused: boolean;
+  amount0: bigint;
+  amount1: bigint;
+  allowance0: bigint;
+  allowance1: bigint;
+}
+
+export function decideLeagueDeposit(c: LeagueDepositContext): ActionDecision {
+  if (c.mock)
+    return {
+      action: 'none',
+      disabled: true,
+      reason: 'Mock mode does not send transactions',
+      label: 'Deposit to League',
+    };
+  if (!c.connected)
+    return {
+      action: 'none',
+      disabled: true,
+      reason: 'Connect a wallet',
+      label: 'Deposit to League',
+    };
+  if (!c.linked)
+    return {
+      action: 'none',
+      disabled: true,
+      reason: 'League deposit opens when the league module is linked',
+      label: 'Deposit to League',
+    };
+  if (c.depositsPaused)
+    return {
+      action: 'none',
+      disabled: true,
+      reason: 'Curator paused deposits',
+      label: 'Deposit to League',
+    };
+  if (c.amount0 === 0n && c.amount1 === 0n)
+    return {
+      action: 'none',
+      disabled: true,
+      reason: 'Enter an amount',
+      label: 'Deposit to League',
+    };
+  if (c.amount0 > c.allowance0)
+    return { action: 'approve0', disabled: false, reason: '', label: 'Approve token0' };
+  if (c.amount1 > c.allowance1)
+    return { action: 'approve1', disabled: false, reason: '', label: 'Approve token1' };
+  return { action: 'deposit', disabled: false, reason: '', label: 'Deposit to League' };
+}
+
+export interface LeagueWithdrawContext {
+  connected: boolean;
+  mock: boolean;
+  linked: boolean;
+  shares: bigint;
+  balance: bigint;
+}
+
+export function decideLeagueWithdraw(c: LeagueWithdrawContext): ActionDecision {
+  if (c.mock)
+    return {
+      action: 'none',
+      disabled: true,
+      reason: 'Mock mode does not send transactions',
+      label: 'Withdraw from League',
+    };
+  if (!c.connected)
+    return {
+      action: 'none',
+      disabled: true,
+      reason: 'Connect a wallet',
+      label: 'Withdraw from League',
+    };
+  if (!c.linked)
+    return {
+      action: 'none',
+      disabled: true,
+      reason: 'League withdraw opens when the league module is linked',
+      label: 'Withdraw from League',
+    };
+  if (c.shares === 0n)
+    return {
+      action: 'none',
+      disabled: true,
+      reason: 'Enter shares to withdraw',
+      label: 'Withdraw from League',
+    };
+  if (c.shares > c.balance)
+    return {
+      action: 'none',
+      disabled: true,
+      reason: 'Amount exceeds your League shares',
+      label: 'Withdraw from League',
+    };
+  return { action: 'withdraw', disabled: false, reason: '', label: 'Withdraw from League' };
+}
+
 /** Live evidence vs the backtest the manager declared at registration (P1 S4). */
 export function divergence(
   live: { alphaBps: number; ddBps: number },

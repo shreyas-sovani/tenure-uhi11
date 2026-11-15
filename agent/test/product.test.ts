@@ -2,6 +2,8 @@ import { describe, expect, it } from 'vitest';
 import { humanPriceToTick, pythIsStale } from '../src/brains/pyth';
 import {
   decideDeposit,
+  decideLeagueDeposit,
+  decideLeagueWithdraw,
   decideSwitch,
   decideUnbond,
   decideWithdraw,
@@ -149,6 +151,42 @@ describe('depositor button reasons', () => {
         isManager: false,
       }).disabled,
     ).toBe(false);
+  });
+
+  it('keeps league deposit closed until the module is linked, then asks for approval', () => {
+    expect(
+      decideLeagueDeposit({
+        connected: true,
+        mock: false,
+        linked: false,
+        depositsPaused: false,
+        amount0: 1n,
+        amount1: 1n,
+        allowance0: 1n,
+        allowance1: 1n,
+      }).reason,
+    ).toMatch(/linked/);
+    const step = decideLeagueDeposit({
+      connected: true,
+      mock: false,
+      linked: true,
+      depositsPaused: false,
+      amount0: 5n,
+      amount1: 1n,
+      allowance0: 1n,
+      allowance1: 1n,
+    });
+    expect(step.action).toBe('approve0');
+    expect(step.disabled).toBe(false);
+    expect(
+      decideLeagueWithdraw({
+        connected: true,
+        mock: false,
+        linked: true,
+        shares: 2n,
+        balance: 1n,
+      }).reason,
+    ).toMatch(/League shares/);
   });
 
   it('flags a live track record that misses the declared backtest', () => {
