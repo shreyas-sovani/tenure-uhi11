@@ -32,5 +32,14 @@ Deployed hook: `0x58bE4CEA138541a235a6064fA5030590Ac1328c0`. The low 14 bits are
 (`beforeInitialize`, `beforeAddLiquidity`, `beforeSwap`, `afterSwap`). Pool
 `0x66fde799c9b706dff46d6f335e90228d0c846df5fa1e85ba5528dafdb470ccb1` is exclusive mock WETH/USDC,
 quote = USDC, epoch 600 seconds, DEFAULT strategy id 1. Strategies 2–4 are VolBand variants. Strategies
-5–6 are intent-managed. Strategy 7 is the far range. `getPool` and `nextStrategyId` (8) answer on the
-public Sepolia RPC. Sourcify verification is still open; see `backlog/HUMAN-TODO-A.md`.
+5–6 are intent-managed. Strategy 7 is the far range. `getPool` answers on the public Sepolia RPC.
+`nextStrategyId` is 15 after the fast-pool run below. Sourcify verification is still open; see
+`backlog/HUMAN-TODO-A.md`.
+
+A second pool, `0x30e9365ae6633b80ef0f14e2920a65139f6e8905189a5108b23ac8ba70c7f9ae`, uses the same
+hook and mocks with tick spacing 1 and a 60-second epoch (`n1 = n2 = 1`, `wKill = 2`). It exists so
+promotions, a performance fee, a gain with no fee, a freeze, and a slash can be shown without waiting
+on the 600-second product ladder. `make -C contracts e2e` drives that pool. `make -C contracts e2e-fees`
+is the swap follow-up; `./scripts/e2e-fees.sh gain` uses the flow wallet. A settle on this pool used
+3,438,291 gas, so a 3M gas limit reverts. Strategy 13 crystallized a fee and then froze. Strategy 14's
+Seeded settle had positive alpha and no fee. Details are in `backlog/STATUS-A.md`.

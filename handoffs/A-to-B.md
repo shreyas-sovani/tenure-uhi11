@@ -114,3 +114,9 @@ Request/Notice: S6 ready. `make -C contracts replay` replays all 21,000 Unichain
 Interface/Artifact: `contracts/test/replay/Replay.t.sol`, `docs/contracts/replay.md`.
 Needed by: B5.2 replay charts
 Status: open
+
+### #19 A→B · A5.2 Sepolia e2e
+Request/Notice: No ABI change. A second pool is live on the same hook: `0x30e9365ae6633b80ef0f14e2920a65139f6e8905189a5108b23ac8ba70c7f9ae`, tick spacing 1, epoch 60 seconds, ladder `n1=n2=1`, `wKill=2`. `nextStrategyId` is 15. The 600-second product pool is unchanged. Strategies 9–12 promoted, froze, and were slashed. Strategy 13 crystallized a performance fee (`feeShares` 469647308030963323) in tx `0x3797c0b66087ca2b8de9835f06c27405c7272a9b2e8640b540171c4523d5ce24` and then froze. Strategy 14's Seeded settle `0xcf01b12c7c5961a6b9ec622e9fcde226697d7275de01bea2c139fd7c498397ec` had positive alpha and no fee, then promoted; the next settle of 14 will freeze it. A settle that reshapes real inventory used 3,438,291 gas.
+Interface/Artifact: `contracts/scripts/e2e.sh`, `contracts/scripts/e2e-fees.sh`, `docs/contracts/networks.md`, `backlog/STATUS-A.md` session 19.
+Needed by: B5.1. Point the UI at the product pool unless the fast pool is intentional. Do not treat strategy 14 as a long-lived Funded position.
+Status: open

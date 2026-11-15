@@ -527,3 +527,44 @@ Pending-human: H0.2 branch protection. H5.1 Sourcify verification.
 Handoffs written: A→B #18
 Handoffs read/acked: none new
 
+## Session 19 · A
+H0.2 unchanged. Sourcify still open.
+
+### A5.2 — testnet e2e: DONE
+The product pool cannot promote inside a short session (`n1=24`, epoch 600). `contracts/scripts/e2e.sh` opens a second pool on the same hook at tick spacing 1 with a 60-second epoch. `contracts/scripts/e2e-fees.sh` adds the swaps. A settle of a strategy that holds real liquidity used 3,438,291 gas, so a 3,000,000 gas limit reverts.
+
+Pool `0x30e9365ae6633b80ef0f14e2920a65139f6e8905189a5108b23ac8ba70c7f9ae`. Hook unchanged. `nextStrategyId` is 15.
+
+`make -C contracts e2e` (strategies 9–12):
+
+| Event | Count |
+| --- | --- |
+| Promotions to Funded | 4 |
+| FeeCrystallized with feeShares > 0 | 0 |
+| Settles with alpha > 0 and no fee in that transaction | 0 |
+| Freeze | 4 |
+| Slashed | 4 |
+
+Those four strategies had no swaps, so alpha stayed at 0 and no fee minted. The kill window is 2 observations and windowed evidence stays 0, so each froze and was slashed on the second Funded settle.
+
+Strategy 13, after two round trips through its band, settled in `0x3797c0b66087ca2b8de9835f06c27405c7272a9b2e8640b540171c4523d5ce24`: `FeeCrystallized` feeShares `469647308030963323`, alpha `260715133838051` in that same transaction, then `Frozen` (window evidence) and `Slashed`. The same-transaction alpha does not count as the no-fee gain.
+
+`./scripts/e2e-fees.sh gain` (strategy 14, flow wallet):
+
+| Event | Count |
+| --- | --- |
+| FeeCrystallized with feeShares > 0 | 0 |
+| Settles with alpha > 0 and no fee in that transaction | 2 |
+
+Seeded settle `0xcf01b12c7c5961a6b9ec622e9fcde226697d7275de01bea2c139fd7c498397ec` alpha `1382651849012097`, then the strategy promoted to Funded. The Shadow settle in the same run was also positive (`14504085198168`) and minted no fee.
+
+Together: at least 3 promotions to Funded, one fee with `feeShares > 0`, one gain with no fee, and at least one freeze and one slash.
+
+Handoff A→B #19.
+
+In progress: none.
+Next: A6.1 directional inventory fee. P0 for this area is green.
+Pending-human: H0.2 branch protection. H5.1 Sourcify verification.
+Handoffs written: A→B #19
+Handoffs read/acked: none new
+

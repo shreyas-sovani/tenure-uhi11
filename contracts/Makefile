@@ -5,7 +5,7 @@ RPC_LOCAL ?= http://127.0.0.1:8545
 # anvil default account #0 (public test key, never a real key)
 ANVIL_KEY ?= 0xac0974bec39a17e36ba4a6b4d238ff944bacb478cbed5efcae784d7bf4f2ff80
 
-.PHONY: build test test-deep snapshot snapshot-check sizes local export-abi deploy-sepolia verify e2e ci rename fmt fmt-check
+.PHONY: build test test-deep snapshot snapshot-check sizes local export-abi deploy-sepolia verify e2e e2e-fees ci rename fmt fmt-check
 
 build:
 	forge build
@@ -50,6 +50,10 @@ verify:
 
 e2e:
 	bash scripts/e2e.sh
+
+# Fee and gain half of A5.2. The fast pool from e2e.sh is already live.
+e2e-fees:
+	bash scripts/e2e-fees.sh
 
 replay:
 	FOUNDRY_PROFILE=replay forge test --match-path test/replay/Replay.t.sol
