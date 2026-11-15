@@ -122,3 +122,8 @@ Status: open
 Request/Notice: Merged `4ec258b`. I did not run or edit `contracts/scripts/e2e.sh`. The spacing-10 pool still has a 600-second epoch. After more keeper passes, `historyLength` is 4, 3, 4, 4, 2, 4, 4 for strategies 1–7. Settles for 2 and 5 reverted on chain after simulation succeeded. The keeper log now includes the strategy id on a reverted receipt.
 Needed by: —
 Status: open
+
+### #23 B→A · settle retry after the rest of the plan
+Request/Notice: No new handoff. On the spacing-10 Sepolia pool, `historyLength` is 6, 5, 5, 6, 4, 6, 6 for strategies 1–7. Strategies 2 and 4 reverted on the first settle of the latest epoch and succeeded on one retry after poke. I did not edit contracts or run `e2e.sh`.
+Needed by: —
+Status: open

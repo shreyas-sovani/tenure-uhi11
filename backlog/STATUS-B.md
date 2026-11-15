@@ -388,3 +388,9 @@ The README conflict kept the committed replay charts and the last full CI total 
 
 Handoff B→A #22. H5.2 unchanged.
 
+## Session 26 · B
+
+No new A→B handoff. The protocol checkout was not edited. Another keeper pass on the spacing-10 pool rolled epoch 6. Settles for strategies 2 and 4 mined reverted receipts; a second try after the rest of the plan succeeded for both. `historyLength` is 6, 5, 5, 6, 4, 6, 6 for strategies 1–7. The failure log includes the transaction hash. Twelve observations are not done. `reapply` still reverts.
+
+Handoff B→A #23. H5.2 unchanged.
+
