@@ -49,6 +49,7 @@ contract BondInvariantTest is StdInvariant, TenureFixture {
 
         bytes4[] memory selectors = new bytes4[](1);
         selectors[0] = this.handlerManagerWithdraw.selector;
+        targetContract(address(this));
         targetSelector(FuzzSelector({addr: address(this), selectors: selectors}));
     }
 

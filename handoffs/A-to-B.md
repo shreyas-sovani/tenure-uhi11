@@ -96,3 +96,9 @@ Request/Notice: `switchStrategy` and `previewSwitch` are live. No ABI change. `s
 Interface/Artifact: event `Switched`. Errors `WrongStage`, `UnknownPool`, `GateDenied`, `BondLocked`, `SlippageShares`, `DepositsPausedError`.
 Needed by: B4.1 switch panel (`previewSwitch`, min-out, frozen source, gate on the destination)
 Status: open
+
+### #16 A→B · A4.6–A4.7 invariants and size
+Request/Notice: No ABI change. Invariants I1–I10 pass under `FOUNDRY_PROFILE=ci` (128 runs) and `FOUNDRY_PROFILE=deep` (256 runs, depth 50). `switchStrategy` is included in the zero-swap invariant. Every contract is under 24,576 bytes, so libraries are not linked. `reapply` still reverts `NotImplemented`. Sepolia deploy is the next contract step.
+Interface/Artifact: `contracts/test/invariant/`.
+Needed by: none. The hook ABI is unchanged.
+Status: open

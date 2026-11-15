@@ -16,6 +16,7 @@ contract SensorInvariantTest is StdInvariant, TenureFixture {
         h.registerStrategy(_reg());
         bytes4[] memory selectors = new bytes4[](1);
         selectors[0] = this.handlerRetireOrRegister.selector;
+        targetContract(address(this));
         targetSelector(FuzzSelector({addr: address(this), selectors: selectors}));
     }
 

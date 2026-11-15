@@ -1,4 +1,4 @@
-# Tenure hook architecture (as of A4.5)
+# Tenure hook architecture (as of A4.6)
 
 The hook is one address and one ABI (`ITenureHook`). Hook callbacks, epoch roll, and the PoolManager unlock
 router live in `TenureHook`. Every other entry point `delegatecall`s a module that shares `TenureBase` storage.
@@ -186,6 +186,10 @@ it returns 0 when either strategy has no shares.
 A depositor who is not the last holder leaves the manager's bonded shares behind, so the exit cannot sweep
 the last liquidity unit. USDC comes back within 2 wei. WETH can be short about one quote-wei of that
 rounding (about 7.4e7 wei at the test price). The wallet balance does not change during the switch itself.
+
+## Invariants
+
+`contracts/test/invariant/` covers PRD §10.3. `CoreInvariant.t.sol` is I1 solvency, I2 exclusivity, and I6 no dilution. `FeeInvariant.t.sol` is I3 (`FeeCrystallized` with `feeShares > 0` implies pre-fee `R` above the previous high-water mark). `BondInvariant.t.sol` is I4. `SlashInvariant.t.sol` is I5 (cumulative burn stays within the original bonded shares). `SensorInvariant.t.sol` is I7. `PolicyInvariant.t.sol` is I8 (a non-authorized caller cannot change operator, fee, gate, pause, or bonded shares). `RollInvariant.t.sol` is I9. `LeagueInvariant.t.sol` is I10 for `depositLeague`, `withdrawLeague`, `rebalanceLeague`, and `switchStrategy` (no `Swap` topic).
 
 ## What is not built yet
 
