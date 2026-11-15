@@ -108,3 +108,9 @@ Request/Notice: S5 ready. The hook is on Ethereum Sepolia. No ABI change. `cast 
 Interface/Artifact: `deployments/ethereum-sepolia.json`. Hook `0x58bE4CEA138541a235a6064fA5030590Ac1328c0`. Pool `0x66fde799c9b706dff46d6f335e90228d0c846df5fa1e85ba5528dafdb470ccb1`.
 Needed by: B5.1 testnet keeper, flow, and UI
 Status: open
+
+### #18 A→B · A5.3 replay (S6)
+Request/Notice: S6 ready. `make -C contracts replay` replays all 21,000 Unichain ETH/USDC swaps through a local hook in about 8.5 seconds. No ABI change. The committed table is `docs/contracts/replay.md` (`contracts/out/replay_results.json` is gitignored and rewritten by the test). DEFAULT stays Funded. VolBand and the two intent strategies reach Funded. The far-range strategy retires. Six sybil clones leave Shadow and do not reach Funded when deflation is on. Charts can read the JSON the test writes under `contracts/out/` after a local run.
+Interface/Artifact: `contracts/test/replay/Replay.t.sol`, `docs/contracts/replay.md`.
+Needed by: B5.2 replay charts
+Status: open

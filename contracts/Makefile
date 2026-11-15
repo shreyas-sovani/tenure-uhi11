@@ -51,6 +51,9 @@ verify:
 e2e:
 	bash scripts/e2e.sh
 
+replay:
+	FOUNDRY_PROFILE=replay forge test --match-path test/replay/Replay.t.sol
+
 ci: fmt-check sizes test
 
 rename:

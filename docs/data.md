@@ -1,7 +1,8 @@
 # Swap datasets (`data/`)
 
 Real mainnet v4 swap flow, used by the flow simulator (`tenure flow`, B1.3) and by A's replay harness
-(`contracts/test/replay/Replay.t.sol`, A5.3).
+(`contracts/test/replay/Replay.t.sol`, A5.3). Run it with `make -C contracts replay`. The last green
+result is in `docs/contracts/replay.md`. `contracts/out/` is gitignored; the test rewrites it.
 
 | File                                           | Chain          | Pool                                                                | Swaps  | Blocks                          |
 | ---------------------------------------------- | -------------- | ------------------------------------------------------------------- | ------ | ------------------------------- |
