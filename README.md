@@ -33,10 +33,10 @@ Shadow, on a refundable registration bond, is scored on live flow with a virtual
 | Chain                 | Status                                                                                                                                                                                                                                                        |
 | --------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | Anvil 31337           | Last `make -C contracts local` snapshot in `deployments/local.json`. Hook `0x7A59FD6b0E5A28d017A6dF5D6Ee6b46937E1a8C0`, pool `0x0da05b69909ff483fffb72ec4bddd326e1e3efeeaa19fb756b1fc8fc38987ad1`, DEFAULT strategy `1`. A fresh anvil run rewrites the file. |
-| Ethereum Sepolia 11155111 | Not deployed yet. Canonical v4 PoolManager `0xE03A1074c86CFeDd5C142C4F04F1a1536e203543`. See `docs/contracts/networks.md`. |
+| Ethereum Sepolia 11155111 | Hook `0x58bE4CEA138541a235a6064fA5030590Ac1328c0` on PoolManager `0xE03A1074c86CFeDd5C142C4F04F1a1536e203543`. Pool and module addresses: `deployments/ethereum-sepolia.json`. |
 | Base Sepolia 84532        | Not deployed yet (reserved for the ERC-8004 sink)                                                                          |
 
-`pnpm gen:readme` fills a generated address block when `deployments/ethereum-sepolia.json` exists. Until then this table is the source of truth.
+`pnpm gen:readme` can refresh the address block from `deployments/ethereum-sepolia.json`. This table matches that file.
 
 ## How to run
 
@@ -91,7 +91,7 @@ Uniswap v4-core, v4-periphery, and the v4-template. Solady. OpenZeppelin `uniswa
 
 ## Limitations
 
-Shadow NAV is a counterfactual on other people's flow and is diluted when the pool is thin. The local demo uses mock WETH/USDC. Valuation is the mean of block-open ticks, not an oracle. Intents can be front-run; lazy apply is P1. `reapply` is not wired yet. Testnet flow is replayed, not organic. The default deploy chain is Ethereum Sepolia; that deployment is still ahead.
+Shadow NAV is a counterfactual on other people's flow and is diluted when the pool is thin. The local demo uses mock WETH/USDC. Valuation is the mean of block-open ticks, not an oracle. Intents can be front-run; lazy apply is P1. `reapply` is not wired yet. Testnet flow is replayed, not organic. The default deploy chain is Ethereum Sepolia. The hook address is in `deployments/ethereum-sepolia.json`. Source verification on Sourcify is still open.
 
 ## License
 

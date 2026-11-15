@@ -11,7 +11,7 @@ Re-verify the v4 addresses on
 | Chain id | `11155111` |
 | RPC | `https://ethereum-sepolia-rpc.publicnode.com` (`ETH_SEPOLIA_RPC` / `NEXT_PUBLIC_ETH_SEPOLIA_RPC`) |
 | Explorer | `https://sepolia.etherscan.io` |
-| Deployment file | `deployments/ethereum-sepolia.json` (written by `make -C contracts deploy-sepolia`, not created yet) |
+| Deployment file | `deployments/ethereum-sepolia.json` |
 | PoolManager | `0xE03A1074c86CFeDd5C142C4F04F1a1536e203543` |
 | PositionManager | `0x429ba70129df741B2Ca2a85BC3A2a3328e5c09b4` |
 | StateView | `0xe1dd9c3fa50edb962e442f60dfbc432e24537e4c` |
@@ -27,3 +27,10 @@ Faucets: [Alchemy](https://www.alchemy.com/faucets/ethereum-sepolia),
 
 The files `data/unichain_ethusdc_*.json` are historical Unichain mainnet swaps used as replay input.
 They are not the deployment chain.
+
+Deployed hook: `0x58bE4CEA138541a235a6064fA5030590Ac1328c0`. The low 14 bits are `0x28c0`
+(`beforeInitialize`, `beforeAddLiquidity`, `beforeSwap`, `afterSwap`). Pool
+`0x66fde799c9b706dff46d6f335e90228d0c846df5fa1e85ba5528dafdb470ccb1` is exclusive mock WETH/USDC,
+quote = USDC, epoch 600 seconds, DEFAULT strategy id 1. Strategies 2–4 are VolBand variants. Strategies
+5–6 are intent-managed. Strategy 7 is the far range. `getPool` and `nextStrategyId` (8) answer on the
+public Sepolia RPC. Sourcify verification is still open; see `backlog/HUMAN-TODO-A.md`.

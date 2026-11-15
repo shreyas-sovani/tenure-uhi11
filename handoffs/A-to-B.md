@@ -102,3 +102,9 @@ Request/Notice: No ABI change. Invariants I1–I10 pass under `FOUNDRY_PROFILE=c
 Interface/Artifact: `contracts/test/invariant/`.
 Needed by: none. The hook ABI is unchanged.
 Status: open
+
+### #17 A→B · A5.1 Sepolia
+Request/Notice: S5 ready. The hook is on Ethereum Sepolia. No ABI change. `cast call` `getPoolIds` returns one pool and `nextStrategyId` is 8. Mock WETH/USDC, not a third-party pair. DEFAULT (id 1) holds a 10,000 USDC + 5 WETH seed. Strategies 2–4 are VolBand, 5–6 are intent-managed, 7 is a far range. Epoch length is 600 seconds and the ladder is the product ladder (`n1=24`), so promotions will not appear in a few epochs. Keeper and flow addresses are in `deployments/ethereum-sepolia.json`. Their keys are only in the local `.env`. Sourcify verification is still open.
+Interface/Artifact: `deployments/ethereum-sepolia.json`. Hook `0x58bE4CEA138541a235a6064fA5030590Ac1328c0`. Pool `0x66fde799c9b706dff46d6f335e90228d0c846df5fa1e85ba5528dafdb470ccb1`.
+Needed by: B5.1 testnet keeper, flow, and UI
+Status: open
