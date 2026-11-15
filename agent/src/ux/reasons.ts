@@ -65,6 +65,8 @@ export interface WithdrawContext {
   mock: boolean;
   shares: bigint;
   balance: bigint;
+  bondedShares?: bigint;
+  isManager?: boolean;
 }
 
 export function decideWithdraw(c: WithdrawContext): ActionDecision {
@@ -91,7 +93,53 @@ export function decideWithdraw(c: WithdrawContext): ActionDecision {
       reason: 'Amount exceeds your shares',
       label: 'Withdraw',
     };
+  if (
+    c.isManager === true &&
+    c.bondedShares !== undefined &&
+    c.bondedShares > 0n &&
+    c.balance - c.shares < c.bondedShares
+  )
+    return {
+      action: 'none',
+      disabled: true,
+      reason: 'Bond is locked until unbond after the cooldown',
+      label: 'Withdraw',
+    };
   return { action: 'withdraw', disabled: false, reason: '', label: 'Withdraw' };
+}
+
+export interface UnbondContext {
+  connected: boolean;
+  mock: boolean;
+  isManager: boolean;
+  stage: StageName;
+  now: number; // unix seconds; 0 means the timestamp is not loaded yet
+  unbondAt: number;
+  bondedShares: bigint;
+}
+
+export function decideUnbond(c: UnbondContext): {
+  disabled: boolean;
+  reason: string;
+  label: string;
+} {
+  if (c.mock)
+    return { disabled: true, reason: 'Mock mode does not send transactions', label: 'Unbond' };
+  if (!c.connected || !c.isManager)
+    return { disabled: true, reason: 'Connect the manager wallet', label: 'Unbond' };
+  if (c.stage !== 'Frozen' && c.stage !== 'Retired')
+    return {
+      disabled: true,
+      reason: 'Unbond opens after the strategy is Frozen or Retired',
+      label: 'Unbond',
+    };
+  if (c.bondedShares === 0n)
+    return { disabled: true, reason: 'No bonded shares are locked', label: 'Unbond' };
+  if (c.now === 0)
+    return { disabled: true, reason: 'Waiting for the block timestamp', label: 'Unbond' };
+  if (c.now < c.unbondAt)
+    return { disabled: true, reason: `Cooldown until ${c.unbondAt}`, label: 'Unbond' };
+  return { disabled: false, reason: '', label: 'Unbond' };
 }
 
 export interface SwitchContext {

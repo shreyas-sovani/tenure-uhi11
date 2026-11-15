@@ -70,6 +70,13 @@ export function CapitalPanel({
     args: [id, address ?? ZERO],
     query: { enabled: chainLive && address !== undefined },
   });
+  const hookStrategy = useReadContract({
+    address: hook,
+    abi: tenureHookAbi,
+    functionName: 'getStrategy',
+    args: [id],
+    query: { enabled: chainLive },
+  });
   const previewIn = useReadContract({
     address: hook,
     abi: tenureHookAbi,
@@ -104,16 +111,28 @@ export function CapitalPanel({
     chainLive && deposit.action === 'deposit' && !previewIn.isSuccess
       ? { ...deposit, disabled: true, reason: 'Waiting for previewDeposit' }
       : deposit;
+  const isManager =
+    address !== undefined && address.toLowerCase() === strategy.manager.toLowerCase();
+  const bonded = hookStrategy.data?.bondedShares;
   const withdraw = decideWithdraw({
     connected: isConnected,
     mock,
     shares: shareAmt,
     balance: chainLive ? (balance.data ?? 0n) : 100n,
+    bondedShares: bonded,
+    isManager,
   });
   const withdrawDecision =
-    chainLive && withdraw.action === 'withdraw' && !previewOut.isSuccess
-      ? { ...withdraw, disabled: true, reason: 'Waiting for previewWithdraw' }
-      : withdraw;
+    chainLive && isManager && (hookStrategy.isLoading || hookStrategy.isPending)
+      ? {
+          action: 'none' as const,
+          disabled: true,
+          reason: 'Reading the bond lock',
+          label: 'Withdraw',
+        }
+      : chainLive && withdraw.action === 'withdraw' && !previewOut.isSuccess
+        ? { ...withdraw, disabled: true, reason: 'Waiting for previewWithdraw' }
+        : withdraw;
   const dest = others.find((s) => s.id === to);
   const sw = decideSwitch({
     connected: isConnected,
@@ -276,6 +295,11 @@ export function CapitalPanel({
           inputMode="numeric"
         />
       </label>
+      {bonded !== undefined && bonded > 0n ? (
+        <p className="text-xs text-muted">
+          {`Bonded shares locked: ${bonded.toString()}. The manager withdraws those shares after unbond.`}
+        </p>
+      ) : null}
       <ReasonButton
         label={withdrawDecision.label}
         reason={withdrawDecision.reason}
@@ -302,7 +326,10 @@ export function CapitalPanel({
         disabled={switchDecision.disabled}
       />
       {strategy.stage === 'Frozen' ? (
-        <p className="text-xs text-loss">Withdrawals stay open while frozen. Deposits do not.</p>
+        <p className="text-xs text-loss">
+          Withdrawals stay open while frozen. The manager&apos;s bonded shares stay locked until
+          unbond.
+        </p>
       ) : null}
       {status ? (
         <p className="break-all text-xs text-muted" role="status">

@@ -15,6 +15,7 @@ import { intentDomain, targetTypes } from '@agent/eip712';
 import { prepareTarget } from '@agent/policy';
 import { parseWad, registerArgs, ZERO_ADDRESS, ZERO_BYTES32 } from '@agent/register';
 import { parseTokenAmount } from '@agent/ux/amounts';
+import { decideUnbond } from '@agent/ux/reasons';
 import { Meter } from '@/components/meter';
 import { ReasonButton } from '@/components/reason-button';
 import { mockERC20Abi, tenureHookAbi } from '@/lib/abi';
@@ -68,8 +69,9 @@ export function ManageConsole() {
         <h1 className="text-2xl font-semibold">Manage</h1>
         <p className="mt-1 max-w-2xl text-sm text-muted">
           Register a shadow against the quote-token bond, sign an EIP-712 target, or point the
-          strategy at VolBand. Posting the seeded bond stays closed until the ladder module is
-          linked.
+          strategy at VolBand. A Shadow posts its bond with postBond once it is ladder-eligible or
+          fast-tracked, and unbond releases bonded shares after Frozen or Retired once the cooldown
+          has passed.
         </p>
       </header>
       {world.banner ? (
@@ -415,6 +417,13 @@ function TargetForm({
     args: [sid],
     query: { enabled: live && strategy !== undefined },
   });
+  const hookStrategy = useReadContract({
+    address: hook,
+    abi: tenureHookAbi,
+    functionName: 'getStrategy',
+    args: [sid],
+    query: { enabled: live && strategy !== undefined },
+  });
   const ladder = useReadContract({
     address: hook,
     abi: tenureHookAbi,
@@ -478,6 +487,25 @@ function TargetForm({
         : '';
   const retireReason =
     managerReason || (selected.stage === 'Shadow' ? '' : 'Retire is only open for a Shadow');
+  const unbondBase = decideUnbond({
+    connected,
+    mock,
+    isManager,
+    stage: selected.stage,
+    now,
+    unbondAt: selected.unbondAt,
+    bondedShares: hookStrategy.data?.bondedShares ?? 0n,
+  });
+  const readingBond =
+    live &&
+    (selected.stage === 'Frozen' || selected.stage === 'Retired') &&
+    (hookStrategy.isLoading || hookStrategy.isPending);
+  const unbond =
+    !mock && !live
+      ? { disabled: true, reason: 'This chain has no live pool', label: 'Unbond' }
+      : readingBond
+        ? { disabled: true, reason: 'Reading bonded shares', label: 'Unbond' }
+        : unbondBase;
   const feeN = Number(fee);
   const feeReason =
     managerReason ||
@@ -629,6 +657,21 @@ function TargetForm({
     }
   }
 
+  async function sendUnbond() {
+    setStatus('');
+    try {
+      const hash = await writeContractAsync({
+        address: hook,
+        abi: tenureHookAbi,
+        functionName: 'unbond',
+        args: [BigInt(selected.id)],
+      });
+      setStatus(`Unbonded ${hash}. Bonded shares are cleared; withdraw moves the tokens.`);
+    } catch (err) {
+      setStatus(err instanceof Error ? err.message : String(err));
+    }
+  }
+
   return (
     <section className="space-y-3 rounded-md border border-line bg-panel p-4">
       <h2 className="text-sm font-semibold">Strategy</h2>
@@ -721,6 +764,12 @@ function TargetForm({
           reason={retireReason}
           disabled={retireReason !== '' || isPending}
           onClick={() => void sendRetire()}
+        />
+        <ReasonButton
+          label={unbond.label}
+          reason={unbond.reason}
+          disabled={unbond.disabled || isPending}
+          onClick={() => void sendUnbond()}
         />
         <label className="text-xs text-muted">
           Bond {pool.token0.symbol}

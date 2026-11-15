@@ -8,7 +8,7 @@ What you can do on anvil today:
 2. Point a wallet at chain 31337 and open the app (`pnpm --filter @tenure/web dev`).
 3. Read the pool from `deployments/local.json` (`defaultPoolId`, `defaultStrategyId` 1).
 4. `deposit` / `withdraw` on strategy 1. Mock tokens expose `faucet(uint256)`.
-5. `/manage` registers a Shadow and signs `submitTarget`. `postBond` enables when the shadow is eligible or fast-tracked. `/admin` fast-tracks and pauses deposits for the curator.
+5. `/manage` registers a Shadow and signs `submitTarget`. `postBond` enables when the shadow is eligible or fast-tracked. `unbond` enables after Frozen or Retired once the cooldown has passed. The strategy page lists `FeeCrystallized` and `Slashed`. `/admin` fast-tracks and pauses deposits for the curator.
 
 What still needs the ladder and league modules, so the UI demo book covers it:
 

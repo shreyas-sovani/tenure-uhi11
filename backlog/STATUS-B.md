@@ -269,3 +269,17 @@ Product docs now match that hook. Funded `settle` mints fee shares when `R` beat
 
 No product markdown was removed. FAQ, math, fixtures, data, replay, smoke, video, submission, and the Vercel note are still the backlog docs.
 
+## Session 13 · B
+
+Merged `main` at `5346aee` (A's contract-doc reconcile through the slash). Handoffs A→B #12 and #13 were already read. No new protocol handoff. League and `switchStrategy` still revert `NotImplemented`, so B4.2 and B4.5 stay closed.
+
+`/manage` now sends `unbond` after Frozen or Retired, once `block.timestamp >= unbondAt` and `bondedShares > 0`. The button states the cooldown, a missing lock, or that the stage is still open. A manager `withdraw` that would leave fewer shares than `bondedShares` stays disabled with the bond-lock reason (`agent/src/ux/reasons.ts`, `agent/test/product.test.ts`). The strategy page reads `FeeCrystallized` and `Slashed` from the deployment block and lists R, the prior high-water mark, fee shares, and burned bonded shares. The demo book still shows fee rows from its history. A drawdown past `dSlash` is called out beside that panel.
+
+```
+$ pnpm --filter @tenure/agent exec vitest run test/product.test.ts
+Test Files  1 passed (1)
+     Tests  11 passed (11)
+```
+
+Handoff B→A #13. H5.2 and publishing `origin/main` unchanged. Next blocked product work is the League card and `rebalanceLeague`, which wait on A4.4.
+

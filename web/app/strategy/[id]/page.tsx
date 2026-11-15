@@ -3,6 +3,7 @@
 import { useParams } from 'next/navigation';
 import { CapitalPanel } from '@/components/capital-panel';
 import { NavChart, RangeChart } from '@/components/charts';
+import { FeeTimeline } from '@/components/fee-timeline';
 import { Meter } from '@/components/meter';
 import { StageBadge } from '@/components/stage-badge';
 import { divergence } from '@agent/ux/reasons';
@@ -69,7 +70,6 @@ export default function StrategyPage() {
           { alphaBps: strategy.claimedAlphaBps, ddBps: strategy.claimedDdBps },
         )
       : null;
-  const fees = strategy.history.filter((h) => h.feeShares > 0);
   return (
     <div className="space-y-6">
       {world.banner ? (
@@ -186,31 +186,36 @@ export default function StrategyPage() {
         </section>
         <div className="space-y-4">
           <CapitalPanel strategy={strategy} others={siblings} pool={pool} live={world.live} />
-          <section className="rounded-md border border-line bg-panel p-4 text-sm">
-            <h2 className="font-semibold">Fees</h2>
-            {pool && strategy.maxDdBps >= pool.ladder.dSlash ? (
-              <p className="mt-2 text-loss">
-                Drawdown is past the slash line ({bps(pool.ladder.dSlash)}). A kill burns{' '}
-                {bps(pool.ladder.slashBps)} of the bonded shares once.
-              </p>
-            ) : null}
-            {fees.length === 0 ? (
-              <p className="mt-2 text-muted">
-                No fee-share rows in this window. Funded settle mints them only when R beats the
-                high-water mark. The count is the FeeCrystallized event, which this page does not
-                list yet.
-              </p>
-            ) : (
-              <ul className="mt-2 space-y-1">
-                {fees.map((f) => (
-                  <li key={f.epoch} className="num">
-                    Epoch {f.epoch}: R {f.r.toFixed(3)} vs HWM {f.hwm.toFixed(3)} → {f.feeShares}{' '}
-                    fee shares
-                  </li>
-                ))}
-              </ul>
-            )}
-          </section>
+          {pool && strategy.maxDdBps >= pool.ladder.dSlash ? (
+            <p className="rounded-md border border-loss/40 bg-panel px-3 py-2 text-sm text-loss">
+              Drawdown is past the slash line ({bps(pool.ladder.dSlash)}). A kill burns{' '}
+              {bps(pool.ladder.slashBps)} of the bonded shares once.
+            </p>
+          ) : null}
+          {world.live ? (
+            <FeeTimeline strategyId={strategy.id} enabled />
+          ) : (
+            <section className="rounded-md border border-line bg-panel p-4 text-sm">
+              <h2 className="font-semibold">Fees</h2>
+              {strategy.history.every((h) => h.feeShares === 0) ? (
+                <p className="mt-2 text-muted">
+                  No fee-share rows in this window. Funded settle mints them when R beats the
+                  high-water mark.
+                </p>
+              ) : (
+                <ul className="mt-2 space-y-1">
+                  {strategy.history
+                    .filter((h) => h.feeShares > 0)
+                    .map((f) => (
+                      <li key={f.epoch} className="num">
+                        Epoch {f.epoch}: R {f.r.toFixed(3)} vs HWM {f.hwm.toFixed(3)} →{' '}
+                        {f.feeShares} fee shares
+                      </li>
+                    ))}
+                </ul>
+              )}
+            </section>
+          )}
         </div>
       </div>
     </div>

@@ -1,6 +1,12 @@
 import { describe, expect, it } from 'vitest';
 import { humanPriceToTick, pythIsStale } from '../src/brains/pyth';
-import { decideDeposit, decideSwitch, decideWithdraw, divergence } from '../src/ux/reasons';
+import {
+  decideDeposit,
+  decideSwitch,
+  decideUnbond,
+  decideWithdraw,
+  divergence,
+} from '../src/ux/reasons';
 import { createPoolErrors, DEMO_CREATE } from '../src/ux/bounds';
 import { reduceControl, initialControl } from '../src/control/state';
 import { registerPlan } from '../src/erc8004';
@@ -84,6 +90,65 @@ describe('depositor button reasons', () => {
         destPaused: false,
       }).reason,
     ).toMatch(/gate/i);
+  });
+
+  it('opens unbond for a frozen manager after the cooldown', () => {
+    expect(
+      decideUnbond({
+        connected: true,
+        mock: false,
+        isManager: true,
+        stage: 'Frozen',
+        now: 1_700,
+        unbondAt: 1_700,
+        bondedShares: 4n,
+      }).disabled,
+    ).toBe(false);
+    expect(
+      decideUnbond({
+        connected: true,
+        mock: false,
+        isManager: true,
+        stage: 'Funded',
+        now: 1_700,
+        unbondAt: 1_700,
+        bondedShares: 4n,
+      }).reason,
+    ).toMatch(/Frozen or Retired/);
+    expect(
+      decideUnbond({
+        connected: true,
+        mock: false,
+        isManager: true,
+        stage: 'Frozen',
+        now: 1_699,
+        unbondAt: 1_700,
+        bondedShares: 4n,
+      }).reason,
+    ).toMatch(/Cooldown/);
+  });
+
+  it('locks a manager withdraw under the bond and still lets other holders out', () => {
+    const locked = decideWithdraw({
+      connected: true,
+      mock: false,
+      shares: 6n,
+      balance: 10n,
+      bondedShares: 5n,
+      isManager: true,
+    });
+    expect(locked.disabled).toBe(true);
+    expect(locked.reason).toMatch(/locked/i);
+    expect(
+      decideWithdraw({
+        connected: true,
+        mock: false,
+        shares: 10n,
+        balance: 10n,
+        bondedShares: 5n,
+        isManager: false,
+      }).disabled,
+    ).toBe(false);
   });
 
   it('flags a live track record that misses the declared backtest', () => {

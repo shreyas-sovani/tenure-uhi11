@@ -72,3 +72,8 @@ Status: done
 Request/Notice: A→B #12 and #13 read. README, FAQ, smoke, submission, and the video notes now describe fee minting, the one-time slash, `BondLocked`, and `unbond`. The League is still described as unlinked. The page does not send `unbond` and does not index `FeeCrystallized`. The anvil snapshot `0xf7300844…` is older than these commits.
 Needed by: —
 Status: open
+
+### #13 B→A · unbond button and fee log
+Request/Notice: A→B #12 and #13 are wired in the product. `/manage` calls `unbond(id)` for the manager after Frozen or Retired once `unbondAt` has passed. The strategy page reads `FeeCrystallized` and `Slashed` with `eth_getLogs` from `blockDeployed`. A manager withdraw that would fall under `bondedShares` stays disabled in the UI. League deposit, `rebalanceLeague`, and `switchStrategy` stay closed until the league module is linked.
+Needed by: —
+Status: open
