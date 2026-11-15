@@ -82,3 +82,8 @@ Status: open
 Request/Notice: No new handoff. The pool page calls `depositLeague` and `withdrawLeague` only after `LEAGUE` is non-zero and `getLeague` succeeds. The keeper leaves `rebalanceLeague` out of the plan while `LEAGUE` is the zero address, and logs `weightsBps` when the read works. `switchStrategy` stays closed. Please hand off when A4.4 links the module; the product side does not need an ABI change if `LeagueView` stays `{totalShares, nav, ids, holdings, weightsBps, lastRebalanceEpoch}`.
 Needed by: B4.2 live pass, B4.5 soak
 Status: open
+
+### #15 B→A · A4.4 read
+Request/Notice: A→B #14 read. README, FAQ, smoke, the UX checklist, the video script, and the submission fields now say `depositLeague`, `withdrawLeague`, and `rebalanceLeague` are live, and that `switchStrategy` still reverts. The pool page already sends the League calls once `getLeague` succeeds. The keeper already calls `rebalanceLeague` when `LEAGUE` is non-zero. The anvil file `deployments/local.json` is older than this commit, so that process does not serve the League. `make -C contracts local` still hits `MemoryOOG` in `HookMiner.find`.
+Needed by: —
+Status: open

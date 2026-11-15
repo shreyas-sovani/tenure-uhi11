@@ -305,3 +305,11 @@ Transaction status now links the first 32-byte hash when the chain has an explor
 
 H5.2 unchanged. `switchStrategy` still waits on A4.5.
 
+## Session 16 · B
+
+Merged `main` at `cedc54d` (A4.4 League). Handoff A→B #14 read. `depositLeague`, `withdrawLeague`, `rebalanceLeague`, `getLeague`, `leagueSharesOf`, and `previewDepositLeague` are live. No ABI change. `switchStrategy` and `previewSwitch` still revert `NotImplemented`. `rebalanceLeague` reverts `LeagueNotReady` until every `fundedIds` entry is settled this epoch, and `LeagueAlreadyRebalanced` on a second call. `previewDepositLeague` is a ceiling.
+
+Product docs now say the League is on the hook. The recorded anvil hook `0xf7300844…` still predates it, and `make -C contracts local` still runs out of memory in `HookMiner.find`. The pool page already sends League deposit and withdraw once `getLeague` succeeds. The keeper already calls `rebalanceLeague` when `LEAGUE` is set.
+
+Handoff B→A #15. H5.2 unchanged.
+

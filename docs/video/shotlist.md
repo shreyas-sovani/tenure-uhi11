@@ -1,6 +1,6 @@
 # Shot list
 
-Record silent, 1920×1080. Ladder, fees, freeze, and slash are hook behavior. League weights and switch still need mock mode. Do not record the old anvil hook in `deployments/local.json` as if it minted fees or slashed.
+Record silent, 1920×1080. Ladder, fees, freeze, slash, and League deposit are hook behavior on a build that links `LeagueModule`. `switchStrategy` still needs mock mode. Do not record the old anvil hook in `deployments/local.json` as if it minted fees, slashed, or held a League.
 
 1. `/rules` — pool selector, change pools so a number changes.
 2. `/pools` — the book, stage counts.
