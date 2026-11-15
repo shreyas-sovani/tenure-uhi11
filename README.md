@@ -74,9 +74,9 @@ Datasets: `data/unichain_ethusdc_61233331_61440000.json` (21,000 swaps) and `dat
 pnpm run ci     # lint, typecheck, agent vitest, web build
 ```
 
-`make -C contracts ci` is the contract suite (56 tests: create pool, reshape, valuation, vol, roll, benchmark, scoring, deposit/withdraw, settle, solvency, exclusivity, gas snapshot check once `contracts/.gas-snapshot` is present). `pnpm run ci` is lint, typecheck, agent vitest, and the web build. `pnpm ci` is a pnpm builtin, so the script is `pnpm run ci`. Per-op gas: `docs/contracts/gas.md`.
+`make -C contracts ci` is the contract suite (111 tests as of the invariant run: pool, reshape, valuation, vol, roll, benchmark, scoring, deposit and withdraw, settle, intents, poke, shadow, ladder, fees, bond and slash, league, switch, and invariants I1–I10). `make -C contracts replay` is separate and replays 21,000 swaps. `pnpm run ci` is lint, typecheck, agent vitest, and the web build. `pnpm ci` is a pnpm builtin, so the script is `pnpm run ci`. Per-op gas: `docs/contracts/gas.md`.
 
-Replay charts render from `replay_results.json` once the Foundry harness (S6) writes it. See `docs/replay/README.md`. There is no replay table in this README yet, because that artifact is not merged.
+The replay table is `docs/contracts/replay.md`. `contracts/out/replay_results.json` is gitignored and is rewritten by that test. Charts still read that JSON when it exists.
 
 ## Partner integrations
 
