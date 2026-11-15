@@ -14,6 +14,7 @@ contract RollInvariantTest is StdInvariant, TenureFixture {
         createDefaultPool();
         bytes4[] memory selectors = new bytes4[](1);
         selectors[0] = this.handlerRoll.selector;
+        targetContract(address(this));
         targetSelector(FuzzSelector({addr: address(this), selectors: selectors}));
     }
 

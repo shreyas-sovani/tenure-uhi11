@@ -9,13 +9,14 @@ import {ScoringLib} from "../libraries/ScoringLib.sol";
 import {ValueLib} from "../libraries/ValueLib.sol";
 import {Fixed} from "../libraries/Fixed.sol";
 
-/// @title League module: index shares, deposits, withdrawals, and epoch rebalance (PRD §7.15)
-/// @dev The League's strategy shares sit on `address(this)` (the hook, under delegatecall). `switchStrategy`
-///      stays `NotImplemented` until A4.5. Rebalance moves inventory with withdraw + deposit, never a swap.
+/// @title League module: index shares, deposits, withdrawals, epoch rebalance, and switch (PRD §7.15)
+/// @dev The League's strategy shares sit on `address(this)` (the hook, under delegatecall). `switchStrategy` and
+///      rebalance move inventory with withdraw + deposit, never a swap.
 contract LeagueModule is EngineClient {
     constructor(IPoolManager pm, address program, address engine) EngineClient(pm, program, engine) {}
 
     function _execute(Action a, address who, bytes calldata args) internal override returns (bytes memory) {
+        if (a == Action.Switch) return _cbSwitch(who, args);
         if (a == Action.DepositLeague) return _cbDeposit(who, args);
         if (a == Action.WithdrawLeague) return _cbWithdraw(who, args);
         if (a == Action.RebalanceLeague) return _cbRebalance(args);
@@ -95,12 +96,30 @@ contract LeagueModule is EngineClient {
         if (leagues[poolId].rebalanced) v.lastRebalanceEpoch = leagues[poolId].lastEpoch;
     }
 
-    function switchStrategy(uint256, uint256, uint256, uint256) external view onlyDelegated returns (uint256) {
-        revert NotImplemented();
+    /// @dev Pro-rata move inside one unlock. Tokens stay as a PoolManager delta plus idle bookkeeping; nothing is
+    ///      pulled or taken, and nothing is swapped. The source may be Seeded, Funded, or Frozen. The destination
+    ///      must be Funded, on the same pool, and must pass its gate.
+    function switchStrategy(uint256 fromId, uint256 toId, uint256 shares, uint256 minSharesOut)
+        external
+        onlyDelegated
+        returns (uint256 sharesOut)
+    {
+        sharesOut = abi.decode(_unlockAction(Action.Switch, abi.encode(fromId, toId, shares, minSharesOut)), (uint256));
     }
 
-    function previewSwitch(uint256, uint256, uint256) external view onlyDelegated returns (uint256) {
-        revert NotImplemented();
+    /// @dev Quote only. Uses spot and the current valuation, the same inputs as `previewDeposit`. Does not check
+    ///      the gate. An empty quote (no shares, no supply, or nothing out) returns 0.
+    function previewSwitch(uint256 fromId, uint256 toId, uint256 shares) external view onlyDelegated returns (uint256) {
+        if (shares == 0) return 0;
+        Strategy storage src = strategies[fromId];
+        Strategy storage dst = strategies[toId];
+        if (src.totalShares == 0 || dst.totalShares == 0) return 0;
+        (uint256 a0, uint256 a1) = _previewWithdraw(fromId, src, shares);
+        if (a0 == 0 && a1 == 0) return 0;
+        Px memory px;
+        (px.sqrtP,) = _spot(dst.pool);
+        (, px.sqrtVal) = _valWithCurrent(dst.pool);
+        return _quoteShares(toId, dst, pools[dst.pool], a0, a1, px);
     }
 
     // ------------------------------------------------------------------ callbacks
@@ -170,6 +189,29 @@ contract LeagueModule is EngineClient {
         _flush(p);
         emit LeagueRebalanced(poolId, ids, target);
         return "";
+    }
+
+    function _cbSwitch(address who, bytes calldata args) internal returns (bytes memory) {
+        (uint256 fromId, uint256 toId, uint256 shares, uint256 minSharesOut) =
+            abi.decode(args, (uint256, uint256, uint256, uint256));
+        Strategy storage src = _strategy(fromId);
+        Strategy storage dst = _strategy(toId);
+        if (fromId == toId) revert WrongStage(src.stage);
+        if (src.stage != Stage.Seeded && src.stage != Stage.Funded && src.stage != Stage.Frozen) {
+            revert WrongStage(src.stage);
+        }
+        if (dst.stage != Stage.Funded) revert WrongStage(dst.stage);
+        if (src.pool != dst.pool) revert UnknownPool();
+        PoolConfig storage p = pools[src.pool];
+        if (p.depositsPaused) revert DepositsPausedError();
+        if (!_gateAllows(dst, who, toId)) revert GateDenied();
+        if (shares == 0) revert ZeroShares();
+        (uint256 o0, uint256 o1) = _engWithdraw(fromId, who, shares);
+        uint256 sharesOut = _engDeposit(toId, who, o0, o1);
+        if (sharesOut < minSharesOut) revert SlippageShares(sharesOut, minSharesOut);
+        _flush(p);
+        emit Switched(fromId, toId, who, shares, sharesOut);
+        return abi.encode(sharesOut);
     }
 
     // ------------------------------------------------------------------ allocation

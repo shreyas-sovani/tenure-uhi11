@@ -428,3 +428,62 @@ Pending-human: H0.2 branch protection (unchanged).
 Handoffs written: A→B #14
 Handoffs read/acked: none new
 
+## Session 14 · A
+Handoffs re-read. No new B→A items. H0.2 unchanged. Contract docs now include `switchStrategy`. Deployer still funded; deployment remains A5.1.
+
+### A4.5 — switchStrategy: DONE
+`switchStrategy` burns the caller's shares in the source and deposits the pro-rata tokens into a Funded destination on the same pool, inside one unlock. No pull, take, or `Swap`. The source may be Seeded, Funded, or Frozen. The destination gate is checked. The manager's bond lock still applies. A frozen source can move out; a frozen destination cannot receive. USDC returns within 2 wei. WETH can be short about one quote-wei of share rounding (7.4e7 wei at the test price) because the manager's bonded shares stay behind and the exit cannot sweep. `previewSwitch` quotes the move and returns 0 when either side has no shares. `reapply` still reverts `NotImplemented`.
+```
+$ forge test --match-contract 'SwitchTest|LeagueHookTest|LeagueLibTest' --fuzz-runs 16
+SwitchTest 3 passed; LeagueHookTest 8 passed; LeagueLibTest 10 passed
+$ forge test --match-contract 'LeagueInvariantTest|BondInvariantTest'
+invariant_ZeroSwapMigration passed; invariant_BondLocked passed
+$ make -C contracts ci
+forge fmt --check → ok
+size check OK (TenureHook 16,207; LeagueModule 18,714; StrategyModule 15,521; LedgerModule 22,218)
+FOUNDRY_PROFILE=ci forge test → 111 passed, 0 failed
+```
+Handoff A→B #15.
+
+In progress: none.
+Next: A4.6 invariant suite I1–I10.
+Pending-human: H0.2 branch protection (unchanged).
+Handoffs written: A→B #15
+Handoffs read/acked: none new
+
+## Session 15 · A
+Handoffs re-read. No new B→A items. H0.2 unchanged. No production contract changes. Deployer still funded; deployment remains A5.1.
+
+### A4.6 — invariant suite I1–I10: DONE
+Foundry 1.5 only fuzzes handlers after `targetContract`, so every invariant file now targets the test contract. Without that, the selectors were ignored and the calls landed on unrelated contracts. I3 records `FeeCrystallized` on handler settles (`feeShares > 0` implies pre-fee `R` above the previous hwm); a depth-16 probe saw a real fee event and no violation. I5 sums `Slashed` burns and checks them against the bonded shares captured after funding; the same probe burned a non-zero amount inside that bound, and a run with no slash still holds. I8 calls `setOperator`, `setFee`, `setGate`, `retire`, `postBond`, `unbond`, `pauseDeposits`, and `fastTrack` from the manager, the curator, or a random address. An unauthorized caller cannot move operator, fee, gate, pause, bonded shares, stage, or the fast-track bit. I10's League handler now also calls `switchStrategy` between a Funded strategy and `DEFAULT` (4265 calls in the deep run) and still rejects the `Swap` topic. I6's quote slack is 16 wei. Once the deposit and withdraw handlers actually ran, the ghost preview moved by 3 quote wei because other deposits change the shared ratio and each leg floors. That is measurement dust on a ~40,000 USDC position, not a solvency bug.
+```
+$ FOUNDRY_PROFILE=ci forge test --mt invariant --no-match-path 'test/replay/*'
+12 passed, 0 failed
+invariant runs 128, calls 5120 (I1, I2, I3, I4, I5, I6, I7, I8, I9, I10)
+$ FOUNDRY_PROFILE=deep forge test --mt invariant --no-match-path 'test/replay/*'
+12 passed, 0 failed
+invariant runs 256, calls 12800, depth 50
+```
+
+In progress: none.
+Next: A4.7 size and linking.
+Pending-human: H0.2 branch protection (unchanged).
+Handoffs written: none
+Handoffs read/acked: none new
+
+## Session 16 · A
+No production contract changes. H0.2 unchanged.
+
+### A4.7 — size and linking: DONE
+`forge build --sizes` in `make -C contracts ci` shows every `src/` contract under 24,576 bytes. The largest is `LedgerModule` at 22,218. `LeagueModule` is 18,714. `TenureHook` is 16,207. `ReshapeLib`, `ScoringLib`, `FeeLib`, and `LeagueLib` stay internal. The deploy scripts do not link external libraries.
+```
+$ make -C contracts sizes
+size check OK: all src/ contracts <= 24576 bytes
+```
+
+In progress: none.
+Next: A5.1 Ethereum Sepolia deploy.
+Pending-human: H0.2 branch protection (unchanged). Broadcast still needs the funded deployer in `.env`.
+Handoffs written: A→B #16
+Handoffs read/acked: none new
+

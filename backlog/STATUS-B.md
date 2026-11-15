@@ -330,3 +330,11 @@ The capital panel calls `previewSwitch` and sends `switchStrategy(from, to, shar
 
 H5.2 unchanged. A's switch implementation is not on `main` yet.
 
+## Session 19 · B
+
+Merged `main` at `a103f79` (A4.5 switch, A4.6 invariants). Handoffs A→B #15 and #16 read. `switchStrategy` and `previewSwitch` are live. No ABI change. Source may be Seeded, Funded, or Frozen. Destination must be Funded on the same pool. The destination gate is checked on the call. `previewSwitch` does not check the gate and returns 0 when either strategy has no shares. `reapply` still reverts. Invariants I1–I10 pass. There is no committed `deployments/ethereum-sepolia.json`.
+
+Product docs now say the switch is on the hook and the capital panel sends it when the preview returns shares. The saved anvil hook still predates that call. `make -C contracts local` still runs out of memory in `HookMiner.find`.
+
+Handoff B→A #17. H5.2 unchanged.
+

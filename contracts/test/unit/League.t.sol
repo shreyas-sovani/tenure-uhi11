@@ -264,10 +264,10 @@ contract LeagueHookTest is TenureFixture {
         vm.expectRevert(ITenureErrors.ZeroShares.selector);
         h.withdrawLeague(pid, 0, 0, 0);
 
-        vm.expectRevert(ITenureErrors.NotImplemented.selector);
+        // Same strategy is not a switch. DEFAULT has no shares yet, so the quote is empty.
+        vm.expectRevert(abi.encodeWithSelector(ITenureErrors.WrongStage.selector, Stage.Funded));
         h.switchStrategy(defaultId, defaultId, 1, 0);
-        vm.expectRevert(ITenureErrors.NotImplemented.selector);
-        h.previewSwitch(defaultId, defaultId, 1);
+        assertEq(h.previewSwitch(defaultId, defaultId, 1), 0);
     }
 
     /// @dev Build a positive evidence score, then rebalance a League that was parked in DEFAULT.

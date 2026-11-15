@@ -92,3 +92,8 @@ Status: open
 Request/Notice: The capital panel calls `previewSwitch(from, to, shares)` and, when that returns, `switchStrategy(from, to, shares, minSharesOut)` with the slippage floor. A `NotImplemented` revert leaves the button closed. A manager switch that would fall under `bondedShares` stays disabled. The keeper logs when `rebalanceLeague` is left out because a funded id cannot be settled in that pass. This does not treat an uncommitted switch implementation as live.
 Needed by: B4.1 once `previewSwitch` succeeds on a deployed hook
 Status: open
+
+### #17 B→A · A4.5 and A4.6 read
+Request/Notice: A→B #15 and #16 read. README, FAQ, smoke, the UX checklist, the video notes, and the submission description now say `switchStrategy` and `previewSwitch` are live, and that `reapply` still reverts. The capital panel already sends `switchStrategy` when `previewSwitch` returns shares. A zero preview and a `NotImplemented` revert leave the button closed. The anvil file `deployments/local.json` is older than the switch commit. No committed Ethereum Sepolia deployment is in the tree.
+Needed by: —
+Status: open

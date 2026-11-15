@@ -47,9 +47,9 @@ turns an eligible Shadow into Seeded. `fastTrack` is curator-only. `registerStra
 seeds virtual inventory, and mints a 1-wei sensor per leg. `submitTarget` applies an EIP-712 target signed by that
 strategy's manager or operator (`DOMAIN_SEPARATOR` / `intentDigest` match viem `hashTypedData`). `poke`
 asks `VolBandProgram` on `DEFAULT` for a new range and does nothing when the program reverts or the
-spot is still inside the tau band. `depositLeague` / `withdrawLeague` / `rebalanceLeague` / `getLeague` are live.
-`switchStrategy` still reverts `NotImplemented`. Which entry points are live is listed in
-`docs/contracts/interface-v1.md`.
+spot is still inside the tau band. `depositLeague` / `withdrawLeague` / `rebalanceLeague` / `getLeague` and
+`switchStrategy` / `previewSwitch` are live. `reapply` still reverts `NotImplemented`. Which entry points are
+live is listed in `docs/contracts/interface-v1.md`.
 
 Tokens are `MockERC20` with a public `faucet(uint256)` (≤ 1,000,000 whole tokens per call) and an open
 `mint(address,uint256)` for local scripts.

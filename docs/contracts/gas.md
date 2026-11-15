@@ -38,5 +38,6 @@ the marginal cost of one storage write.
 | `BondTest:test_invariant_SlashBounded_AndNavPerShareRises` | 3,675,168 |
 | `LeagueHookTest:test_DepositWithdraw_RoundTripConservesNav` | 1,918,370 |
 | `LeagueHookTest:test_Rebalance_MovesOffDefaultWhenScoreIsPositive` | 7,266,723 |
+| `SwitchTest:test_Switch_ConservesInventory_NoSwap_PreviewClose` | 5,273,471 |
 
-`TenureHook` runtime size is 16,207 bytes. `LeagueModule` is 17,242 bytes. `LedgerModule` is 22,218 bytes. `StrategyModule` is 15,521 bytes. The limit is 24,576.
+`TenureHook` runtime size is 16,207 bytes. `LeagueModule` is 18,714 bytes. `LedgerModule` is 22,218 bytes. `StrategyModule` is 15,521 bytes. The limit is 24,576. Nothing exceeds it, so the libraries stay internal and the deploy scripts do not link them.

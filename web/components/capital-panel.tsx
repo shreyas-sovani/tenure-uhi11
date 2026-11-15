@@ -200,6 +200,13 @@ export function CapitalPanel({
         : 'previewSwitch reverted',
       label: 'Switch',
     };
+  } else if (previewSwitchEnabled && preview.isSuccess && preview.data === 0n) {
+    switchDecision = {
+      ...sw,
+      disabled: true,
+      reason: 'previewSwitch returned no shares',
+      label: 'Switch',
+    };
   } else if (previewSwitchEnabled && !preview.isSuccess) {
     switchDecision = {
       ...sw,
