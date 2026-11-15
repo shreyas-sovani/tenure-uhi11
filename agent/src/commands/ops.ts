@@ -218,7 +218,9 @@ export function registerOps(program: Command): void {
               });
               const receipt = await publicClient.waitForTransactionReceipt({ hash });
               if (receipt.status === 'reverted') {
-                throw new Error(`execution reverted: receipt status 0 for ${call.functionName}`);
+                throw new Error(
+                  `execution reverted: receipt status 0 for ${call.functionName} ${call.args.map(String).join(',')}`,
+                );
               }
               return hash;
             },

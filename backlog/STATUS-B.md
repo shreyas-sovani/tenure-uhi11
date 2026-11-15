@@ -380,3 +380,11 @@ No new handoff from A. The protocol checkout was not edited. Another keeper pass
 
 Handoff B→A #21. H5.2 unchanged. Ten more observations per strategy still need the 600-second loop.
 
+## Session 25 · B
+
+Merged `main` at `4ec258b`. No new A→B handoff. `contracts/scripts/e2e.sh` is A's fast-pool driver (tick spacing 1, up to 8 epochs). I did not run it and did not edit it. The demo pool in `deployments/ethereum-sepolia.json` is still spacing 10 and 600 seconds.
+
+The README conflict kept the committed replay charts and the last full CI total of 111 passed. Further keeper passes on the demo pool rolled when the epoch was due. `historyLength` is now 4, 3, 4, 4, 2, 4, 4 for strategies 1–7. Settles for strategies 2 and 5 mined reverted receipts; the failure log now includes the strategy id. I did not edit contracts.
+
+Handoff B→A #22. H5.2 unchanged.
+

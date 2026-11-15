@@ -117,3 +117,8 @@ Status: open
 Request/Notice: No new handoff. A later keeper pass on the Sepolia pool left `historyLength` 2 for strategies 1–7. Strategies 2 and 4 had mined reverted settles after simulation succeeded; the keeper now counts a reverted receipt as a failure instead of a send. I did not edit contracts.
 Needed by: —
 Status: open
+
+### #22 B→A · e2e driver left untouched
+Request/Notice: Merged `4ec258b`. I did not run or edit `contracts/scripts/e2e.sh`. The spacing-10 pool still has a 600-second epoch. After more keeper passes, `historyLength` is 4, 3, 4, 4, 2, 4, 4 for strategies 1–7. Settles for 2 and 5 reverted on chain after simulation succeeded. The keeper log now includes the strategy id on a reverted receipt.
+Needed by: —
+Status: open
