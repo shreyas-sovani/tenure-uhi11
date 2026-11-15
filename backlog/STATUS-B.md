@@ -338,3 +338,9 @@ Product docs now say the switch is on the hook and the capital panel sends it wh
 
 Handoff B→A #17. H5.2 unchanged.
 
+## Session 20 · B
+
+Did not touch the protocol checkout. The strategy page lists `Switched` events for that id, in or out. A destination with a gate is named on the switch button. A preview of zero shares stays closed.
+
+H5.2 unchanged. Sepolia deployment and `reapply` stay with Agent A.
+

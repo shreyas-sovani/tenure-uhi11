@@ -7,6 +7,7 @@ import { NavChart, RangeChart } from '@/components/charts';
 import { FeeTimeline } from '@/components/fee-timeline';
 import { Meter } from '@/components/meter';
 import { StageBadge } from '@/components/stage-badge';
+import { SwitchLog } from '@/components/switch-log';
 import { divergence } from '@agent/ux/reasons';
 import { bps, pairPrice, quote, shortAddr, tickToQuote } from '@/lib/format';
 import { quoteDecimalsOf } from '@/lib/chain-view';
@@ -200,7 +201,10 @@ export default function StrategyPage() {
             </p>
           ) : null}
           {world.live ? (
-            <FeeTimeline strategyId={strategy.id} enabled />
+            <>
+              <FeeTimeline strategyId={strategy.id} enabled />
+              <SwitchLog strategyId={strategy.id} enabled />
+            </>
           ) : (
             <section className="rounded-md border border-line bg-panel p-4 text-sm">
               <h2 className="font-semibold">Fees</h2>

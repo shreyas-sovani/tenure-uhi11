@@ -404,6 +404,11 @@ export function CapitalPanel({
           previewSwitch <span className="num">{preview.data.toString()}</span> shares
         </p>
       ) : null}
+      {dest?.gate != null ? (
+        <p className="text-xs text-muted">
+          This destination has a gate. The switch call checks it.
+        </p>
+      ) : null}
       <ReasonButton
         label={switchDecision.label}
         reason={switchDecision.reason}
