@@ -1,6 +1,6 @@
 # Demo video script (≤ 5:00)
 
-The Owner speaks. The shots are in `shotlist.md`. Pool creation, deposit, shadow registration, `postBond`, fee minting, freeze, slash, and a League deposit are on the hook. `switchStrategy` still needs mock mode (`NEXT_PUBLIC_MOCK=1`). `make -C contracts local` still runs out of memory in `HookMiner.find`. The anvil snapshot in `deployments/local.json` (hook `0xf7300844…`) predates the fee, the slash, and the League.
+The Owner speaks. The shots are in `shotlist.md`. Pool creation, deposit, shadow registration, `postBond`, fee minting, freeze, slash, and a League deposit are on the hook. A live switch still needs a hook whose `previewSwitch` succeeds; until then that shot uses mock mode (`NEXT_PUBLIC_MOCK=1`). `make -C contracts local` still runs out of memory in `HookMiner.find`. The anvil snapshot in `deployments/local.json` (hook `0xf7300844…`) predates the fee, the slash, and the League.
 
 | Time | Say                                                                                                                                                  | On screen                                                               |
 | ---- | ---------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------- |

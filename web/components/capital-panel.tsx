@@ -20,6 +20,28 @@ function shareAmount(raw: string): bigint {
   return BigInt(whole);
 }
 
+function errorText(err: unknown): string {
+  const parts: string[] = [];
+  const seen = new Set<unknown>();
+  let current: unknown = err;
+  while (current != null && typeof current === 'object' && !seen.has(current)) {
+    seen.add(current);
+    const record = current as {
+      message?: unknown;
+      metaMessages?: unknown;
+      cause?: unknown;
+    };
+    if (typeof record.message === 'string') parts.push(record.message);
+    if (Array.isArray(record.metaMessages)) {
+      for (const line of record.metaMessages) {
+        if (typeof line === 'string') parts.push(line);
+      }
+    }
+    current = record.cause;
+  }
+  return parts.join('\n');
+}
+
 export function CapitalPanel({
   strategy,
   others,
@@ -135,25 +157,57 @@ export function CapitalPanel({
         ? { ...withdraw, disabled: true, reason: 'Waiting for previewWithdraw' }
         : withdraw;
   const dest = others.find((s) => s.id === to);
+  const shareBalance = chainLive ? (balance.data ?? 0n) : 100n;
   const sw = decideSwitch({
     connected: isConnected,
     mock,
     fromId: strategy.id,
     toId: to,
     shares: shareAmt,
-    balance: chainLive ? (balance.data ?? 0n) : 100n,
+    balance: shareBalance,
     destStage: dest?.stage ?? 'None',
     destGateDenied: false,
-    destPaused: false,
+    destPaused: pool?.depositsPaused ?? false,
   });
-  const switchDecision = chainLive
-    ? {
-        ...sw,
-        disabled: true,
-        reason: 'switchStrategy still reverts.',
-        label: 'Switch',
-      }
-    : sw;
+  const bondLocksSwitch =
+    sw.action === 'switch' &&
+    isManager &&
+    bonded !== undefined &&
+    bonded > 0n &&
+    shareBalance - shareAmt < bonded;
+  const previewSwitchEnabled = chainLive && sw.action === 'switch' && !bondLocksSwitch;
+  const preview = useReadContract({
+    address: hook,
+    abi: tenureHookAbi,
+    functionName: 'previewSwitch',
+    args: [BigInt(strategy.id), BigInt(to), shareAmt],
+    query: { enabled: previewSwitchEnabled },
+  });
+  let switchDecision = sw;
+  if (bondLocksSwitch) {
+    switchDecision = {
+      ...sw,
+      disabled: true,
+      reason: 'Bond is locked until unbond after the cooldown',
+      label: 'Switch',
+    };
+  } else if (previewSwitchEnabled && preview.isError) {
+    switchDecision = {
+      ...sw,
+      disabled: true,
+      reason: /notimplemented/i.test(errorText(preview.error))
+        ? 'switchStrategy still reverts.'
+        : 'previewSwitch reverted',
+      label: 'Switch',
+    };
+  } else if (previewSwitchEnabled && !preview.isSuccess) {
+    switchDecision = {
+      ...sw,
+      disabled: true,
+      reason: 'Waiting for previewSwitch',
+      label: 'Switch',
+    };
+  }
 
   async function send(kind: 'deposit' | 'withdraw' | 'faucet') {
     if (!pool || !tenure.hook) return;
@@ -219,6 +273,23 @@ export function CapitalPanel({
     }
   }
 
+  async function sendSwitch() {
+    if (!tenure.hook || !previewSwitchEnabled || preview.data === undefined) return;
+    const minShares = applySlippage(preview.data, slipBps);
+    setStatus('');
+    try {
+      const hash = await writeContractAsync({
+        address: tenure.hook,
+        abi: tenureHookAbi,
+        functionName: 'switchStrategy',
+        args: [BigInt(strategy.id), BigInt(to), shareAmt, minShares],
+      });
+      setStatus(`Switch ${hash}`);
+    } catch (err) {
+      setStatus(err instanceof Error ? err.message : String(err));
+    }
+  }
+
   const token0 = pool?.token0.symbol ?? 'token0';
   const token1 = pool?.token1.symbol ?? 'token1';
   return (
@@ -229,7 +300,7 @@ export function CapitalPanel({
       <h2 className="text-sm font-semibold">Capital</h2>
       <p className="text-xs text-muted">
         {chainLive
-          ? 'Deposit and withdraw call the hook. Switch stays closed because switchStrategy still reverts.'
+          ? 'Deposit and withdraw call the hook. Switch sends when previewSwitch succeeds.'
           : 'Mock mode shows the button reasons without sending.'}
       </p>
       {chainLive ? (
@@ -321,10 +392,16 @@ export function CapitalPanel({
           ))}
         </select>
       </label>
+      {previewSwitchEnabled && preview.isSuccess && preview.data !== undefined ? (
+        <p className="text-xs text-muted">
+          previewSwitch <span className="num">{preview.data.toString()}</span> shares
+        </p>
+      ) : null}
       <ReasonButton
         label={switchDecision.label}
         reason={switchDecision.reason}
-        disabled={switchDecision.disabled}
+        disabled={switchDecision.disabled || isPending}
+        onClick={chainLive ? () => void sendSwitch() : undefined}
       />
       {strategy.stage === 'Frozen' ? (
         <p className="text-xs text-loss">

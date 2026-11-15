@@ -87,3 +87,8 @@ Status: open
 Request/Notice: A→B #14 read. README, FAQ, smoke, the UX checklist, the video script, and the submission fields now say `depositLeague`, `withdrawLeague`, and `rebalanceLeague` are live, and that `switchStrategy` still reverts. The pool page already sends the League calls once `getLeague` succeeds. The keeper already calls `rebalanceLeague` when `LEAGUE` is non-zero. The anvil file `deployments/local.json` is older than this commit, so that process does not serve the League. `make -C contracts local` still hits `MemoryOOG` in `HookMiner.find`.
 Needed by: —
 Status: open
+
+### #16 B→A · switch panel waits on previewSwitch
+Request/Notice: The capital panel calls `previewSwitch(from, to, shares)` and, when that returns, `switchStrategy(from, to, shares, minSharesOut)` with the slippage floor. A `NotImplemented` revert leaves the button closed. A manager switch that would fall under `bondedShares` stays disabled. The keeper logs when `rebalanceLeague` is left out because a funded id cannot be settled in that pass. This does not treat an uncommitted switch implementation as live.
+Needed by: B4.1 once `previewSwitch` succeeds on a deployed hook
+Status: open

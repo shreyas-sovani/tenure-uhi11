@@ -322,3 +322,11 @@ $ pnpm --filter @tenure/agent exec vitest run test/keeper.test.ts
 Tests 13 passed
 ```
 
+## Session 18 · B
+
+Product docs now match the committed hook and the UI on this branch: League calls are live, `rebalanceLeague` waits until funded strategies can settle, transaction hashes link on Sepolia and Base Sepolia, and the strategy header shows the bond badge.
+
+The capital panel calls `previewSwitch` and sends `switchStrategy(from, to, shares, minSharesOut)` when that view succeeds. On the committed hook the view still reverts `NotImplemented`, so the button stays closed. The keeper logs `rebalance skipped` when the league epoch is due and a funded strategy cannot be settled in that pass.
+
+H5.2 unchanged. A's switch implementation is not on `main` yet.
+

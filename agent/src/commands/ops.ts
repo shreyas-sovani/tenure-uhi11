@@ -187,6 +187,16 @@ export function registerOps(program: Command): void {
           }
           const actions = planKeeper(snap, { bounty: o.bounty });
           log.info({ actions: actions.map((a) => a.kind), epoch: snap.epoch }, 'plan');
+          if (snap.leagueLinked && !actions.some((a) => a.kind === 'rebalanceLeague')) {
+            const due = snap.now >= snap.epochStart + snap.epochLength;
+            const targetEpoch = due ? snap.epoch + 1 : snap.epoch;
+            if (snap.lastLeagueEpoch < targetEpoch) {
+              log.info(
+                { fundedIds: (snap.fundedIds ?? []).map((id) => id.toString()) },
+                'rebalance skipped: a funded strategy cannot be settled this pass',
+              );
+            }
+          }
           const sender = {
             simulate: async (call: { functionName: string; args: readonly unknown[] }) => {
               await publicClient.simulateContract({
