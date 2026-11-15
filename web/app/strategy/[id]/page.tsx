@@ -1,6 +1,7 @@
 'use client';
 
 import { useParams } from 'next/navigation';
+import { BondBadge } from '@/components/bond-badge';
 import { CapitalPanel } from '@/components/capital-panel';
 import { NavChart, RangeChart } from '@/components/charts';
 import { FeeTimeline } from '@/components/fee-timeline';
@@ -83,6 +84,12 @@ export default function StrategyPage() {
       <header className="flex flex-wrap items-center gap-3">
         <h1 className="text-2xl font-semibold">{strategy.name}</h1>
         <StageBadge stage={strategy.stage} />
+        <BondBadge
+          strategyId={strategy.id}
+          stage={strategy.stage}
+          unbondAt={strategy.unbondAt}
+          live={world.live}
+        />
         {declared?.worse ? (
           <span
             className="rounded-sm border border-loss/40 px-2 py-0.5 text-xs text-loss"

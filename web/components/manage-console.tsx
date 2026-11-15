@@ -18,6 +18,7 @@ import { parseTokenAmount } from '@agent/ux/amounts';
 import { decideUnbond } from '@agent/ux/reasons';
 import { Meter } from '@/components/meter';
 import { ReasonButton } from '@/components/reason-button';
+import { TxNote } from '@/components/tx-note';
 import { mockERC20Abi, tenureHookAbi } from '@/lib/abi';
 import { bps } from '@/lib/format';
 import { isMock } from '@/lib/mock';
@@ -373,7 +374,7 @@ function RegisterForm({
         disabled={disabled}
         onClick={() => void send()}
       />
-      {status ? <p className="text-xs text-muted">{status}</p> : null}
+      {status ? <TxNote text={status} /> : null}
     </section>
   );
 }
@@ -786,7 +787,7 @@ function TargetForm({
           onClick={() => void sendBond()}
         />
       </div>
-      {status ? <p className="text-xs text-muted">{status}</p> : null}
+      {status ? <TxNote text={status} /> : null}
     </section>
   );
 }

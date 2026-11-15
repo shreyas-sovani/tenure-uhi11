@@ -4,6 +4,7 @@ import { useState } from 'react';
 import { maxUint256, type Address } from 'viem';
 import { useAccount, useReadContract, useWriteContract } from 'wagmi';
 import { ReasonButton } from '@/components/reason-button';
+import { TxNote } from '@/components/tx-note';
 import { applySlippage, parseTokenAmount } from '@agent/ux/amounts';
 import { decideDeposit, decideSwitch, decideWithdraw } from '@agent/ux/reasons';
 import { mockERC20Abi, tenureHookAbi } from '@/lib/abi';
@@ -331,11 +332,7 @@ export function CapitalPanel({
           unbond.
         </p>
       ) : null}
-      {status ? (
-        <p className="break-all text-xs text-muted" role="status">
-          {status}
-        </p>
-      ) : null}
+      {status ? <TxNote text={status} /> : null}
     </section>
   );
 }

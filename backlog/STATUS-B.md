@@ -297,3 +297,11 @@ Test Files  2 passed (2)
 
 Handoff B→A #14. H5.2 unchanged. `switchStrategy` still waits on A4.5.
 
+## Session 15 · B
+
+No new commit on `main`. League execution is still waiting on A4.4.
+
+Transaction status now links the first 32-byte hash when the chain has an explorer (`web/components/tx-note.tsx`). Anvil leaves the hash as text. The strategy header shows a bond badge: "Bond locked" on Seeded and Funded, "Bond locked until <unix>" during the Frozen or Retired cooldown, and "Bond ready to unbond" once that cooldown has passed and bonded shares remain.
+
+H5.2 unchanged. `switchStrategy` still waits on A4.5.
+

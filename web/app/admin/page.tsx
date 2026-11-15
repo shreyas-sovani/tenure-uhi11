@@ -5,6 +5,7 @@ import { maxUint256, type Address } from 'viem';
 import { useAccount, useReadContract, useWriteContract } from 'wagmi';
 import { getSqrtPriceAtTick } from '@agent/math/tick';
 import { ReasonButton } from '@/components/reason-button';
+import { TxNote } from '@/components/tx-note';
 import { DEMO_CREATE, createPoolErrors, type CreateDraft } from '@agent/ux/bounds';
 import { mockERC20Abi, tenureHookAbi } from '@/lib/abi';
 import { isMock } from '@/lib/mock';
@@ -312,7 +313,7 @@ export default function AdminPage() {
           disabled={Boolean(curatorReason) || !world.live || isPending}
           onClick={() => void sendPause()}
         />
-        {status ? <p className="text-xs text-muted">{status}</p> : null}
+        {status ? <TxNote text={status} /> : null}
       </section>
       <section className="space-y-3 rounded-md border border-line bg-panel p-4">
         <h2 className="text-sm font-semibold">Flow simulator</h2>

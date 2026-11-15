@@ -7,6 +7,7 @@ import { applySlippage, parseTokenAmount } from '@agent/ux/amounts';
 import { decideLeagueDeposit, decideLeagueWithdraw } from '@agent/ux/reasons';
 import { LeagueCard } from '@/components/league-card';
 import { ReasonButton } from '@/components/reason-button';
+import { TxNote } from '@/components/tx-note';
 import { mockERC20Abi, tenureHookAbi } from '@/lib/abi';
 import { bps } from '@/lib/format';
 import { isMock } from '@/lib/mock';
@@ -263,11 +264,7 @@ export function LeagueActions({
           disabled={withdrawDecision.disabled || isPending}
           onClick={() => void sendWithdraw()}
         />
-        {status ? (
-          <p className="break-all text-xs text-muted" role="status">
-            {status}
-          </p>
-        ) : null}
+        {status ? <TxNote text={status} /> : null}
       </section>
     </div>
   );
