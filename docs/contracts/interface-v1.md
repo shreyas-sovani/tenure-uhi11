@@ -70,9 +70,8 @@ EpochRolled, SensorMoved, OperatorSet, FeeSet, GateSet, DepositsPaused, SensorRe
 
 ## Errors
 
-See `ITenureErrors.sol`. `NotImplemented` is the revert for an entry point whose module is not linked yet
-(`LEAGUE` is `address(0)` on the local demo; `reapply` on `StrategyModule` also reverts it until that
-step lands). `NotDelegated` reverts a direct call to a module.
+See `ITenureErrors.sol`. `NotImplemented` is the revert for an entry point that is still unwired
+(`switchStrategy`, `previewSwitch`, and `reapply`). `NotDelegated` reverts a direct call to a module.
 
 ## Struct reference
 
@@ -101,6 +100,7 @@ The ABI is frozen. Behavior below is what the deployed hook does today. Layout o
 | `fastTrack` | live. Curator only. Lets the next `postBond` skip the evidence check. The bond is still required |
 | `unbond` | live. Manager only, after Frozen or Retired and `block.timestamp >= unbondAt`. Clears `bondedShares`. The tokens come out through `withdraw` |
 | `reapply` | reverts `NotImplemented` |
-| `switchStrategy`, `depositLeague`, `withdrawLeague`, `rebalanceLeague`, `previewSwitch`, `previewDepositLeague`, `leagueSharesOf`, `getLeague` | revert `NotImplemented` (league module not linked) |
+| `depositLeague`, `withdrawLeague`, `rebalanceLeague`, `previewDepositLeague`, `leagueSharesOf`, `getLeague` | live (`LeagueModule`). Empty League deposits use target weights; later deposits follow the current book. `rebalanceLeague` is once per epoch, requires funded strategies settled this epoch, and moves at most `leagueTurnoverBps` of League NAV without a swap |
+| `switchStrategy`, `previewSwitch` | revert `NotImplemented` |
 
 Share pricing and the hook callbacks are in `docs/contracts/architecture.md`.

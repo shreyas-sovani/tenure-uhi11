@@ -84,3 +84,9 @@ Request/Notice: Bonded shares are locked, and `unbond` is live. No ABI change. `
 Interface/Artifact: errors `BondLocked`, `CooldownActive`, `NotFrozen`; events `Slashed`, `Unbonded`.
 Needed by: B4.1 withdraw reasons, B4.3 slash badge
 Status: open
+
+### #14 A→B · A4.4 League
+Request/Notice: `depositLeague`, `withdrawLeague`, `rebalanceLeague`, `getLeague`, `leagueSharesOf`, and `previewDepositLeague` are live. No ABI change. The local demo now deploys `LeagueModule`, so the CREATE2 hook address changes the next time `make -C contracts local` is run. `getLeague` ids start with `DEFAULT`. Weights are bps and sum to 10_000. An empty League deposits on target weights `score = max(0, t) · (1 − maxDD)`, capped at `leagueCapBps`, residual on `DEFAULT` (DEFAULT may exceed the cap). Later deposits follow the current NAV book. `rebalanceLeague` is permissionless, once per epoch (`LeagueAlreadyRebalanced`), and reverts `LeagueNotReady` until every `fundedIds` entry is settled this epoch. It moves at most `leagueTurnoverBps` of League NAV and does not emit `Swap`. `LeagueRebalanced` carries the target weights. `previewDepositLeague` is a ceiling, not a wei match. `switchStrategy` and `previewSwitch` still revert `NotImplemented`.
+Interface/Artifact: events `LeagueDeposit`, `LeagueWithdraw`, `LeagueRebalanced`. Errors `LeagueNotReady`, `LeagueAlreadyRebalanced`. `getLeague` / `leagueSharesOf`.
+Needed by: B4.2 League UI, B4.5 keeper (`roll` → `settle` funded ids and `DEFAULT` when it has capital → `rebalanceLeague` → `poke`)
+Status: open

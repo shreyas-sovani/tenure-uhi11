@@ -21,6 +21,7 @@ import {EngineModule} from "../../src/modules/EngineModule.sol";
 import {LedgerModule} from "../../src/modules/LedgerModule.sol";
 import {StrategyModule} from "../../src/modules/StrategyModule.sol";
 import {ViewModule} from "../../src/modules/ViewModule.sol";
+import {LeagueModule} from "../../src/modules/LeagueModule.sol";
 import {MockERC20} from "../../src/mocks/MockERC20.sol";
 import {
     CreateParams,
@@ -74,7 +75,8 @@ abstract contract TenureFixture is Test, Deployers {
         address ledger = address(new LedgerModule(manager, address(volBand), engine));
         address strategy = address(new StrategyModule(manager, address(volBand), engine));
         address views = address(new ViewModule(manager, address(volBand)));
-        _deployHook(ledger, strategy, views);
+        address league = address(new LeagueModule(manager, address(volBand), engine));
+        _deployHook(ledger, strategy, league, views);
 
         h = ITenureHook(address(hook));
         _fundAndApprove(curator);
@@ -85,11 +87,11 @@ abstract contract TenureFixture is Test, Deployers {
     }
 
     /// @dev Hook address with the required flag bits.
-    function _deployHook(address ledger, address strategy, address views) internal virtual {
+    function _deployHook(address ledger, address strategy, address league, address views) internal virtual {
         address hookAddr = address(uint160(FLAGS) | (uint160(0x4444) << 144));
         deployCodeTo(
             "TenureHook.sol:TenureHook",
-            abi.encode(manager, address(volBand), ledger, strategy, address(0), views),
+            abi.encode(manager, address(volBand), ledger, strategy, league, views),
             hookAddr
         );
         hook = TenureHook(payable(hookAddr));

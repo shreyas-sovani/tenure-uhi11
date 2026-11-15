@@ -118,6 +118,8 @@ abstract contract TenureBase is ITenureEvents, ITenureErrors {
 
     struct League {
         uint256 totalShares;
+        uint32 lastEpoch; // pool epoch of the last successful rebalance
+        bool rebalanced;
         mapping(address => uint256) shares;
     }
 

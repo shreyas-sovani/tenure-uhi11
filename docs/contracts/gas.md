@@ -36,5 +36,7 @@ the marginal cost of one storage write.
 | `FeeLibTest:test_Fee_Fixtures` | 6,877,313 |
 | `BondTest:test_Bond_LockedUntilUnbond` | 3,202,757 |
 | `BondTest:test_invariant_SlashBounded_AndNavPerShareRises` | 3,675,168 |
+| `LeagueHookTest:test_DepositWithdraw_RoundTripConservesNav` | 1,918,370 |
+| `LeagueHookTest:test_Rebalance_MovesOffDefaultWhenScoreIsPositive` | 7,266,723 |
 
-`TenureHook` runtime size is 16,207 bytes. `LedgerModule` is 22,218 bytes. `StrategyModule` is 15,521 bytes. The limit is 24,576.
+`TenureHook` runtime size is 16,207 bytes. `LeagueModule` is 17,242 bytes. `LedgerModule` is 22,218 bytes. `StrategyModule` is 15,521 bytes. The limit is 24,576.

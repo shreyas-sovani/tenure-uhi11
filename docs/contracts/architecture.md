@@ -1,4 +1,4 @@
-# Tenure hook architecture (as of A4.3)
+# Tenure hook architecture (as of A4.4)
 
 The hook is one address and one ABI (`ITenureHook`). Hook callbacks, epoch roll, and the PoolManager unlock
 router live in `TenureHook`. Every other entry point `delegatecall`s a module that shares `TenureBase` storage.
@@ -10,12 +10,12 @@ TenureHook          callbacks, roll, settle, unlock router
   ├── EngineModule     reshape, accrue, depositCore, withdrawCore, seedShadow
   ├── StrategyModule   submitTarget, poke, postBond, fastTrack, unbond, performance fee, ladder, slash
   ├── ViewModule       pool, strategy, NAV, valuation, volatility, shares, history, ladder progress
-  └── LEAGUE           address(0). League calls revert NotImplemented
+  └── LeagueModule     depositLeague, withdrawLeague, rebalanceLeague, getLeague
 ```
 
-`EngineModule` exists so reshape and share math are compiled once. `LedgerModule` reaches it with
-`EngineClient` (`ENGINE.delegatecall`). A deposit accrues, mints shares, and reshapes as separate delegatecalls
-so via-IR can compile each frame.
+`EngineModule` exists so reshape and share math are compiled once. `LedgerModule` and `LeagueModule` reach it
+with `EngineClient` (`ENGINE.delegatecall`). A deposit accrues, mints shares, and reshapes as separate
+delegatecalls so via-IR can compile each frame.
 
 ## Storage
 
@@ -139,8 +139,44 @@ withdrawal cannot reduce their balance below it. `unbond` is the manager, and on
 Frozen or Retired and `block.timestamp >= unbondAt`. It clears `bondedShares` and emits `Unbonded`. The
 shares themselves stay in the strategy until a normal `withdraw`.
 
+## League
+
+`LeagueModule` is linked as `LEAGUE`. One League per pool. Its shares live in `leagues[poolId]`; the strategy
+shares it owns are `shares[strategyId][hook]`. `NAV_L` is the sum of those holdings times each strategy's
+per-share value at the valuation price.
+
+`depositLeague` pulls both tokens and mints League shares on the increase in `NAV_L`. The first mint uses the
+same `SHARE_SCALE` and 1000 dead shares as a strategy. An empty League allocates with the target weights.
+A League that already holds inventory follows the current NAV weights, so a deposit does not jump the book.
+Paused deposits revert `DepositsPausedError`. Gates are not applied here (PRD §7.16 checks `deposit` and
+`switchStrategy` only).
+
+Target weights use `score = max(0, t) · (1 − maxDD)`. `t` is `ScoringLib.evidence` and `maxDD` is
+`stats.maxDDBps`. Each non-default weight is capped at `leagueCapBps`. Whatever cannot be placed without
+breaking the cap, including rounding, is given to `DEFAULT`, which may sit above the cap. A zero score, or a
+strategy that is not Funded, gets nothing. Weights are in bps and sum to 10_000.
+
+`rebalanceLeague` is permissionless and runs at most once per pool epoch (`LeagueAlreadyRebalanced`). Every
+id in `fundedIds` must be Funded and settled this epoch (`cp.epoch == pool.epoch`), or it reverts
+`LeagueNotReady`. `DEFAULT` is held to the same rule once it has a checkpoint. A `DEFAULT` that has never
+taken capital does not block the call. The move from the current book toward the target is scaled so the
+quote value that changes strategy is at most `leagueTurnoverBps` of `NAV_L`. Inventory moves by
+`withdrawCore` into `depositCore` and a reshape. No `Swap` is emitted. `LeagueRebalanced` carries the target
+weights, which the book reaches only when the turnover budget covers the whole gap. `PoolConfig.lastLeagueEpoch`
+is that epoch.
+
+`withdrawLeague` burns League shares and pulls the same fraction from every strategy the League holds. The
+last real holder also takes the dead-share dust. Withdrawals stay open while deposits are paused.
+
+`getLeague` returns ids (index 0 is `DEFAULT`), hook holdings, NAV weights, total shares, NAV, and the last
+rebalance epoch (`0` before the first rebalance, including a rebalance in epoch 0). `leagueSharesOf` and
+`previewDepositLeague` are live. `previewDepositLeague` prices the deposit at the worse of spot and
+valuation; the mint uses the measured NAV increase, so the preview is a ceiling, not a wei match.
+`switchStrategy` and `previewSwitch` still revert `NotImplemented`.
+
 ## What is not built yet
 
-The League and `switchStrategy` still revert `NotImplemented`. `reapply` is not wired.
+`switchStrategy`, `previewSwitch`, and `reapply` revert `NotImplemented`.
 `BenchmarkLib`, `ScoringLib`, and `FeeLib` run inside `settle`. Fixture tests cover
-`fixtures/{reshape,valuation,vol,benchmark,scoring,eip712,ladder,fee}.json`. Gas: `docs/contracts/gas.md`.
+`fixtures/{reshape,valuation,vol,benchmark,scoring,eip712,ladder,fee}.json`. League weights have no fixture
+file; `LeagueLib` is tested directly. Gas: `docs/contracts/gas.md`.

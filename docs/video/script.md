@@ -1,6 +1,6 @@
 # Demo video script (≤ 5:00)
 
-The Owner speaks. The shots are in `shotlist.md`. Pool creation, a DEFAULT deposit, and `getPool` can be recorded against `make -C contracts local`. Promotion, fees, freeze, and League still use mock mode (`NEXT_PUBLIC_MOCK=1`) until those modules are linked.
+The Owner speaks. The shots are in `shotlist.md`. Pool creation, a DEFAULT deposit, `getPool`, promotion, fees, freeze, and a League deposit can be recorded against `make -C contracts local`. `switchStrategy` is not on the hook yet, so that shot still needs mock mode (`NEXT_PUBLIC_MOCK=1`) until A4.5.
 
 | Time | Say                                                                                                                                                  | On screen                                                               |
 | ---- | ---------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------- |

@@ -17,6 +17,7 @@ import {EngineModule} from "../src/modules/EngineModule.sol";
 import {LedgerModule} from "../src/modules/LedgerModule.sol";
 import {StrategyModule} from "../src/modules/StrategyModule.sol";
 import {ViewModule} from "../src/modules/ViewModule.sol";
+import {LeagueModule} from "../src/modules/LeagueModule.sol";
 import {CreateParams, Ladder, Policy, BenchmarkType} from "../src/interfaces/ITenureTypes.sol";
 
 /// @notice Local pipeline: `anvil & make local`. Deploys mocks, a fresh PoolManager, the v4 test routers and the
@@ -73,13 +74,13 @@ contract LocalDemo is Script {
         address ledger = address(new LedgerModule(IPoolManager(address(pm)), address(volBand), engine));
         address strategy = address(new StrategyModule(IPoolManager(address(pm)), address(volBand), engine));
         address views = address(new ViewModule(IPoolManager(address(pm)), address(volBand)));
-        bytes memory args = abi.encode(address(pm), address(volBand), ledger, strategy, address(0), views);
+        address league = address(new LeagueModule(IPoolManager(address(pm)), address(volBand), engine));
+        bytes memory args = abi.encode(address(pm), address(volBand), ledger, strategy, league, views);
         // Forge routes `new {salt}` through the canonical CREATE2 deployer.
         (address expected, bytes32 salt) =
             HookMiner.find(CREATE2_DEPLOYER, HOOK_FLAGS, type(TenureHook).creationCode, args);
-        TenureHook hook = new TenureHook{salt: salt}(
-            IPoolManager(address(pm)), address(volBand), ledger, strategy, address(0), views
-        );
+        TenureHook hook =
+            new TenureHook{salt: salt}(IPoolManager(address(pm)), address(volBand), ledger, strategy, league, views);
         require(address(hook) == expected, "hook address mismatch");
         o.hook = address(hook);
 

@@ -405,3 +405,26 @@ Pending-human: H0.2 branch protection (unchanged).
 Handoffs written: none
 Handoffs read/acked: none new
 
+## Session 13 · A
+Handoffs re-read. No new B→A items. H0.2 unchanged. Contract docs now include the League. Deployer still funded; deployment remains A5.1.
+
+### A4.4 — League shares and rebalance: DONE
+`LeagueLib` caps non-default weights and gives the residual to `DEFAULT`. `LeagueModule` is linked. An empty League deposits on the target weights; a League that already holds inventory follows the current book. `rebalanceLeague` runs once per epoch, requires every funded strategy settled this epoch, and moves at most `leagueTurnoverBps` of League NAV by withdraw + deposit. No `Swap`. Round trip of the last holder stays within 5 wei per token. A scored strategy actually receives inventory off `DEFAULT`. `switchStrategy` still reverts `NotImplemented`.
+```
+$ forge test --match-contract 'LeagueLibTest|LeagueHookTest|LeagueInvariantTest' --fuzz-runs 32
+LeagueLibTest: 10 passed (cap, residual, turnover, fuzz)
+LeagueHookTest: 8 passed, including test_Rebalance_MovesOffDefaultWhenScoreIsPositive and test_invariant_ZeroSwapMigration
+LeagueInvariantTest: invariant_ZeroSwapMigration passed
+$ make -C contracts ci
+forge fmt --check → ok
+size check OK (TenureHook 16,207; LeagueModule 17,242; StrategyModule 15,521; LedgerModule 22,218)
+FOUNDRY_PROFILE=ci forge test → 108 passed, 0 failed
+```
+Handoff A→B #14.
+
+In progress: none.
+Next: A4.5 `switchStrategy` (pro-rata burn in the source, mint in the destination, no swap).
+Pending-human: H0.2 branch protection (unchanged).
+Handoffs written: A→B #14
+Handoffs read/acked: none new
+
