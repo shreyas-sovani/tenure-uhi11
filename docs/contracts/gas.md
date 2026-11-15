@@ -1,4 +1,4 @@
-# Contract gas (A2.7)
+# Contract gas
 
 Source: `contracts/.gas-snapshot`, profile `ci` (`FOUNDRY_PROFILE=ci forge snapshot`). CI checks it with
 `forge snapshot --check --tolerance 5`. Regenerate with `make -C contracts snapshot`.

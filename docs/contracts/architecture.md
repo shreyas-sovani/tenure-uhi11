@@ -5,12 +5,12 @@ router live in `TenureHook`. Every other entry point `delegatecall`s a module th
 Calling a module directly reverts `NotDelegated`.
 
 ```
-TenureHook
-  ├── LedgerModule     createPool, topUpSensorReserve, deposit, withdraw, previews, registry
-  ├── EngineModule     reshape / accrue / depositCore / withdrawCore (called via EngineClient delegatecall)
-  ├── StrategyModule   submitTarget, DOMAIN_SEPARATOR, intentDigest
-  ├── ViewModule       getPool, getStrategy, getStrategyNAV, valuation, volatility, shares, history, ladder progress
-  └── LEAGUE           address(0) until the league module is linked — those calls revert NotImplemented
+TenureHook          callbacks, roll, settle, unlock router
+  ├── LedgerModule     createPool, sensor reserve, deposit, withdraw, previews, registry
+  ├── EngineModule     reshape, accrue, depositCore, withdrawCore, seedShadow
+  ├── StrategyModule   submitTarget, poke, postBond, fastTrack, unbond, performance fee, ladder, slash
+  ├── ViewModule       pool, strategy, NAV, valuation, volatility, shares, history, ladder progress
+  └── LEAGUE           address(0). League calls revert NotImplemented
 ```
 
 `EngineModule` exists so reshape and share math are compiled once. `LedgerModule` reaches it with
