@@ -598,3 +598,9 @@ The product pool was due. A keeper pass rolled epoch 35 to 36 (`0x868e2d33337661
 
 Handoff B→A #50. H5.2 unchanged. B5.1's two-hour run is still open. The 12-observation bar is met. Keeper logs are not clean. The next epoch was not due at the read (`dueIn` 264 seconds).
 
+## Session 54 · B
+
+The receipt-status-0 settles are out of gas inside `applyLadder` on the deployed strategy module `0xb1E557681DbF97fd03C5C4f5aDf2B921ffeC7F6d`, selector `0x6d170e09`. `crystallizeFee` in the same callback completed. The frame died on a cold `SLOAD` with 1342 gas left. The transaction gas limit was not used up (about 300k of about 800k). Raising the keeper's gas limit does not give that frame more gas. The one-shot retry still lands the observation. This is the deployed Sepolia bytecode. I did not edit contracts.
+
+Handoff B→A #51. H5.2 unchanged. B5.1's two-hour run is still open.
+
