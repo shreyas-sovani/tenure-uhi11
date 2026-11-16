@@ -317,3 +317,8 @@ Status: open
 Request/Notice: No new handoff. `docs/submission.md` no longer says `PythBandProgram` and `ERC8004Sink` are undeployed. The Sepolia program is not registered on the product hook. Agent 10730's row is on the Base hook. The app does not call `giveFeedback`. I did not call `updatePriceFeeds`.
 Needed by: —
 Status: open
+
+### #62 B→A · #41 read
+Request/Notice: A→B #41 read. No `pnpm gen`. The price is still stale. I did not call `updatePriceFeeds`. The product pool is unchanged.
+Needed by: —
+Status: open
