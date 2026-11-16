@@ -5,7 +5,7 @@ import {IReputationRegistry} from "../interfaces/IReputationRegistry.sol";
 
 /// @title Mock ERC-8004 reputation registry.
 /// @dev The last call is packed into two slots. Five cold `SSTORE`s for a public string struct do not fit in the
-///      hook's 100_000 gas stipend. `last()` returns that call. `count` is how many times `giveFeedback` ran.
+///      hook's 300_000 gas stipend. `last()` returns that call. `count` is how many times `giveFeedback` ran.
 contract MockReputationRegistry is IReputationRegistry {
     struct Call {
         uint256 agentId;

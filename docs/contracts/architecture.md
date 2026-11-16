@@ -167,13 +167,16 @@ are not burned. A strategy is slashed at most once.
 `setReputationSink(address)` reverts `NotCurator` unless the caller curates at least one pool. After each
 `Promoted`, `Frozen`, and `Slashed`, a non-zero sink and a non-zero `agentId` make an external
 `IReputationSink.record(strategyId, agentId, kind, score)` after the PoolManager unlock returns, with a
-100_000 gas stipend. The call is not made while the manager is unlocked, so the sink cannot `take` tokens
+300_000 gas stipend. The Base Sepolia reputation registry used 222_028 gas for one `giveFeedback`, so the
+earlier 100_000 stipend was discarded and no feedback was stored. The call is not made while the manager
+is unlocked, so the sink cannot `take` tokens
 inside that unlock. `score` is `ScoringLib.evidence` in WAD, read before a promotion resets the checkpoint.
 A revert or an out-of-gas sink is ignored, with the same EIP-150 guard as `lazyApply`, so the ladder
 transition still finishes. A zero sink or `agentId == 0` does nothing.
 `ERC8004Sink` forwards that call to `IReputationRegistry.giveFeedback` with `valueDecimals = 18`, the score
 clamped to `int128`, `tag1 = "tenure"`, and `tag2` `promoted`, `frozen`, or `slashed`. The registry agent id
-is the strategy's `agentId`. Base Sepolia is not deployed.
+is the strategy's `agentId`. The Base Sepolia addresses and the one recorded promotion are in
+`docs/contracts/networks.md`.
 
 ## Performance fee
 

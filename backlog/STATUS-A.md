@@ -984,3 +984,28 @@ Pending-human: H0.2 branch protection. H5.1 module Sourcify for the post-deploy 
 Handoffs written: A→B #34
 Handoffs read/acked: B→A #1–#52
 
+## Session 35 · A
+Done: A6.6 Base Sepolia stack and one ERC-8004 promotion.
+Work is on `a/p6-base`, fast-forwarded to `main` at `3147430`. `backlog/DECISIONS.md` does not contain `SUBMISSION: GO`. Phase 7 is not started. No transaction was sent to the Ethereum Sepolia hook `0x58bE4CEA138541a235a6064fA5030590Ac1328c0`. B→A #55 says the product-pool processes stopped at epoch 49 and B5.1 is not passed.
+
+The first Base broadcast stopped at EngineModule because `--gas-estimate-multiplier 400` asked for about 19.9M gas and the RPC rejected it. WETH `0x483F26FA0a2470B90f7cBe37D95Ae0223837D726`, USDC `0x6719F298F544c688999819d13A34E871E723f4d9`, VolBandProgram `0x91C7d1f821B30B76e6E47fE51243B75fb2F5938e`, and EngineModule `0x144ABA252550ea7fbe7c487B8d153815097a1f15` were already mined. Ledger, views, and league were created after that with a 12,000,000 gas limit. The sink is `0x63634289880D5ab9D74f43FA7Dc196c1F0605989`. Identity `register(string)` minted agent 10730 in `0xac0db2278315aec46aaac1fb22bfd902ab5c7e90d96461e2d448906afa54cc69`.
+
+`ERC8004Sink.record` into the live reputation registry measured 222,028 gas. `SINK_GAS` was 100,000, so the hook would have discarded that call. It is now 300,000. That required a new StrategyModule, because `postBond` runs `_flushRep` inside the module. StrategyModule `0x284E754D6fa3eEB734dFEf4EFaCe1AA110e1b6A2` (`0xa7db382397d9c9c339f32572a3c5a63ee3e5b47006042880d947674bacd50c80`). Hook `0x035882428cC28EFFdD94Fe6693E103C0E670e8c0` (`0x31f64401f2ef6fa5cd05ed97b1549245757b25ab52e044d32650a27d9eedb7c9`), low 14 bits `0x28c0`, code size 18,240. The earlier hook `0xeb0D64512a69986CD158B3bD0D21B14eed4B28C0` and strategy module `0xE7B9fA64129461325298e23BdDc09cCc48Cd8dEf` have the old stipend and no pool.
+
+Pool `0xc39fa9dcea38609ac27216f302eab36c4e602e42665dfa8ae717a898d1430d5c` (`0x8c6e47437a780681fac920631b48aabffad9ffa9e5149af487701fb8c84494e4`). Exclusive mock WETH/USDC, quote = USDC, spacing 10, epoch 600, `dirFeeMaxBps` 0, DEFAULT id 1. Strategy 2 is agent 10730. `fastTrack` then `postBond` `0x46aeed764503c2841391f8e98eeef7a27045cde9b2435ddb2113bade31309bff` status 1, gas 759,405. The receipt includes a reputation-registry log whose topics are agent 10730 and the sink, and whose data contains `tenure` and `promoted`. The row is on https://erc-8004.quicknode.com/agents/base-sepolia/10730. The value is 0. The explorer's score excludes the tag `tenure`.
+
+`ReputationTest` passed. `test_RevertAndGrief_TransitionCompletes` gas moved from 3,867,399 to 4,067,357, which is the 200,000 stipend increase, so that snapshot row was updated. The other three reputation rows stayed inside the 5% check. `test_HookSalt_MatchesFlags` moved from 13,885,169 to 16,184,314 because the new hook bytecode finds its salt later in the search. That row was updated too.
+
+```
+$ make ci
+forge fmt --check                                  -> ok
+forge build --sizes                                -> size check OK: TenureHook 18240, StrategyModule 17968, all src/ contracts <= 24576 bytes
+FOUNDRY_PROFILE=ci forge test                      -> 147 passed; 0 failed; 0 skipped
+```
+
+In progress: none.
+Next: B6.3 Hermes push. The product-pool run has stopped. Phase 7 stays closed.
+Pending-human: H0.2 branch protection. H5.1 module Sourcify for the post-deploy modules. H6.0-Pyth live Hermes poke.
+Handoffs written: A→B #35
+Handoffs read/acked: B→A #1–#55
+

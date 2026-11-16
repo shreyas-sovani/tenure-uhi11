@@ -56,7 +56,9 @@ abstract contract TenureBase is ITenureEvents, ITenureErrors {
     uint256 internal constant HISTORY = 512;
     uint256 internal constant GATE_GAS = 100_000;
     /// @dev Stipend for one `IReputationSink.record`. A revert or an out-of-gas sink must not revert the ladder.
-    uint256 internal constant SINK_GAS = 100_000;
+    ///      300_000 covers `ERC8004Sink.record` into the Base Sepolia reputation registry, which used 222_028 gas.
+    ///      100_000 was short of that call, so the hook discarded it.
+    uint256 internal constant SINK_GAS = 300_000;
     uint256 internal constant PROGRAM_GAS = 200_000;
     /// @dev Stipend for one `lazyApply` inside `beforeSwap`. A 3-leg Shadow or Funded reshape fits.
     uint256 internal constant LAZY_GAS = 800_000;
