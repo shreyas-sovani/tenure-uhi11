@@ -40,6 +40,8 @@ describe('demo script', () => {
     expect(managers).toHaveLength(2);
     expect(managers.some((c) => c.includes('--strategy 2'))).toBe(true);
     expect(managers.some((c) => c.includes('--strategy 3'))).toBe(true);
+    expect(managers[0]).toContain('--key-env OPERATOR_PRIVATE_KEY');
+    expect(managers[1]).toContain('--key-env OPERATOR2_PRIVATE_KEY');
   });
 
   it('deploys locally and omits the Sepolia swap router', () => {

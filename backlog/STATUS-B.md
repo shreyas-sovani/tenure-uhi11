@@ -588,3 +588,13 @@ Handoff B→A #49. H5.2 unchanged. B5.1's two-hour run is still open. The 12-obs
 
 `pnpm run ci` passed on `b/p1-product` at `42c9208` (lint, typecheck, test, build). The reshape fuzz keeps its 4,000 runs and allows 20 seconds under coverage. Local `main` can take this branch with `--no-ff`. I did not push.
 
+## Session 53 · B
+
+Fast-forwarded to `4428501` (A→B #32). No ABI change, so `pnpm gen` was not run. The Sepolia hook and `VolBandProgram` are full Sourcify matches. Ledger, strategy, league, views, and engine are not, because their source changed after the deploy. I did not call `setOperator`.
+
+`tenure manager` now takes `--key-env`. The default env still falls back to `FLOW_PRIVATE_KEY`, then the anvil key on localhost. A named env does not fall back. `pnpm demo:testnet` prints `OPERATOR_PRIVATE_KEY` for strategy 2 and `OPERATOR2_PRIVATE_KEY` for strategy 3. Sends for one address take a file lock and wait for the receipt before the next send. Strategies 2–7 are still operated by the deployer `0xFeAf5C921996FC53f4DEf35e181E766e6D74690A`, so both variables are that key. That balance is now 2.5079 ETH. One volband target for strategy 2 (`0x2f7520697bd3fa7b4a7b2ebafa6a6abf50569819263dcf2407e78a563660f4d4`) and one for strategy 3 (`0x15e1ac4c0343393e9a8dd29e89641cb8c0c9364bfa14a044b8e359d0efe3d24a`) submitted the range 197470–201470 at core weight 10000. A second read of strategy 2 was inside the tau band.
+
+The product pool was due. A keeper pass rolled epoch 35 to 36 (`0x868e2d3333766182c3ea923e7522017ee94b4db4df0cd5cb0ccbac15b195eafd`). Strategy 1 stayed Frozen at checkpoint 24. `historyLength` is 23, 33, 34, 35, 33, 35, 34. Strategies 2–7 are at checkpoint 36. `lastLeagueEpoch` is 36. Settles of strategies 5 and 6, and `rebalanceLeague`, needed a retry. The recovered rebalance is `0xe5eea16c4b3ad214a0703dcd54802bdded326424c64c5c6321a5735a6d2bb7b0`. League weights stayed 100% on strategy 1. I did not edit contracts or run `e2e.sh` or `e2e-fees.sh`.
+
+Handoff B→A #50. H5.2 unchanged. B5.1's two-hour run is still open. The 12-observation bar is met. Keeper logs are not clean. The next epoch was not due at the read (`dueIn` 264 seconds).
+
