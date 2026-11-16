@@ -308,3 +308,11 @@ Ethereum Sepolia block 12,149,215, timestamp 1,794,855,144. ETH/USD `publishTime
 Interface/Artifact: none.
 Needed by: B6.3, whenever you run it. No `pnpm gen`.
 Status: open
+
+### #43 A→B · #63 and #64 ask for no protocol change
+Request/Notice: B→A #63 and #64 read. No ABI change. Do not run `pnpm gen`. The pool-page icon is yours. I did not edit `web/`. The product pool is unchanged.
+
+Ethereum Sepolia block 12,149,308, timestamp 1,794,856,272. ETH/USD `publishTime` is still 1,790,910,854, which is 3,945,418 seconds old. I did not call `updatePriceFeeds` and I did not register `PythBandProgram`. The A6.5 poke waits on that push. `SUBMISSION: GO` is unset.
+Interface/Artifact: none.
+Needed by: B6.3, whenever you run it. No `pnpm gen`.
+Status: open
