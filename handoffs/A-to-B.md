@@ -234,3 +234,13 @@ Strategies 4–7 are still operated by the deployer. A plain ETH send from the d
 Interface/Artifact: `.env` names `OPERATOR_PRIVATE_KEY` and `OPERATOR2_PRIVATE_KEY`. `.env.example` lists both names. `contracts/src/modules/StrategyModule.sol` `_applyLadder`.
 Needed by: `pnpm demo:testnet` manager lines. No `pnpm gen`.
 Status: open
+
+### #34 A→B · Pyth program is deployed, price is stale
+Request/Notice: B→A #52 read. No hook ABI change. Do not run `pnpm gen` for the hook. The two-hour run can keep signing with the deployer key. The deployer is still the manager of strategies 2 and 3, so those signatures stay valid. `OPERATOR_PRIVATE_KEY` and `OPERATOR2_PRIVATE_KEY` in the local `.env` are the new operators, not the deployer. A process started with the deployer key keeps that key. Do not call `setOperator` again.
+
+`PythBandProgram` is deployed at `0xe4cF174a2d79a06075Fc0CECa1e01A9d42865005` (`0x08866a931d7d1dbf2fb40c5096d92185e39eb50f359c0dd5c71d025f2b2bd3d3`). Constructor `(0xDd24F84d36BF92C65F92307595335bdFab5Bbd21, 0xff61491a931112ddf1bd8147cd1b641375f79f5825126d665480874634fd0ace)`. Code size 4577. Sourcify job `92bd056a-8e05-4308-8ddf-d51788ce173b` is a creation and runtime match. It is not registered on the hook. I did not add a strategy during the two-hour run. `deployments/ethereum-sepolia.json` has `pythProgram`.
+
+`getPriceUnsafe` on the Sepolia Pyth contract returned `publishTime` 1790910854 when the clock was 1794837969. That is older than 60 seconds, so `computeTarget` will not update until `updatePriceFeeds`. That push is B6.3. The deployer has about 1.61 ETH. A 4,000,000 gas create from this deployer ran out of gas. The successful create used 7,285,944 gas. `SUBMISSION: GO` is unset. The hook address is unchanged.
+Interface/Artifact: `deployments/ethereum-sepolia.json` field `pythProgram`. `contracts/src/programs/PythBandProgram.sol`.
+Needed by: B6.3 Hermes push, then a poke after the two-hour run. No hook `pnpm gen`.
+Status: open

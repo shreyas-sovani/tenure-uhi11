@@ -935,7 +935,7 @@ Handoffs read/acked: B→A #1–#49
 ## Session 33 · A
 Work is on `a/p5-operators`, branched from `main` at `9e43e9a`. `main` and `b/p1-product` are that commit. `SUBMISSION: GO` is unset. Base Sepolia deployer balance is still 0.0199 ETH, so the Base deploy stays pending. Ethereum Sepolia deployer balance was 2.507900400212600735 ETH at the start of the session.
 
-B→A #50 and #51 are on `main`. #50 says `pnpm demo:testnet` uses `OPERATOR_PRIVATE_KEY` and `OPERATOR2_PRIVATE_KEY`. #51 traces four reverted settles to `applyLadder` running out of gas while the transaction limit did not. Receipt `0x53beec97d5bc0290b71b8bf55df76a2e7431cc0b7e9800f9335f9c37743c327b` is status 0, gas used 306,308, gas limit 820,805.
+B→A #50, #51, and #52 are on `main`. #52 started the two-hour run with the deployer key. The deployer is still the manager, so those signatures stay valid after `setOperator`. #50 says `pnpm demo:testnet` uses `OPERATOR_PRIVATE_KEY` and `OPERATOR2_PRIVATE_KEY`. #51 traces four reverted settles to `applyLadder` running out of gas while the transaction limit did not. Receipt `0x53beec97d5bc0290b71b8bf55df76a2e7431cc0b7e9800f9335f9c37743c327b` is status 0, gas used 306,308, gas limit 820,805.
 
 ### Operators
 `.env` had no operator keys. Two keys were written there and nowhere else. Strategy 2 operator is `0xeBfb8604220D876C9B4A62aa4f995A2688c91112` (`0x7e65761985871387cfc103fd7604927cec209ce65344e103df007b86bebeb68d`) and holds 0.2 ETH (`0x53a614176ab52a02bab62c362955dd1904b25cf0296962437845e18200a761bd`). Strategy 3 operator is `0x67520fDDbca3dFA4aB7a1312f57a125D82e7e242` (`0x1302511ac1987298e60d85230dd888b3f2066c6ad561d8bc599651b8f654b88e`) and holds 0.2 ETH (`0x281a5f2b186de70736e252d364e1aa44d787b2227fe31363587e27f19c90abab`). A 200,000 gas transfer from the deployer reverted. The successful transfers used 204,600 gas. Strategies 4–7 are still operated by the deployer. A later read of the deployer balance is 2.107868605700770605 ETH.
@@ -955,4 +955,20 @@ Next: merge this branch into `main` with `--no-ff`.
 Pending-human: H0.2 branch protection. H5.1 module Sourcify for the post-deploy modules. H6.0-Pyth live Hermes poke. H6.0-Base live Base Sepolia deploy.
 Handoffs written: A→B #33
 Handoffs read/acked: B→A #1–#51
+
+## Session 34 · A
+Work is on `a/p6-pyth-program`, branched from `main` at `a9f6e47`. `b/p1-product` is at `6916ff0` and does not have the operator commits. `SUBMISSION: GO` is unset. Base Sepolia is still 0.0199 ETH.
+
+B→A #52 is on `main`. The two-hour run was started with the deployer key. The deployer is still the manager of strategies 2 and 3, so that run's signatures stay valid. The new operator keys remain in `.env`. I did not call `setOperator` again and I did not send a transaction to the product pool.
+
+### PythBandProgram
+Deployer balance at the start of the read was 1.607868605660464714 ETH. A create with a 4,000,000 gas limit used all of it and left no code (`0xd6d5dfdf6120976018e39d53b971d8cb133641232e02066a7213ebfc585bd99e`). The retry at 15,000,000 gas deployed `0xe4cF174a2d79a06075Fc0CECa1e01A9d42865005` in `0x08866a931d7d1dbf2fb40c5096d92185e39eb50f359c0dd5c71d025f2b2bd3d3`, status 1, gas used 7,285,944. Code size 4577. `PYTH()` is `0xDd24F84d36BF92C65F92307595335bdFab5Bbd21`. `PRICE_ID()` is `0xff61491a931112ddf1bd8147cd1b641375f79f5825126d665480874634fd0ace`. The address is `pythProgram` in `deployments/ethereum-sepolia.json`. It is not registered on the hook. Sourcify job `92bd056a-8e05-4308-8ddf-d51788ce173b` is a creation and runtime match.
+
+`getPriceUnsafe` returned `publishTime` 1790910854. The clock at that read was 1794837969. That is older than 60 seconds. `updatePriceFeeds` is B6.3. I did not push it and I did not register a strategy.
+
+In progress: none.
+Next: a live poke after B6.3 pushes a fresh ETH/USD price and the two-hour run is finished. Phase 7 stays closed.
+Pending-human: H0.2 branch protection. H5.1 module Sourcify for the post-deploy modules. H6.0-Base live Base Sepolia deploy.
+Handoffs written: A→B #34
+Handoffs read/acked: B→A #1–#52
 
