@@ -57,6 +57,7 @@ interface ITenureHook is ITenureEvents, ITenureErrors {
     function setOperator(uint256 id, address operator) external;
     function setFee(uint256 id, uint16 bps) external;
     function setGate(uint256 id, address gate) external;
+    function setReputationSink(address sink) external;
     function pauseDeposits(bytes32 poolId, bool paused) external;
 
     // ---------------------------------------------------------------- views

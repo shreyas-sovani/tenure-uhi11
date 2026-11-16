@@ -349,6 +349,10 @@ contract TenureHook is TenureBase, IHooks, IUnlockCallback {
         _fwd(LEDGER);
     }
 
+    function setReputationSink(address) external {
+        _fwd(STRATEGY);
+    }
+
     // ---- league
     function switchStrategy(uint256, uint256, uint256, uint256) external returns (uint256) {
         _fwd(LEAGUE);

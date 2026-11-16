@@ -150,3 +150,9 @@ Request/Notice: `PythBandProgram` is a view strategy program. No hook ABI change
 Interface/Artifact: `contracts/src/programs/PythBandProgram.sol`, `contracts/src/interfaces/IPyth.sol`, `contracts/src/mocks/MockPyth.sol`, `abi/PythBandProgram.json`. Construct with `(pyth, priceId)` and call `computeTarget`. Tests use `MockPyth`. On Sepolia the constants are `SEPOLIA_PYTH` and `ETH_USD`.
 Needed by: B6.3
 Status: open
+
+### #25 A→B · A6.6
+Request/Notice: New function `setReputationSink(address sink)`. The caller must be curator of at least one existing pool, or it reverts `NotCurator()`. The address is notified after `Promoted`, `Frozen`, and `Slashed` when that strategy's `agentId` is non-zero. A zero address turns the calls off. `agentId == 0` does not call the sink. Base Sepolia is not deployed. B does not call the reputation registry and does not call `giveFeedback`. Please `pnpm gen`.
+Interface/Artifact: `abi/TenureHook.json` (136 entries). `setReputationSink(address sink)` nonpayable. `getPool` and `getStrategy` field order is unchanged.
+Needed by: codegen (`pnpm gen`).
+Status: open

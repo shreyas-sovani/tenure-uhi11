@@ -1,4 +1,4 @@
-# Tenure hook architecture (as of A6.4)
+# Tenure hook architecture (as of A6.6)
 
 The hook is one address and one ABI (`ITenureHook`). Hook callbacks, epoch roll, and the PoolManager unlock
 router live in `TenureHook`. Every other entry point `delegatecall`s a module that shares `TenureBase` storage.
@@ -8,7 +8,7 @@ Calling a module directly reverts `NotDelegated`.
 TenureHook          callbacks, roll, settle, unlock router
   ├── LedgerModule     createPool, sensor reserve, deposit, withdraw, previews, registry
   ├── EngineModule     reshape, accrue, depositCore, withdrawCore, seedShadow, cacheSkew
-  ├── StrategyModule   submitTarget, queueTarget, reapply, poke, postBond, fastTrack, unbond, performance fee, ladder, slash
+  ├── StrategyModule   submitTarget, queueTarget, reapply, poke, postBond, fastTrack, unbond, setReputationSink, performance fee, ladder, slash
   ├── ViewModule       pool, strategy, NAV, valuation, volatility, shares, history, ladder progress
   └── LeagueModule     depositLeague, withdrawLeague, rebalanceLeague, switchStrategy, getLeague
 ```
@@ -156,6 +156,18 @@ becomes the pool `DEFAULT` target, the operator is cleared, `unbondAt` is set, a
 first `mEarly` Funded observations), `slashBps` of the bonded shares are burned first. The inventory
 stays in the strategy, so every other holder's claim on it rises. Fee shares are not bonded, so they
 are not burned. A strategy is slashed at most once.
+
+## Reputation
+
+`reputationSink` is an address on `TenureBase`, not a field of `Strategy` or `PoolConfig`.
+`setReputationSink(address)` reverts `NotCurator` unless the caller curates at least one pool. After each
+`Promoted`, `Frozen`, and `Slashed`, a non-zero sink and a non-zero `agentId` make an external
+`IReputationSink.record(strategyId, agentId, kind, score)` with a 100_000 gas stipend. `score` is
+`ScoringLib.evidence` in WAD. A revert or an out-of-gas sink is ignored, with the same EIP-150 guard as
+`lazyApply`, so the ladder transition still finishes. A zero sink or `agentId == 0` does nothing.
+`ERC8004Sink` forwards that call to `IReputationRegistry.giveFeedback` with `valueDecimals = 18`, the score
+clamped to `int128`, `tag1 = "tenure"`, and `tag2` `promoted`, `frozen`, or `slashed`. The registry agent id
+is the strategy's `agentId`. Base Sepolia is not deployed.
 
 ## Performance fee
 

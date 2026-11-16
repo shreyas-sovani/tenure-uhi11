@@ -46,6 +46,7 @@ Quote currency: `PoolConfig.quoteIsCurrency0 ? currency0 : currency1`.
 | `depositLeague / withdrawLeague / rebalanceLeague` | holder / holder / anyone | League index |
 | `setOperator / setFee / setGate` | manager | `setFee`: lower immediate, raise applies next epoch; `setGate` Shadow only |
 | `pauseDeposits(pool, bool)` | curator | blocks new deposits, never withdrawals |
+| `setReputationSink(address)` | curator of any existing pool | stores the sink notified after Promoted, Frozen, and Slashed; `address(0)` disables it |
 
 ## Views
 

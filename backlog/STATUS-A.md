@@ -693,3 +693,30 @@ Pending-human: H0.2 branch protection. H5.1 Sourcify verification. H6.0-Pyth liv
 Handoffs written: A→B #24
 Handoffs read/acked: B→A #1–#5 re-read, nothing new
 
+## Session 25 · A
+H0.2 unchanged. Sourcify still open. No chain transaction was sent. Base Sepolia is not deployed. B→A #1–#5 were re-read and have nothing new.
+
+### A6.6 — ERC-8004 reputation sink: DONE in unit tests; live Base Sepolia deploy PENDING-HUMAN
+`reputationSink` is an address at the end of `TenureBase` storage. `Strategy` and `PoolConfig` field order is unchanged. `setReputationSink(address sink)` is forwarded from `TenureHook` to `StrategyModule`. The caller must be `curator` of at least one existing pool, or the call reverts `NotCurator`.
+
+After `Promoted` (Shadow→Seeded in `_cbPostBond`, and Seeded→Funded in `_promoteFunded`), `Frozen`, and `Slashed`, `_recordRep` on `TenureBase` calls `IReputationSink.record` when the sink and `strategy.agentId` are both non-zero. The score is `ScoringLib.evidence` (WAD). The call uses a 100_000 gas stipend and the same EIP-150 guard as `_tryLazy`. A reverting sink and a sink that burns the stipend leave the stage transition in place. A zero sink or `agentId == 0` does not call. Existing promotions keep passing because every current test registers `agentId` 0 and the sink starts at `address(0)`. No existing test was changed.
+
+`ERC8004Sink` is constructed with the registry address. `record` calls `giveFeedback` with `valueDecimals = 18`, the score clamped to `int128`, `tag1 = "tenure"`, `tag2` `promoted` / `frozen` / `slashed`, empty endpoint and URI, and `feedbackHash = 0`. The `agentId` argument is the agent id from `record`, not the strategy id. `MockReputationRegistry` keeps the last call and `count`. The last call is packed into two slots so a cold write fits in the stipend.
+
+`Reputation.t.sol` sets the sink after the pool exists, as the curator. Shadow→Seeded and Seeded→Funded both record `tag1 = "tenure"`, `tag2 = "promoted"`, `valueDecimals = 18`, and `value = 0` (one observation is below the evidence minimum of 3, and the score is read before the checkpoint reset). A later Funded settle with `wKill = 3`, `tKill = type(int128).max`, and `mEarly = 12` slashes and freezes. Both feedback values equal `getLadderProgress(id).t`, which was `164464400139098770143`. `tag2` was `slashed` then `frozen`. `agentId` was `8004`, not the strategy id. `agentId == 0` still emits `Promoted` and leaves `count` at 0. A sink whose `record` reverts, and a sink that loops past 100_000 gas, both still move Shadow to Seeded. The griefed `postBond` was called with 10_000_000 gas, returned success, and left the test frame above 20_000_000 gas.
+
+Runtime size: `TenureHook` 17,209 bytes, `StrategyModule` 17,622 bytes. `ERC8004Sink` 720 bytes. Hook ABI is 136 entries (`setReputationSink`). `abi/ERC8004Sink.json` exported. No `deployments/base-sepolia.json`.
+```
+$ make -C contracts ci
+forge fmt --check                                  -> ok
+forge build --sizes                                -> size check OK: all src/ contracts <= 24576 bytes
+FOUNDRY_PROFILE=ci forge test                      -> 139 passed; 0 failed; 0 skipped
+```
+Handoff A→B #25.
+
+In progress: none.
+Next: live Base Sepolia deploy when funded (PENDING-HUMAN).
+Pending-human: H0.2 branch protection. H5.1 Sourcify verification. H6.0-Pyth live Hermes poke. H6.0-Base live Base Sepolia deploy.
+Handoffs written: A→B #25
+Handoffs read/acked: B→A #1–#5 re-read, nothing new
+

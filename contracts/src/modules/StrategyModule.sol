@@ -7,7 +7,7 @@ import {ECDSA} from "solady/utils/ECDSA.sol";
 import {SignatureCheckerLib} from "solady/utils/SignatureCheckerLib.sol";
 
 import {EngineClient} from "./EngineClient.sol";
-import {Stage, Strategy, PoolConfig, Target, FreezeReason} from "../interfaces/ITenureTypes.sol";
+import {Stage, Strategy, PoolConfig, Target, FreezeReason, RepEvent} from "../interfaces/ITenureTypes.sol";
 import {FeeLib} from "../libraries/FeeLib.sol";
 import {IntentLib} from "../libraries/IntentLib.sol";
 import {LadderLib} from "../libraries/LadderLib.sol";
@@ -113,6 +113,18 @@ contract StrategyModule is EngineClient {
         if (s.stage != Stage.Shadow) revert WrongStage(s.stage);
         fastTracked[id] = true;
         emit FastTracked(id, msg.sender);
+    }
+
+    /// @dev Curator of any existing pool. `address(0)` disables later notifications.
+    function setReputationSink(address sink) external onlyDelegated {
+        address who = msg.sender;
+        uint256 n = poolIdList.length;
+        for (uint256 i; i < n; ++i) {
+            if (pools[poolIdList[i]].curator != who) continue;
+            reputationSink = sink;
+            return;
+        }
+        revert NotCurator();
     }
 
     /// @dev Permissionless. Applies the pending target with the caller's gas, or reverts when nothing is queued.
@@ -304,6 +316,7 @@ contract StrategyModule is EngineClient {
         _pull(p.key.currency1, who, a1);
         uint256 sh = _engDeposit(id, who, a0, a1);
         s.bondedShares = sh;
+        _recordRep(id, s, RepEvent.Promoted);
         _engInitCheckpoint(id);
         _flush(p);
         emit Promoted(id, Stage.Shadow, Stage.Seeded);
@@ -366,6 +379,7 @@ contract StrategyModule is EngineClient {
         s.bondedShares -= burn;
         slashedOnce[id] = true;
         emit Slashed(id, burn);
+        _recordRep(id, s, RepEvent.Slashed);
     }
 
     function _freeze(uint256 id, Strategy storage s, PoolConfig storage p) internal {
@@ -380,12 +394,14 @@ contract StrategyModule is EngineClient {
         _engReshape(id);
         _flush(p);
         emit Frozen(id, reason);
+        _recordRep(id, s, RepEvent.Frozen);
     }
 
     function _promoteFunded(uint256 id, Strategy storage s, PoolConfig storage p) internal {
         p.fundedIds.push(id);
         s.stage = Stage.Funded;
         s.stageSince = uint64(block.timestamp);
+        _recordRep(id, s, RepEvent.Promoted);
         _engInitCheckpoint(id);
         emit Promoted(id, Stage.Seeded, Stage.Funded);
     }
