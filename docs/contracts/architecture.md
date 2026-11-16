@@ -1,4 +1,4 @@
-# Tenure hook architecture (as of A4.6)
+# Tenure hook architecture (as of A6.1)
 
 The hook is one address and one ABI (`ITenureHook`). Hook callbacks, epoch roll, and the PoolManager unlock
 router live in `TenureHook`. Every other entry point `delegatecall`s a module that shares `TenureBase` storage.
@@ -7,7 +7,7 @@ Calling a module directly reverts `NotDelegated`.
 ```
 TenureHook          callbacks, roll, settle, unlock router
   ├── LedgerModule     createPool, sensor reserve, deposit, withdraw, previews, registry
-  ├── EngineModule     reshape, accrue, depositCore, withdrawCore, seedShadow
+  ├── EngineModule     reshape, accrue, depositCore, withdrawCore, seedShadow, cacheSkew
   ├── StrategyModule   submitTarget, poke, postBond, fastTrack, unbond, performance fee, ladder, slash
   ├── ViewModule       pool, strategy, NAV, valuation, volatility, shares, history, ladder progress
   └── LeagueModule     depositLeague, withdrawLeague, rebalanceLeague, switchStrategy, getLeague
@@ -34,10 +34,12 @@ Per-strategy shares use an ERC-6909-style mapping (`strategyId => holder => amou
 |---|---|
 | `beforeInitialize` | reverts `NotCreatedViaHook` unless `createPool` set the transient `tenure.creating` flag |
 | `beforeAddLiquidity` | reverts `ExclusivePool` when `PoolConfig.exclusive` is true. The hook's own `modifyLiquidity` does not hit this callback (`noSelfCall`) |
-| `beforeSwap` | records the block-open tick (pre-swap slot0). Fee override is not applied yet (returns fee `0`). Gas for this callback alone is within 25k |
+| `beforeSwap` | records the block-open tick (pre-swap slot0), then returns the cached directional LP fee when `dirFeeMaxBps` is non-zero. Gas for this callback alone is within 25k |
 | `afterSwap` | writes the realized-vol EWMA step for the tick `beforeSwap` just pushed, then calls `roll` when `block.timestamp >= epochStart + epochLength` |
 
 `roll` is permissionless and O(1): it advances `epoch` by one (several elapsed epoch lengths still count as one epoch) and snaps `epochStart` onto the epoch grid. Gas does not grow with the strategy list.
+
+Funded inventory skew is cached off the swap path in `poolSkew` (not a `PoolConfig` field, so `getPool`'s word layout is unchanged). `skew_pool = Σ(v0 − v1) / Σ NAV` in WAD, clamped to [−1e18, 1e18]. `v0` and `v1` are quote-valued legs plus idle, including pending fees, converted at the spot price with `ValueLib`. The sum includes `defaultStrategyId` when that strategy is Funded and each Funded `fundedIds` entry once. Empty NAV caches 0. Reshape and withdraw refresh the cache, and `applyLadder` refreshes it at the start of every settle. When `dirFeeMaxBps > 0`, `beforeSwap` returns `OVERRIDE_FEE_FLAG` with `baseFee · (1 ± skew · dirFeeMaxBps / 10000)` (plus when the pool gains token0), clamped to `[0, min(2 · baseFee, MAX_LP_FEE)]`. `dirFeeMaxBps == 0` returns fee 0 and leaves the stored dynamic fee. The hook on Ethereum Sepolia does not include this until a new deploy.
 
 ## Settlement
 

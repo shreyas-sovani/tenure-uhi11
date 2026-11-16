@@ -38,9 +38,12 @@ contract EngineModule is TenureModule {
     }
 
     /// @dev Pro-rata exit; tokens remain as transient credit for the caller to take or redeploy.
+    ///      Withdraw does not reshape, so the directional skew is refreshed here.
     function withdrawCore(uint256 id, address holder, uint256 sh) external onlyDelegated returns (uint256, uint256) {
         Strategy storage s = strategies[id];
-        return _withdrawCore(id, s, pools[s.pool], holder, sh);
+        (uint256 o0, uint256 o1) = _withdrawCore(id, s, pools[s.pool], holder, sh);
+        _cacheSkew(s.pool);
+        return (o0, o1);
     }
 
     /// @dev Re-applies the stored target (burn legs, recompute, mint). Real legs or Shadow virtual legs + sensors.
@@ -50,6 +53,12 @@ contract EngineModule is TenureModule {
         (uint160 sqrtP, int24 tick) = _spot(s.pool);
         if (s.stage == Stage.Shadow) _reshapeShadow(id, s, p, sqrtP, tick);
         else _reshapeReal(id, s, p, sqrtP, tick);
+        _cacheSkew(s.pool);
+    }
+
+    /// @dev Pool-level skew scan. `applyLadder` delegatecalls this so the loop is not compiled into the hook.
+    function cacheSkew(bytes32 pid) external onlyDelegated {
+        _cacheSkew(pid);
     }
 
     function accrue(uint256 id) external onlyDelegated {

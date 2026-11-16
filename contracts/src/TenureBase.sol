@@ -33,6 +33,7 @@ import {ScoringLib} from "./libraries/ScoringLib.sol";
 import {PriceMemoryLib} from "./libraries/PriceMemoryLib.sol";
 import {VolLib} from "./libraries/VolLib.sol";
 import {Fixed} from "./libraries/Fixed.sol";
+import {DirFeeLib} from "./libraries/DirFeeLib.sol";
 
 /// @title Tenure storage + shared internals (claims plumbing, positions, NAV)
 /// @dev All inventory lives in the hook's ERC-6909 claims at the PoolManager. Per-strategy `idle0/idle1` is pure
@@ -124,6 +125,9 @@ abstract contract TenureBase is ITenureEvents, ITenureErrors {
     }
 
     mapping(bytes32 => League) internal leagues;
+
+    /// @dev Cached `skew_pool` in WAD. Not a `PoolConfig` field, so `getPool`'s word layout is unchanged.
+    mapping(bytes32 => int256) internal poolSkew;
 
     constructor(IPoolManager pm, address program) {
         manager = pm;
@@ -344,6 +348,38 @@ abstract contract TenureBase is ITenureEvents, ITenureErrors {
     {
         (uint256 a0, uint256 a1) = _holdings(id, s, sqrtP, withPending);
         return ValueLib.toQuote(a0, a1, sqrtP, p.quoteIsCurrency0);
+    }
+
+    /// @dev `skew_pool = Σ(v0 − v1) / Σ NAV` over Funded inventory. `DEFAULT` counts when it is Funded, and so does
+    ///      each Funded `fundedIds` entry, once. Empty NAV stores 0. Off the swap path.
+    function _cacheSkew(bytes32 pid) internal {
+        // Unreachable self-call: keeps this loop outlined so via-IR does not copy it into every caller.
+        if (pid == bytes32(type(uint256).max)) _cacheSkew(pid);
+        PoolConfig storage p = pools[pid];
+        (uint160 sqrtP,) = _spot(pid);
+        bool quoteIs0 = p.quoteIsCurrency0;
+        uint256 def = p.defaultStrategyId;
+        (uint256 nav, int256 diff) = _fundedSkew(def, sqrtP, quoteIs0);
+        uint256 n = p.fundedIds.length;
+        for (uint256 i; i < n; ++i) {
+            uint256 id = p.fundedIds[i];
+            if (id == def) continue;
+            (uint256 navI, int256 diffI) = _fundedSkew(id, sqrtP, quoteIs0);
+            nav += navI;
+            diff += diffI;
+        }
+        poolSkew[pid] = DirFeeLib.skewWad(diff, nav);
+    }
+
+    /// @dev Quote-valued (v0 − v1, NAV) of one strategy. Anyone who is not Funded contributes nothing.
+    function _fundedSkew(uint256 id, uint160 sqrtP, bool quoteIs0) internal view returns (uint256 nav, int256 diff) {
+        if (id == 0) return (0, 0);
+        Strategy storage s = strategies[id];
+        if (s.stage != Stage.Funded) return (0, 0);
+        (uint256 a0, uint256 a1) = _holdings(id, s, sqrtP, true);
+        (uint256 v0, uint256 v1) = DirFeeLib.quoteHoldings(a0, a1, sqrtP, quoteIs0);
+        nav = v0 + v1;
+        diff = int256(v0) - int256(v1);
     }
 
     // ------------------------------------------------------------------ reshape (real legs)
