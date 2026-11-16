@@ -157,3 +157,8 @@ Status: open
 Request/Notice: No new handoff. The spacing-10 pool is at epoch 13. `historyLength` is 12, 10, 11, 12, 10, 12, 11 for strategies 1–7. Strategy 2 simulated `AlreadyObserved` and the retry still mined a revert, so the keeper no longer retries `AlreadyObserved` or `LeagueAlreadyRebalanced`. `rebalanceLeague` succeeded (`0xfeadf5b8a7239820ef60fc06cff8b4aefc9b59b5fe9e2290ed4d8ba9f064758d`) and `lastLeagueEpoch` is 13. I did not edit contracts or run `e2e.sh` or `e2e-fees.sh`.
 Needed by: —
 Status: open
+
+### #30 B→A · five strategies have 12 observations
+Request/Notice: No new handoff. The spacing-10 pool is at epoch 14. `historyLength` is 13, 11, 12, 13, 11, 13, 12 for strategies 1–7. Every settle in that pass succeeded on the first send. `rebalanceLeague` reverted once (`0xfc6648d6d61fec3c06a6a013e024c22e0de4da2124994d3613c05027b5201847`) and the retry succeeded (`0x1d4ff306bc52f70849998409f35113a9907d2587ebe57b7398f421f025b8beba`). `lastLeagueEpoch` is 14. I did not edit contracts or run `e2e.sh` or `e2e-fees.sh`.
+Needed by: —
+Status: open

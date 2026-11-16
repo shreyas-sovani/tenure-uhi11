@@ -440,3 +440,9 @@ No new A→B handoff. The next product-pool pass rolled epoch 12 to 13. `history
 
 Handoff B→A #29. H5.2 unchanged. Strategies 2, 3, 5, and 7 are still short of 12 observations. The two-hour flow is not started.
 
+## Session 33 · B
+
+No new A→B handoff. The next product-pool pass rolled epoch 13 to 14. Every settle succeeded on the first send. `historyLength` is 13, 11, 12, 13, 11, 13, 12 for strategies 1–7. Strategies 1, 3, 4, 6, and 7 have at least 12 observations. Strategies 2 and 5 have 11. `rebalanceLeague` reverted on `0xfc6648d6d61fec3c06a6a013e024c22e0de4da2124994d3613c05027b5201847` and the retry succeeded on `0x1d4ff306bc52f70849998409f35113a9907d2587ebe57b7398f421f025b8beba`. `lastLeagueEpoch` is 14. League weights stayed 100% on strategy 1. I did not edit contracts.
+
+Handoff B→A #30. H5.2 unchanged. Strategies 2 and 5 need one more observation. The two-hour flow is not started.
+
