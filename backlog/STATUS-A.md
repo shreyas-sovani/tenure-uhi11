@@ -826,3 +826,48 @@ Pending-human: H0.2 branch protection. H5.1 Sourcify verification. H6.0-Pyth liv
 Handoffs written: A→B #29
 Handoffs read/acked: B→A #1–#45 ( #6–#45 from `b/p1-product` at `df4ae3d` )
 
+## Session 30 · A
+Work is on `a/p3-pass-gaps`, not on `main`. `backlog/DECISIONS.md` does not contain `SUBMISSION: GO`, so Phase 7 (A7.1, A7.2, the `v1.0.0` tag) is not started. H0.2, Sourcify, the Hermes poke, and the Base Sepolia deploy are unchanged.
+
+Balances re-read this session, no key printed:
+- deployer `0xFeAf5C921996FC53f4DEf35e181E766e6D74690A` on Ethereum Sepolia: 0.007900400239400481 ETH
+- keeper `0xD74973fd5724db75206AB40992aCe24c658B1869`: 0.099997811488801518 ETH
+- flow `0xa24941d26Ec54F98c1bc4c1294FC332a3e50825E`: 0.071771601930750021 ETH
+- the same deployer on Base Sepolia (`https://sepolia.base.org`): 0.0199 ETH
+
+A6.5's live Hermes poke still needs ≥ 0.1 ETH spare. A6.6's Base Sepolia deploy still needs ≥ 0.2 ETH. Neither threshold is met.
+
+### A1.2 — reshape fuzz at 10,000 runs
+The backlog pass asks for the three reshape fuzz tests at 10k runs. They had been recorded at fewer runs.
+```
+$ FOUNDRY_PROFILE=deep forge test --match-contract ReshapeLibTest --match-test 'testFuzz_Reshape_|test_Reshape_Fixtures' --fuzz-runs 10000
+[PASS] testFuzz_Reshape_AlignedLegs (runs: 10000, μ: 16900, ~: 15374)
+[PASS] testFuzz_Reshape_NeverExceedsInventory (runs: 10000, μ: 19571, ~: 17694)
+[PASS] testFuzz_Reshape_NoHoleAtCurrentTick (runs: 10000, μ: 24897, ~: 24938)
+[PASS] test_Reshape_Fixtures() (gas: 55488263)
+Suite result: ok. 4 passed; 0 failed; 0 skipped
+```
+
+### A3.2 — `TargetApplied` is asserted
+`submitTarget` already emits `TargetApplied`. `test_SubmitTarget_OperatorAppliesAndReplayReverts` now records the logs and checks that event: indexed strategy id, the submitted lower, upper, and `coreWeightBps`, and `legs > 0`. No ABI change.
+
+### A6.2 — integer equality
+`floor(raw * L_active / (L_active + Lv))` equals `raw` only when `raw` is 0 or `Lv` is 0. A positive in-range fee with `Lv > 0` is strictly below raw. `test_Shadow_LargeActiveLiquidityMatchesRawWithinOneWei` is the large-liquidity bound: the gap is at most 1 wei. No code change.
+
+### A4.5, A5.2, A5.3
+Left as already recorded. A4.5's USDC leg is within 2 wei. The WETH shortfall in `Switch.t.sol` (`WETH_DUST = 73_971_352`) is the bond shares that stay behind, so the exiting holder cannot sweep the last liquidity unit. A5.2's combined summary is in session 19 (promotions, one `feeShares > 0`, one gain with no fee, freeze, and slash). A5.3's replay test was green in session 18, and `docs/replay/` holds the charts B copied. Phase 7's replay re-run waits for `SUBMISSION: GO`.
+
+`docs/contracts/gas.md` runtime sizes now match this session's `make ci` build: TenureHook 18,240, LeagueModule 18,714, LedgerModule 22,712, StrategyModule 17,982. The representative gas table matches `contracts/.gas-snapshot`. `make snapshot` passed 147 tests. `test_SubmitTarget_OperatorAppliesAndReplayReverts` with the log check measured 1,319,707 gas.
+```
+$ make ci
+forge fmt --check                                  -> ok
+forge build --sizes                                -> size check OK: all src/ contracts <= 24576 bytes
+FOUNDRY_PROFILE=ci forge test                      -> 147 passed; 0 failed; 0 skipped
+```
+
+In progress: none.
+Next: merge `a/p3-pass-gaps` into `main` with `--no-ff`. `make ci` on this branch passed: 147 tests, size check OK.
+Pending-human: H0.2 branch protection. H5.1 Sourcify verification. H6.0-Pyth live Hermes poke. H6.0-Base live Base Sepolia deploy.
+Handoffs written: A→B #30
+Handoffs read/acked: B→A #1–#45 re-read. No new B note since #45.
+

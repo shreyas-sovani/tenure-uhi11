@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: MIT
 pragma solidity 0.8.26;
 
-import {Test} from "forge-std/Test.sol";
+import {Test, Vm} from "forge-std/Test.sol";
 import {TenureFixture} from "../utils/TenureFixture.sol";
 import {Fx} from "../utils/Fx.sol";
 import {IntentLib} from "../../src/libraries/IntentLib.sol";
@@ -73,7 +73,9 @@ contract IntentHookTest is TenureFixture {
         Target memory t = _band();
         uint64 deadline = uint64(block.timestamp + 1 days);
 
+        vm.recordLogs();
         _submit(id, t, 1, deadline, opKey);
+        _assertTargetApplied(id, t);
 
         Strategy memory s = h.getStrategy(id);
         assertGt(s.legCount, 0);
@@ -92,6 +94,23 @@ contract IntentHookTest is TenureFixture {
 
         vm.expectRevert(abi.encodeWithSelector(ITenureErrors.PolicyCooldown.selector, uint64(block.timestamp + 60)));
         _submit(id, t, 2, deadline, opKey);
+    }
+
+    function _assertTargetApplied(uint256 id, Target memory t) internal view {
+        Vm.Log[] memory logs = vm.getRecordedLogs();
+        bytes32 topic = keccak256("TargetApplied(uint256,int24,int24,uint16,uint8)");
+        for (uint256 i; i < logs.length; ++i) {
+            if (logs[i].topics.length == 0 || logs[i].topics[0] != topic) continue;
+            assertEq(logs[i].topics[1], bytes32(id));
+            (int24 lower, int24 upper, uint16 core, uint8 legs) =
+                abi.decode(logs[i].data, (int24, int24, uint16, uint8));
+            assertEq(lower, t.lower);
+            assertEq(upper, t.upper);
+            assertEq(uint256(core), uint256(t.coreWeightBps));
+            assertGt(legs, 0);
+            return;
+        }
+        revert("TargetApplied missing");
     }
 
     function test_SubmitTarget_ManagerAndStranger() public {
