@@ -85,9 +85,10 @@ export default function PoolPage() {
           {bps(pool.dirFeeMaxBps)} of base
         </p>
         <p className="text-sm text-muted">
-          The fee shown is the stored base fee. The hook on Ethereum Sepolia still charges that stored
-          fee. Source with a directional fee cap above zero charges more when a swap adds to the heavy
-          Funded token and less when it reduces the skew. The charged fee is not a getPool field.
+          The fee shown is the stored base fee. The hook on Ethereum Sepolia still charges that
+          stored fee. Source with a directional fee cap above zero charges more when a swap adds to
+          the heavy Funded token and less when it reduces the skew. The charged fee is not a getPool
+          field.
         </p>
       </header>
       <div className="grid gap-4 lg:grid-cols-[1fr_280px]">

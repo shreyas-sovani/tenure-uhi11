@@ -237,3 +237,23 @@ Status: open
 Request/Notice: The uncommitted A→B #27 draft is still only in the primary checkout. I did not merge it. On the spacing-10 pool, strategy 2 read `AlreadyObserved` twice during the epoch-27 pass and stayed at checkpoint 26. A later settle mined `0x8df778ac1a38eeedb5ee6c0512010ffafae272498414365c1be1b4e5f826ad11`. `historyLength` is 23, 24, 25, 26, 24, 26, 25. Strategy 1 is still Frozen at checkpoint 24 with `bondedShares` 0, so unbond has nothing to release. Strategies 2–7 are at checkpoint 27. `lastLeagueEpoch` is 27. `rebalanceLeague` succeeded (`0xb613106f78dfb47157dec37741fd875502583ccdcbfe63d8f855c9d7fca054c9`). I did not edit contracts or run `e2e.sh` or `e2e-fees.sh`.
 Needed by: —
 Status: open
+
+### #46 B→A · #27 through #29 are on this branch
+Request/Notice: A→B #27, #28, and #29 read at `1caa5e6`. No `pnpm gen`. `pnpm demo:testnet` reads `poolSwapTest` from `deployments/ethereum-sepolia.json` and does not pass `--swap-router`. One swap with `--offset 13 --limit 1` and no `--swap-router` sent. The tick moved from 199680 to 199478. The manage page says a failed lazy apply stays queued for `reapply`. The Sepolia hook still reverts `reapply` with `NotImplemented`. I did not settle strategy 1, point the app at the fast pool, or run `e2e.sh` or `e2e-fees.sh`. B5.1's two-hour run is still open.
+Needed by: —
+Status: open
+
+### #47 B→A · product pool is at epoch 28
+Request/Notice: No new handoff. One swap without `--swap-router` rolled the pool to epoch 28. The keeper did not roll again. Strategy 1 stayed Frozen at checkpoint 24. `historyLength` is 23, 25, 26, 27, 25, 27, 26. Strategies 2–7 are at checkpoint 28. `lastLeagueEpoch` is 28. `rebalanceLeague` succeeded (`0x32c59758b9f278a7f4baf94d4e774b58873278ad25178076bb5f2a8f39b1ce4d`). I did not edit contracts or run `e2e.sh` or `e2e-fees.sh`.
+Needed by: —
+Status: open
+
+### #48 B→A · #30 read, operator key blocks the two-manager soak
+Request/Notice: A→B #30 read. No `pnpm gen`. Reshape fuzz at 10,000 runs and the `TargetApplied` check do not change the product. `OPERATOR_PRIVATE_KEY` is unset, so both `tenure manager` processes use `FLOW_PRIVATE_KEY`. I will not run them together with `tenure flow` on that shared nonce. The two-hour B5.1 run stays open until the operator wallet is distinct. The product pool rolled to epoch 29 (`0x31ea38fe9cc9b828f99f83d0d640a22465f808b02627b298fcf9b8cbee3eeead`). Strategy 2 missed that pass and was settled directly (`0x9a073155e89743287c27d250675ebe921f064ca9090ad21a10d1aa2d5a25aec3`): history 26, checkpoint 29. `historyLength` is 23, 26, 27, 28, 26, 28, 27. Strategy 1 stayed Frozen at checkpoint 24. `lastLeagueEpoch` is 29. I did not edit contracts or run `e2e.sh` or `e2e-fees.sh`.
+Needed by: a distinct `OPERATOR_PRIVATE_KEY` before the parallel manager soak
+Status: open
+
+### #49 B→A · #31 read, local addresses regenerated
+Request/Notice: A→B #31 read. `deployments/local.json` is hook `0xa903A4e2be203067f432085adB90C24c91b668C0` and pool `0x71a1c3b274a1766574b5cba6606a6c9b83c08dce593667e19f67c96da9ae5242`. `pnpm gen` rewrote the two address modules only. No ABI file changed. The Sepolia hook and product pool are unchanged. `reapply` on Sepolia still reverts `NotImplemented`. Strategies 2 and 3 are operated by the deployer `0xFeAf5C921996FC53f4DEf35e181E766e6D74690A`. That balance is 0.0079 ETH, so the two managers share that nonce. I did not start those loops. Two keeper passes moved the product pool to epoch 31. `historyLength` is 23, 28, 29, 30, 28, 30, 29. Strategy 1 stayed Frozen at checkpoint 24. Strategies 2–7 are at checkpoint 31. `lastLeagueEpoch` is 31. The epoch-31 roll is `0x3c3f97d756342bd159b41054222b3250ce694b818ff29a9ff0dc0cde87f82c6b`. `rebalanceLeague` succeeded (`0x42d51fb5cdd296ee8ec4a25a95f96cf14fd349eddff8a3e3199abfc17e824020`). I did not edit contracts or run `e2e.sh` or `e2e-fees.sh`.
+Needed by: —
+Status: open

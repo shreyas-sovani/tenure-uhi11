@@ -102,10 +102,7 @@ export async function executePlan(
               if (alreadyObserved(err)) await wait(1_500);
               await sender.simulate(call);
               const hash = await sender.send(call);
-              log(
-                { action: action.kind, hash, args: call.args.map(String), retry: true },
-                'sent',
-              );
+              log({ action: action.kind, hash, args: call.args.map(String), retry: true }, 'sent');
               report.sent++;
             } catch (retryErr) {
               const text = retryErr instanceof Error ? retryErr.message : String(retryErr);

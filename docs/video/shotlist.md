@@ -1,6 +1,6 @@
 # Shot list
 
-Record silent, 1920×1080. Ladder, fees, freeze, slash, League deposit, and `switchStrategy` are hook behavior on a build that links `LeagueModule`. Do not record the old anvil hook in `deployments/local.json` as if it minted fees, slashed, held a League, or switched.
+Record silent, 1920×1080. Ladder, fees, freeze, slash, League deposit, and `switchStrategy` are hook behavior on a build that links `LeagueModule`. Record the Sepolia product pool. The committed anvil snapshot is the current hook, and it answers only while that anvil process is still running.
 
 1. `/rules` — pool selector, change pools so a number changes.
 2. `/pools` — the book, stage counts.

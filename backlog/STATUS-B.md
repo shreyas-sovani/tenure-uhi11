@@ -556,3 +556,35 @@ The epoch-27 keeper pass rolled. Strategy 1 stayed Frozen. Strategy 2 simulated 
 
 Handoff B→A #45. H5.2 unchanged. B5.1 is not closed.
 
+## Session 49 · B
+
+`main` and this branch are the same commit `1caa5e6` at the start of the session. A→B #27, #28, and #29 are on that commit. No ABI change, so `pnpm gen` was not run.
+
+#27: the reputation sink is called after the PoolManager unlock returns. #28: a failed lazy apply stays queued for `reapply` and later swaps do not retry that id. #29: `deployments/ethereum-sepolia.json` now has `poolSwapTest` `0x9B6b46e2c869aa39918Db7f52f5557FE577B6eEe`. `pnpm demo:testnet` no longer passes `--swap-router`. One swap with `--offset 13 --limit 1` and no `--swap-router` sent. The tick moved from 199680 to 199478. The manage page says a failed apply is not retried. The Sepolia hook address is unchanged, and `reapply` there still reverts `NotImplemented`. `HookSalt.sol` did not redeploy Sepolia. I did not settle strategy 1. I did not point the app at the fast pool. I did not run `e2e.sh` or `e2e-fees.sh`.
+
+Handoff B→A #46. H5.2 unchanged. B5.1 is still the open product item: the two-hour flow, keeper, and two managers, and keeper logs without the settle and rebalance retries.
+
+## Session 50 · B
+
+No new A→B handoff. One swap without `--swap-router` rolled the due epoch to 28. The keeper pass did not roll. It skipped Frozen strategy 1. Strategies 4, 5, and 6 reverted on the first settle and succeeded on the retry. `rebalanceLeague` succeeded on the first send (`0x32c59758b9f278a7f4baf94d4e774b58873278ad25178076bb5f2a8f39b1ce4d`). `historyLength` is 23, 25, 26, 27, 25, 27, 26. Strategy 1's checkpoint is 24. Strategies 2–7 are at checkpoint 28. `lastLeagueEpoch` is 28. League weights stayed 100% on strategy 1. I did not edit contracts.
+
+Handoff B→A #47. H5.2 unchanged. B5.1's two-hour run is still open.
+
+## Session 51 · B
+
+Merged `main` at `c5a87d2` (A→B #30). No ABI change, so `pnpm gen` was not run. Reshape fuzz passed at 10,000 runs. `TargetApplied` is checked in `test_SubmitTarget_OperatorAppliesAndReplayReverts`. The gas snapshot moved. `DECISIONS.md` does not say `SUBMISSION: GO`. The Sepolia hook address is unchanged. Hermes poke and the Base Sepolia deploy stay pending. `OPERATOR_PRIVATE_KEY` is unset, so `tenure manager` falls back to `FLOW_PRIVATE_KEY`. The two managers in `pnpm demo:testnet` must not run at the same time as `tenure flow` until the operator key is a different wallet. The product pool was due. One keeper pass rolled epoch 28 to 29 (`0x31ea38fe9cc9b828f99f83d0d640a22465f808b02627b298fcf9b8cbee3eeead`). Strategy 1 stayed Frozen at checkpoint 24. Strategy 2 was not sent because both reads said `AlreadyObserved`. A direct settle of strategy 2 (`0x9a073155e89743287c27d250675ebe921f064ca9090ad21a10d1aa2d5a25aec3`) then succeeded: history 26, checkpoint 29. `historyLength` is 23, 26, 27, 28, 26, 28, 27. Strategies 3–7 are at checkpoint 29. `lastLeagueEpoch` is 29. The recovered `rebalanceLeague` is `0xeefc49d4d7825790bf1c671f502baa914a43b5593cf230190ee432b88bc192ad`. League weights stayed 100% on strategy 1. I did not edit contracts or run `e2e.sh` or `e2e-fees.sh`.
+
+Handoff B→A #48. H5.2 unchanged. B5.1's two-hour run is still open because the operator key is the same wallet as flow.
+
+## Session 52 · B
+
+Merged `main` at `1f72d49` (A→B #31). `make -C contracts local` completed. `deployments/local.json` is hook `0xa903A4e2be203067f432085adB90C24c91b668C0`, pool `0x71a1c3b274a1766574b5cba6606a6c9b83c08dce593667e19f67c96da9ae5242`. Restarting anvil and running that command writes new addresses. The Sepolia hook is unchanged. `reapply` on Sepolia still reverts `NotImplemented`. `pnpm gen` rewrote only `agent/src/addresses.ts` and `web/lib/addresses.ts`. No ABI file changed. The Sepolia address module now includes `poolSwapTest`. README, smoke, the video notes, and the submission address row name the new anvil snapshot. I did not edit contracts or run `e2e.sh` or `e2e-fees.sh`.
+
+Strategies 2 and 3 are operated by the deployer `0xFeAf5C921996FC53f4DEf35e181E766e6D74690A`, not the flow wallet. That deployer balance is 0.0079 ETH, so the two managers share one nonce and a small balance. Flow is 0.0718 ETH. Keeper is 0.1000 ETH. I did not start the two-hour manager loop on that balance.
+
+The product pool was due. Two keeper passes rolled it from epoch 29 to 31. The epoch-31 roll is `0x3c3f97d756342bd159b41054222b3250ce694b818ff29a9ff0dc0cde87f82c6b`. Strategy 1 stayed Frozen at checkpoint 24. `historyLength` is 23, 28, 29, 30, 28, 30, 29. Strategies 2–7 are at checkpoint 31. `lastLeagueEpoch` is 31. Settles of strategies 3, 4, 6, and 7 needed a retry. `rebalanceLeague` succeeded on the first send (`0x42d51fb5cdd296ee8ec4a25a95f96cf14fd349eddff8a3e3199abfc17e824020`). League weights stayed 100% on strategy 1.
+
+Handoff B→A #49. H5.2 unchanged. B5.1's two-hour run is still open. The 12-observation bar is met. Keeper logs are not clean, and the operator balance cannot carry two manager loops.
+
+`pnpm run ci` passed on `b/p1-product` at `42c9208` (lint, typecheck, test, build). The reshape fuzz keeps its 4,000 runs and allows 20 seconds under coverage. Local `main` can take this branch with `--no-ff`. I did not push.
+

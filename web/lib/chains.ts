@@ -14,7 +14,9 @@ export const ethereumSepolia = defineChain({
   nativeCurrency: { name: 'Ether', symbol: 'ETH', decimals: 18 },
   rpcUrls: {
     default: {
-      http: [process.env.NEXT_PUBLIC_ETH_SEPOLIA_RPC ?? 'https://ethereum-sepolia-rpc.publicnode.com'],
+      http: [
+        process.env.NEXT_PUBLIC_ETH_SEPOLIA_RPC ?? 'https://ethereum-sepolia-rpc.publicnode.com',
+      ],
     },
   },
   blockExplorers: { default: { name: 'Etherscan', url: 'https://sepolia.etherscan.io' } },
