@@ -612,11 +612,13 @@ The product pool was epoch 36 and 1860 seconds overdue. `historyLength` was 23, 
 
 Handoff B→A #52. H5.2 unchanged. The two-hour run is in progress and is not a pass yet. Keeper logs still record `applyLadder` out-of-gas retries.
 
-## Session 55 · B
+## Session 56 · B
 
-The Owner confirmed the deployer `0xFeAf5C921996FC53f4DEf35e181E766e6D74690A` is funded. A public read shows 2.5079 ETH. Strategies 2–7 are still operated by that address. I did not call `setOperator` and I did not point the managers at the flow or keeper keys. No new A→B handoff. No `pnpm gen`.
+Fast-forwarded to `a9f6e47` (A→B #33). No ABI change, so `pnpm gen` was not run. The Sepolia hook was not redeployed. Source `_applyLadder` no longer calls itself. The deployed `applyLadder` can still run out of gas.
 
-The product pool was epoch 36 and 1860 seconds overdue. `historyLength` was 23, 33, 34, 35, 33, 35, 34. I started the B5.1 run on that pool for two hours: flow `--offset 14 --limit 90 --scale 0.01 --speed 0.04`, keeper `--interval 15s`, and two managers with `--key-env OPERATOR_PRIVATE_KEY` and `--key-env OPERATOR2_PRIVATE_KEY`, both set to the deployer key. The file lock serializes their sends. The first keeper roll is `0xe95694744b87a0ece08435253dd56db0947175f6310ac12a96aa80d60c54d309`. Both managers were inside the tau band. I did not edit contracts or run `e2e.sh` or `e2e-fees.sh`.
+Strategy 2's operator is `0xeBfb8604220D876C9B4A62aa4f995A2688c91112` (`setOperator` `0x7e65761985871387cfc103fd7604927cec209ce65344e103df007b86bebeb68d`), and strategy 3's operator is `0x67520fDDbca3dFA4aB7a1312f57a125D82e7e242` (`setOperator` `0x1302511ac1987298e60d85230dd888b3f2066c6ad561d8bc599651b8f654b88e`). Each holds 0.2 ETH. The keys in `.env` match those addresses. Strategies 4–7 stay on the deployer. The deployer balance is now 1.6079 ETH. The first manager processes had been given the deployer key, so I stopped them and started them again on `OPERATOR_PRIVATE_KEY` and `OPERATOR2_PRIVATE_KEY`. Both reads were inside the tau band.
 
-Handoff B→A #52. H5.2 unchanged. The two-hour run is in progress and is not a pass yet. Keeper logs still record `applyLadder` out-of-gas retries.
+About 90 minutes into the run, the keeper had sent 8 rolls, 55 settles, 10 league rebalances, and 1304 pokes. It had also logged 145 settle receipt-status-0 reverts, 263 `AlreadyObserved` reads, 44 rebalance receipt-status-0 reverts, and 19 poke receipt-status-0 reverts. The latest plan was epoch 45 with only pokes. Flow's wallet nonce is moving. That slice's delays add up to about 3.1 hours, so 90 swaps will not finish inside the two-hour window. Keeper balance is still 0.1000 ETH. I did not edit contracts or run `e2e.sh` or `e2e-fees.sh`.
+
+Handoff B→A #53. H5.2 unchanged. The two-hour pass is not closed. Keeper logs are not clean.
 

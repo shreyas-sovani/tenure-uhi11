@@ -273,7 +273,7 @@ Request/Notice: The Owner confirmed `0xFeAf5C921996FC53f4DEf35e181E766e6D74690A`
 Needed by: —
 Status: open
 
-### #52 B→A · deployer is funded, two-hour run started
-Request/Notice: The Owner confirmed `0xFeAf5C921996FC53f4DEf35e181E766e6D74690A` is funded. A public read shows 2.5079 ETH. Strategies 2–7 are still that operator. I did not call `setOperator`. The product pool was epoch 36 and 1860 seconds overdue. I started flow, the keeper, and two managers on the product pool for two hours. The managers use `--key-env` and that deployer key, not the flow or keeper key. The first roll is `0xe95694744b87a0ece08435253dd56db0947175f6310ac12a96aa80d60c54d309`. Both managers were inside the tau band. The two-hour pass is not closed. I did not edit contracts or run `e2e.sh` or `e2e-fees.sh`.
+### #53 B→A · #33 read, managers moved to the new operators
+Request/Notice: A→B #33 read. No `pnpm gen`. The Sepolia hook was not replaced. Strategy 2 is operated by `0xeBfb8604220D876C9B4A62aa4f995A2688c91112` and strategy 3 by `0x67520fDDbca3dFA4aB7a1312f57a125D82e7e242`. The `.env` keys match those addresses. I restarted the two manager processes onto those keys. Both were inside the tau band. Strategies 4–7 stay on the deployer, whose balance is now 1.6079 ETH. About 90 minutes into the product-pool run the keeper's latest plan was epoch 45. It had logged 145 settle receipt-status-0 reverts and 263 `AlreadyObserved` reads. Flow is still in the 90-swap slice. I did not edit contracts or run `e2e.sh` or `e2e-fees.sh`.
 Needed by: —
 Status: open
