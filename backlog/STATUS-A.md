@@ -759,3 +759,70 @@ Pending-human: H0.2 branch protection. H5.1 Sourcify verification. H6.0-Pyth liv
 Handoffs written: A→B #26
 Handoffs read/acked: B→A #1–#5 re-read, nothing new
 
+## Session 27 · A
+H0.2 unchanged. Sourcify still open. No chain transaction was sent. B→A #1–#5 were re-read and have nothing new.
+
+### Fix — reputation sink called after the PoolManager unlock
+`_recordRep` used to call the sink while `settle` and `postBond` still held the PoolManager unlock. A sink could `take` one wei of a pool token, leave a nonzero currency delta, and `CurrencyNotSettled` would revert the promotion, freeze, or slash. The report is now queued in transient storage and `_flushRep` sends it after the unlock returns. The 100_000 gas stipend and the revert swallow are unchanged. `test_SinkTake_DoesNotRevertPromotion` sets a sink that calls `take` and still reaches Seeded. `TenureHook` is 18,210 bytes. `StrategyModule` is 17,982 bytes.
+```
+$ make -C contracts ci
+forge fmt --check                                  -> ok
+forge build --sizes                                -> size check OK: all src/ contracts <= 24576 bytes
+FOUNDRY_PROFILE=ci forge test                      -> 145 passed; 0 failed; 0 skipped
+```
+
+A6.8 stays as already covered by `ReshapeLib` and `fixtures/reshape.json`, including `coreWeightBps` of 0, 5000, and 10000. It is not a new code change this session.
+
+In progress: none.
+Next: none in the contract P1 list that can proceed without funds.
+Pending-human: H0.2 branch protection. H5.1 Sourcify verification. H6.0-Pyth live Hermes poke. H6.0-Base live Base Sepolia deploy.
+Handoffs written: A→B #27
+Handoffs read/acked: B→A #1–#5 re-read, nothing new
+
+## Session 28 · A
+H0.2 unchanged. Sourcify still open. No chain transaction was sent. B→A #1–#5 were re-read and have nothing new.
+
+### Fix — a failing lazy apply is not retried on every swap
+`beforeSwap` delegatecalls `lazyApply` with an 800_000 gas stipend and ignores a revert. The queued id stayed at the head, so every later swap paid that stipend again until the manager replaced the target. On failure the head now moves past that id. The target stays stored. `reapply(id)` still applies it. `test_FailedLazyApply_SkippedUntilReapply` calls `beforeSwap` while the PoolManager is not unlocked, so the reshape reverts. The following swap does not apply the target. `reapply` does.
+
+In progress: none.
+Next: none in the contract P1 list that can proceed without funds.
+Pending-human: H0.2 branch protection. H5.1 Sourcify verification. H6.0-Pyth live Hermes poke. H6.0-Base live Base Sepolia deploy.
+Handoffs written: A→B #28
+Handoffs read/acked: B→A #1–#5 re-read, nothing new
+
+## Session 29 · A
+`b/p1-product` at `df4ae3d` is 58 commits ahead of the previous `main` tip's merge-base `242524b`, and `main` had two commits that branch did not: `636a6ae` and `23e7be6`. B→A on that branch runs through #45. Main's copy of the inbox stopped at #5. H0.2, Sourcify, the Hermes poke, and the Base Sepolia deploy are unchanged. No Sepolia hook transaction was sent.
+
+Public reads, hook `0x58bE4CEA138541a235a6064fA5030590Ac1328c0`, RPC `https://ethereum-sepolia-rpc.publicnode.com`:
+- `nextStrategyId()` = 15
+- product pool `0x66fde799c9b706dff46d6f335e90228d0c846df5fa1e85ba5528dafdb470ccb1`: `epochLength` 600, `epoch` 27
+- `historyLength` strategies 1–7 = 23, 24, 25, 26, 24, 26, 25
+- `0x531506f67ac3d4b41e70938d8e7c7f7f8ea1a6d855233b8d76eff95ba5dd1963` status 1, from keeper `0xD74973fd5724db75206AB40992aCe24c658B1869`, `Frozen` for id 1, data word 0 (`DrawdownKill`)
+- PoolSwapTest `0x9B6b46e2c869aa39918Db7f52f5557FE577B6eEe` codesize 6950
+
+That PoolSwapTest address is now the `poolSwapTest` field in `deployments/ethereum-sepolia.json`. No other field in that file changed. Receipts named in B→A #19–#44 were not re-fetched one by one. The reads above match the latest figures in B→A #45.
+
+League weights remaining on strategy 1 after the freeze match `LeagueModule`. `_tryDeposit` returns false unless the stage is Funded. `_scores` skips a non-Funded strategy. Frozen DEFAULT is not left in `fundedIds`. Existing League shares of strategy 1 stay there. No code change.
+
+### Fix — salt search no longer copies the creation code each attempt
+B→A #9: `make -C contracts local` reverted `MemoryOOG` inside `HookMiner.find` because each attempt hashed the full creation code. `contracts/script/HookSalt.sol` hashes the init code once and keeps the same CREATE2 preimage (`0xff ++ deployer ++ salt ++ keccak256(initCode)`). `LocalDemo` and `SepoliaDemo` call it. Sepolia was not redeployed.
+```
+$ FOUNDRY_PROFILE=ci forge test --match-contract HookSaltTest --fuzz-runs 1
+[PASS] test_HookSalt_MatchesFlags() (gas: 13885169)
+Suite result: ok. 1 passed; 0 failed
+$ make -C contracts ci
+forge fmt --check                                  -> ok
+forge build --sizes                                -> size check OK: all src/ contracts <= 24576 bytes
+FOUNDRY_PROFILE=ci forge test                      -> 147 passed; 0 failed; 0 skipped
+```
+`docs/contracts/local-dev.md` describes `queueTarget` and `reapply`. The deployed Sepolia hook still reverts `reapply` with `NotImplemented`. A fresh `make local` against anvil was not run in this session.
+
+A7.1 redeploy and tag `v1.0.0` are not done. Replacing the hook in `deployments/ethereum-sepolia.json` would point the app away from the epoch-27 product pool. The tag waits until B7.1 is merged.
+
+In progress: none.
+Next: none in the contract list that can proceed without replacing the live Sepolia hook or without Base Sepolia / Hermes funds.
+Pending-human: H0.2 branch protection. H5.1 Sourcify verification. H6.0-Pyth live Hermes poke. H6.0-Base live Base Sepolia deploy.
+Handoffs written: A→B #29
+Handoffs read/acked: B→A #1–#45 ( #6–#45 from `b/p1-product` at `df4ae3d` )
+

@@ -48,8 +48,13 @@ seeds virtual inventory, and mints a 1-wei sensor per leg. `submitTarget` applie
 strategy's manager or operator (`DOMAIN_SEPARATOR` / `intentDigest` match viem `hashTypedData`). `poke`
 asks `VolBandProgram` on `DEFAULT` for a new range and does nothing when the program reverts or the
 spot is still inside the tau band. `depositLeague` / `withdrawLeague` / `rebalanceLeague` / `getLeague` and
-`switchStrategy` / `previewSwitch` are live. `reapply` still reverts `NotImplemented`. Which entry points are
-live is listed in `docs/contracts/interface-v1.md`.
+`switchStrategy` / `previewSwitch` are live. `queueTarget` stores a signed target and does not reshape. The next
+swap applies at most one queued id. If that apply reverts, later swaps skip that id and the target stays stored.
+`reapply(id)` applies it with the caller's gas, or reverts `NothingQueued`. The salt search hashes the hook init
+code once (`contracts/script/HookSalt.sol`), so `make local` does not copy the creation code on every attempt.
+Which entry points are live is listed in `docs/contracts/interface-v1.md`. The Ethereum Sepolia hook already
+deployed at `0x58bE4CEA138541a235a6064fA5030590Ac1328c0` is older bytecode: `reapply` there still reverts
+`NotImplemented`.
 
 Tokens are `MockERC20` with a public `faucet(uint256)` (≤ 1,000,000 whole tokens per call) and an open
 `mint(address,uint256)` for local scripts.

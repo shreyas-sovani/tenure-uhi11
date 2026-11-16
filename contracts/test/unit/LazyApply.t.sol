@@ -1,6 +1,8 @@
 // SPDX-License-Identifier: MIT
 pragma solidity 0.8.26;
 
+import {TickMath} from "@uniswap/v4-core/src/libraries/TickMath.sol";
+import {SwapParams} from "@uniswap/v4-core/src/types/PoolOperation.sol";
 import {TenureFixture} from "../utils/TenureFixture.sol";
 import {IntentLib} from "../../src/libraries/IntentLib.sol";
 import {ITenureErrors} from "../../src/interfaces/ITenureErrors.sol";
@@ -71,6 +73,29 @@ contract LazyApplyTest is TenureFixture {
         vm.expectRevert(ITenureErrors.NothingQueued.selector);
         h.reapply(second);
         _assertApplied(first, q1);
+    }
+
+    /// @dev A failed in-swap apply must not be attempted again on the next swap. `reapply` still applies it.
+    function test_FailedLazyApply_SkippedUntilReapply() public {
+        int24 mid = initTick();
+        Target memory initial = Target({lower: mid - 60, upper: mid + 60, coreWeightBps: 10_000});
+        uint256 id = _register(initial);
+        Target memory queued = Target({lower: mid - 200, upper: mid + 200, coreWeightBps: 5000});
+        _queue(id, queued, 1);
+
+        // The PoolManager is not unlocked, so the reshape inside `beforeSwap` reverts and the stipend call fails.
+        SwapParams memory sp =
+            SwapParams({zeroForOne: true, amountSpecified: -1, sqrtPriceLimitX96: TickMath.MIN_SQRT_PRICE + 1});
+        vm.prank(address(manager));
+        hook.beforeSwap(address(this), poolKey, sp, "");
+        assertEq(h.getStrategy(id).target.lower, initial.lower);
+
+        _swap();
+        assertEq(h.getStrategy(id).target.lower, initial.lower);
+        assertEq(h.getStrategy(id).lastTargetAt, 0);
+
+        h.reapply(id);
+        _assertApplied(id, queued);
     }
 
     /// @dev Replacing a queued id must not push it again, or the next swap would spend its one apply on a stale copy.

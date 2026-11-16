@@ -99,7 +99,7 @@ and the per-pool id queue (a head index, so removal is O(1)) are mappings on `Te
 fields. `beforeSwap` records the block-open tick, delegatecalls `lazyApply(poolId)` with an 800_000 gas
 stipend, then returns the directional fee. The PoolManager is already unlocked, so that call does not
 `unlock`. It applies at most one queued id. A target that no longer passes `IntentLib.fits` is deleted. A
-revert or out-of-gas inside the stipend is ignored and the swap still completes; the target stays queued.
+revert or out-of-gas inside the stipend is ignored and the swap still completes. That id is skipped on later swaps so a failing target does not tax every swap, and it stays queued for `reapply`.
 `reapply(id)` is permissionless and applies that pending target with the caller's gas, or reverts
 `NothingQueued`. A 3-leg reshape fits in the stipend: the marginal gas of a swap that applies one queued
 Shadow target, against an otherwise similar swap with an empty queue, was 600_677. Sepolia bytecode is
@@ -166,9 +166,11 @@ are not burned. A strategy is slashed at most once.
 `reputationSink` is an address on `TenureBase`, not a field of `Strategy` or `PoolConfig`.
 `setReputationSink(address)` reverts `NotCurator` unless the caller curates at least one pool. After each
 `Promoted`, `Frozen`, and `Slashed`, a non-zero sink and a non-zero `agentId` make an external
-`IReputationSink.record(strategyId, agentId, kind, score)` with a 100_000 gas stipend. `score` is
-`ScoringLib.evidence` in WAD. A revert or an out-of-gas sink is ignored, with the same EIP-150 guard as
-`lazyApply`, so the ladder transition still finishes. A zero sink or `agentId == 0` does nothing.
+`IReputationSink.record(strategyId, agentId, kind, score)` after the PoolManager unlock returns, with a
+100_000 gas stipend. The call is not made while the manager is unlocked, so the sink cannot `take` tokens
+inside that unlock. `score` is `ScoringLib.evidence` in WAD, read before a promotion resets the checkpoint.
+A revert or an out-of-gas sink is ignored, with the same EIP-150 guard as `lazyApply`, so the ladder
+transition still finishes. A zero sink or `agentId == 0` does nothing.
 `ERC8004Sink` forwards that call to `IReputationRegistry.giveFeedback` with `valueDecimals = 18`, the score
 clamped to `int128`, `tag1 = "tenure"`, and `tag2` `promoted`, `frozen`, or `slashed`. The registry agent id
 is the strategy's `agentId`. Base Sepolia is not deployed.

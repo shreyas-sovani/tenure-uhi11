@@ -958,23 +958,44 @@ abstract contract TenureBase is ITenureEvents, ITenureErrors {
         }
     }
 
-    /// @dev After Promoted, Frozen, or Slashed. A zero sink or a zero `agentId` is a no-op. The external call gets
-    ///      `SINK_GAS`. A reverting or out-of-gas sink is discarded so the ladder transition still completes.
+    bytes32 internal constant REP_N = keccak256("tenure.rep.n");
+    bytes32 internal constant REP_BASE = keccak256("tenure.rep.item");
+
+    /// @dev Queue one report. The external call happens in `_flushRep`, after the PoolManager unlock returns,
+    ///      so the sink cannot `take` tokens inside this unlock.
     function _recordRep(uint256 id, Strategy storage s, RepEvent kind) internal {
-        // Unreachable self-call: keeps this outlined so via-IR does not copy it into every caller, and the hook
-        // never reaches it (only StrategyModule does).
         if (id == type(uint256).max) _recordRep(id, s, kind);
-        address sink = reputationSink;
-        uint256 agent = s.agentId;
-        if (sink == address(0) || agent == 0) return;
+        if (reputationSink == address(0) || s.agentId == 0) return;
+        uint256 n = _tload(REP_N);
+        if (n >= 4) return;
         int256 score = ScoringLib.evidence(s.stats.sumA, s.stats.sumA2, s.stats.n);
-        bytes memory data = abi.encodeCall(IReputationSink.record, (id, agent, kind, score));
-        uint256 cap = SINK_GAS;
-        // EIP-150: a child that asks for `cap` and then runs out of gas also reverts the parent unless
-        // `gasleft` covers `cap + cap/63`. The extra 2_000 is the gap between this check and the call.
-        if (gasleft() < cap + cap / 63 + 2000) return;
-        assembly ("memory-safe") {
-            pop(call(cap, sink, 0, add(data, 0x20), mload(data), 0, 0))
+        bytes32 base = keccak256(abi.encode(REP_BASE, n));
+        _tstore(base, id);
+        _tstore(bytes32(uint256(base) + 1), s.agentId);
+        _tstore(bytes32(uint256(base) + 2), uint256(kind));
+        _tstore(bytes32(uint256(base) + 3), uint256(score));
+        _tstore(REP_N, n + 1);
+    }
+
+    /// @dev Deliver queued reports. A reverting or out-of-gas sink is discarded.
+    function _flushRep() internal {
+        uint256 n = _tload(REP_N);
+        if (n == 0) return;
+        _tstore(REP_N, 0);
+        address sink = reputationSink;
+        if (sink == address(0)) return;
+        for (uint256 i; i < n; ++i) {
+            bytes32 base = keccak256(abi.encode(REP_BASE, i));
+            uint256 id = _tload(base);
+            uint256 agent = _tload(bytes32(uint256(base) + 1));
+            RepEvent kind = RepEvent(_tload(bytes32(uint256(base) + 2)));
+            int256 score = int256(_tload(bytes32(uint256(base) + 3)));
+            bytes memory data = abi.encodeCall(IReputationSink.record, (id, agent, kind, score));
+            uint256 cap = SINK_GAS;
+            if (gasleft() < cap + cap / 63 + 2000) return;
+            assembly ("memory-safe") {
+                pop(call(cap, sink, 0, add(data, 0x20), mload(data), 0, 0))
+            }
         }
     }
 }

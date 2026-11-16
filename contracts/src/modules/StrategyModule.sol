@@ -104,6 +104,7 @@ contract StrategyModule is EngineClient {
         if (s.stage != Stage.Shadow) revert WrongStage(s.stage);
         if (!fastTracked[id] && !_eligibleSeeded(s)) revert NotEligible();
         sh = abi.decode(_unlockAction(Action.PostBond, abi.encode(id, amt0, amt1)), (uint256));
+        _flushRep();
     }
 
     /// @dev Curator override: the next `postBond` may skip the evidence check. The bond is still required.

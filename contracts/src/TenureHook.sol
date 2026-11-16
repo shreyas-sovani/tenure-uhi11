@@ -133,9 +133,12 @@ contract TenureHook is TenureBase, IHooks, IUnlockCallback {
         // `gasleft` covers `cap + cap/63`. The extra 2_000 is the gap between this check and the call.
         if (gasleft() < cap + cap / 63 + 2000) return;
         address module = STRATEGY;
+        bool ok;
         assembly ("memory-safe") {
-            pop(delegatecall(cap, module, add(data, 0x20), mload(data), 0, 0))
+            ok := delegatecall(cap, module, add(data, 0x20), mload(data), 0, 0)
         }
+        // A reverting apply stays queued for `reapply`, but it must not be retried on every later swap.
+        if (!ok) q.head = q.head + 1;
     }
 
     function _cdPoolId(PoolKey calldata key) private pure returns (bytes32 pid) {
@@ -339,6 +342,7 @@ contract TenureHook is TenureBase, IHooks, IUnlockCallback {
 
     function settle(uint256 id) external {
         _unlockAction(Action.Settle, abi.encode(id));
+        _flushRep();
     }
 
     function postBond(uint256, uint256, uint256) external returns (uint256) {

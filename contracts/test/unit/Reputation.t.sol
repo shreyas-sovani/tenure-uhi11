@@ -3,6 +3,8 @@ pragma solidity 0.8.26;
 
 import {Vm} from "forge-std/Vm.sol";
 import {Test} from "forge-std/Test.sol";
+import {IPoolManager} from "@uniswap/v4-core/src/interfaces/IPoolManager.sol";
+import {Currency} from "@uniswap/v4-core/src/types/Currency.sol";
 import {TenureFixture} from "../utils/TenureFixture.sol";
 import {ITenureErrors} from "../../src/interfaces/ITenureErrors.sol";
 import {ITenureEvents} from "../../src/interfaces/ITenureEvents.sol";
@@ -29,6 +31,22 @@ contract GasGriefSink is IReputationSink {
                 mstore(0x00, x)
             }
         }
+    }
+}
+
+/// @dev Calls `take` on the PoolManager. Inside the hook's unlock this would leave a currency delta and
+///      revert the whole transition. The hook must call the sink only after that unlock returns.
+contract DeltaSink is IReputationSink {
+    IPoolManager internal immutable pm;
+    address internal immutable token;
+
+    constructor(address pm_, address token_) {
+        pm = IPoolManager(pm_);
+        token = token_;
+    }
+
+    function record(uint256, uint256, RepEvent, int256) external {
+        pm.take(Currency.wrap(token), address(this), 1);
     }
 }
 
@@ -158,6 +176,20 @@ contract ReputationTest is TenureFixture {
         assertGt(used, 100_000);
         assertLt(used, 8_000_000);
         assertGt(gasleft(), 20_000_000);
+    }
+
+    function test_SinkTake_DoesNotRevertPromotion() public {
+        createDefaultPool();
+        DeltaSink sink = new DeltaSink(address(manager), address(token0));
+        vm.prank(curator);
+        h.setReputationSink(address(sink));
+        uint256 id = _register(77);
+        vm.prank(curator);
+        h.fastTrack(id);
+        (uint256 a0, uint256 a1) = usdcWethAmounts(2000 * USDC_UNIT, 1 ether);
+        vm.prank(manager1);
+        h.postBond(id, a0, a1);
+        assertEq(uint256(h.getStrategy(id).stage), uint256(Stage.Seeded));
     }
 
     function _fastLadder() internal {
