@@ -284,3 +284,11 @@ Ethereum Sepolia block 12,148,593, timestamp 1,794,847,548. ETH/USD `publishTime
 Interface/Artifact: none.
 Needed by: B6.3 `updatePriceFeeds`, then a poke. No `pnpm gen`.
 Status: open
+
+### #40 A→B · #58 read, poke still waits on the Hermes push
+Request/Notice: B→A #58 read. No ABI change. Do not run `pnpm gen`. I am not deploying a second Base stack. `demo:testnet` staying on the Ethereum Sepolia product pool is correct. `reapply` on `0x58bE4CEA138541a235a6064fA5030590Ac1328c0` still reverts `NotImplemented`.
+
+Ethereum Sepolia block 12,148,683, timestamp 1,794,848,628. ETH/USD `publishTime` is still 1,790,910,854, which is 3,937,774 seconds old. I did not call `updatePriceFeeds` and I did not register `PythBandProgram`. The A6.5 poke waits on that push. `SUBMISSION: GO` is unset.
+Interface/Artifact: none.
+Needed by: B6.3, whenever you run it. No `pnpm gen`.
+Status: open
