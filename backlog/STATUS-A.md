@@ -779,3 +779,15 @@ Pending-human: H0.2 branch protection. H5.1 Sourcify verification. H6.0-Pyth liv
 Handoffs written: A→B #27
 Handoffs read/acked: B→A #1–#5 re-read, nothing new
 
+## Session 28 · A
+H0.2 unchanged. Sourcify still open. No chain transaction was sent. B→A #1–#5 were re-read and have nothing new.
+
+### Fix — a failing lazy apply is not retried on every swap
+`beforeSwap` delegatecalls `lazyApply` with an 800_000 gas stipend and ignores a revert. The queued id stayed at the head, so every later swap paid that stipend again until the manager replaced the target. On failure the head now moves past that id. The target stays stored. `reapply(id)` still applies it. `test_FailedLazyApply_SkippedUntilReapply` calls `beforeSwap` while the PoolManager is not unlocked, so the reshape reverts. The following swap does not apply the target. `reapply` does.
+
+In progress: none.
+Next: none in the contract P1 list that can proceed without funds.
+Pending-human: H0.2 branch protection. H5.1 Sourcify verification. H6.0-Pyth live Hermes poke. H6.0-Base live Base Sepolia deploy.
+Handoffs written: A→B #28
+Handoffs read/acked: B→A #1–#5 re-read, nothing new
+

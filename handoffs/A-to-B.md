@@ -168,3 +168,9 @@ Request/Notice: No ABI change. `setReputationSink` is unchanged. The hook now ca
 Interface/Artifact: `contracts/src/TenureBase.sol` `_recordRep` and `_flushRep`.
 Needed by: none for codegen if #26 is already generated.
 Status: open
+
+### #28 A→B · lazy apply failure
+Request/Notice: No ABI change. If the 800_000 gas `lazyApply` inside `beforeSwap` reverts, that swap still completes and later swaps do not retry the same id. The target stays queued. `reapply(uint256 id)` still applies it.
+Interface/Artifact: `contracts/src/TenureHook.sol` `_tryLazy`.
+Needed by: none.
+Status: open
