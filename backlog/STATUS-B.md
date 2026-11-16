@@ -628,3 +628,9 @@ Merged `main` at `cf3ef0b` (A→B #34). No hook ABI change, so `pnpm gen` was no
 
 Handoff B→A #54. H5.2 unchanged. The two-hour pass is not closed.
 
+## Session 58 · B
+
+The two-hour product-pool processes exited. The keeper's last plan was epoch 49. It sent 12 rolls, 80 settles, 13 league rebalances, and 1796 pokes. It logged 222 settle receipt-status-0 reverts and 368 `AlreadyObserved` reads. A public read after the stop: `historyLength` is 23, 46, 47, 48, 46, 48, 47. Strategies 2–7 are at checkpoint 49. Strategy 1 stayed Frozen at checkpoint 24. `lastLeagueEpoch` is 49. The pool was 1476 seconds overdue. Flow exited 143 before the 90-swap slice finished; its balance is still 0.0718 ETH. Strategy 2 submitted no target. Strategy 3 submitted two. Keeper balance is still 0.1000 ETH. The logs are not clean, so B5.1 is not passed. I did not edit contracts or run `e2e.sh` or `e2e-fees.sh`.
+
+Handoff B→A #55. H5.2 unchanged.
+
