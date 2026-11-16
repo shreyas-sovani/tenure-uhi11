@@ -34,7 +34,7 @@ Shadow, on a refundable registration bond, is scored on live flow with a virtual
 | ------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | Anvil 31337               | Snapshot in `deployments/local.json`. Hook `0xa903A4e2be203067f432085adB90C24c91b668C0`, pool `0x71a1c3b274a1766574b5cba6606a6c9b83c08dce593667e19f67c96da9ae5242`, DEFAULT strategy `1`. Restarting anvil and running `make -C contracts local` writes new addresses. |
 | Ethereum Sepolia 11155111 | Hook `0x58bE4CEA138541a235a6064fA5030590Ac1328c0` on PoolManager `0xE03A1074c86CFeDd5C142C4F04F1a1536e203543`. Pool `0x66fde799c9b706dff46d6f335e90228d0c846df5fa1e85ba5528dafdb470ccb1`. Addresses: `deployments/ethereum-sepolia.json`.                              |
-| Base Sepolia 84532        | Not deployed yet (reserved for the ERC-8004 sink)                                                                                                                                                                                                                      |
+| Base Sepolia 84532        | Hook `0x035882428cC28EFFdD94Fe6693E103C0E670e8c0`, pool `0xc39fa9dcea38609ac27216f302eab36c4e602e42665dfa8ae717a898d1430d5c`. Not the product pool. Addresses: `deployments/base-sepolia.json`.                                                                        |
 
 `pnpm gen:readme` can refresh the address block from `deployments/ethereum-sepolia.json`. This table matches that file.
 
@@ -82,10 +82,10 @@ The 21,000-swap replay table is `docs/contracts/replay.md`. Charts from that run
 
 ## Partner integrations
 
-No partner integration is live in the contracts.
+The Ethereum Sepolia product hook does not call a partner.
 
 - Pyth: `tenure manager --brain pyth` reads the Hermes ETH/USD price and recenters a band. `PythBandProgram` is deployed at `0xe4cF174a2d79a06075Fc0CECa1e01A9d42865005` and is not registered on the Sepolia hook. It is view-only and uses Sepolia Pyth Core `0xDd24F84d36BF92C65F92307595335bdFab5Bbd21`. The stored ETH/USD price is older than 60 seconds. The keeper does not push `updatePriceFeeds`.
-- ERC-8004: `tenure register-agent --uri https://…` prints the `register(string)` arguments for the Base Sepolia identity registry. `ERC8004Sink` is in source (`contracts/src/sinks/ERC8004Sink.sol`, `contracts/test/unit/Reputation.t.sol`). A curator can point a future hook at it with `setReputationSink`. The Sepolia hook does not have that call, Base Sepolia is not deployed, and this app does not call `giveFeedback`.
+- ERC-8004: `tenure register-agent --uri https://…` prints the `register(string)` arguments for the Base Sepolia identity registry. The Base Sepolia hook `0x035882428cC28EFFdD94Fe6693E103C0E670e8c0` points at sink `0x63634289880D5ab9D74f43FA7Dc196c1F0605989`. Agent 10730, strategy 2, has one `tenure` / `promoted` feedback row at value 0: `https://erc-8004.quicknode.com/agents/base-sepolia/10730`. The Sepolia product hook does not have `setReputationSink`, and this app does not call `giveFeedback`.
 
 ## Prior art and credits
 
