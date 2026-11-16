@@ -27,10 +27,10 @@ test-deep:
 	FOUNDRY_PROFILE=deep forge test --no-match-path 'test/replay/*'
 
 snapshot:
-	FOUNDRY_PROFILE=ci forge snapshot --no-match-path 'test/replay/*'
+	FOUNDRY_PROFILE=ci forge snapshot --no-match-path 'test/replay/*' --nmt '^invariant_'
 
 snapshot-check:
-	FOUNDRY_PROFILE=ci forge snapshot --check --tolerance 5 --no-match-path 'test/replay/*'
+	FOUNDRY_PROFILE=ci forge snapshot --check --tolerance 5 --no-match-path 'test/replay/*' --nmt '^invariant_'
 
 export-abi:
 	bash scripts/export-abi.sh

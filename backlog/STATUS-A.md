@@ -871,3 +871,34 @@ Pending-human: H0.2 branch protection. H5.1 Sourcify verification. H6.0-Pyth liv
 Handoffs written: A→B #30
 Handoffs read/acked: B→A #1–#45 re-read. No new B note since #45.
 
+## Session 31 · A
+Work is on `a/p1-local-prove`, branched from `main` at `c5a87d2`. `SUBMISSION: GO` is still unset, so Phase 7 is not started. Deployer balance is unchanged: 0.007900400239400481 ETH on Ethereum Sepolia and 0.0199 ETH on Base Sepolia. Hermes and the Base deploy stay pending.
+
+B→A #46 and #47 were read from `b/p1-product` at `f809741`. They are not on `main`. #46 says `poolSwapTest` is read from the deployment file. #47 says the product pool rolled to epoch 28. I did not re-fetch that pool in this session, and I did not merge `b/p1-product` because §0.2 waits for B's `pnpm ci` before that branch merges.
+
+### A2.7 — snapshot check
+`forge snapshot --check` on the full file failed for the ten `invariant_*` tests. The consumed text and the expected text were the same `(runs: 128, calls: 5120, reverts: 0)` line. Forge 1.5.1 still reports a diff. `make snapshot` and `make snapshot-check`, and `.github/workflows/contracts.yml`, now pass `--nmt '^invariant_'`. Those rows were removed from `contracts/.gas-snapshot`. Unit-test rows stay. `docs/contracts/gas.md` says so.
+```
+$ make -C contracts snapshot-check
+FOUNDRY_PROFILE=ci forge snapshot --check --tolerance 5 --no-match-path 'test/replay/*' --nmt '^invariant_'
+exit 0
+```
+
+### A1.5 — `make local` on the current bytecode
+Anvil on 127.0.0.1:8546. `HookSalt` found a salt. The script mined the hook, created the pool, and deposited from anvil accounts 0–4. No `MemoryOOG`.
+```
+$ make -C contracts local RPC_LOCAL=http://127.0.0.1:8546
+ONCHAIN EXECUTION COMPLETE & SUCCESSFUL.
+$ cast call $HOOK "getPool(bytes32)" $PID --rpc-url http://127.0.0.1:8546
+3395 hex chars
+$ cast call $HOOK "sharesOf(uint256,address)(uint256)" 1 0xf39Fd6e51aad88F6F4ce6aB8827279cffFb92266 --rpc-url http://127.0.0.1:8546
+20031248617999999999000
+```
+Hook `0xa903A4e2be203067f432085adB90C24c91b668C0`. Low 14 bits are `0x28c0`. Pool `0x71a1c3b274a1766574b5cba6606a6c9b83c08dce593667e19f67c96da9ae5242`. `deployments/local.json` is that run. Broadcast files were not committed.
+
+In progress: none.
+Next: merge this branch into `main` with `--no-ff` after `make ci`.
+Pending-human: H0.2 branch protection. H5.1 Sourcify verification. H6.0-Pyth live Hermes poke. H6.0-Base live Base Sepolia deploy.
+Handoffs written: A→B #31
+Handoffs read/acked: B→A #1–#47. #46 and #47 read from `b/p1-product` at `f809741`.
+
