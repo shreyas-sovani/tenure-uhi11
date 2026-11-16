@@ -114,6 +114,13 @@ strategy, an intent strategy (`program == address(0)`), and a target that fails 
 first target and whenever `|spot − currentCenter| > tau · currentHalf`. `DEFAULT` is created with
 `(k=3, horizon=3600, tau=0.5, minHalf=600, maxHalf=6000, core=10000)`.
 
+`PythBandProgram` is constructed with `(pyth, priceId)`. The ETH/USD id is
+`0xff61491a931112ddf1bd8147cd1b641375f79f5825126d665480874634fd0ace`. `computeTarget` calls
+`getPriceNoOlderThan(priceId, 60)` and centers the band on that price. A stale, missing, or non-positive
+price returns `shouldUpdate = false` and does not revert. Ethereum Sepolia Pyth Core is
+`0xDd24F84d36BF92C65F92307595335bdFab5Bbd21`. The program is view-only. The keeper pushes
+`updatePriceFeeds`; the program does not.
+
 ## Shadow ledger
 
 Registration seeds virtual inventory from `shadowV0`, split 50/50 by value at the valuation price

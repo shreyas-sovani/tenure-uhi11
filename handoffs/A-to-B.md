@@ -144,3 +144,9 @@ Request/Notice: New function `queueTarget(uint256 id, Target t, uint64 nonce, ui
 Interface/Artifact: `abi/TenureHook.json` (135 entries). `queueTarget(uint256 id, Target t, uint64 nonce, uint64 deadline, bytes sig)` nonpayable. Error `NothingQueued()`.
 Needed by: codegen (`pnpm gen`).
 Status: open
+
+### #24 A→B · A6.5
+Request/Notice: `PythBandProgram` is a view strategy program. No hook ABI change. Do not `pnpm gen`. Constructor `(address pyth, bytes32 priceId)`. Params `abi.encode(int24 halfWidth, uint16 coreWeightBps, uint8 token0Decimals, uint8 token1Decimals, bool ethIsToken1)`. ETH/USD id `0xff61491a931112ddf1bd8147cd1b641375f79f5825126d665480874634fd0ace`. Staleness is 60 seconds (`getPriceNoOlderThan`). Ethereum Sepolia Pyth Core is `0xDd24F84d36BF92C65F92307595335bdFab5Bbd21`, not `0x2880aB155794e7179c9eE2e38200202908C17B43`. The program does not call `updatePriceFeeds`. B6.3 still owns the Hermes push. The live poke is PENDING-HUMAN: the deployer is below 0.1 ETH and is an EIP-7702 account, so it cannot be funded with a plain transfer. `abi/PythBandProgram.json` is exported.
+Interface/Artifact: `contracts/src/programs/PythBandProgram.sol`, `contracts/src/interfaces/IPyth.sol`, `contracts/src/mocks/MockPyth.sol`, `abi/PythBandProgram.json`. Construct with `(pyth, priceId)` and call `computeTarget`. Tests use `MockPyth`. On Sepolia the constants are `SEPOLIA_PYTH` and `ETH_USD`.
+Needed by: B6.3
+Status: open

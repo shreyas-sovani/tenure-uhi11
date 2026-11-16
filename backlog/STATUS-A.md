@@ -670,3 +670,26 @@ Pending-human: H0.2 branch protection. H5.1 Sourcify verification.
 Handoffs written: A→B #23
 Handoffs read/acked: B→A #1–#5 re-read, nothing new
 
+## Session 24 · A
+H0.2 unchanged. Sourcify still open. No Sepolia transactions.
+
+### A6.5 — PythBandProgram: DONE in unit tests; live Hermes poke PENDING-HUMAN
+`PythBandProgram` is a view `IStrategyProgram`. Constructor is `(address pyth, bytes32 priceId)`. Params are `abi.encode(int24 halfWidth, uint16 coreWeightBps, uint8 token0Decimals, uint8 token1Decimals, bool ethIsToken1)`. The ETH/USD id is `0xff61491a931112ddf1bd8147cd1b641375f79f5825126d665480874634fd0ace`. `computeTarget` calls `getPriceNoOlderThan(priceId, 60)`. Ethereum Sepolia Pyth Core is `0xDd24F84d36BF92C65F92307595335bdFab5Bbd21` (not Unichain `0x2880aB155794e7179c9eE2e38200202908C17B43`). The program does not call `updatePriceFeeds`. Tests construct it with `MockPyth`.
+
+Worked example: price `250_000_000_000`, expo `-8` (2,500 USD), token0 decimals 6, token1 decimals 18, ETH is token1. Raw price `400_000_000`. Center tick `198079`. Half-width 600, spacing 10, core 10000. Aligned band lower `197470`, upper `198680`. `shouldUpdate` is true on an empty range and false when that band is already current. A price published 61 seconds ago returns `shouldUpdate` false, and `poke` on a registered strategy does not move the target. A fresh 10,000 USD price produces a different center and `shouldUpdate` true against the old band. `ethIsToken1 = false` is the other direction, within 1 tick of `-198079` before alignment (aligned `-198680` / `-197480`). A missing, zero, or negative price does not update.
+
+Runtime size: `PythBandProgram` 4,577 bytes. Hook ABI unchanged (135 entries). `abi/PythBandProgram.json` exported (8 entries). No `pnpm gen`. No Sepolia transaction. The live Hermes poke is not done.
+```
+$ make -C contracts ci
+forge fmt --check                                  -> ok
+forge build --sizes                                -> size check OK: all src/ contracts <= 24576 bytes
+FOUNDRY_PROFILE=ci forge test                      -> 135 passed; 0 failed; 0 skipped
+```
+Handoff A→B #24.
+
+In progress: none.
+Next: A6.6 ERC-8004 sink.
+Pending-human: H0.2 branch protection. H5.1 Sourcify verification. H6.0-Pyth live Hermes poke.
+Handoffs written: A→B #24
+Handoffs read/acked: B→A #1–#5 re-read, nothing new
+
