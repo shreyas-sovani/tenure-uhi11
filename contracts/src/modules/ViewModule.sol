@@ -39,6 +39,13 @@ contract ViewModule is TenureModule {
         return _poolOf(poolId);
     }
 
+    /// @return reserve quote-token units still available to pay keepers
+    /// @return cap maximum quote-token units of one direct settle or roll
+    function getBounty(bytes32 poolId) external view onlyDelegated returns (uint256 reserve, uint256 cap) {
+        _poolOf(poolId);
+        return (bountyReserve[poolId], bountyCap[poolId]);
+    }
+
     function getStrategy(uint256 id) external view onlyDelegated returns (Strategy memory) {
         return _strategy(id);
     }

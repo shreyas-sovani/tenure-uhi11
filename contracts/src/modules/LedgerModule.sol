@@ -26,7 +26,7 @@ import {ScoringLib} from "../libraries/ScoringLib.sol";
 import {ValueLib} from "../libraries/ValueLib.sol";
 import {Fixed} from "../libraries/Fixed.sol";
 
-/// @title Ledger module: pool creation, sensor reserve, deposit / withdraw, previews
+/// @title Ledger module: pool creation, sensor reserve, deposit / withdraw, previews, keeper bounty
 contract LedgerModule is EngineClient {
     using PoolIdLibrary for PoolKey;
 
@@ -42,6 +42,7 @@ contract LedgerModule is EngineClient {
         if (a == Action.Withdraw) return _cbWithdraw(who, args);
         if (a == Action.Register) return _cbRegister(who, args);
         if (a == Action.Retire) return _cbRetire(who, args);
+        if (a == Action.FundBounty) return _cbFundBounty(who, args);
         revert UnknownAction();
     }
 
@@ -310,6 +311,30 @@ contract LedgerModule is EngineClient {
         if (msg.sender != p.curator) revert NotCurator();
         p.depositsPaused = paused;
         emit DepositsPaused(poolId, paused);
+    }
+
+    /// @dev Curator of this pool. `cap` is quote-token units. Zero disables the tip.
+    function setBountyCap(bytes32 poolId, uint256 cap) external onlyDelegated {
+        PoolConfig storage p = _poolOf(poolId);
+        if (msg.sender != p.curator) revert NotCurator();
+        bountyCap[poolId] = cap;
+    }
+
+    /// @dev Anyone. Pulls the quote token into hook claims, then credits `bountyReserve`.
+    function fundBounty(bytes32 poolId, uint256 amount) external onlyDelegated {
+        if (amount == 0) revert ZeroAmount();
+        _poolOf(poolId);
+        _unlockAction(Action.FundBounty, abi.encode(poolId, amount));
+        emit BountyFunded(poolId, msg.sender, amount);
+    }
+
+    function _cbFundBounty(address who, bytes calldata args) internal returns (bytes memory) {
+        (bytes32 pid, uint256 amount) = abi.decode(args, (bytes32, uint256));
+        PoolConfig storage p = pools[pid];
+        _pull(_quote(p), who, amount);
+        _flush(p);
+        bountyReserve[pid] += amount;
+        return "";
     }
 
     function _cbRegister(address who, bytes calldata args) internal returns (bytes memory) {

@@ -59,6 +59,10 @@ interface ITenureHook is ITenureEvents, ITenureErrors {
     function setGate(uint256 id, address gate) external;
     function setReputationSink(address sink) external;
     function pauseDeposits(bytes32 poolId, bool paused) external;
+    /// @notice That pool's curator. `cap` is quote-token units paid at most once per direct `settle` or `roll`.
+    function setBountyCap(bytes32 poolId, uint256 cap) external;
+    /// @notice Anyone. Pulls `amount` of the quote token into `bountyReserve`. Zero reverts `ZeroAmount`.
+    function fundBounty(bytes32 poolId, uint256 amount) external;
 
     // ---------------------------------------------------------------- views
     function poolManager() external view returns (address);
@@ -66,6 +70,9 @@ interface ITenureHook is ITenureEvents, ITenureErrors {
     function getPoolIds() external view returns (bytes32[] memory);
     function getPoolStrategies(bytes32 poolId) external view returns (uint256[] memory);
     function getPool(bytes32 poolId) external view returns (PoolConfig memory);
+    /// @return reserve quote-token units still available to pay keepers
+    /// @return cap maximum quote-token units of one direct `settle` or `roll`
+    function getBounty(bytes32 poolId) external view returns (uint256 reserve, uint256 cap);
     function getStrategy(uint256 id) external view returns (Strategy memory);
     /// @return nav strategy NAV (quote units, incl. unaccrued fees) at the valuation price
     /// @return navPerShare per-share NAV (WAD)

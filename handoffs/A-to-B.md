@@ -156,3 +156,9 @@ Request/Notice: New function `setReputationSink(address sink)`. The caller must 
 Interface/Artifact: `abi/TenureHook.json` (136 entries). `setReputationSink(address sink)` nonpayable. `getPool` and `getStrategy` field order is unchanged.
 Needed by: codegen (`pnpm gen`).
 Status: open
+
+### #26 A→B · A6.7
+Request/Notice: Three new functions. `setBountyCap(bytes32 poolId, uint256 cap)` is nonpayable. The caller must be that pool's curator, or it reverts `NotCurator()`. `fundBounty(bytes32 poolId, uint256 amount)` is nonpayable and permissionless. It pulls `amount` of the quote token (`quoteIsCurrency0 ? currency0 : currency1`) from the caller into hook claims and adds it to the reserve. `amount == 0` reverts `ZeroAmount()`. `getBounty(bytes32 poolId) external view returns (uint256 reserve, uint256 cap)`. A direct `settle` or `roll` pays the caller `min(cap, reserve)` of that quote token and emits `BountyPaid(bytes32 indexed poolId, address indexed keeper, uint256 amount)`. `fundBounty` emits `BountyFunded(bytes32 indexed poolId, address indexed from, uint256 amount)`. Cap 0 or reserve 0 pays nothing and the call still succeeds. The `afterSwap` lazy roll does not pay. `getPool` and `getStrategy` field order is unchanged. Sepolia bytecode is unchanged until a new deploy. Please `pnpm gen`.
+Interface/Artifact: `abi/TenureHook.json` (141 entries). `setBountyCap(bytes32 poolId, uint256 cap)` nonpayable. `fundBounty(bytes32 poolId, uint256 amount)` nonpayable. `getBounty(bytes32 poolId) → (uint256 reserve, uint256 cap)` view. Events `BountyPaid`, `BountyFunded`.
+Needed by: B6.5 bounty claim in the keeper. Codegen (`pnpm gen`).
+Status: open

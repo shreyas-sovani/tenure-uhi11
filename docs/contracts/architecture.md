@@ -1,4 +1,4 @@
-# Tenure hook architecture (as of A6.6)
+# Tenure hook architecture (as of A6.7)
 
 The hook is one address and one ABI (`ITenureHook`). Hook callbacks, epoch roll, and the PoolManager unlock
 router live in `TenureHook`. Every other entry point `delegatecall`s a module that shares `TenureBase` storage.
@@ -6,10 +6,10 @@ Calling a module directly reverts `NotDelegated`.
 
 ```
 TenureHook          callbacks, roll, settle, unlock router
-  ├── LedgerModule     createPool, sensor reserve, deposit, withdraw, previews, registry
+  ├── LedgerModule     createPool, sensor reserve, deposit, withdraw, previews, registry, keeper bounty
   ├── EngineModule     reshape, accrue, depositCore, withdrawCore, seedShadow, cacheSkew
   ├── StrategyModule   submitTarget, queueTarget, reapply, poke, postBond, fastTrack, unbond, setReputationSink, performance fee, ladder, slash
-  ├── ViewModule       pool, strategy, NAV, valuation, volatility, shares, history, ladder progress
+  ├── ViewModule       pool, strategy, NAV, valuation, volatility, shares, history, ladder progress, bounty
   └── LeagueModule     depositLeague, withdrawLeague, rebalanceLeague, switchStrategy, getLeague
 ```
 
@@ -35,7 +35,7 @@ Per-strategy shares use an ERC-6909-style mapping (`strategyId => holder => amou
 | `beforeInitialize` | reverts `NotCreatedViaHook` unless `createPool` set the transient `tenure.creating` flag |
 | `beforeAddLiquidity` | reverts `ExclusivePool` when `PoolConfig.exclusive` is true. The hook's own `modifyLiquidity` does not hit this callback (`noSelfCall`) |
 | `beforeSwap` | records the block-open tick (pre-swap slot0), applies at most one queued target under an 800_000 gas stipend, then returns the cached directional LP fee when `dirFeeMaxBps` is non-zero. With an empty queue this callback stays within 25k |
-| `afterSwap` | writes the realized-vol EWMA step for the tick `beforeSwap` just pushed, then calls `roll` when `block.timestamp >= epochStart + epochLength` |
+| `afterSwap` | writes the realized-vol EWMA step for the tick `beforeSwap` just pushed, then calls `_roll` when `block.timestamp >= epochStart + epochLength`. That lazy roll does not pay a keeper bounty |
 
 `roll` is permissionless and O(1): it advances `epoch` by one (several elapsed epoch lengths still count as one epoch) and snaps `epochStart` onto the epoch grid. Gas does not grow with the strategy list.
 
@@ -44,6 +44,10 @@ Funded inventory skew is cached off the swap path in `poolSkew` (not a `PoolConf
 ## Settlement
 
 `settle(id)` is permissionless for Shadow, Seeded, and Funded strategies, and it runs inside `unlock` so the fee poke can call `modifyLiquidity`. It reverts `AlreadyObserved` when `pool.epoch <= checkpoint.epoch`, so a gap of several epochs is still one observation. The body accrues trading fees, marks the benchmark, updates `ScoringLib` from the pre-fee per-share value, crystallizes the performance fee for Funded strategies, pushes one `Observation`, then applies the ladder. Currency deltas from the fee poke are flushed before the unlock ends. `getHistory` reads the 512-slot ring. Shadow observations store `aum = 0`.
+
+## Keeper bounty
+
+A pool pays the caller of a successful direct `settle` or direct `roll` a quote-token tip of `min(bountyCap[poolId], bountyReserve[poolId])`. Cap 0 or reserve 0 pays nothing and the call still succeeds, and the payment never exceeds the cap. Both values are mappings on `TenureBase`, not fields of `PoolConfig` or `Strategy`, so `getPool` words 20/21/22 stay `epochLength`, `epoch`, `epochStart`. The quote token is `quoteIsCurrency0 ? currency0 : currency1`. `setBountyCap` is that pool's curator (`NotCurator` otherwise). `fundBounty` is anyone: inside an unlock it pulls the quote token from the caller, flushes those tokens into hook claims, and adds `amount` to `bountyReserve`. It does not touch `sensorReserve`. Direct `settle` pays the original caller after `_settle` succeeds; `AlreadyObserved` and `WrongStage` pay nothing. Direct `roll` pays `msg.sender` after `_roll` succeeds and opens an unlock for that payout; `EpochNotDue` pays nothing. `afterSwap` still calls `_roll` when the epoch is due, and that lazy roll does not pay. `_roll` itself does not pay. Sepolia bytecode is unchanged until a new deploy.
 
 ## `createPool`
 

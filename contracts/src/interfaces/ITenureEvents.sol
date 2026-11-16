@@ -51,4 +51,6 @@ interface ITenureEvents {
     event DepositsPaused(bytes32 indexed poolId, bool paused);
     event SensorReserveToppedUp(bytes32 indexed poolId, address indexed from, uint256 a0, uint256 a1);
     event FastTracked(uint256 indexed id, address indexed curator);
+    event BountyPaid(bytes32 indexed poolId, address indexed keeper, uint256 amount);
+    event BountyFunded(bytes32 indexed poolId, address indexed from, uint256 amount);
 }

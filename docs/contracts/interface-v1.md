@@ -47,10 +47,11 @@ Quote currency: `PoolConfig.quoteIsCurrency0 ? currency0 : currency1`.
 | `setOperator / setFee / setGate` | manager | `setFee`: lower immediate, raise applies next epoch; `setGate` Shadow only |
 | `pauseDeposits(pool, bool)` | curator | blocks new deposits, never withdrawals |
 | `setReputationSink(address)` | curator of any existing pool | stores the sink notified after Promoted, Frozen, and Slashed; `address(0)` disables it |
+| `setBountyCap(pool, cap)` / `fundBounty(pool, amount)` / `getBounty(pool) → (reserve, cap)` | curator / anyone / view | quote-token tip `min(cap, reserve)` on a direct `settle` or `roll`; cap 0 or reserve 0 pays nothing; the lazy `afterSwap` roll does not pay |
 
 ## Views
 
-`poolManager, nextStrategyId, getPoolIds, getPoolStrategies, getPool, getStrategy, getStrategyNAV, getLadderProgress,
+`poolManager, nextStrategyId, getPoolIds, getPoolStrategies, getPool, getBounty, getStrategy, getStrategyNAV, getLadderProgress,
 getLeague, getHistory(id, from, n), historyLength, getValuation, getVolatility, getShadowFees, previewDeposit, previewWithdraw,
 previewSwitch, previewDepositLeague, sharesOf, leagueSharesOf, isFastTracked, DOMAIN_SEPARATOR, intentDigest`.
 
@@ -70,7 +71,7 @@ Target(uint256 strategyId,int24 tickLower,int24 tickUpper,uint16 coreWeightBps,u
 
 See `ITenureEvents.sol`: `PoolCreated, StrategyRegistered, TargetApplied, Settled, Promoted, Frozen, Slashed, Retired,
 BondPosted, Unbonded, FeeCrystallized, Deposit, Withdraw, Switched, LeagueDeposit, LeagueWithdraw, LeagueRebalanced,
-EpochRolled, SensorMoved, OperatorSet, FeeSet, GateSet, DepositsPaused, SensorReserveToppedUp, FastTracked`.
+EpochRolled, SensorMoved, OperatorSet, FeeSet, GateSet, DepositsPaused, SensorReserveToppedUp, FastTracked, BountyPaid, BountyFunded`.
 
 ## Errors
 

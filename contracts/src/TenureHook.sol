@@ -117,6 +117,7 @@ contract TenureHook is TenureBase, IHooks, IUnlockCallback {
         bytes32 pid = _cdPoolId(key);
         _commitSwapVol(pid);
         PoolConfig storage p = pools[pid];
+        // Lazy roll is not a keeper call. `_roll` does not pay; only the external `roll` does.
         if (block.timestamp >= uint256(p.epochStart) + p.epochLength) _roll(pid, p);
         return (IHooks.afterSwap.selector, 0);
     }
@@ -211,10 +212,14 @@ contract TenureHook is TenureBase, IHooks, IUnlockCallback {
         }
     }
 
+    /// @dev Pays `msg.sender` after a successful roll. `EpochNotDue` returns before `_roll` and pays nothing.
     function roll(bytes32 poolId) external {
         PoolConfig storage p = _poolOf(poolId);
         if (block.timestamp < uint256(p.epochStart) + p.epochLength) revert EpochNotDue();
         _roll(poolId, p);
+        if (bountyCap[poolId] != 0 && bountyReserve[poolId] != 0) {
+            _unlockAction(Action.PayBounty, abi.encode(poolId));
+        }
     }
 
     function poolManager() external view returns (address) {
@@ -229,7 +234,13 @@ contract TenureHook is TenureBase, IHooks, IUnlockCallback {
         if (_tload(LOCK_SLOT) != 1) revert Reentrancy();
         (Action a, address who, bytes memory args) = abi.decode(data, (Action, address, bytes));
         if (a == Action.Settle) {
-            _settle(abi.decode(args, (uint256)));
+            uint256 id = abi.decode(args, (uint256));
+            _settle(id);
+            _payBounty(strategies[id].pool, who);
+            return "";
+        }
+        if (a == Action.PayBounty) {
+            _payBounty(abi.decode(args, (bytes32)), who);
             return "";
         }
         address m = _moduleFor(a);
@@ -244,11 +255,28 @@ contract TenureHook is TenureBase, IHooks, IUnlockCallback {
     }
 
     function _moduleFor(Action a) internal view returns (address m) {
-        if (a == Action.Reapply) m = STRATEGY;
+        // `FundBounty` sits past `DepositLeague`, so the league range check would steal it.
+        if (a == Action.FundBounty) m = LEDGER;
+        else if (a == Action.Reapply) m = STRATEGY;
         else if (a <= Action.Withdraw || a == Action.Retire) m = LEDGER;
         else if (a == Action.Switch || a >= Action.DepositLeague) m = LEAGUE;
         else m = STRATEGY;
         if (m == address(0)) revert NotImplemented();
+    }
+
+    /// @dev Inside an open unlock. Pays `min(cap, reserve)` of the quote token out of bounty claims.
+    ///      A zero cap or reserve pays nothing. Does not read or write `sensorReserve`.
+    function _payBounty(bytes32 pid, address keeper) private {
+        uint256 cap = bountyCap[pid];
+        if (cap == 0) return;
+        uint256 reserve = bountyReserve[pid];
+        uint256 amt = cap < reserve ? cap : reserve;
+        if (amt == 0) return;
+        PoolConfig storage p = pools[pid];
+        _take(p.quoteIsCurrency0 ? p.key.currency0 : p.key.currency1, keeper, amt);
+        _flush(p);
+        bountyReserve[pid] = reserve - amt;
+        emit BountyPaid(pid, keeper, amt);
     }
 
     // ===================================================================================================
@@ -349,6 +377,14 @@ contract TenureHook is TenureBase, IHooks, IUnlockCallback {
         _fwd(LEDGER);
     }
 
+    function setBountyCap(bytes32, uint256) external {
+        _fwd(LEDGER);
+    }
+
+    function fundBounty(bytes32, uint256) external {
+        _fwd(LEDGER);
+    }
+
     function setReputationSink(address) external {
         _fwd(STRATEGY);
     }
@@ -400,6 +436,10 @@ contract TenureHook is TenureBase, IHooks, IUnlockCallback {
     }
 
     function getPool(bytes32) external returns (PoolConfig memory) {
+        _fwd(VIEWS);
+    }
+
+    function getBounty(bytes32) external returns (uint256, uint256) {
         _fwd(VIEWS);
     }
 

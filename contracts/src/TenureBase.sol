@@ -83,7 +83,9 @@ abstract contract TenureBase is ITenureEvents, ITenureErrors {
         DepositLeague,
         WithdrawLeague,
         RebalanceLeague,
-        Reapply
+        Reapply,
+        FundBounty,
+        PayBounty
     }
 
     // ------------------------------------------------------------------ immutables
@@ -167,6 +169,11 @@ abstract contract TenureBase is ITenureEvents, ITenureErrors {
 
     /// @dev ERC-8004 (or any other) reputation sink. Not a `Strategy` or `PoolConfig` field. Zero skips the call.
     address internal reputationSink;
+
+    /// @dev Keeper tip, quote-token units. Not `PoolConfig` fields, so `getPool` words 20/21/22 stay
+    ///      `epochLength`, `epoch`, `epochStart`. Claims come only from `fundBounty`, never from `sensorReserve`.
+    mapping(bytes32 => uint256) internal bountyReserve;
+    mapping(bytes32 => uint256) internal bountyCap;
 
     constructor(IPoolManager pm, address program) {
         manager = pm;
@@ -711,6 +718,7 @@ abstract contract TenureBase is ITenureEvents, ITenureErrors {
 
     // ------------------------------------------------------------------ epoch roll
     /// @dev O(1): advances `epoch` by one and snaps `epochStart` to the epoch grid.
+    ///      No keeper payment. `roll` pays after this returns; `afterSwap` calls this and does not pay.
     function _roll(bytes32 pid, PoolConfig storage p) internal {
         uint256 el = p.epochLength;
         uint256 es = p.epochStart;
