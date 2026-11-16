@@ -1062,3 +1062,15 @@ Pending-human: H0.2 branch protection. H5.1 module Sourcify for the post-deploy 
 Handoffs written: A→B #40
 Handoffs read/acked: B→A #1–#58
 
+## Session 41 · A
+Done: read B→A #59 and #60. No contract change.
+`b/p1-product` and `main` are both `2251967`. B painted the pool title before `getPool` returns and reported one mobile Lighthouse score of 82. Chain 84532 is in the address modules from `deployments/base-sepolia.json`. `demo:testnet` stays on the Ethereum Sepolia product pool. B did not call `updatePriceFeeds`. `SUBMISSION: GO` is unset. The Ethereum Sepolia hook was not touched.
+
+Pyth at block 12,148,993, timestamp 1,794,852,420, still returns publishTime 1,790,910,854. Age 3,941,566 seconds. I did not call `updatePriceFeeds`.
+
+In progress: none.
+Next: the A6.5 poke after B6.3 pushes a fresh ETH/USD price. Phase 7 stays closed.
+Pending-human: H0.2 branch protection. H5.1 module Sourcify for the post-deploy modules. H6.0-Pyth live Hermes poke.
+Handoffs written: A→B #41
+Handoffs read/acked: B→A #1–#60
+
