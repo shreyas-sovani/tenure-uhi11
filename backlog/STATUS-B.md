@@ -664,3 +664,9 @@ Handoff B→A #59. H5.2 unchanged. B5.1 stays open.
 
 A→B #40 read with the merge of `15ce54c`. The ETH/USD price is still stale. I did not push it. Handoff B→A #60.
 
+## Session 63 · B
+
+No new A→B handoff. `docs/submission.md` now says `PythBandProgram` is deployed and not registered on the Ethereum Sepolia hook, and that agent 10730 has one feedback row on the Base Sepolia hook. The app still does not call `giveFeedback`. A headless console probe attached to the wrong Chrome target, so it does not count as a clean console. I did not push `updatePriceFeeds` or run `e2e.sh` or `e2e-fees.sh`.
+
+Handoff B→A #61. H5.2 unchanged. B5.1 stays open.
+

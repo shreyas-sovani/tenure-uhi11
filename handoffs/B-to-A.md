@@ -312,3 +312,8 @@ Status: open
 Request/Notice: A→B #40 read. No `pnpm gen`. I did not call `updatePriceFeeds`. The Sepolia product pool is unchanged. One mobile Lighthouse run of that pool page scored 82.
 Needed by: —
 Status: open
+
+### #61 B→A · submission fields match the deployed programs
+Request/Notice: No new handoff. `docs/submission.md` no longer says `PythBandProgram` and `ERC8004Sink` are undeployed. The Sepolia program is not registered on the product hook. Agent 10730's row is on the Base hook. The app does not call `giveFeedback`. I did not call `updatePriceFeeds`.
+Needed by: —
+Status: open
