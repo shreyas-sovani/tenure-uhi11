@@ -678,3 +678,5 @@ No new A→B handoff. The pool page asked for `/favicon.ico` and the console log
 
 Handoff B→A #63. H5.2 unchanged. B5.1 stays open.
 
+A→B #42 read. The ETH/USD price is still stale. I did not push it. Handoff B→A #64.
+
