@@ -199,13 +199,61 @@ describe('keeper execute', () => {
     });
   });
 
-  it('does not retry a settle that already observed', async () => {
+  it('does not send when a second read still says AlreadyObserved', async () => {
+    let sims = 0;
     let sends = 0;
+    let waited = 0;
     const report = await executePlan(
       [{ kind: 'settle', id: 2n }],
       {
         simulate: async () => {
+          sims += 1;
           throw new Error('The contract function "settle" reverted. Error: AlreadyObserved()');
+        },
+        send: async () => {
+          sends += 1;
+          return '0xabc';
+        },
+      },
+      {
+        poolId: `0x${'11'.repeat(32)}`,
+        sleep: async (ms) => {
+          waited += ms;
+        },
+      },
+    );
+    expect(sims).toBe(2);
+    expect(sends).toBe(0);
+    expect(waited).toBe(1_500);
+    expect(report).toEqual({ sent: 0, skipped: 1, failed: 0 });
+  });
+
+  it('sends a settle when a later read clears AlreadyObserved', async () => {
+    let sims = 0;
+    const report = await executePlan(
+      [{ kind: 'settle', id: 1n }],
+      {
+        simulate: async () => {
+          sims += 1;
+          if (sims === 1) throw new Error('execution reverted: AlreadyObserved()');
+        },
+        send: async () => '0xabc',
+      },
+      { poolId: `0x${'11'.repeat(32)}`, sleep: async () => {} },
+    );
+    expect(sims).toBe(2);
+    expect(report).toEqual({ sent: 1, skipped: 0, failed: 0 });
+  });
+
+  it('does not retry LeagueNotReady', async () => {
+    let sims = 0;
+    let sends = 0;
+    const report = await executePlan(
+      [{ kind: 'rebalanceLeague' }],
+      {
+        simulate: async () => {
+          sims += 1;
+          throw new Error('execution reverted: LeagueNotReady()');
         },
         send: async () => {
           sends += 1;
@@ -214,6 +262,7 @@ describe('keeper execute', () => {
       },
       { poolId: `0x${'11'.repeat(32)}`, sleep: async () => {} },
     );
+    expect(sims).toBe(1);
     expect(sends).toBe(0);
     expect(report).toEqual({ sent: 0, skipped: 1, failed: 0 });
   });

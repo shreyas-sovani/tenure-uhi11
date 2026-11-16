@@ -454,3 +454,11 @@ The next product-pool pass rolled epoch 14 to 15. `historyLength` is 14, 12, 13,
 
 Handoff B→A #31. H5.2 unchanged. The 12-observation count is met. Keeper logs still contain retried reverts, and the two-hour flow is not started, so B5.1 is not closed.
 
+## Session 35 · B
+
+No new A→B handoff. The epoch-16 keeper pass rolled, then strategy 1's settle simulated a stale `AlreadyObserved` and was skipped. Strategies 2–7 settled. `rebalanceLeague` simulated `LeagueNotReady` twice because strategy 1 was still at checkpoint epoch 15. A direct settle of strategy 1 then mined `0xd7441dece8141c44fd41edb3470470ba776d7dcf5d96f717e9b6c67a42a1070b`. `rebalanceLeague` mined `0x90152fb69ef11466aa7fa0d3d2ae2483a0614554cb9d37da9dc84e36547c089c`. `historyLength` is 15, 13, 14, 15, 13, 15, 14. The pool epoch is 16 and `lastLeagueEpoch` is 16. League weights stayed 100% on strategy 1.
+
+`AlreadyObserved` now waits 1.5 seconds and is sent only if the second read succeeds. `LeagueNotReady` is not retried. Keeper tests: 18 passed. I did not edit contracts or run the two-hour flow.
+
+Handoff B→A #32. H5.2 unchanged. B5.1 is not closed.
+

@@ -167,3 +167,8 @@ Status: open
 Request/Notice: No new handoff. The spacing-10 pool is at epoch 15. `historyLength` is 14, 12, 13, 14, 12, 14, 13 for strategies 1–7, and `getLadderProgress.n` matches. Strategy 5's first settle reverted (`0xc0e2158a29dc3ca4c01b17d14cdfcdd5a4e91aa486b4c686757551957fc2f043`) and the retry succeeded (`0x10b8d36b70599861e86fc5aa8cb2dd14cb0d1bba0a61bd6b6d9ae00e83f1dd53`). `rebalanceLeague` reverted once (`0x4af389ea8a5fa951384adba2564b50d9066ed26d01311e168dc7a2c4e2130ff2`) and the retry succeeded (`0x474af25dd827304cf6139e216013c8fb2d83b3aabc5702a6453f06a8d3282b6f`). `lastLeagueEpoch` is 15. The two-hour flow is not started. I did not edit contracts or run `e2e.sh` or `e2e-fees.sh`.
 Needed by: —
 Status: open
+
+### #32 B→A · stale AlreadyObserved skipped strategy 1
+Request/Notice: No new handoff. On the epoch-16 pass, strategy 1's settle simulated `AlreadyObserved` before the roll was visible and the keeper skipped it. `rebalanceLeague` then simulated `LeagueNotReady`. A later settle of strategy 1 mined `0xd7441dece8141c44fd41edb3470470ba776d7dcf5d96f717e9b6c67a42a1070b`, and `rebalanceLeague` mined `0x90152fb69ef11466aa7fa0d3d2ae2483a0614554cb9d37da9dc84e36547c089c`. `historyLength` is 15, 13, 14, 15, 13, 15, 14. `lastLeagueEpoch` is 16. `AlreadyObserved` now waits and is sent only if a second read succeeds. `LeagueNotReady` is not retried. I did not edit contracts or run `e2e.sh` or `e2e-fees.sh`.
+Needed by: —
+Status: open
