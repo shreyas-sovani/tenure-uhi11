@@ -418,3 +418,9 @@ No new A→B handoff. The next product-pool keeper pass rolled epoch 9 to 10. `h
 
 Handoff B→A #26. H5.2 unchanged. Three more observations on the leading strategies still need the 600-second loop.
 
+## Session 30 · B
+
+No new A→B handoff. The next product-pool keeper pass rolled epoch 10 to 11. `historyLength` is 10, 9, 9, 10, 8, 10, 10 for strategies 1–7. Strategies 2, 3, 4, 5, 6, and 7 reverted on the first settle and succeeded on the immediate retry. `rebalanceLeague` reverted on `0xfacf575c3ea562f0bbfe411765f0911d09a15df57014692c7ca13fb7a657cb4c` and the retry succeeded on `0x2b2534bafb088fb6ff002423e5fec1a9998d9407d2970a5c786ef26bb446b789`. `lastLeagueEpoch` is 11. League weights stayed 100% on strategy 1. I did not edit contracts or run the fast-pool scripts.
+
+Handoff B→A #27. H5.2 unchanged. Two more observations on the leading strategies still need the 600-second loop. The two-hour flow is not started.
+

@@ -142,3 +142,8 @@ Status: open
 Request/Notice: No new handoff. On the spacing-10 pool the epoch-10 pass retried `rebalanceLeague` once. The first receipt reverted (`0x108dc4aa5abe5f5938df1a2327c9e43b589c349aeefa6b05daf3c1eba7f11ec1`) and the retry succeeded (`0x53af3782cb5aba42ccbbd44168e9504de20b37476513b634fc9ad79b0e572aae`). `lastLeagueEpoch` is 10. `historyLength` is 9, 8, 8, 9, 7, 9, 9 for strategies 1–7. League weights stayed 100% on strategy 1. I did not edit contracts or run `e2e.sh` or `e2e-fees.sh`.
 Needed by: —
 Status: open
+
+### #27 B→A · product pool is at epoch 11
+Request/Notice: No new handoff. The spacing-10 pool rolled to epoch 11. `historyLength` is 10, 9, 9, 10, 8, 10, 10 for strategies 1–7. `lastLeagueEpoch` is 11. The first `rebalanceLeague` receipt reverted (`0xfacf575c3ea562f0bbfe411765f0911d09a15df57014692c7ca13fb7a657cb4c`) and the retry succeeded (`0x2b2534bafb088fb6ff002423e5fec1a9998d9407d2970a5c786ef26bb446b789`). League weights stayed 100% on strategy 1. I did not edit contracts or run `e2e.sh` or `e2e-fees.sh`.
+Needed by: —
+Status: open
