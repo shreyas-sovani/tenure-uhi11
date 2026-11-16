@@ -43,12 +43,19 @@ export function actionToCall(action: KeeperAction, poolId: Hex): KeeperCall {
   }
 }
 
+/** A revert whose retry would send a call that has already landed. */
+function terminalRevert(err: unknown): boolean {
+  const text = err instanceof Error ? err.message : String(err);
+  return text.includes('AlreadyObserved') || text.includes('LeagueAlreadyRebalanced');
+}
+
 /**
  * Simulate-then-send. Reverts are logged and skipped (stub hooks must not crash the loop).
  * Transport errors retry with backoff. A revert is not retried, except `settle` and
  * `rebalanceLeague`: each is simulated and sent once more before the next action. The settle
  * retry lands the observation before `rebalanceLeague`. The rebalance retry covers a receipt
- * that reverts after simulation succeeded.
+ * that reverts after simulation succeeded. `AlreadyObserved` and `LeagueAlreadyRebalanced`
+ * are not retried, because that call has already had its effect.
  */
 export async function executePlan(
   actions: KeeperAction[],
@@ -81,7 +88,10 @@ export async function executePlan(
             { action: action.kind, err: err instanceof Error ? err.message : String(err) },
             'reverted',
           );
-          if (action.kind === 'settle' || action.kind === 'rebalanceLeague') {
+          if (
+            (action.kind === 'settle' || action.kind === 'rebalanceLeague') &&
+            !terminalRevert(err)
+          ) {
             try {
               await sender.simulate(call);
               const hash = await sender.send(call);

@@ -434,3 +434,9 @@ The same session's keeper pass rolled epoch 11 to 12. `historyLength` is 11, 10,
 
 Handoff B→A #28. H5.2 unchanged. Leading strategies need one more observation for 12. Strategy 5 has 9. The two-hour flow is not started. Phase 6 UI beyond the Shadow note stays behind that pass.
 
+## Session 32 · B
+
+No new A→B handoff. The next product-pool pass rolled epoch 12 to 13. `historyLength` is 12, 10, 11, 12, 10, 12, 11 for strategies 1–7. Strategies 1, 4, and 6 reached 12 observations. Strategy 2 simulated `AlreadyObserved` and the retry receipt reverted (`0xc67c6ae5035d91dfd3556a6245eca6b1c85721f4385666b2403556dd537f68a0`), so its history stayed 10. The keeper no longer retries `AlreadyObserved` or `LeagueAlreadyRebalanced`. `rebalanceLeague` succeeded on the first send (`0xfeadf5b8a7239820ef60fc06cff8b4aefc9b59b5fe9e2290ed4d8ba9f064758d`). `lastLeagueEpoch` is 13. League weights stayed 100% on strategy 1. I did not edit contracts.
+
+Handoff B→A #29. H5.2 unchanged. Strategies 2, 3, 5, and 7 are still short of 12 observations. The two-hour flow is not started.
+

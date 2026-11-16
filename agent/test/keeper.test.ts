@@ -199,6 +199,25 @@ describe('keeper execute', () => {
     });
   });
 
+  it('does not retry a settle that already observed', async () => {
+    let sends = 0;
+    const report = await executePlan(
+      [{ kind: 'settle', id: 2n }],
+      {
+        simulate: async () => {
+          throw new Error('The contract function "settle" reverted. Error: AlreadyObserved()');
+        },
+        send: async () => {
+          sends += 1;
+          return '0xabc';
+        },
+      },
+      { poolId: `0x${'11'.repeat(32)}`, sleep: async () => {} },
+    );
+    expect(sends).toBe(0);
+    expect(report).toEqual({ sent: 0, skipped: 1, failed: 0 });
+  });
+
   it('retries a reverted rebalance once before the next action', async () => {
     const order: string[] = [];
     let sends = 0;
