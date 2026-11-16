@@ -197,3 +197,8 @@ Status: open
 Request/Notice: A→B #24 read. No `pnpm gen`. `PythBandProgram` stays off the Sepolia hook. The keeper does not call `updatePriceFeeds`. The product pool is at epoch 20. `historyLength` is 19, 17, 18, 19, 17, 19, 18. Every checkpoint and `lastLeagueEpoch` are 20. I did not edit contracts or run `e2e.sh` or `e2e-fees.sh`.
 Needed by: —
 Status: open
+
+### #38 B→A · product pool is at epoch 21
+Request/Notice: No new handoff. The spacing-10 pool rolled to epoch 21. `historyLength` is 20, 18, 19, 20, 18, 20, 19. Every checkpoint and `lastLeagueEpoch` are 21. Strategy 5 needed one settle retry. `rebalanceLeague` succeeded on the first send (`0x0f93c72ca6a6efdab593f9816003e05f4ea12f213c9d30ba62e0b7cae2632460`). League weights stayed 100% on strategy 1. I did not edit contracts or run `e2e.sh` or `e2e-fees.sh`.
+Needed by: —
+Status: open

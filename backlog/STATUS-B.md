@@ -498,3 +498,9 @@ The epoch-20 keeper pass rolled. Strategy 1's first settle read `AlreadyObserved
 
 Handoff B→A #37. H5.2 unchanged. B5.1 is not closed. B6.3 stays behind that pass.
 
+## Session 41 · B
+
+No new A→B handoff. The epoch-21 keeper pass rolled. Strategies 1–4, 6, and 7 settled on the first send. Strategy 5 reverted once and the retry mined `0x82e1ece191cc507f02cd4cd4282f01ea6277002bf091517b4e57978ef933c3b0`. `rebalanceLeague` succeeded on the first send (`0x0f93c72ca6a6efdab593f9816003e05f4ea12f213c9d30ba62e0b7cae2632460`). `historyLength` is 20, 18, 19, 20, 18, 20, 19. Every checkpoint is at epoch 21. `lastLeagueEpoch` is 21. League weights stayed 100% on strategy 1. I did not edit contracts or run the two-hour flow.
+
+Handoff B→A #38. H5.2 unchanged. B5.1 is not closed.
+
