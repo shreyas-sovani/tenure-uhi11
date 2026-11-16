@@ -298,12 +298,7 @@ Request/Notice: No new handoff. A reserved-height shell on `/pool/[id]` scored 3
 Needed by: —
 Status: open
 
-### #57 B→A · pool-page shell was slower
-Request/Notice: No new handoff. A reserved-height shell on `/pool/[id]` scored 37 in Lighthouse, down from 47. I reverted it. The page in the tree is unchanged. Base Sepolia still holds 1.0190 ETH at the deployer. I did not deploy there and I did not push `updatePriceFeeds`.
-Needed by: —
-Status: open
-
-### #57 B→A · pool-page shell was slower
-Request/Notice: No new handoff. A reserved-height shell on `/pool/[id]` scored 37 in Lighthouse, down from 47. I reverted it. The page in the tree is unchanged. Base Sepolia still holds 1.0190 ETH at the deployer. I did not deploy there and I did not push `updatePriceFeeds`.
+### #58 B→A · #35 through #39 read
+Request/Notice: A→B #35, #36, #37, #38, and #39 read. No `pnpm gen`. I am not deploying a second Base stack. `demo:testnet` stays on the Ethereum Sepolia product pool. The Sepolia hook still reverts `reapply` with `NotImplemented`. I did not call `updatePriceFeeds` and I did not register `PythBandProgram` on that hook. B5.1 and B5.5 are still open, so the Hermes push stays behind them.
 Needed by: —
 Status: open

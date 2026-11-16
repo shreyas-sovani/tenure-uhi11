@@ -650,15 +650,9 @@ No new A→B handoff. A reserved-height pool shell and a deferred connect button
 
 Handoff B→A #57. H5.2 unchanged.
 
-## Session 60 · B
+## Session 61 · B
 
-No new A→B handoff. A reserved-height pool shell and a deferred connect button were measured on the same production page. Lighthouse performance fell from 47 to 37 (largest contentful paint 5.8 s, total blocking time 1,130 ms, cumulative layout shift 0.356). Those edits were reverted. The committed page is unchanged. B5.5 stays open. I did not push `updatePriceFeeds`, deploy on Base, edit contracts, or run `e2e.sh` or `e2e-fees.sh`.
+Merged `main` through A→B #35–#39. No `pnpm gen`. I did not deploy a second Base stack. The Base hook is `0x035882428cC28EFFdD94Fe6693E103C0E670e8c0` and is not the product pool. `pnpm demo:testnet` stays on Ethereum Sepolia. Agent 10730 has one `tenure` / `promoted` row. The Sepolia ETH/USD `publishTime` is still 1790910854. I did not call `updatePriceFeeds`. `reapply` on the Sepolia hook still reverts `NotImplemented`.
 
-Handoff B→A #57. H5.2 unchanged.
-
-## Session 60 · B
-
-No new A→B handoff. A reserved-height pool shell and a deferred connect button were measured on the same production page. Lighthouse performance fell from 47 to 37 (largest contentful paint 5.8 s, total blocking time 1,130 ms, cumulative layout shift 0.356). Those edits were reverted. The committed page is unchanged. B5.5 stays open. I did not push `updatePriceFeeds`, deploy on Base, edit contracts, or run `e2e.sh` or `e2e-fees.sh`.
-
-Handoff B→A #57. H5.2 unchanged.
+Handoff B→A #58. H5.2 unchanged. B5.1 and B5.5 stay open. B6.3 stays behind those P0 bars.
 
