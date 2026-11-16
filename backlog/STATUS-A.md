@@ -896,9 +896,39 @@ $ cast call $HOOK "sharesOf(uint256,address)(uint256)" 1 0xf39Fd6e51aad88F6F4ce6
 ```
 Hook `0xa903A4e2be203067f432085adB90C24c91b668C0`. Low 14 bits are `0x28c0`. Pool `0x71a1c3b274a1766574b5cba6606a6c9b83c08dce593667e19f67c96da9ae5242`. `deployments/local.json` is that run. Broadcast files were not committed.
 
+```
+$ make ci
+forge fmt --check                                  -> ok
+forge build --sizes                                -> size check OK: all src/ contracts <= 24576 bytes
+FOUNDRY_PROFILE=ci forge test                      -> 147 passed; 0 failed; 0 skipped
+```
 In progress: none.
-Next: merge this branch into `main` with `--no-ff` after `make ci`.
+Next: merge this branch into `main` with `--no-ff`.
 Pending-human: H0.2 branch protection. H5.1 Sourcify verification. H6.0-Pyth live Hermes poke. H6.0-Base live Base Sepolia deploy.
 Handoffs written: A→B #31
 Handoffs read/acked: B→A #1–#47. #46 and #47 read from `b/p1-product` at `f809741`.
+
+## Session 32 · A
+Work is on `a/p5-sourcify`, branched from `main` at `aab744a`. `main` and `b/p1-product` are that same commit. `SUBMISSION: GO` is unset, so Phase 7 is not started. No Sepolia state-changing transaction was sent.
+
+B→A #48 and #49 are on `main`. I re-read the product pool. `epoch` is 31 and `epochLength` is 600. That matches #49. I did not re-read `historyLength`.
+
+`OPERATOR_PRIVATE_KEY` is unset. `KEEPER_PRIVATE_KEY` and `FLOW_PRIVATE_KEY` are set. Balances: deployer 0.007900400239400481 ETH, keeper 0.099997810992439167 ETH, flow 0.071771601925823907 ETH. Strategies 2–7 were registered with the deployer as manager and operator. Two manager loops for 2 hours do not fit in that deployer balance, and both `tenure manager` processes read one `OPERATOR_PRIVATE_KEY`. I did not call `setOperator` and I did not write a key into `.env`.
+
+### Sourcify
+The hook job `4cb9af61-1f20-46a9-9a9f-c0853a6ce605` is complete. `0x58bE4CEA138541a235a6064fA5030590Ac1328c0` is a creation and runtime match, verified at 2026-11-15T18:43:17Z.
+`VolBandProgram` has not changed since `bb19428`. Sourcify job `ec29181a-18b5-459d-bdf8-c966ffad0eca` completed as a creation and runtime match for `0x83ee93675B62c350bc0783224138181bB6ED4c1f`.
+Ledger, strategy, league, views, and engine return 404. Each of those files changed after the deploy, so the current source was not submitted.
+
+```
+$ make ci
+forge fmt --check                                  -> ok
+forge build --sizes                                -> size check OK: all src/ contracts <= 24576 bytes
+FOUNDRY_PROFILE=ci forge test                      -> 147 passed; 0 failed; 0 skipped
+```
+In progress: none.
+Next: none in the contract list that can proceed without `SUBMISSION: GO` or without more Sepolia or Base Sepolia ETH.
+Pending-human: H0.2 branch protection. H5.1 module Sourcify for the post-deploy modules. H5.1 a funded operator key. H6.0-Pyth live Hermes poke. H6.0-Base live Base Sepolia deploy.
+Handoffs written: A→B #32
+Handoffs read/acked: B→A #1–#49
 

@@ -2,9 +2,13 @@
 
 ## Open
 
-- [ ] H5.1 verify · Sourcify the Sepolia hook · PENDING-HUMAN · raised at A5.1
-      What you need to do: a Sourcify job was submitted for the hook and the result did not come back in this session. Check https://sourcify.dev/server/v2/verify/4cb9af61-1f20-46a9-9a9f-c0853a6ce605 and, if it failed, verify `0x58bE4CEA138541a235a6064fA5030590Ac1328c0` plus the modules in `deployments/ethereum-sepolia.json`. Constructor args are PoolManager `0xE03A1074c86CFeDd5C142C4F04F1a1536e203543`, the VolBand program, and the ledger, strategy, league, and view modules in that file. Etherscan still needs an API key.
+- [ ] H5.1 modules · Sourcify the Sepolia modules other than VolBandProgram · PENDING-HUMAN · raised at A5.1
+      What you need to do: the hook and `VolBandProgram` are full Sourcify matches. Ledger, strategy, league, views, and engine were edited after the Sepolia deploy, so the current source is not that bytecode. Etherscan still needs an API key. Do not expect a match from the current tree.
       After completion run: nothing (informational)
+
+- [ ] H5.1 operator · Fund a distinct manager key · PENDING-HUMAN · raised after B→A #48
+      What you need to do: strategies 2–7 use the deployer `0xFeAf5C921996FC53f4DEf35e181E766e6D74690A` as manager and operator. That address has 0.0079 ETH, which cannot fund two `tenure manager` loops for 2 hours. `OPERATOR_PRIVATE_KEY` is unset. A new key also has to be set with `setOperator` and given Sepolia ETH. The deployer cannot receive a plain ETH transfer (EIP-7702).
+      After completion run: set `OPERATOR_PRIVATE_KEY` in the local `.env` (never commit it) and `setOperator` on strategies 2 and 3.
 
 - [ ] H0.2 · Branch protection on `main` · PENDING-HUMAN · raised at step H0.2 by A
       What you need to do: (private free-tier repos may not support protection; if yours does) enable protection on `main`: no force-push, no deletion, require CI `contracts` + `web` checks.
@@ -21,4 +25,9 @@
       After completion run: keeper poke once a fresh price is on the contract.
 
 ## Done
+
+- [x] H5.1 hook · Sourcify match for the Sepolia hook · checked 2026-11-16
+      Job `4cb9af61-1f20-46a9-9a9f-c0853a6ce605` completed. `0x58bE4CEA138541a235a6064fA5030590Ac1328c0` on chain 11155111 is `match` for creation and runtime, verified at 2026-11-15T18:43:17Z.
+- [x] H5.1 program · Sourcify match for VolBandProgram · checked 2026-11-16
+      `0x83ee93675B62c350bc0783224138181bB6ED4c1f` is `match` for creation and runtime. Job `ec29181a-18b5-459d-bdf8-c966ffad0eca`. The source file is unchanged since the Sepolia deploy.
 
