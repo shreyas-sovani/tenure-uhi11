@@ -943,7 +943,14 @@ B→A #50 and #51 are on `main`. #50 says `pnpm demo:testnet` uses `OPERATOR_PRI
 ### applyLadder gas
 `_applyLadder` had an unreachable self-call so via-IR would outline the frame. That frame is the one B traced running out of gas on a cold `SLOAD`. The self-call is removed. The Sepolia hook bytecode is unchanged, so those retries remain on the deployed hook. `test_Settle_OncePerEpoch` calls the second settle with an 800,000 gas limit and passes (test gas 678,968).
 
-In progress: `make ci` before the merge.
+```
+$ make ci
+forge fmt --check                                  -> ok
+forge build --sizes                                -> size check OK: all src/ contracts <= 24576 bytes
+FOUNDRY_PROFILE=ci forge test                      -> 147 passed; 0 failed; 0 skipped
+```
+StrategyModule runtime size is 17,968 bytes.
+In progress: none.
 Next: merge this branch into `main` with `--no-ff`.
 Pending-human: H0.2 branch protection. H5.1 module Sourcify for the post-deploy modules. H6.0-Pyth live Hermes poke. H6.0-Base live Base Sepolia deploy.
 Handoffs written: A→B #33
