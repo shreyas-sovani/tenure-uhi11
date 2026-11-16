@@ -13,6 +13,7 @@ import {TickMath} from "@uniswap/v4-core/src/libraries/TickMath.sol";
 import {SafeTransferLib} from "solady/utils/SafeTransferLib.sol";
 
 import {IGate} from "./interfaces/IGate.sol";
+import {IReputationSink} from "./interfaces/IReputationSink.sol";
 import {IStrategyProgram} from "./interfaces/IStrategyProgram.sol";
 import {ITenureEvents} from "./interfaces/ITenureEvents.sol";
 import {ITenureErrors} from "./interfaces/ITenureErrors.sol";
@@ -24,7 +25,8 @@ import {
     Target,
     Observation,
     BenchmarkType,
-    ProgramCtx
+    ProgramCtx,
+    RepEvent
 } from "./interfaces/ITenureTypes.sol";
 import {ReshapeLib} from "./libraries/ReshapeLib.sol";
 import {ValueLib} from "./libraries/ValueLib.sol";
@@ -53,6 +55,8 @@ abstract contract TenureBase is ITenureEvents, ITenureErrors {
     uint256 internal constant DEAD_SHARES = 1000;
     uint256 internal constant HISTORY = 512;
     uint256 internal constant GATE_GAS = 100_000;
+    /// @dev Stipend for one `IReputationSink.record`. A revert or an out-of-gas sink must not revert the ladder.
+    uint256 internal constant SINK_GAS = 100_000;
     uint256 internal constant PROGRAM_GAS = 200_000;
     /// @dev Stipend for one `lazyApply` inside `beforeSwap`. A 3-leg Shadow or Funded reshape fits.
     uint256 internal constant LAZY_GAS = 800_000;
@@ -79,7 +83,9 @@ abstract contract TenureBase is ITenureEvents, ITenureErrors {
         DepositLeague,
         WithdrawLeague,
         RebalanceLeague,
-        Reapply
+        Reapply,
+        FundBounty,
+        PayBounty
     }
 
     // ------------------------------------------------------------------ immutables
@@ -160,6 +166,14 @@ abstract contract TenureBase is ITenureEvents, ITenureErrors {
     mapping(bytes32 => LazyQueue) internal lazyQueue;
     /// @dev Index of a queued id in `lazyQueue[pool].ids`. Meaningful only while `pendingTargets[id].queued`.
     mapping(uint256 => uint256) internal lazyPos;
+
+    /// @dev ERC-8004 (or any other) reputation sink. Not a `Strategy` or `PoolConfig` field. Zero skips the call.
+    address internal reputationSink;
+
+    /// @dev Keeper tip, quote-token units. Not `PoolConfig` fields, so `getPool` words 20/21/22 stay
+    ///      `epochLength`, `epoch`, `epochStart`. Claims come only from `fundBounty`, never from `sensorReserve`.
+    mapping(bytes32 => uint256) internal bountyReserve;
+    mapping(bytes32 => uint256) internal bountyCap;
 
     constructor(IPoolManager pm, address program) {
         manager = pm;
@@ -704,6 +718,7 @@ abstract contract TenureBase is ITenureEvents, ITenureErrors {
 
     // ------------------------------------------------------------------ epoch roll
     /// @dev O(1): advances `epoch` by one and snaps `epochStart` to the epoch grid.
+    ///      No keeper payment. `roll` pays after this returns; `afterSwap` calls this and does not pay.
     function _roll(bytes32 pid, PoolConfig storage p) internal {
         uint256 el = p.epochLength;
         uint256 es = p.epochStart;
@@ -940,6 +955,26 @@ abstract contract TenureBase is ITenureEvents, ITenureErrors {
         } else {
             a0 += Fixed.mulDiv(s.idle0 + f0, sh, ts);
             a1 += Fixed.mulDiv(s.idle1 + f1, sh, ts);
+        }
+    }
+
+    /// @dev After Promoted, Frozen, or Slashed. A zero sink or a zero `agentId` is a no-op. The external call gets
+    ///      `SINK_GAS`. A reverting or out-of-gas sink is discarded so the ladder transition still completes.
+    function _recordRep(uint256 id, Strategy storage s, RepEvent kind) internal {
+        // Unreachable self-call: keeps this outlined so via-IR does not copy it into every caller, and the hook
+        // never reaches it (only StrategyModule does).
+        if (id == type(uint256).max) _recordRep(id, s, kind);
+        address sink = reputationSink;
+        uint256 agent = s.agentId;
+        if (sink == address(0) || agent == 0) return;
+        int256 score = ScoringLib.evidence(s.stats.sumA, s.stats.sumA2, s.stats.n);
+        bytes memory data = abi.encodeCall(IReputationSink.record, (id, agent, kind, score));
+        uint256 cap = SINK_GAS;
+        // EIP-150: a child that asks for `cap` and then runs out of gas also reverts the parent unless
+        // `gasleft` covers `cap + cap/63`. The extra 2_000 is the gap between this check and the call.
+        if (gasleft() < cap + cap / 63 + 2000) return;
+        assembly ("memory-safe") {
+            pop(call(cap, sink, 0, add(data, 0x20), mload(data), 0, 0))
         }
     }
 }

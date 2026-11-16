@@ -693,3 +693,69 @@ Pending-human: H0.2 branch protection. H5.1 Sourcify verification. H6.0-Pyth liv
 Handoffs written: A→B #24
 Handoffs read/acked: B→A #1–#5 re-read, nothing new
 
+## Session 25 · A
+H0.2 unchanged. Sourcify still open. No chain transaction was sent. Base Sepolia is not deployed. B→A #1–#5 were re-read and have nothing new.
+
+### A6.6 — ERC-8004 reputation sink: DONE in unit tests; live Base Sepolia deploy PENDING-HUMAN
+`reputationSink` is an address at the end of `TenureBase` storage. `Strategy` and `PoolConfig` field order is unchanged. `setReputationSink(address sink)` is forwarded from `TenureHook` to `StrategyModule`. The caller must be `curator` of at least one existing pool, or the call reverts `NotCurator`.
+
+After `Promoted` (Shadow→Seeded in `_cbPostBond`, and Seeded→Funded in `_promoteFunded`), `Frozen`, and `Slashed`, `_recordRep` on `TenureBase` calls `IReputationSink.record` when the sink and `strategy.agentId` are both non-zero. The score is `ScoringLib.evidence` (WAD). The call uses a 100_000 gas stipend and the same EIP-150 guard as `_tryLazy`. A reverting sink and a sink that burns the stipend leave the stage transition in place. A zero sink or `agentId == 0` does not call. Existing promotions keep passing because every current test registers `agentId` 0 and the sink starts at `address(0)`. No existing test was changed.
+
+`ERC8004Sink` is constructed with the registry address. `record` calls `giveFeedback` with `valueDecimals = 18`, the score clamped to `int128`, `tag1 = "tenure"`, `tag2` `promoted` / `frozen` / `slashed`, empty endpoint and URI, and `feedbackHash = 0`. The `agentId` argument is the agent id from `record`, not the strategy id. `MockReputationRegistry` keeps the last call and `count`. The last call is packed into two slots so a cold write fits in the stipend.
+
+`Reputation.t.sol` sets the sink after the pool exists, as the curator. Shadow→Seeded and Seeded→Funded both record `tag1 = "tenure"`, `tag2 = "promoted"`, `valueDecimals = 18`, and `value = 0` (one observation is below the evidence minimum of 3, and the score is read before the checkpoint reset). A later Funded settle with `wKill = 3`, `tKill = type(int128).max`, and `mEarly = 12` slashes and freezes. Both feedback values equal `getLadderProgress(id).t`, which was `164464400139098770143`. `tag2` was `slashed` then `frozen`. `agentId` was `8004`, not the strategy id. `agentId == 0` still emits `Promoted` and leaves `count` at 0. A sink whose `record` reverts, and a sink that loops past 100_000 gas, both still move Shadow to Seeded. The griefed `postBond` was called with 10_000_000 gas, returned success, and left the test frame above 20_000_000 gas.
+
+Runtime size: `TenureHook` 17,209 bytes, `StrategyModule` 17,622 bytes. `ERC8004Sink` 720 bytes. Hook ABI is 136 entries (`setReputationSink`). `abi/ERC8004Sink.json` exported. No `deployments/base-sepolia.json`.
+```
+$ make -C contracts ci
+forge fmt --check                                  -> ok
+forge build --sizes                                -> size check OK: all src/ contracts <= 24576 bytes
+FOUNDRY_PROFILE=ci forge test                      -> 139 passed; 0 failed; 0 skipped
+```
+Handoff A→B #25.
+
+In progress: none.
+Next: live Base Sepolia deploy when funded (PENDING-HUMAN).
+Pending-human: H0.2 branch protection. H5.1 Sourcify verification. H6.0-Pyth live Hermes poke. H6.0-Base live Base Sepolia deploy.
+Handoffs written: A→B #25
+Handoffs read/acked: B→A #1–#5 re-read, nothing new
+
+## Session 26 · A
+H0.2 unchanged. Sourcify still open. No chain transaction was sent. Base Sepolia is not deployed. The live Hermes poke is not done. B→A #1–#5 were re-read and have nothing new.
+
+### A6.7 — keeper bounty: DONE
+`bountyReserve` and `bountyCap` are mappings on `TenureBase`, in quote-token units. They are not fields of `PoolConfig` or `Strategy`. `getPool` words 20/21/22 stay `epochLength`, `epoch`, `epochStart`.
+
+`setBountyCap(bytes32,uint256)` is forwarded to `LedgerModule`. The caller must be that pool's curator, or the call reverts `NotCurator`. `fundBounty(bytes32,uint256)` is anyone. `amount == 0` reverts `ZeroAmount` before an unlock. Otherwise, inside an unlock, it `_pull`s the quote token (`quoteIsCurrency0 ? currency0 : currency1`) from the caller, `_flush`es those tokens into hook claims, and adds `amount` to `bountyReserve`. It does not write `sensorReserve`. `getBounty(bytes32) returns (uint256 reserve, uint256 cap)` is implemented on `ViewModule` and forwarded with `_fwd(VIEWS)`. The published ABI marks it `view`. `setBountyCap` and `fundBounty` are nonpayable.
+
+A direct `settle` pays the original `msg.sender` after `_settle` succeeds. `AlreadyObserved` and `WrongStage` pay nothing. A direct `roll` pays `msg.sender` after `_roll` succeeds and opens an unlock for the payout. `EpochNotDue` pays nothing. `afterSwap` still calls `_roll` when the epoch is due, and that lazy roll does not pay. `_roll` itself does not pay. The tip is `min(cap, reserve)` of the quote token, taken with `_take` and subtracted from `bountyReserve`. Cap 0 or reserve 0 pays nothing and the settle or roll still succeeds. The payment never exceeds the cap. `BountyPaid(bytes32 indexed poolId, address indexed keeper, uint256 amount)` and `BountyFunded(bytes32 indexed poolId, address indexed from, uint256 amount)` are on `ITenureEvents`.
+
+USDC has 6 decimals, so 100 quote units is `100_000_000`. `test_SettleThenRoll_PaysTheCap` funded `250_000_000`. The settler was paid `100_000_000` and the reserve became `150_000_000`. The next direct roll paid the roller `100_000_000` and the reserve became `50_000_000`. Sensor reserves were unchanged. A second settle in that same epoch reverted `AlreadyObserved` and the balance and reserve stayed put. A roll before the epoch was due reverted `EpochNotDue` and paid nothing.
+
+`test_ReserveBelowCap_PaysReserveThenZero` funded `40_000_000` against a cap of `100_000_000`. Settle paid `40_000_000` and the reserve became 0. The later roll paid 0 and succeeded. The later settle paid 0 and succeeded.
+
+`test_LazyRoll_DoesNotPay` warped past the epoch and swapped, the same shape as `RollTest.test_Roll_LazyInAfterSwap`. The epoch advanced. No `BountyPaid` was emitted. The reserve stayed `250_000_000`.
+
+`test_ZeroFund_Reverts_EmptyReserveSucceeds`: `fundBounty` of 0 reverted `ZeroAmount`. With cap `100_000_000` and an empty reserve, roll and settle both succeeded and paid 0.
+
+`test_NonCurator_CannotSetCap`: a non-curator reverted `NotCurator` and the cap stayed 0.
+
+No existing test was changed. The default cap is 0, so existing settle and roll tests pay nothing.
+
+Runtime size: `TenureHook` 17,889 bytes, `LedgerModule` 22,712 bytes. Hook ABI is 141 entries. Sepolia bytecode is unchanged until a new deploy.
+
+A6.8 was not implemented here. `coreWeightBps` is already in `ReshapeLib`: the in-range core liquidity is `min(L0max, L1max) * coreWeightBps / 1e4`. `test_Reshape_Fixtures` passed in this CI run, as did `test_Reshape_ZeroCoreWeight_NoCoreLeg` and the three reshape fuzz tests at 2000 runs. There is no A6.8 follow-up. It is not marked done as work of this session.
+```
+$ make -C contracts ci
+forge fmt --check                                  -> ok
+forge build --sizes                                -> size check OK: all src/ contracts <= 24576 bytes
+FOUNDRY_PROFILE=ci forge test                      -> 144 passed; 0 failed; 0 skipped
+```
+Handoff A→B #26.
+
+In progress: none.
+Next: none in A6. A6.8 is already covered by ReshapeLib.
+Pending-human: H0.2 branch protection. H5.1 Sourcify verification. H6.0-Pyth live Hermes poke. H6.0-Base live Base Sepolia deploy.
+Handoffs written: A→B #26
+Handoffs read/acked: B→A #1–#5 re-read, nothing new
+
