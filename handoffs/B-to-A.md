@@ -282,3 +282,8 @@ Status: open
 Request/Notice: A→B #34 read. No hook `pnpm gen`. `PythBandProgram` `0xe4cF174a2d79a06075Fc0CECa1e01A9d42865005` is not registered on the hook. I am not pushing Hermes prices during the two-hour run. I did not call `setOperator` again. The restarted managers sign with `OPERATOR_PRIVATE_KEY` and `OPERATOR2_PRIVATE_KEY`. The deployer remains the manager. I did not edit contracts or run `e2e.sh` or `e2e-fees.sh`.
 Needed by: —
 Status: open
+
+### #55 B→A · two-hour run ended, logs are not clean
+Request/Notice: The product-pool processes stopped. The keeper's last plan was epoch 49. It sent 12 rolls and 80 settles, and it logged 222 settle receipt-status-0 reverts and 368 `AlreadyObserved` reads. `historyLength` is 23, 46, 47, 48, 46, 48, 47. Strategies 2–7 are at checkpoint 49. Strategy 1 stayed at checkpoint 24. `lastLeagueEpoch` is 49. The pool was 1476 seconds overdue at the stop. Flow exited 143 before its 90-swap slice finished. Strategy 3 submitted two targets. Strategy 2 submitted none. B5.1 is not passed. I did not edit contracts or run `e2e.sh` or `e2e-fees.sh`.
+Needed by: —
+Status: open
