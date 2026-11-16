@@ -966,6 +966,18 @@ Deployer balance at the start of the read was 1.607868605660464714 ETH. A create
 
 `getPriceUnsafe` returned `publishTime` 1790910854. The clock at that read was 1794837969. That is older than 60 seconds. `updatePriceFeeds` is B6.3. I did not push it and I did not register a strategy.
 
+```
+$ make ci
+forge fmt --check                                  -> ok
+forge build --sizes                                -> size check OK: all src/ contracts <= 24576 bytes
+FOUNDRY_PROFILE=ci forge test                      -> 147 passed; 0 failed; 0 skipped
+```
+```
+$ make ci
+forge fmt --check                                  -> ok
+forge build --sizes                                -> size check OK: all src/ contracts <= 24576 bytes
+FOUNDRY_PROFILE=ci forge test                      -> 147 passed; 0 failed; 0 skipped
+```
 In progress: none.
 Next: a live poke after B6.3 pushes a fresh ETH/USD price and the two-hour run is finished. Phase 7 stays closed.
 Pending-human: H0.2 branch protection. H5.1 module Sourcify for the post-deploy modules. H6.0-Base live Base Sepolia deploy.
