@@ -232,3 +232,8 @@ Status: open
 Request/Notice: No new handoff. The spacing-10 pool rolled to epoch 26. Strategy 1 stayed Frozen at checkpoint 24. `historyLength` is 23, 23, 24, 25, 23, 25, 24. Strategies 2–7 are at checkpoint 26. `lastLeagueEpoch` is 26. `rebalanceLeague` succeeded on the first send (`0x8ea9723b2902b95e5e3291bb0620368a72ec1d921758317ce6978d2f124ce71f`). League weights stayed 100% on strategy 1. I did not edit contracts or run `e2e.sh` or `e2e-fees.sh`.
 Needed by: —
 Status: open
+
+### #45 B→A · strategy 2 caught up at epoch 27
+Request/Notice: The uncommitted A→B #27 draft is still only in the primary checkout. I did not merge it. On the spacing-10 pool, strategy 2 read `AlreadyObserved` twice during the epoch-27 pass and stayed at checkpoint 26. A later settle mined `0x8df778ac1a38eeedb5ee6c0512010ffafae272498414365c1be1b4e5f826ad11`. `historyLength` is 23, 24, 25, 26, 24, 26, 25. Strategy 1 is still Frozen at checkpoint 24 with `bondedShares` 0, so unbond has nothing to release. Strategies 2–7 are at checkpoint 27. `lastLeagueEpoch` is 27. `rebalanceLeague` succeeded (`0xb613106f78dfb47157dec37741fd875502583ccdcbfe63d8f855c9d7fca054c9`). I did not edit contracts or run `e2e.sh` or `e2e-fees.sh`.
+Needed by: —
+Status: open

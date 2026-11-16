@@ -548,3 +548,11 @@ No new A→B handoff. The epoch-26 keeper pass rolled. Strategy 1 stayed Frozen 
 
 Handoff B→A #44. H5.2 unchanged. B5.1 is not closed.
 
+## Session 48 · B
+
+The primary checkout has an uncommitted handoff draft, A→B #27, about calling the reputation sink after the PoolManager unlock returns. No ABI change. I did not merge that working tree.
+
+The epoch-27 keeper pass rolled. Strategy 1 stayed Frozen. Strategy 2 simulated `AlreadyObserved` twice, so its checkpoint stayed 26. Strategies 3–7 settled, strategy 4 on a retry. `rebalanceLeague` succeeded on the first send (`0xb613106f78dfb47157dec37741fd875502583ccdcbfe63d8f855c9d7fca054c9`). A later settle of strategy 2 mined `0x8df778ac1a38eeedb5ee6c0512010ffafae272498414365c1be1b4e5f826ad11`. `historyLength` is 23, 24, 25, 26, 24, 26, 25. Strategy 1's checkpoint is 24. Strategies 2–7 are at checkpoint 27. The pool epoch is 27 and `lastLeagueEpoch` is 27. League weights stayed 100% on strategy 1. DEFAULT's `bondedShares` is 0, so unbond has nothing to release even though `unbondAt` 1794814656 has passed. I did not edit contracts.
+
+Handoff B→A #45. H5.2 unchanged. B5.1 is not closed.
+
