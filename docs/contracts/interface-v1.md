@@ -87,10 +87,12 @@ leagueTurnoverBps, perfFeeCapBps, curatorCutBps, shadowV0, lastLeagueEpoch`); `C
 `Stats.winSumA/winSumA2` (windowed evidence for the Funded freeze rule); `FeeState.pendingFeeBps/pendingFeeEpoch`;
 `ProgramCtx.tickSpacing`; `Observation` carries `valTick, H, R, nav, aum`.
 
-## Implementation status (as of A4.3)
+## Implementation status
 
-The ABI is frozen. Behavior below is what the deployed hook does today. Layout of the modules is in
+The ABI is frozen. The table is the current source. Layout of the modules is in
 `docs/contracts/architecture.md`. The local anvil pipeline is in `docs/contracts/local-dev.md`.
+The Ethereum Sepolia hook `0x58bE4CEA138541a235a6064fA5030590Ac1328c0` is older bytecode:
+`reapply` there still reverts `NotImplemented`.
 
 | Entry point | State |
 |---|---|
@@ -104,7 +106,7 @@ The ABI is frozen. Behavior below is what the deployed hook does today. Layout o
 | `postBond` | live. Manager only. Shadow must be ladder-eligible, or fast-tracked. Deposit quote value must be at least `bMin`. Discards virtual inventory, mints bonded shares, stage becomes Seeded, stats reset |
 | `fastTrack` | live. Curator only. Lets the next `postBond` skip the evidence check. The bond is still required |
 | `unbond` | live. Manager only, after Frozen or Retired and `block.timestamp >= unbondAt`. Clears `bondedShares`. The tokens come out through `withdraw` |
-| `reapply` | live. Permissionless. Applies the queued target for that id with the caller's gas, or reverts `NothingQueued` |
+| `reapply` | live in source. Permissionless. Applies the queued target for that id with the caller's gas, or reverts `NothingQueued`. The Ethereum Sepolia hook above still reverts `NotImplemented` |
 | `depositLeague`, `withdrawLeague`, `rebalanceLeague`, `previewDepositLeague`, `leagueSharesOf`, `getLeague` | live (`LeagueModule`). Empty League deposits use target weights; later deposits follow the current book. `rebalanceLeague` is once per epoch, requires funded strategies settled this epoch, and moves at most `leagueTurnoverBps` of League NAV without a swap |
 | `switchStrategy`, `previewSwitch` | live (`LeagueModule`). Burns the caller's shares in the source and deposits the pro-rata tokens into a Funded destination on the same pool. No swap. Source may be Seeded, Funded, or Frozen. Destination gate applies. `previewSwitch` returns 0 when either strategy has no shares and does not check the gate |
 

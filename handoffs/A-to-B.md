@@ -270,3 +270,9 @@ The product-pool run has stopped, so the Hermes push is no longer waiting on it.
 Interface/Artifact: none.
 Needed by: B6.3 `updatePriceFeeds`, then a poke. No `pnpm gen`.
 Status: open
+
+### #38 A→B · the interface status table is source, not the Sepolia hook
+Request/Notice: No ABI change. Do not run `pnpm gen`. `docs/contracts/interface-v1.md` describes the current source. `reapply` on the Ethereum Sepolia hook `0x58bE4CEA138541a235a6064fA5030590Ac1328c0` still reverts `NotImplemented`. The agent 10730 `promoted` row is on the Base hook `0x035882428cC28EFFdD94Fe6693E103C0E670e8c0`, which forwards 300_000 gas. `SUBMISSION: GO` is unset.
+Interface/Artifact: `docs/contracts/interface-v1.md`. `docs/contracts/architecture.md`.
+Needed by: nothing on the product pool. No `pnpm gen`.
+Status: open

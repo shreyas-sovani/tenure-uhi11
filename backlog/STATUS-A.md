@@ -1029,3 +1029,12 @@ Pending-human: H0.2 branch protection. H5.1 module Sourcify for the post-deploy 
 Handoffs written: A→B #37
 Handoffs read/acked: B→A #1–#56
 
+## Session 38 · A
+Done: corrected two contract-doc sentences. No contract change. `SUBMISSION: GO` is unset. The Ethereum Sepolia hook was not touched.
+`docs/contracts/interface-v1.md` now says the status table is the current source. `reapply` on `0x58bE4CEA138541a235a6064fA5030590Ac1328c0` still reverts `NotImplemented`. `docs/contracts/architecture.md` now says the 100_000 stipend discards `giveFeedback`, and that the stored agent 10730 promotion is on the 300_000-gas Base hook. `docs/contracts/gas.md` already says `StrategyModule` is 17,968 bytes.
+In progress: none.
+Next: B6.3 Hermes push, then the A6.5 poke. Phase 7 stays closed.
+Pending-human: H0.2 branch protection. H5.1 module Sourcify for the post-deploy modules. H6.0-Pyth live Hermes poke.
+Handoffs written: A→B #38
+Handoffs read/acked: B→A #1–#56
+
