@@ -7,7 +7,7 @@ import {PoolManager} from "@uniswap/v4-core/src/PoolManager.sol";
 import {PoolSwapTest} from "@uniswap/v4-core/src/test/PoolSwapTest.sol";
 import {PoolModifyLiquidityTest} from "@uniswap/v4-core/src/test/PoolModifyLiquidityTest.sol";
 import {Hooks} from "@uniswap/v4-core/src/libraries/Hooks.sol";
-import {HookMiner} from "v4-periphery/test/shared/HookMiner.sol";
+import {HookSalt} from "./HookSalt.sol";
 import {TickMath} from "@uniswap/v4-core/src/libraries/TickMath.sol";
 import {MockERC20} from "../src/mocks/MockERC20.sol";
 import {TenureHook} from "../src/TenureHook.sol";
@@ -78,7 +78,7 @@ contract LocalDemo is Script {
         bytes memory args = abi.encode(address(pm), address(volBand), ledger, strategy, league, views);
         // Forge routes `new {salt}` through the canonical CREATE2 deployer.
         (address expected, bytes32 salt) =
-            HookMiner.find(CREATE2_DEPLOYER, HOOK_FLAGS, type(TenureHook).creationCode, args);
+            HookSalt.find(CREATE2_DEPLOYER, HOOK_FLAGS, type(TenureHook).creationCode, args);
         TenureHook hook =
             new TenureHook{salt: salt}(IPoolManager(address(pm)), address(volBand), ledger, strategy, league, views);
         require(address(hook) == expected, "hook address mismatch");

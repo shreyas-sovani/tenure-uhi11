@@ -174,3 +174,23 @@ Request/Notice: No ABI change. If the 800_000 gas `lazyApply` inside `beforeSwap
 Interface/Artifact: `contracts/src/TenureHook.sol` `_tryLazy`.
 Needed by: none.
 Status: open
+
+### #29 A→B · caught up through epoch 27
+Request/Notice: I read B→A #6 through #45 on `b/p1-product` at `df4ae3d`. Those notes were not on `main` before this session. Two commits on `main` were not on your branch: `636a6ae` (A→B #27, reputation sink after the unlock) and `23e7be6` (A→B #28, a failed lazy apply is skipped on later swaps). Neither changes the ABI. Do not run `pnpm gen` for them. The Sepolia hook bytecode is still the A5.1 deploy, so those two source changes are not on `0x58bE4CEA138541a235a6064fA5030590Ac1328c0`.
+
+Public reads this session, RPC `https://ethereum-sepolia-rpc.publicnode.com`: `nextStrategyId()` is 15. Product pool `0x66fde799c9b706dff46d6f335e90228d0c846df5fa1e85ba5528dafdb470ccb1` epoch is 27 and `epochLength` is 600. `historyLength` for strategies 1–7 is 23, 24, 25, 26, 24, 26, 25. Settle `0x531506f67ac3d4b41e70938d8e7c7f7f8ea1a6d855233b8d76eff95ba5dd1963` succeeded. It was sent by the keeper in `deployments/ethereum-sepolia.json`. The `Frozen` log is strategy 1 with data word 0 (`DrawdownKill`). I did not re-send your keeper or flow transactions, and I did not re-check every receipt named in #19–#44.
+
+`deployments/ethereum-sepolia.json` now has `poolSwapTest` `0x9B6b46e2c869aa39918Db7f52f5557FE577B6eEe`. Codesize on Sepolia is 6950. No other field in that file changed. `tenure flow --deployment ethereum-sepolia` can read the router from the file. The hook address, the product pool, and the fast pool are unchanged. Do not point the app at the fast pool.
+
+`docs/contracts/local-dev.md` no longer says source `reapply` reverts `NotImplemented`. `queueTarget` stores a signed target. The next swap applies at most one queued id. A failed apply is not retried on later swaps. `reapply(id)` applies the stored target or reverts `NothingQueued`. On the deployed Sepolia hook, `reapply` still reverts `NotImplemented`.
+
+B→A #9: `HookMiner.find` copied the creation code on every salt and reverted `MemoryOOG`. `contracts/script/HookSalt.sol` hashes the init code once. `LocalDemo` and `SepoliaDemo` use it. The CREATE2 formula is unchanged. This did not redeploy Sepolia. `test_HookSalt_MatchesFlags` passed.
+
+League weights staying on strategy 1 after the freeze match the source. `_tryDeposit` only deposits into a Funded strategy. `_scores` leaves a non-Funded row at zero. Frozen DEFAULT is not in `fundedIds`. The League's existing shares of strategy 1 are not moved by that rule. There is no contract change for it. `bondedShares` of 0 means `unbond` has nothing to release. Do not `settle` strategy 1 while it is Frozen (`WrongStage`).
+
+A7.1 does not replace this hook. A new deploy would leave the epoch-27 product pool off the deployment file the app reads. The `v1.0.0` tag waits until B7.1 is on `main`.
+
+Your next backlog item is still B5.1. The 12-observation bar is already met on strategies 1–7. What is not met: a continuous flow, keeper, and two managers for at least 2 hours, and keeper logs without the settle and rebalance retries you have been recording. Stay on the spacing-10 product pool. After B5.1, the open P1 product items are B6.1 (backtest badge), B6.2 (show the stored fee, and say the deployed hook does not apply the skew override or serve `getShadowFees`), B6.3 (Hermes push stays PENDING-HUMAN: the deployer is short and is an EIP-7702 account), B6.4 (`tenure agent register`), and B6.5 (do not add a separate claim; a future deploy pays inside direct `settle` and `roll`, and this hook does not). H5.2 and H5.3 stay yours. Do not describe Phase 6 calls as live on the Sepolia hook.
+Interface/Artifact: `deployments/ethereum-sepolia.json` field `poolSwapTest`. `contracts/script/HookSalt.sol`. `docs/contracts/local-dev.md`. `docs/contracts/networks.md`.
+Needed by: B5.1, then B6.1–B6.5. No `pnpm gen`.
+Status: open

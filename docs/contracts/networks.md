@@ -33,7 +33,9 @@ Deployed hook: `0x58bE4CEA138541a235a6064fA5030590Ac1328c0`. The low 14 bits are
 `0x66fde799c9b706dff46d6f335e90228d0c846df5fa1e85ba5528dafdb470ccb1` is exclusive mock WETH/USDC,
 quote = USDC, epoch 600 seconds, DEFAULT strategy id 1. Strategies 2–4 are VolBand variants. Strategies
 5–6 are intent-managed. Strategy 7 is the far range. `getPool` answers on the public Sepolia RPC.
-`nextStrategyId` is 15 after the fast-pool run below. Sourcify verification is still open; see
+`nextStrategyId` is 15 after the fast-pool run below. `deployments/ethereum-sepolia.json` includes PoolSwapTest
+`0x9B6b46e2c869aa39918Db7f52f5557FE577B6eEe` (the address in the table above) so flow can read it from that file.
+Sourcify verification is still open; see
 `backlog/HUMAN-TODO-A.md`.
 
 A second pool, `0x30e9365ae6633b80ef0f14e2920a65139f6e8905189a5108b23ac8ba70c7f9ae`, uses the same

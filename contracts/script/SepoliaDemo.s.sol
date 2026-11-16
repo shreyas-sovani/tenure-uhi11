@@ -4,7 +4,7 @@ pragma solidity 0.8.26;
 import {Script, console2} from "forge-std/Script.sol";
 import {IPoolManager} from "@uniswap/v4-core/src/interfaces/IPoolManager.sol";
 import {Hooks} from "@uniswap/v4-core/src/libraries/Hooks.sol";
-import {HookMiner} from "v4-periphery/test/shared/HookMiner.sol";
+import {HookSalt} from "./HookSalt.sol";
 import {TickMath} from "@uniswap/v4-core/src/libraries/TickMath.sol";
 import {MockERC20} from "../src/mocks/MockERC20.sol";
 import {TenureHook} from "../src/TenureHook.sol";
@@ -98,7 +98,7 @@ contract SepoliaDemo is Script {
 
         bytes memory args = abi.encode(POOL_MANAGER, o.program, o.ledger, o.strategy, o.league, o.views);
         (address expected, bytes32 salt) =
-            HookMiner.find(CREATE2_DEPLOYER, HOOK_FLAGS, type(TenureHook).creationCode, args);
+            HookSalt.find(CREATE2_DEPLOYER, HOOK_FLAGS, type(TenureHook).creationCode, args);
         TenureHook hook = new TenureHook{salt: salt}(pm, o.program, o.ledger, o.strategy, o.league, o.views);
         require(address(hook) == expected, "hook address mismatch");
         o.hook = address(hook);
@@ -134,7 +134,7 @@ contract SepoliaDemo is Script {
 
         bytes memory args = abi.encode(POOL_MANAGER, o.program, o.ledger, o.strategy, o.league, o.views);
         (address expected, bytes32 salt) =
-            HookMiner.find(CREATE2_DEPLOYER, HOOK_FLAGS, type(TenureHook).creationCode, args);
+            HookSalt.find(CREATE2_DEPLOYER, HOOK_FLAGS, type(TenureHook).creationCode, args);
         TenureHook hook = new TenureHook{salt: salt}(pm, o.program, o.ledger, o.strategy, o.league, o.views);
         require(address(hook) == expected, "hook address mismatch");
         o.hook = address(hook);
