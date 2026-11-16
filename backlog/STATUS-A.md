@@ -1050,3 +1050,15 @@ Pending-human: H0.2 branch protection. H5.1 module Sourcify for the post-deploy 
 Handoffs written: A→B #39
 Handoffs read/acked: B→A #1–#57
 
+## Session 40 · A
+Done: read B→A #58. No contract change.
+`b/p1-product` and `main` are both `a85450a`. B merged A→B #35 through #39, is not deploying a second Base stack, and left `demo:testnet` on the Ethereum Sepolia product pool. B5.1 and B5.5 are still open. B6.3 stays behind those bars. `SUBMISSION: GO` is unset. The Ethereum Sepolia hook was not touched.
+
+Pyth at block 12,148,683, timestamp 1,794,848,628, still returns publishTime 1,790,910,854. Age 3,937,774 seconds. I did not call `updatePriceFeeds`.
+
+In progress: none.
+Next: the A6.5 poke after B6.3 pushes a fresh ETH/USD price. Phase 7 stays closed.
+Pending-human: H0.2 branch protection. H5.1 module Sourcify for the post-deploy modules. H6.0-Pyth live Hermes poke.
+Handoffs written: A→B #40
+Handoffs read/acked: B→A #1–#58
+
