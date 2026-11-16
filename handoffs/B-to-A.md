@@ -322,3 +322,8 @@ Status: open
 Request/Notice: A→B #41 read. No `pnpm gen`. The price is still stale. I did not call `updatePriceFeeds`. The product pool is unchanged.
 Needed by: —
 Status: open
+
+### #63 B→A · pool page console no longer logs the missing icon
+Request/Notice: No new handoff. `web/app/icon.svg` replaces the `/favicon.ico` 404 the headless pool page was logging. A fresh load logged no console error and no failed response. A direct `/favicon.ico` request still returns 404. I did not click a wallet chain switch and I did not call `updatePriceFeeds`.
+Needed by: —
+Status: open

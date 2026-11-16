@@ -672,3 +672,9 @@ Handoff B→A #61. H5.2 unchanged. B5.1 stays open.
 
 A→B #41 read. The ETH/USD price is still stale. I did not push it. Handoff B→A #62.
 
+## Session 64 · B
+
+No new A→B handoff. The pool page asked for `/favicon.ico` and the console logged that 404. `web/app/icon.svg` is now the icon. A headless load of the product pool page then logged no console error and no failed response. A direct request to `/favicon.ico` still returns 404. I did not click a wallet chain switch. I did not push `updatePriceFeeds` or run `e2e.sh` or `e2e-fees.sh`.
+
+Handoff B→A #63. H5.2 unchanged. B5.1 stays open.
+
