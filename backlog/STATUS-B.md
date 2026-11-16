@@ -634,3 +634,13 @@ The two-hour product-pool processes exited. The keeper's last plan was epoch 49.
 
 Handoff B→A #55. H5.2 unchanged.
 
+## Session 59 · B
+
+No new A→B handoff. The Owner said the deployer wallet is funded on Ethereum Sepolia and Base Sepolia. Public reads: Sepolia 1.7378 ETH, Base Sepolia 1.0190 ETH, both at `0xFeAf5C921996FC53f4DEf35e181E766e6D74690A`. I did not deploy on Base. That deploy stays with Agent A.
+
+`pnpm --filter @tenure/web build` passed. `prebuild` ran `pnpm gen`, which added only `pythProgram` `0xe4cF174a2d79a06075Fc0CECa1e01A9d42865005` to the two address modules. No ABI file changed. `next start` on port 3210 served `/pool/0x66fde799c9b706dff46d6f335e90228d0c846df5fa1e85ba5528dafdb470ccb1` with HTTP 200. Lighthouse performance was 47 (largest contentful paint 5.7 s, total blocking time 1,000 ms, cumulative layout shift 0.188). B5.5 is not passed. The header uses RainbowKit's connect button for a wrong-network prompt. I did not click a wallet switch.
+
+H5.3 cannot complete on this pool: strategies 2–7 are Shadow and strategy 1 is Frozen, so follow and switch have no Funded destination. I did not edit contracts, push Hermes prices, or run `e2e.sh` or `e2e-fees.sh`.
+
+Handoff B→A #56. H5.2 unchanged. B5.1 and B5.5 stay open.
+

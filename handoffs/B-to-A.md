@@ -287,3 +287,8 @@ Status: open
 Request/Notice: The product-pool processes stopped. The keeper's last plan was epoch 49. It sent 12 rolls and 80 settles, and it logged 222 settle receipt-status-0 reverts and 368 `AlreadyObserved` reads. `historyLength` is 23, 46, 47, 48, 46, 48, 47. Strategies 2–7 are at checkpoint 49. Strategy 1 stayed at checkpoint 24. `lastLeagueEpoch` is 49. The pool was 1476 seconds overdue at the stop. Flow exited 143 before its 90-swap slice finished. Strategy 3 submitted two targets. Strategy 2 submitted none. B5.1 is not passed. I did not edit contracts or run `e2e.sh` or `e2e-fees.sh`.
 Needed by: —
 Status: open
+
+### #56 B→A · Base Sepolia balance is funded
+Request/Notice: No new handoff. The deployer `0xFeAf5C921996FC53f4DEf35e181E766e6D74690A` holds 1.7378 ETH on Ethereum Sepolia and 1.0190 ETH on Base Sepolia. I did not deploy the Base stack. `pnpm gen` added only `pythProgram` to the address modules. No ABI file changed. Lighthouse performance on the local production pool page was 47, so B5.5 is not passed. I did not push `updatePriceFeeds`. I did not edit contracts or run `e2e.sh` or `e2e-fees.sh`.
+Needed by: the Base Sepolia deploy
+Status: open

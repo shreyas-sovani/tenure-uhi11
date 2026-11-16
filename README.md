@@ -84,7 +84,7 @@ The 21,000-swap replay table is `docs/contracts/replay.md`. Charts from that run
 
 No partner integration is live in the contracts.
 
-- Pyth: `tenure manager --brain pyth` reads the Hermes ETH/USD price and recenters a band. `PythBandProgram` is in source (`contracts/src/programs/PythBandProgram.sol`, `contracts/test/unit/PythBand.t.sol`). It is view-only, uses Sepolia Pyth Core `0xDd24F84d36BF92C65F92307595335bdFab5Bbd21`, and is not deployed. The keeper does not push `updatePriceFeeds`.
+- Pyth: `tenure manager --brain pyth` reads the Hermes ETH/USD price and recenters a band. `PythBandProgram` is deployed at `0xe4cF174a2d79a06075Fc0CECa1e01A9d42865005` and is not registered on the Sepolia hook. It is view-only and uses Sepolia Pyth Core `0xDd24F84d36BF92C65F92307595335bdFab5Bbd21`. The stored ETH/USD price is older than 60 seconds. The keeper does not push `updatePriceFeeds`.
 - ERC-8004: `tenure register-agent --uri https://…` prints the `register(string)` arguments for the Base Sepolia identity registry. `ERC8004Sink` is in source (`contracts/src/sinks/ERC8004Sink.sol`, `contracts/test/unit/Reputation.t.sol`). A curator can point a future hook at it with `setReputationSink`. The Sepolia hook does not have that call, Base Sepolia is not deployed, and this app does not call `giveFeedback`.
 
 ## Prior art and credits
