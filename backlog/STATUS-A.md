@@ -589,3 +589,59 @@ Pending-human: H0.2 branch protection. H5.1 Sourcify verification.
 Handoffs written: A→B #20
 Handoffs read/acked: B→A #1–#5 re-read, nothing new
 
+## Session 21 · A
+H0.2 unchanged. Sourcify still open. No Sepolia transactions.
+
+### A6.2 — capacity-adjusted shadow estimate: DONE
+Shadow accrue still measures each leg with `BenchmarkLib.feeDelta`. `L_active` is `checkpoint.lActive` (`PoolManager.getLiquidity` at the top of `_accrue`). `Lv` is `legs[i].liquidity`. When `valTick` is inside `[lower, upper)`, idle receives `raw * L_active / (L_active + Lv)` (0 when the denominator is 0). Outside the leg, idle receives the raw amount. `fgiLast` still advances to the current fee growth. Cumulative raw and adjusted totals are a mapping on `TenureBase`. `_pending` stays the raw delta, so pre-settle `getStrategyNAV` still includes that unaccrued raw fee. After accrue, settle, NAV, and promotion use the adjusted idle balance. Sepolia bytecode is unchanged until a new deploy.
+
+`getShadowFees(uint256 id) external view returns (uint256 raw0, uint256 raw1, uint256 adj0, uint256 adj1)`. `ViewModule` implements it. `TenureHook` forwards it with `_fwd(VIEWS)`. The published ABI marks it `view`.
+
+The in-range leg's virtual liquidity was 37267410295678147. The swap paid the fee in token1, so token0 raw and adjusted were both 0.
+- `L_active` 100000000000000000001: raw1 22360, adj1 22351.
+- `L_active` 10000000000000000000000001: raw1 5, adj1 4. Flooring drops 1 wei.
+
+Runtime size: `TenureHook` 16,896 bytes. No existing test assertion was changed. `test_Shadow_MatchesRealTwinUnderFlow` passed at its existing 1e-6 tolerance.
+```
+$ make -C contracts ci
+forge fmt --check                                  -> ok
+forge build --sizes                                -> size check OK: all src/ contracts <= 24576 bytes
+FOUNDRY_PROFILE=ci forge test                      -> 121 passed; 0 failed; 0 skipped
+```
+Handoff A→B #21.
+
+In progress: none.
+Next: A6.3 gates.
+Pending-human: H0.2 branch protection. H5.1 Sourcify verification.
+Handoffs written: A→B #21
+Handoffs read/acked: B→A #1–#5 re-read, nothing new
+
+## Session 22 · A
+H0.2 unchanged. Sourcify still open. No Sepolia transactions.
+
+### A6.3 — token gates: DONE
+`AllowlistGate` and `ERC20BalanceGate` are standalone. The hook was not edited. `GATE_GAS` stays 100_000. `setGate` is still Shadow-only for the manager, and the stored address persists through promotion. `postBond` does not call `deposit` or `_gateAllows`. `StrategyModule._cbPostBond` pulls the bond and calls `_engDeposit`. Tests set the gate while the strategy is still Shadow. `postBond` and the promoting `settle` succeed even when that gate would deny a deposit.
+
+`AllowlistGate` sets `owner` to the deployer through solady `Ownable._initializeOwner`. `allow(address,bool)` is `onlyOwner`. `canDeposit` returns the allow bit and ignores `strategyId`. `ERC20BalanceGate` is constructed with `(token, minimum)` and returns `IBalanceOf(token).balanceOf(who) >= minimum`.
+
+`Gate.t.sol` follows the Fee hook promotion (register, settle, postBond, settle) on a one-epoch ladder. An address off the allowlist is `GateDenied` and receives no shares. After `allow(who, true)` that address deposits. `allow(who, false)` denies a further deposit, and the same holder still withdraws. A balance of `minimum - 1` is denied. A balance equal to `minimum` is accepted, including an address topped up from `minimum - 1` to exactly `minimum`.
+
+A gate that reverts, a gate that returns the word 0, and a gate that returns 64 bytes with the first word equal to 1 each make `deposit` revert `GateDenied`. `sharesOf` and `totalShares` stay unchanged.
+
+The gas-grief gate is an unbounded `keccak256` loop. `deposit` was called with a 10_000_000 gas limit. The call returned `GateDenied` (4-byte returndata, not an empty out-of-gas result) after 112,666 gas: the 100_000 staticcall stipend plus the revert path. The test frame still had more than 20_000_000 gas. No shares were minted.
+
+Runtime size: `TenureHook` 16,896 bytes, unchanged. `AllowlistGate` 884 bytes. `ERC20BalanceGate` 474 bytes. No existing test was changed.
+```
+$ make -C contracts ci
+forge fmt --check                                  -> ok
+forge build --sizes                                -> size check OK: all src/ contracts <= 24576 bytes
+FOUNDRY_PROFILE=ci forge test                      -> 125 passed; 0 failed; 0 skipped
+```
+Handoff A→B #22.
+
+In progress: none.
+Next: A6.4 lazy apply.
+Pending-human: H0.2 branch protection. H5.1 Sourcify verification.
+Handoffs written: A→B #22
+Handoffs read/acked: B→A #1–#5 re-read, nothing new
+

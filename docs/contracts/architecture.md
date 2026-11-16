@@ -1,4 +1,4 @@
-# Tenure hook architecture (as of A6.1)
+# Tenure hook architecture (as of A6.3)
 
 The hook is one address and one ABI (`ITenureHook`). Hook callbacks, epoch roll, and the PoolManager unlock
 router live in `TenureHook`. Every other entry point `delegatecall`s a module that shares `TenureBase` storage.
@@ -63,6 +63,15 @@ on the next manager call once `pool.epoch` reaches `pendingFeeEpoch`. `setGate` 
 returns 90% of the bond to the manager and adds the other 10% to the sensor reserve, and burns the
 strategy's sensors first.
 
+## Gates
+
+`AllowlistGate` (an owner `allow` bit) and `ERC20BalanceGate` (`balanceOf(who) >= minimum`) implement `IGate`.
+Both ignore `strategyId`, so one gate can be shared. `deposit` and a `switchStrategy` destination `staticcall`
+`canDeposit` with a 100_000 gas cap. A revert, or any return other than exactly 32 bytes equal to 1, denies
+the call (`GateDenied`). Withdrawals are not gated. `setGate` succeeds only in Shadow, only for the manager,
+and the address persists through promotion. The contracts are standalone; Sepolia bytecode is unchanged until
+a new deploy.
+
 ## Intents
 
 `submitTarget(id, target, nonce, deadline, sig)` is permissionless to relay. `IntentLib` builds the EIP-712
@@ -100,11 +109,17 @@ Registration seeds virtual inventory from `shadowV0`, split 50/50 by value at th
 NAV scaled by WAD. `ReshapeLib` turns that inventory into virtual legs. Each leg also gets a 1-wei
 sensor minted from `sensorReserve`, at salt `bytes32((strategyId << 8) | legIndex)` — the same salt real
 legs use. The sensor keeps the ticks initialized so `feeGrowthInside` is exact. Sensor liquidity is not
-part of NAV. Accrual adds `L_virtual · (feeGrowthInside_now − feeGrowthInside_last) / 2^128` into virtual
-idle. `settle` accepts Shadow, writes one observation, and stores real AUM as 0. Retire burns the sensors
+part of NAV. `settle` accepts Shadow, writes one observation, and stores real AUM as 0. Retire burns the sensors
 back into the reserve and discards the virtual balances.
 
-Every accrue samples `PoolManager.getLiquidity` into `checkpoint.lActive` for the later capacity adjustment.
+Shadow accrue measures each leg's raw fee as `L_virtual · (feeGrowthInside_now − feeGrowthInside_last) / 2^128`
+and books the capacity-adjusted amount into virtual idle. `L_active` is `PoolManager.getLiquidity`, sampled
+into `checkpoint.lActive`. `L_virtual` is that leg's virtual liquidity, not the 1-wei sensor. When `valTick`
+is inside `[lower, upper)`, the credit is `raw · L_active / (L_active + L_virtual)` (0 when the denominator
+is 0). Outside that leg the raw fee is credited in full. Cumulative raw and adjusted totals are
+`getShadowFees(uint256) → (uint256 raw0, uint256 raw1, uint256 adj0, uint256 adj1)`. Pre-settle
+`getStrategyNAV` still includes the raw unaccrued delta through `_pending`. After accrue, settle, NAV, and
+promotion use the adjusted idle balance. Sepolia bytecode is unchanged until a new deploy.
 
 ## Ladder
 

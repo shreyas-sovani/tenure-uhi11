@@ -69,6 +69,18 @@ contract ViewModule is TenureModule {
         (benchNav, hodlNav) = _benchNavView(id, s, sqrtVal);
     }
 
+    /// @dev Cumulative shadow fees stored at accrue. Raw is the unscaled delta; adjusted is what idle received.
+    function getShadowFees(uint256 id)
+        external
+        view
+        onlyDelegated
+        returns (uint256 raw0, uint256 raw1, uint256 adj0, uint256 adj1)
+    {
+        _strategy(id);
+        ShadowFeeTotals storage t = shadowFees[id];
+        return (t.raw0, t.raw1, t.adj0, t.adj1);
+    }
+
     function _navAndPerShare(uint256 id, Strategy storage s, uint160 sqrtVal)
         internal
         view

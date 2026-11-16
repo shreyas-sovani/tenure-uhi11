@@ -49,8 +49,10 @@ Quote currency: `PoolConfig.quoteIsCurrency0 ? currency0 : currency1`.
 ## Views
 
 `poolManager, nextStrategyId, getPoolIds, getPoolStrategies, getPool, getStrategy, getStrategyNAV, getLadderProgress,
-getLeague, getHistory(id, from, n), historyLength, getValuation, getVolatility, previewDeposit, previewWithdraw,
+getLeague, getHistory(id, from, n), historyLength, getValuation, getVolatility, getShadowFees, previewDeposit, previewWithdraw,
 previewSwitch, previewDepositLeague, sharesOf, leagueSharesOf, isFastTracked, DOMAIN_SEPARATOR, intentDigest`.
+
+`getShadowFees(id)` returns the cumulative shadow fees stored at accrue: `(raw0, raw1, adj0, adj1)`. `raw` is the unscaled `feeGrowthInside` delta. `adj` is what was credited to idle. In range that credit is `raw · L_active / (L_active + L_virtual)`.
 
 `getHistory(id, from, n)`: logical index `from` counts observations since registration (0 = first); only the last 512 are
 retained, indices outside the retained window are clamped; `historyLength(id)` is the logical length.
@@ -91,7 +93,7 @@ The ABI is frozen. Behavior below is what the deployed hook does today. Layout o
 |---|---|
 | `createPool`, `topUpSensorReserve`, `deposit`, `withdraw`, `previewDeposit`, `previewWithdraw` | live (`LedgerModule`) |
 | `roll`, `beforeInitialize`, `beforeAddLiquidity`, `beforeSwap`, `afterSwap` | live on `TenureHook` |
-| `poolManager`, `nextStrategyId`, `getPoolIds`, `getPoolStrategies`, `getPool`, `getStrategy`, `getStrategyNAV`, `getValuation`, `getVolatility`, `sharesOf`, `isFastTracked`, `historyLength`, `getHistory`, `getLadderProgress` | live. `getHistory` returns observations written by `settle` (last 512) |
+| `poolManager`, `nextStrategyId`, `getPoolIds`, `getPoolStrategies`, `getPool`, `getStrategy`, `getStrategyNAV`, `getValuation`, `getVolatility`, `getShadowFees`, `sharesOf`, `isFastTracked`, `historyLength`, `getHistory`, `getLadderProgress` | live. `getHistory` returns observations written by `settle` (last 512). `getShadowFees` returns cumulative raw and capacity-adjusted shadow fees |
 | `settle` | live for Shadow, Seeded, and Funded. Accrues, writes one observation from the pre-fee per-share value, crystallizes the Funded performance fee in new shares, then applies the ladder. A kill that sets the slash flag burns `slashBps` of `bondedShares` once. Reverts `AlreadyObserved` in the same epoch and `WrongStage` otherwise. Shadow observations store `aum = 0` |
 | `registerStrategy`, `setOperator`, `setFee`, `setGate`, `retire`, `pauseDeposits` | live. Shadow pays `bondReg` in quote claims, receives virtual inventory `shadowV0` split 50/50, one virtual share, and a 1-wei sensor per leg. A fee raise waits until the next epoch. `retire` burns the sensors, refunds 90%, and adds 10% to the sensor reserve |
 | `submitTarget`, `DOMAIN_SEPARATOR`, `intentDigest` | live (`StrategyModule`). EIP-712 signer is the manager or operator (ERC-1271 if that address has code). `nonce == strategy.nonce + 1`, `deadline ≥ now`, then width / alignment / offset / cooldown. Emits `TargetApplied` and moves Shadow sensors with the new legs |

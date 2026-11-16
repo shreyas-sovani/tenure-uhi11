@@ -73,6 +73,11 @@ interface ITenureHook is ITenureEvents, ITenureErrors {
         external
         view
         returns (uint256 nav, uint256 navPerShare, uint256 benchNav, uint256 hodlNav);
+    /// @return raw0 cumulative raw token0 fees measured at shadow accrue
+    /// @return raw1 cumulative raw token1 fees measured at shadow accrue
+    /// @return adj0 cumulative capacity-adjusted token0 fees credited to idle
+    /// @return adj1 cumulative capacity-adjusted token1 fees credited to idle
+    function getShadowFees(uint256 id) external view returns (uint256 raw0, uint256 raw1, uint256 adj0, uint256 adj1);
     function getLadderProgress(uint256 id) external view returns (LadderProgress memory);
     function getLeague(bytes32 poolId) external view returns (LeagueView memory);
     function getHistory(uint256 id, uint256 from, uint256 n) external view returns (Observation[] memory);

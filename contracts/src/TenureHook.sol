@@ -385,6 +385,10 @@ contract TenureHook is TenureBase, IHooks, IUnlockCallback {
         _fwd(VIEWS);
     }
 
+    function getShadowFees(uint256) external returns (uint256, uint256, uint256, uint256) {
+        _fwd(VIEWS);
+    }
+
     function getLadderProgress(uint256) external returns (LadderProgress memory) {
         _fwd(VIEWS);
     }

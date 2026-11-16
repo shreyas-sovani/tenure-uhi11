@@ -105,6 +105,16 @@ abstract contract TenureBase is ITenureEvents, ITenureErrors {
     /// @dev Shadow legs: last feeGrowthInside snapshot per leg: [2i] token0, [2i+1] token1.
     mapping(uint256 => uint256[6]) internal fgiLast;
 
+    /// @dev Cumulative shadow fees. Raw is the feeGrowthInside delta; adjusted is what `_accrue` credited to idle.
+    struct ShadowFeeTotals {
+        uint256 raw0;
+        uint256 raw1;
+        uint256 adj0;
+        uint256 adj1;
+    }
+
+    mapping(uint256 => ShadowFeeTotals) internal shadowFees;
+
     struct BenchExt {
         int24 lower;
         int24 upper;
@@ -252,7 +262,8 @@ abstract contract TenureBase is ITenureEvents, ITenureErrors {
     }
 
     // ------------------------------------------------------------------ fees / accrual
-    /// @dev Pending (unrealized) fees of all legs. Shadow: from stored snapshots; real: from the PoolManager position.
+    /// @dev Pending (unrealized) fees of all legs. Shadow stays the raw feeGrowthInside delta — no capacity haircut —
+    ///      so pre-settle `getStrategyNAV` matches a real twin. Real legs read the PoolManager position.
     function _pending(uint256 id, Strategy storage s) internal view returns (uint256 f0, uint256 f1) {
         // Recursive branch is unreachable (at most 3 legs); keeps this outlined under via-IR.
         if (s.legCount > 3) return _pending(id, s);
@@ -283,22 +294,13 @@ abstract contract TenureBase is ITenureEvents, ITenureErrors {
         return Fixed.mulDiv(nav, WAD * SHARE_SCALE, s.totalShares);
     }
 
-    /// @dev Realizes fees into `idle`. Real: zero-delta poke of every leg. Shadow: from feeGrowthInside snapshots.
-    ///      Samples pool active liquidity into the checkpoint on every accrue.
+    /// @dev Realizes fees into `idle`. Real: zero-delta poke of every leg. Shadow: capacity-adjusted feeGrowthInside
+    ///      delta (raw when `valTick` is outside the leg). Samples pool active liquidity into the checkpoint.
     function _accrue(uint256 id, Strategy storage s, PoolConfig storage p) internal {
         s.cp.lActive = manager.getLiquidity(PoolId.wrap(s.pool));
         if (s.legCount == 0) return;
         if (s.stage == Stage.Shadow) {
-            PoolId poolId = PoolId.wrap(s.pool);
-            for (uint8 i; i < s.legCount; ++i) {
-                Leg storage l = s.legs[i];
-                if (l.liquidity == 0) continue;
-                (uint256 g0, uint256 g1) = manager.getFeeGrowthInside(poolId, l.lower, l.upper);
-                s.idle0 += BenchmarkLib.feeDelta(l.liquidity, g0, fgiLast[id][2 * i]);
-                s.idle1 += BenchmarkLib.feeDelta(l.liquidity, g1, fgiLast[id][2 * i + 1]);
-                fgiLast[id][2 * i] = g0;
-                fgiLast[id][2 * i + 1] = g1;
-            }
+            _accrueShadow(id, s);
         } else {
             PoolKey memory key = p.key;
             for (uint8 i; i < s.legCount; ++i) {
@@ -309,6 +311,55 @@ abstract contract TenureBase is ITenureEvents, ITenureErrors {
                 s.idle1 += f1;
             }
         }
+    }
+
+    /// @dev Shadow branch of `_accrue`. In-range legs are scaled by `L_active / (L_active + Lv)`.
+    function _accrueShadow(uint256 id, Strategy storage s) internal {
+        // Unreachable: keeps this outlined so via-IR does not copy the haircut into every caller.
+        if (id == type(uint256).max) _accrueShadow(id, s);
+        PoolId poolId = PoolId.wrap(s.pool);
+        int24 valTick = PriceMemoryLib.valTick(headers[s.pool]);
+        uint256 lActive = s.cp.lActive;
+        for (uint8 i; i < s.legCount; ++i) {
+            Leg storage l = s.legs[i];
+            if (l.liquidity == 0) continue;
+            (uint256 g0, uint256 g1) = manager.getFeeGrowthInside(poolId, l.lower, l.upper);
+            bool inRange = valTick >= l.lower && valTick < l.upper;
+            _creditShadow(id, s, i, l.liquidity, g0, g1, lActive, inRange);
+        }
+    }
+
+    /// @dev `Lv` is the leg's virtual liquidity, not the 1-wei sensor. Outside the leg, adjusted equals raw.
+    function _creditShadow(
+        uint256 id,
+        Strategy storage s,
+        uint8 i,
+        uint128 lv,
+        uint256 g0,
+        uint256 g1,
+        uint256 lActive,
+        bool inRange
+    ) internal {
+        uint256 raw0 = BenchmarkLib.feeDelta(lv, g0, fgiLast[id][2 * i]);
+        uint256 raw1 = BenchmarkLib.feeDelta(lv, g1, fgiLast[id][2 * i + 1]);
+        uint256 adj0 = inRange ? _capacity(raw0, lActive, lv) : raw0;
+        uint256 adj1 = inRange ? _capacity(raw1, lActive, lv) : raw1;
+        s.idle0 += adj0;
+        s.idle1 += adj1;
+        ShadowFeeTotals storage tot = shadowFees[id];
+        tot.raw0 += raw0;
+        tot.raw1 += raw1;
+        tot.adj0 += adj0;
+        tot.adj1 += adj1;
+        fgiLast[id][2 * i] = g0;
+        fgiLast[id][2 * i + 1] = g1;
+    }
+
+    /// @dev `raw * L_active / (L_active + Lv)`, or 0 when the denominator is 0.
+    function _capacity(uint256 raw, uint256 lActive, uint128 lv) internal pure returns (uint256) {
+        uint256 denom = lActive + uint256(lv);
+        if (denom == 0) return 0;
+        return Fixed.mulDiv(raw, lActive, denom);
     }
 
     // ------------------------------------------------------------------ NAV
