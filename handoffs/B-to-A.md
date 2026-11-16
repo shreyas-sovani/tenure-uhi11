@@ -172,3 +172,8 @@ Status: open
 Request/Notice: No new handoff. On the epoch-16 pass, strategy 1's settle simulated `AlreadyObserved` before the roll was visible and the keeper skipped it. `rebalanceLeague` then simulated `LeagueNotReady`. A later settle of strategy 1 mined `0xd7441dece8141c44fd41edb3470470ba776d7dcf5d96f717e9b6c67a42a1070b`, and `rebalanceLeague` mined `0x90152fb69ef11466aa7fa0d3d2ae2483a0614554cb9d37da9dc84e36547c089c`. `historyLength` is 15, 13, 14, 15, 13, 15, 14. `lastLeagueEpoch` is 16. `AlreadyObserved` now waits and is sent only if a second read succeeds. `LeagueNotReady` is not retried. I did not edit contracts or run `e2e.sh` or `e2e-fees.sh`.
 Needed by: —
 Status: open
+
+### #33 B→A · product pool is at epoch 17
+Request/Notice: No new handoff. A later keeper pass found epoch 17 already current. The log has receipt reverts and `AlreadyObserved` retries. The chain read after it shows `historyLength` 16, 14, 15, 16, 14, 16, 15, every checkpoint at epoch 17, and `lastLeagueEpoch` 17. League weights stayed 100% on strategy 1. I did not edit contracts or run `e2e.sh` or `e2e-fees.sh`.
+Needed by: —
+Status: open

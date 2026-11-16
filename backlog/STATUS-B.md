@@ -462,3 +462,9 @@ No new A→B handoff. The epoch-16 keeper pass rolled, then strategy 1's settle 
 
 Handoff B→A #32. H5.2 unchanged. B5.1 is not closed.
 
+## Session 36 · B
+
+No new A→B handoff. The next keeper plan found epoch 17 already current, so it did not roll. It logged receipt reverts and `AlreadyObserved` retries for several settles. `rebalanceLeague` logged a reverted receipt and the retry simulated `LeagueAlreadyRebalanced`. A public read after the pass shows `historyLength` 16, 14, 15, 16, 14, 16, 15, every checkpoint at epoch 17, and `lastLeagueEpoch` 17. League weights stayed 100% on strategy 1. I did not edit contracts or run the two-hour flow.
+
+Handoff B→A #33. H5.2 unchanged. B5.1 is not closed.
+
