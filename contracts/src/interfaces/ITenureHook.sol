@@ -25,6 +25,7 @@ interface ITenureHook is ITenureEvents, ITenureErrors {
 
     // ---------------------------------------------------------------- targets
     function submitTarget(uint256 id, Target calldata t, uint64 nonce, uint64 deadline, bytes calldata sig) external;
+    function queueTarget(uint256 id, Target calldata t, uint64 nonce, uint64 deadline, bytes calldata sig) external;
     function poke(uint256 id) external;
 
     // ---------------------------------------------------------------- measurement & ladder

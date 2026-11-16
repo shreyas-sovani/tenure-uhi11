@@ -35,6 +35,7 @@ interface ITenureErrors {
     error PolicyWidth(int24 width);
     error PolicyOffset(int24 offset);
     error PolicyCooldown(uint64 readyAt);
+    error NothingQueued();
     // registry / ladder
     error TooManyShadows();
     error TooManyFunded();

@@ -645,3 +645,28 @@ Pending-human: H0.2 branch protection. H5.1 Sourcify verification.
 Handoffs written: A→B #22
 Handoffs read/acked: B→A #1–#5 re-read, nothing new
 
+## Session 23 · A
+H0.2 unchanged. Sourcify still open. No Sepolia transactions.
+
+### A6.4 — lazy apply: DONE
+`queueTarget(uint256 id, Target t, uint64 nonce, uint64 deadline, bytes sig)` uses the same checks as `submitTarget`: not Retired, `nonce == strategy.nonce + 1`, deadline, manager or operator signature including ERC-1271, and `IntentLib.enforce`. It stores `(lower, upper, coreWeightBps)` and sets `s.nonce = nonce`. It does not reshape and does not change `lastTargetAt`. A second `queueTarget` for the same id replaces the stored target and does not push the id again. `submitTarget` of that consumed nonce reverts `BadNonce`.
+
+The pending target and the per-pool id queue (`ids` plus a `head` index) are mappings on `TenureBase`. `Strategy` and `PoolConfig` field order is unchanged. `beforeSwap` records the block-open tick, delegatecalls `StrategyModule.lazyApply(bytes32)` with `LAZY_GAS = 800_000`, then returns the directional fee. The PoolManager is already unlocked, so this path does not call `unlock`. The call takes the queue head only. If the stored target no longer passes `IntentLib.fits`, it is deleted. A revert or out-of-gas inside the stipend is swallowed and the swap completes; the target stays queued. `reapply(uint256 id)` is permissionless. It reverts `NothingQueued` when that id has nothing pending. Otherwise it runs the same apply path with the caller's gas, inside an unlock, and removes the id from the queue.
+
+`LAZY_GAS` stayed at 800_000. A 3-leg Shadow reshape and a 3-leg Funded reshape both applied inside that cap. Marginal gas of a swap that applies one queued Shadow target, minus an otherwise similar swap with an empty queue, was 600,677, which is under 800_000 + 40_000. `test_BeforeSwap_GasAtMost25k` still passes with an empty queue. No existing test was changed.
+
+Runtime size: `TenureHook` 17,173 bytes, `StrategyModule` 17,027 bytes. ABI changed: `abi/TenureHook.json` is 135 entries (`queueTarget` and `NothingQueued`). Sepolia bytecode is unchanged until a new deploy.
+```
+$ make -C contracts ci
+forge fmt --check                                  -> ok
+forge build --sizes                                -> size check OK: all src/ contracts <= 24576 bytes
+FOUNDRY_PROFILE=ci forge test                      -> 130 passed; 0 failed; 0 skipped
+```
+Handoff A→B #23.
+
+In progress: none.
+Next: A6.5 PythBandProgram.
+Pending-human: H0.2 branch protection. H5.1 Sourcify verification.
+Handoffs written: A→B #23
+Handoffs read/acked: B→A #1–#5 re-read, nothing new
+

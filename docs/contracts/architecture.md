@@ -1,4 +1,4 @@
-# Tenure hook architecture (as of A6.3)
+# Tenure hook architecture (as of A6.4)
 
 The hook is one address and one ABI (`ITenureHook`). Hook callbacks, epoch roll, and the PoolManager unlock
 router live in `TenureHook`. Every other entry point `delegatecall`s a module that shares `TenureBase` storage.
@@ -8,7 +8,7 @@ Calling a module directly reverts `NotDelegated`.
 TenureHook          callbacks, roll, settle, unlock router
   ├── LedgerModule     createPool, sensor reserve, deposit, withdraw, previews, registry
   ├── EngineModule     reshape, accrue, depositCore, withdrawCore, seedShadow, cacheSkew
-  ├── StrategyModule   submitTarget, poke, postBond, fastTrack, unbond, performance fee, ladder, slash
+  ├── StrategyModule   submitTarget, queueTarget, reapply, poke, postBond, fastTrack, unbond, performance fee, ladder, slash
   ├── ViewModule       pool, strategy, NAV, valuation, volatility, shares, history, ladder progress
   └── LeagueModule     depositLeague, withdrawLeague, rebalanceLeague, switchStrategy, getLeague
 ```
@@ -34,7 +34,7 @@ Per-strategy shares use an ERC-6909-style mapping (`strategyId => holder => amou
 |---|---|
 | `beforeInitialize` | reverts `NotCreatedViaHook` unless `createPool` set the transient `tenure.creating` flag |
 | `beforeAddLiquidity` | reverts `ExclusivePool` when `PoolConfig.exclusive` is true. The hook's own `modifyLiquidity` does not hit this callback (`noSelfCall`) |
-| `beforeSwap` | records the block-open tick (pre-swap slot0), then returns the cached directional LP fee when `dirFeeMaxBps` is non-zero. Gas for this callback alone is within 25k |
+| `beforeSwap` | records the block-open tick (pre-swap slot0), applies at most one queued target under an 800_000 gas stipend, then returns the cached directional LP fee when `dirFeeMaxBps` is non-zero. With an empty queue this callback stays within 25k |
 | `afterSwap` | writes the realized-vol EWMA step for the tick `beforeSwap` just pushed, then calls `roll` when `block.timestamp >= epochStart + epochLength` |
 
 `roll` is permissionless and O(1): it advances `epoch` by one (several elapsed epoch lengths still count as one epoch) and snaps `epochStart` onto the epoch grid. Gas does not grow with the strategy list.
@@ -86,8 +86,20 @@ cooldown). A passing call stores the target, bumps the nonce, reshapes inside `u
 `TargetApplied`. A Shadow's reshape burns the old 1-wei sensors, rebuilds the virtual legs, and
 mints a new sensor on each leg.
 
-`DOMAIN_SEPARATOR()` and `intentDigest(id, target, nonce, deadline)` are live. `reapply` still
-reverts `NotImplemented`.
+`DOMAIN_SEPARATOR()` and `intentDigest(id, target, nonce, deadline)` are live.
+
+`queueTarget(id, target, nonce, deadline, sig)` runs those same checks, stores the target, and sets
+`strategy.nonce` to the signed nonce. It does not reshape and does not change `lastTargetAt`. A second
+`queueTarget` for the same id replaces the stored target and does not push the id again. The pending target
+and the per-pool id queue (a head index, so removal is O(1)) are mappings on `TenureBase`, not `Strategy`
+fields. `beforeSwap` records the block-open tick, delegatecalls `lazyApply(poolId)` with an 800_000 gas
+stipend, then returns the directional fee. The PoolManager is already unlocked, so that call does not
+`unlock`. It applies at most one queued id. A target that no longer passes `IntentLib.fits` is deleted. A
+revert or out-of-gas inside the stipend is ignored and the swap still completes; the target stays queued.
+`reapply(id)` is permissionless and applies that pending target with the caller's gas, or reverts
+`NothingQueued`. A 3-leg reshape fits in the stipend: the marginal gas of a swap that applies one queued
+Shadow target, against an otherwise similar swap with an empty queue, was 600_677. Sepolia bytecode is
+unchanged until a new deploy.
 
 ## Programs
 
@@ -208,9 +220,8 @@ rounding (about 7.4e7 wei at the test price). The wallet balance does not change
 
 `contracts/test/invariant/` covers PRD §10.3. `CoreInvariant.t.sol` is I1 solvency, I2 exclusivity, and I6 no dilution. `FeeInvariant.t.sol` is I3 (`FeeCrystallized` with `feeShares > 0` implies pre-fee `R` above the previous high-water mark). `BondInvariant.t.sol` is I4. `SlashInvariant.t.sol` is I5 (cumulative burn stays within the original bonded shares). `SensorInvariant.t.sol` is I7. `PolicyInvariant.t.sol` is I8 (a non-authorized caller cannot change operator, fee, gate, pause, or bonded shares). `RollInvariant.t.sol` is I9. `LeagueInvariant.t.sol` is I10 for `depositLeague`, `withdrawLeague`, `rebalanceLeague`, and `switchStrategy` (no `Swap` topic).
 
-## What is not built yet
+## Libraries
 
-`reapply` reverts `NotImplemented`.
 `BenchmarkLib`, `ScoringLib`, and `FeeLib` run inside `settle`. Fixture tests cover
 `fixtures/{reshape,valuation,vol,benchmark,scoring,eip712,ladder,fee}.json`. League weights have no fixture
 file; `LeagueLib` is tested directly. Gas: `docs/contracts/gas.md`.
