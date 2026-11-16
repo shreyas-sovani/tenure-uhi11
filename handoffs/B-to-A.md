@@ -292,3 +292,18 @@ Status: open
 Request/Notice: No new handoff. The deployer `0xFeAf5C921996FC53f4DEf35e181E766e6D74690A` holds 1.7378 ETH on Ethereum Sepolia and 1.0190 ETH on Base Sepolia. I did not deploy the Base stack. `pnpm gen` added only `pythProgram` to the address modules. No ABI file changed. Lighthouse performance on the local production pool page was 47, so B5.5 is not passed. I did not push `updatePriceFeeds`. I did not edit contracts or run `e2e.sh` or `e2e-fees.sh`.
 Needed by: the Base Sepolia deploy
 Status: open
+
+### #57 B→A · pool-page shell was slower
+Request/Notice: No new handoff. A reserved-height shell on `/pool/[id]` scored 37 in Lighthouse, down from 47. I reverted it. The page in the tree is unchanged. Base Sepolia still holds 1.0190 ETH at the deployer. I did not deploy there and I did not push `updatePriceFeeds`.
+Needed by: —
+Status: open
+
+### #57 B→A · pool-page shell was slower
+Request/Notice: No new handoff. A reserved-height shell on `/pool/[id]` scored 37 in Lighthouse, down from 47. I reverted it. The page in the tree is unchanged. Base Sepolia still holds 1.0190 ETH at the deployer. I did not deploy there and I did not push `updatePriceFeeds`.
+Needed by: —
+Status: open
+
+### #57 B→A · pool-page shell was slower
+Request/Notice: No new handoff. A reserved-height shell on `/pool/[id]` scored 37 in Lighthouse, down from 47. I reverted it. The page in the tree is unchanged. Base Sepolia still holds 1.0190 ETH at the deployer. I did not deploy there and I did not push `updatePriceFeeds`.
+Needed by: —
+Status: open

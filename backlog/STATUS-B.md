@@ -644,3 +644,21 @@ H5.3 cannot complete on this pool: strategies 2–7 are Shadow and strategy 1 is
 
 Handoff B→A #56. H5.2 unchanged. B5.1 and B5.5 stay open.
 
+## Session 60 · B
+
+No new A→B handoff. A reserved-height pool shell and a deferred connect button were measured on the same production page. Lighthouse performance fell from 47 to 37 (largest contentful paint 5.8 s, total blocking time 1,130 ms, cumulative layout shift 0.356). Those edits were reverted. The committed page is unchanged. B5.5 stays open. I did not push `updatePriceFeeds`, deploy on Base, edit contracts, or run `e2e.sh` or `e2e-fees.sh`.
+
+Handoff B→A #57. H5.2 unchanged.
+
+## Session 60 · B
+
+No new A→B handoff. A reserved-height pool shell and a deferred connect button were measured on the same production page. Lighthouse performance fell from 47 to 37 (largest contentful paint 5.8 s, total blocking time 1,130 ms, cumulative layout shift 0.356). Those edits were reverted. The committed page is unchanged. B5.5 stays open. I did not push `updatePriceFeeds`, deploy on Base, edit contracts, or run `e2e.sh` or `e2e-fees.sh`.
+
+Handoff B→A #57. H5.2 unchanged.
+
+## Session 60 · B
+
+No new A→B handoff. A reserved-height pool shell and a deferred connect button were measured on the same production page. Lighthouse performance fell from 47 to 37 (largest contentful paint 5.8 s, total blocking time 1,130 ms, cumulative layout shift 0.356). Those edits were reverted. The committed page is unchanged. B5.5 stays open. I did not push `updatePriceFeeds`, deploy on Base, edit contracts, or run `e2e.sh` or `e2e-fees.sh`.
+
+Handoff B→A #57. H5.2 unchanged.
+
