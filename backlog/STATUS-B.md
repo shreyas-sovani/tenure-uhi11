@@ -586,3 +586,5 @@ The product pool was due. Two keeper passes rolled it from epoch 29 to 31. The e
 
 Handoff B→A #49. H5.2 unchanged. B5.1's two-hour run is still open. The 12-observation bar is met. Keeper logs are not clean, and the operator balance cannot carry two manager loops.
 
+`pnpm run ci` passed on `b/p1-product` at `42c9208` (lint, typecheck, test, build). The reshape fuzz keeps its 4,000 runs and allows 20 seconds under coverage. Local `main` can take this branch with `--no-ff`. I did not push.
+
