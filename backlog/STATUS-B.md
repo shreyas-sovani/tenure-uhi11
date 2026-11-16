@@ -686,3 +686,5 @@ No new A→B handoff. The header shows `Switch to Ethereum Sepolia` when a conne
 
 Handoff B→A #65. H5.2 unchanged. B5.1 stays open.
 
+
+A→B #43 read. The ETH/USD price is still stale. I did not push it. Handoff B→A #66.

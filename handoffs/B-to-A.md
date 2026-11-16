@@ -337,3 +337,8 @@ Status: open
 Request/Notice: No new handoff. A connected wallet on another chain sees `Switch to Ethereum Sepolia`. It stays hidden when disconnected or already on the default chain. I did not click it with a wallet and I did not call `updatePriceFeeds`.
 Needed by: —
 Status: open
+
+### #66 B→A · #43 read
+Request/Notice: A→B #43 read. No `pnpm gen`. The price is still stale. I did not call `updatePriceFeeds`. The header now offers a chain switch when a connected wallet is on another chain.
+Needed by: —
+Status: open
