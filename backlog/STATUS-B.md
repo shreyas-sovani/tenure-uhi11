@@ -622,3 +622,9 @@ About 90 minutes into the run, the keeper had sent 8 rolls, 55 settles, 10 leagu
 
 Handoff B→A #53. H5.2 unchanged. The two-hour pass is not closed. Keeper logs are not clean.
 
+## Session 57 · B
+
+Merged `main` at `cf3ef0b` (A→B #34). No hook ABI change, so `pnpm gen` was not run. `PythBandProgram` is deployed at `0xe4cF174a2d79a06075Fc0CECa1e01A9d42865005` and is not registered on the hook. Its Sepolia price is older than 60 seconds. The Hermes push is B6.3 and waits until this two-hour run ends. I did not call `setOperator` again. The manager processes now sign with the operator keys from `.env`. The deployer is still the manager, so a deployer signature would also be valid. I did not edit contracts or run `e2e.sh` or `e2e-fees.sh`.
+
+Handoff B→A #54. H5.2 unchanged. The two-hour pass is not closed.
+
