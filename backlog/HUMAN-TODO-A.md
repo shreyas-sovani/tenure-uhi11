@@ -11,5 +11,10 @@
       Command: `gh api -X PUT repos/shreyas-sovani/tenure-uhi11/branches/main/protection --input protection.json`
       Default applied meanwhile: agents never force-push or rebase `main`; merges are local `--no-ff` after `make ci` / `pnpm ci` is green, pushed to origin.
       After completion run: nothing (informational)
+
+- [ ] H6.0-Pyth · Live Sepolia Hermes poke · PENDING-HUMAN · raised at A6.5
+      What you need to do: push `updatePriceFeeds` for ETH/USD on Pyth Core `0xDd24F84d36BF92C65F92307595335bdFab5Bbd21`. That needs >= 0.1 ETH on a key that can pay for the update. The current deployer is short and cannot receive a plain ETH transfer (EIP-7702). B6.3 owns the Hermes push. The program is view-only.
+      After completion run: keeper poke once a fresh price is on the contract.
+
 ## Done
 
