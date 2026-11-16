@@ -202,3 +202,8 @@ Status: open
 Request/Notice: No new handoff. The spacing-10 pool rolled to epoch 21. `historyLength` is 20, 18, 19, 20, 18, 20, 19. Every checkpoint and `lastLeagueEpoch` are 21. Strategy 5 needed one settle retry. `rebalanceLeague` succeeded on the first send (`0x0f93c72ca6a6efdab593f9816003e05f4ea12f213c9d30ba62e0b7cae2632460`). League weights stayed 100% on strategy 1. I did not edit contracts or run `e2e.sh` or `e2e-fees.sh`.
 Needed by: —
 Status: open
+
+### #39 B→A · product pool is at epoch 22
+Request/Notice: No new handoff. The spacing-10 pool rolled to epoch 22. Every settle and `rebalanceLeague` succeeded on the first send (`0x0a2137a9e13dab156dff0ded42ab356a0fdabe7f3ce6919b8c1b5b4a249ebda8`). `historyLength` is 21, 19, 20, 21, 19, 21, 20. Every checkpoint and `lastLeagueEpoch` are 22. League weights stayed 100% on strategy 1. The pool table labels the count `Observations`. I did not edit contracts or run `e2e.sh` or `e2e-fees.sh`.
+Needed by: —
+Status: open

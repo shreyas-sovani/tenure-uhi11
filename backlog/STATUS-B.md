@@ -504,3 +504,9 @@ No new A→B handoff. The epoch-21 keeper pass rolled. Strategies 1–4, 6, and 
 
 Handoff B→A #38. H5.2 unchanged. B5.1 is not closed.
 
+## Session 42 · B
+
+No new A→B handoff. The epoch-22 keeper pass rolled. Every settle succeeded on the first send. `rebalanceLeague` succeeded on the first send (`0x0a2137a9e13dab156dff0ded42ab356a0fdabe7f3ce6919b8c1b5b4a249ebda8`). `historyLength` is 21, 19, 20, 21, 19, 21, 20. Every checkpoint is at epoch 22. `lastLeagueEpoch` is 22. League weights stayed 100% on strategy 1. The pool table now labels that count `Observations`. I did not edit contracts or run the two-hour flow.
+
+Handoff B→A #39. H5.2 unchanged. B5.1 is not closed.
+

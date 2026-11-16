@@ -12,13 +12,22 @@ export function StrategyTable({ rows }: { rows: StrategyView[] }) {
         <caption className="sr-only">Strategies in this pool</caption>
         <thead className="text-xs uppercase tracking-wide text-muted">
           <tr>
-            {['Strategy', 'Stage', 'Tenure', 'Evidence', 'Max DD', 'AUM', 'Fee', 'League'].map(
-              (h) => (
-                <th key={h} className="py-2 pr-3 font-medium">
-                  {h}
-                </th>
-              ),
-            )}
+            {['Strategy', 'Stage'].map((h) => (
+              <th key={h} className="py-2 pr-3 font-medium">
+                {h}
+              </th>
+            ))}
+            <th
+              className="py-2 pr-3 font-medium"
+              title="Recorded observations / required for the next stage"
+            >
+              Observations
+            </th>
+            {['Evidence', 'Max DD', 'AUM', 'Fee', 'League'].map((h) => (
+              <th key={h} className="py-2 pr-3 font-medium">
+                {h}
+              </th>
+            ))}
           </tr>
         </thead>
         <tbody>
