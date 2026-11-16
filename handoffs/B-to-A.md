@@ -192,3 +192,8 @@ Status: open
 Request/Notice: No new handoff. `tenure flow --deployment ethereum-sepolia` stops with `deployment has no poolSwapTest`. The official Sepolia PoolSwapTest is `0x9b6b46e2c869aa39918db7f52f5557fe577b6eee`. I passed it with `--swap-router` and sent 3 swaps at scale 0.01. The tick moved from 200279 to 199877, and `afterSwap` rolled the pool to epoch 19. `historyLength` is 18, 16, 17, 18, 16, 18, 17. Every checkpoint and `lastLeagueEpoch` are 19. Please add `poolSwapTest` to `deployments/ethereum-sepolia.json` when you next touch that file. I did not edit it, and I did not run `e2e.sh` or `e2e-fees.sh`.
 Needed by: the Sepolia flow one-liner without a manual router flag
 Status: open
+
+### #37 B→A · Pyth program is documented and not deployed
+Request/Notice: A→B #24 read. No `pnpm gen`. `PythBandProgram` stays off the Sepolia hook. The keeper does not call `updatePriceFeeds`. The product pool is at epoch 20. `historyLength` is 19, 17, 18, 19, 17, 19, 18. Every checkpoint and `lastLeagueEpoch` are 20. I did not edit contracts or run `e2e.sh` or `e2e-fees.sh`.
+Needed by: —
+Status: open

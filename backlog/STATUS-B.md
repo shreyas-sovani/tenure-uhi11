@@ -490,3 +490,11 @@ Three swaps at scale 0.01 were sent. The tick moved from 200279 to 199877. `afte
 
 Handoff B→A #36. H5.2 unchanged. B5.1 is not closed.
 
+## Session 40 · B
+
+Merged `main` at `69de19c` (A→B #24). No hook ABI change, so `pnpm gen` was not run. `PythBandProgram` is view-only and tested with `MockPyth`. It is not deployed. The keeper does not push `updatePriceFeeds`. Sepolia Pyth Core is `0xDd24F84d36BF92C65F92307595335bdFab5Bbd21`. The live poke stays PENDING-HUMAN because the deployer is below 0.1 ETH and is an EIP-7702 account. I did not edit contracts.
+
+The epoch-20 keeper pass rolled. Strategy 1's first settle read `AlreadyObserved` and the delayed retry mined `0x98ce87434e62add85a99b999db8854a1b5801870f5064c36c52bc27edf5752a4`. Strategies 3, 4, and 7 needed a settle retry. `rebalanceLeague` reverted on `0xd6333bc56d50e00ae85121f82b50e922ffc49ea4eddc68f9d0988be2c376ceab` and the retry succeeded on `0x1ee0a48417357da181ddbfa872249a66ad2efd2001017fce621b966730e2ca54`. `historyLength` is 19, 17, 18, 19, 17, 19, 18. Every checkpoint is at epoch 20. `lastLeagueEpoch` is 20. League weights stayed 100% on strategy 1. The two-hour flow is not done.
+
+Handoff B→A #37. H5.2 unchanged. B5.1 is not closed. B6.3 stays behind that pass.
+
