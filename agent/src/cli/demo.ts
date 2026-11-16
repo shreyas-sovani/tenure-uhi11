@@ -19,6 +19,7 @@ export function demoCommands(opts: DemoOptions): string[] {
     const pool = '0x66fde799c9b706dff46d6f335e90228d0c846df5fa1e85ba5528dafdb470ccb1';
     // `--wallets` is logged and not used; every swap is signed by FLOW_PRIVATE_KEY.
     // PoolSwapTest comes from deployments/ethereum-sepolia.json.
+    // Managers use OPERATOR_PRIVATE_KEY. Do not run them on FLOW_PRIVATE_KEY while flow is sending.
     const chain = '--deployment ethereum-sepolia --rpc "$ETH_SEPOLIA_RPC"';
     return [
       `pnpm tenure flow --pool ${pool} --dataset ${dataset} --scale 0.01 --speed 20 --wallets 1 ${chain}`,

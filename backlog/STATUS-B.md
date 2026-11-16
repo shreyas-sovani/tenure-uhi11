@@ -570,3 +570,9 @@ No new A→B handoff. One swap without `--swap-router` rolled the due epoch to 2
 
 Handoff B→A #47. H5.2 unchanged. B5.1's two-hour run is still open.
 
+## Session 51 · B
+
+Merged `main` at `c5a87d2` (A→B #30). No ABI change, so `pnpm gen` was not run. Reshape fuzz passed at 10,000 runs. `TargetApplied` is checked in `test_SubmitTarget_OperatorAppliesAndReplayReverts`. The gas snapshot moved. `DECISIONS.md` does not say `SUBMISSION: GO`. The Sepolia hook address is unchanged. Hermes poke and the Base Sepolia deploy stay pending. `OPERATOR_PRIVATE_KEY` is unset, so `tenure manager` falls back to `FLOW_PRIVATE_KEY`. The two managers in `pnpm demo:testnet` must not run at the same time as `tenure flow` until the operator key is a different wallet. The product pool was due. One keeper pass rolled epoch 28 to 29 (`0x31ea38fe9cc9b828f99f83d0d640a22465f808b02627b298fcf9b8cbee3eeead`). Strategy 1 stayed Frozen at checkpoint 24. Strategy 2 was not sent because both reads said `AlreadyObserved`. A direct settle of strategy 2 (`0x9a073155e89743287c27d250675ebe921f064ca9090ad21a10d1aa2d5a25aec3`) then succeeded: history 26, checkpoint 29. `historyLength` is 23, 26, 27, 28, 26, 28, 27. Strategies 3–7 are at checkpoint 29. `lastLeagueEpoch` is 29. The recovered `rebalanceLeague` is `0xeefc49d4d7825790bf1c671f502baa914a43b5593cf230190ee432b88bc192ad`. League weights stayed 100% on strategy 1. I did not edit contracts or run `e2e.sh` or `e2e-fees.sh`.
+
+Handoff B→A #48. H5.2 unchanged. B5.1's two-hour run is still open because the operator key is the same wallet as flow.
+

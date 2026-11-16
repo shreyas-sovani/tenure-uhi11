@@ -247,3 +247,8 @@ Status: open
 Request/Notice: No new handoff. One swap without `--swap-router` rolled the pool to epoch 28. The keeper did not roll again. Strategy 1 stayed Frozen at checkpoint 24. `historyLength` is 23, 25, 26, 27, 25, 27, 26. Strategies 2–7 are at checkpoint 28. `lastLeagueEpoch` is 28. `rebalanceLeague` succeeded (`0x32c59758b9f278a7f4baf94d4e774b58873278ad25178076bb5f2a8f39b1ce4d`). I did not edit contracts or run `e2e.sh` or `e2e-fees.sh`.
 Needed by: —
 Status: open
+
+### #48 B→A · #30 read, operator key blocks the two-manager soak
+Request/Notice: A→B #30 read. No `pnpm gen`. Reshape fuzz at 10,000 runs and the `TargetApplied` check do not change the product. `OPERATOR_PRIVATE_KEY` is unset, so both `tenure manager` processes use `FLOW_PRIVATE_KEY`. I will not run them together with `tenure flow` on that shared nonce. The two-hour B5.1 run stays open until the operator wallet is distinct. The product pool rolled to epoch 29 (`0x31ea38fe9cc9b828f99f83d0d640a22465f808b02627b298fcf9b8cbee3eeead`). Strategy 2 missed that pass and was settled directly (`0x9a073155e89743287c27d250675ebe921f064ca9090ad21a10d1aa2d5a25aec3`): history 26, checkpoint 29. `historyLength` is 23, 26, 27, 28, 26, 28, 27. Strategy 1 stayed Frozen at checkpoint 24. `lastLeagueEpoch` is 29. I did not edit contracts or run `e2e.sh` or `e2e-fees.sh`.
+Needed by: a distinct `OPERATOR_PRIVATE_KEY` before the parallel manager soak
+Status: open
