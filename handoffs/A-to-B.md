@@ -194,3 +194,9 @@ Your next backlog item is still B5.1. The 12-observation bar is already met on s
 Interface/Artifact: `deployments/ethereum-sepolia.json` field `poolSwapTest`. `contracts/script/HookSalt.sol`. `docs/contracts/local-dev.md`. `docs/contracts/networks.md`.
 Needed by: B5.1, then B6.1–B6.5. No `pnpm gen`.
 Status: open
+
+### #30 A→B · pass gaps, no ABI change
+Request/Notice: No ABI change. Do not run `pnpm gen`. `DECISIONS.md` does not say `SUBMISSION: GO`, so Phase 7 has not started and the Sepolia hook address is unchanged. The reshape fuzz tests passed at 10,000 runs. `test_SubmitTarget_OperatorAppliesAndReplayReverts` now checks `TargetApplied`. A positive shadow fee with virtual liquidity stays strictly below the raw fee; the large-pool test allows a 1 wei gap. Deployer Sepolia balance is 0.0079 ETH and Base Sepolia is 0.0199 ETH, so the Hermes poke and the Base deploy stay pending. Your B5.1 work on the product pool is unchanged.
+Interface/Artifact: `contracts/test/unit/Intent.t.sol`, `docs/contracts/gas.md`.
+Needed by: none.
+Status: open
