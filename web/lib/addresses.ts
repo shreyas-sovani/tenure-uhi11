@@ -58,7 +58,27 @@ export const deployments: Record<number, TenureDeployment | undefined> = {
     ],
     "blockDeployed": 12142044
   },
-  84532: undefined,
+  84532: {
+    "agentId": 10730,
+    "blockDeployed": 59602828,
+    "chainId": 84532,
+    "defaultPoolId": "0xc39fa9dcea38609ac27216f302eab36c4e602e42665dfa8ae717a898d1430d5c",
+    "defaultStrategyId": 1,
+    "deployer": "0xFeAf5C921996FC53f4DEf35e181E766e6D74690A",
+    "engine": "0x144ABA252550ea7fbe7c487B8d153815097a1f15",
+    "feedbackStrategyId": 2,
+    "hook": "0x035882428cC28EFFdD94Fe6693E103C0E670e8c0",
+    "league": "0xD649E8AD90d12f91a55BEdc27405adBD7Bad4BE1",
+    "ledger": "0x7A1087753d33b928c2feA8efAFbC23BddCb4cc53",
+    "poolManager": "0x05E73354cFDd6745C338b50BcFDfA3Aa6fA03408",
+    "program": "0x91C7d1f821B30B76e6E47fE51243B75fb2F5938e",
+    "reputationRegistry": "0x8004B663056A597Dffe9eCcC1965A193B7388713",
+    "sink": "0x63634289880D5ab9D74f43FA7Dc196c1F0605989",
+    "strategy": "0x284E754D6fa3eEB734dFEf4EFaCe1AA110e1b6A2",
+    "usdc": "0x6719F298F544c688999819d13A34E871E723f4d9",
+    "views": "0x1D054cd08CD007748602B7C116042f4c0534E1dD",
+    "weth": "0x483F26FA0a2470B90f7cBe37D95Ae0223837D726"
+  },
 };
 
 export function getDeployment(chainId: number): TenureDeployment | undefined {

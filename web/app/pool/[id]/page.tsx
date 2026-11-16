@@ -7,6 +7,7 @@ import { LeagueCard } from '@/components/league-card';
 import { ReasonButton } from '@/components/reason-button';
 import { StrategyTable } from '@/components/strategy-table';
 import { decideDeposit } from '@agent/ux/reasons';
+import { deployments } from '@/lib/addresses';
 import { bps, feeTier, pairPrice, quote } from '@/lib/format';
 import { quoteDecimalsOf } from '@/lib/chain-view';
 import { isMock } from '@/lib/mock';
@@ -30,10 +31,53 @@ export default function PoolPage() {
     pool ? quoteDecimalsOf(pool) : 6,
   );
   if (world.loading && !pool) {
+    const known = Object.values(deployments).some(
+      (d) => d?.defaultPoolId?.toLowerCase() === params.id.toLowerCase(),
+    );
     return (
-      <p className="text-sm text-muted" role="status">
-        Reading getPool.
-      </p>
+      <div className="space-y-6">
+        <header className="space-y-1">
+          <h1 className="text-2xl font-semibold">{known ? 'WETH / USDC' : 'Pool'}</h1>
+          <p className="min-h-16 text-sm text-muted" role="status">
+            Reading getPool.
+          </p>
+          <p className="text-sm text-muted">
+            The fee shown is the stored base fee. The hook on Ethereum Sepolia still charges that
+            stored fee. Source with a directional fee cap above zero charges more when a swap adds
+            to the heavy Funded token and less when it reduces the skew. The charged fee is not a
+            getPool field.
+          </p>
+        </header>
+        <div className="overflow-x-auto">
+          <table className="w-full min-w-[880px] text-left text-sm">
+            <thead className="text-xs uppercase tracking-wide text-muted">
+              <tr>
+                {[
+                  'Strategy',
+                  'Stage',
+                  'Observations',
+                  'Evidence',
+                  'Max DD',
+                  'AUM',
+                  'Fee',
+                  'League',
+                ].map((h) => (
+                  <th key={h} className="py-2 pr-3 font-medium">
+                    {h}
+                  </th>
+                ))}
+              </tr>
+            </thead>
+            <tbody>
+              {Array.from({ length: 7 }, (_, i) => (
+                <tr key={i} className="border-t border-line">
+                  <td className="py-3 pr-3 text-muted">…</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      </div>
     );
   }
   if (!pool) {

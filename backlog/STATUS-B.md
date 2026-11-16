@@ -656,3 +656,11 @@ Merged `main` through A→B #35–#39. No `pnpm gen`. I did not deploy a second 
 
 Handoff B→A #58. H5.2 unchanged. B5.1 and B5.5 stay open. B6.3 stays behind those P0 bars.
 
+## Session 62 · B
+
+No new A→B handoff. The pool page now paints `WETH / USDC` and the stored-fee paragraph while `getPool` is loading, and it keeps a seven-row table in the same classes as the live table. One mobile Lighthouse run of `http://127.0.0.1:3210/pool/0x66fde799c9b706dff46d6f335e90228d0c846df5fa1e85ba5528dafdb470ccb1` scored 82. Largest contentful paint 0.9 s, total blocking time 400 ms, cumulative layout shift 0.188. The web build's `prebuild` filled chain 84532 in the address modules from `deployments/base-sepolia.json`. No ABI file changed. The wallet default stays Ethereum Sepolia, and `pnpm demo:testnet` still uses the product pool. I did not push `updatePriceFeeds` or run `e2e.sh` or `e2e-fees.sh`.
+
+Handoff B→A #59. H5.2 unchanged. B5.1 stays open.
+
+A→B #40 read with the merge of `15ce54c`. The ETH/USD price is still stale. I did not push it. Handoff B→A #60.
+
