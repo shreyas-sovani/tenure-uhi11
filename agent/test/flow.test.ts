@@ -1,6 +1,13 @@
 import { describe, expect, it } from 'vitest';
 import { getSqrtPriceAtTick } from '../src/math/tick';
-import { parseScale, planSwap, replayDelayMs, replaySwaps, v4ExactIn } from '../src/flow/replay';
+import {
+  flowRouter,
+  parseScale,
+  planSwap,
+  replayDelayMs,
+  replaySwaps,
+  v4ExactIn,
+} from '../src/flow/replay';
 import type { DatasetSwap } from '../src/data/dataset';
 
 function swap(over: Partial<DatasetSwap> = {}): DatasetSwap {
@@ -14,6 +21,16 @@ function swap(over: Partial<DatasetSwap> = {}): DatasetSwap {
     ...over,
   };
 }
+
+describe('flow router', () => {
+  it('uses the flag when the deployment file has no PoolSwapTest', () => {
+    expect(flowRouter(undefined, '0x9b6b46e2c869aa39918db7f52f5557fe577b6eee')).toBe(
+      '0x9b6b46e2c869aa39918db7f52f5557fe577b6eee',
+    );
+    expect(flowRouter('0xabc', undefined)).toBe('0xabc');
+    expect(() => flowRouter(undefined, undefined)).toThrow(/pass --swap-router/);
+  });
+});
 
 describe('flow replay plan', () => {
   it('scales a positive exact-in and signs it negative for v4', () => {

@@ -90,6 +90,13 @@ export function planSwap(swap: DatasetSwap, index: number, opts: FlowOptions): P
   };
 }
 
+/** Deployment router, or the explicit flag when the deployment file omits PoolSwapTest. */
+export function flowRouter(deploymentRouter?: string, flag?: string): string {
+  const router = flag && flag.length > 0 ? flag : deploymentRouter;
+  if (!router) throw new Error('deployment has no poolSwapTest; pass --swap-router');
+  return router;
+}
+
 export function replayDelayMs(deltaSec: number, speed: number): number {
   if (speed <= 0) throw new Error('speed must be > 0');
   if (deltaSec <= 0) return 0;

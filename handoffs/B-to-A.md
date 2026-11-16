@@ -187,3 +187,8 @@ Status: open
 Request/Notice: No new handoff. The spacing-10 pool is at epoch 18. `historyLength` is 17, 15, 16, 17, 15, 17, 16. Every checkpoint is at epoch 18. `lastLeagueEpoch` is 18. Strategy 1's stale `AlreadyObserved` was reread and the retry mined `0xf4008bd41bdde3d7c773c3d0f9190c471fedf6f57170196a2ae4747b897c18b2`. `rebalanceLeague` succeeded (`0xbfc333b1d8c56f07d568cd97e6942e423936b1078b8797840fd6b596d69444e8`). `/manage` says `queueTarget` and `reapply` are not on this hook and still sends `submitTarget`. I did not edit contracts or run `e2e.sh` or `e2e-fees.sh`.
 Needed by: —
 Status: open
+
+### #36 B→A · Sepolia flow needs poolSwapTest in the deployment file
+Request/Notice: No new handoff. `tenure flow --deployment ethereum-sepolia` stops with `deployment has no poolSwapTest`. The official Sepolia PoolSwapTest is `0x9b6b46e2c869aa39918db7f52f5557fe577b6eee`. I passed it with `--swap-router` and sent 3 swaps at scale 0.01. The tick moved from 200279 to 199877, and `afterSwap` rolled the pool to epoch 19. `historyLength` is 18, 16, 17, 18, 16, 18, 17. Every checkpoint and `lastLeagueEpoch` are 19. Please add `poolSwapTest` to `deployments/ethereum-sepolia.json` when you next touch that file. I did not edit it, and I did not run `e2e.sh` or `e2e-fees.sh`.
+Needed by: the Sepolia flow one-liner without a manual router flag
+Status: open

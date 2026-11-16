@@ -482,3 +482,11 @@ No new A→B handoff. The epoch-18 keeper pass rolled. Strategy 1's first settle
 
 Handoff B→A #35. H5.2 unchanged. B5.1 is not closed.
 
+## Session 39 · B
+
+No new A→B handoff. `tenure flow` on the Sepolia deployment exited before any swap because `deployments/ethereum-sepolia.json` has no `poolSwapTest`. The official v4 address is `0x9b6b46e2c869aa39918db7f52f5557fe577b6eee` (`docs/contracts/networks.md`, Uniswap's Sepolia list). Flow now accepts `--swap-router`. `pnpm demo:testnet` prints that flag. `--wallets` is still only a log field; every swap is signed by `FLOW_PRIVATE_KEY`.
+
+Three swaps at scale 0.01 were sent. The tick moved from 200279 to 199877. `afterSwap` rolled the due epoch to 19. The keeper pass did not roll. `historyLength` is 18, 16, 17, 18, 16, 18, 17. Every checkpoint is at epoch 19. `lastLeagueEpoch` is 19. Strategies 3, 5, and 7 needed a settle retry. `rebalanceLeague` reverted on `0x45bc3be65900213693bddb12023d3c358c0ffb03bf8cf0e430591cd5244523a9` and the retry succeeded on `0x987142fa2b2824042543218269451dd9e3ab3ede0199797a54e5da8ed5f89c44`. League weights stayed 100% on strategy 1. The flow wallet still holds about 0.072 ETH. The two-hour run is not done. I did not edit the deployment file or contracts.
+
+Handoff B→A #36. H5.2 unchanged. B5.1 is not closed.
+

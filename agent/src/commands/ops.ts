@@ -17,7 +17,7 @@ import { loadDeployment, type DeploymentName } from '../contracts';
 import { makeLogger } from '../log';
 import { planKeeper, stageCanSettle, type KeeperSnap, type StrategySnap } from '../keeper/plan';
 import { executePlan, addMetrics, type LoopMetrics } from '../keeper/run';
-import { parseScale, replaySwaps, sqrtPriceLimit } from '../flow/replay';
+import { flowRouter, parseScale, replaySwaps, sqrtPriceLimit } from '../flow/replay';
 import { ANVIL_TEST_KEY_0 } from '../eip712';
 import { datasetSchema } from '../data/dataset';
 import { repoRoot } from '../paths';
@@ -300,6 +300,7 @@ export function registerOps(program: Command): void {
     .option('--max-slippage <bps>', 'sqrt-price limit slack in bps', '100')
     .option('--wallets <n>', 'number of flow wallets (keys derived from FLOW_PRIVATE_KEY)', '3')
     .option('--limit <n>', 'stop after N swaps (0 = all)', '0')
+    .option('--swap-router <address>', 'PoolSwapTest address when the deployment file omits it')
     .option('--deployment <name>', 'deployments/<name>.json', 'local')
     .option('--rpc <url>', 'rpc url', 'http://127.0.0.1:8545')
     .option('--dry-run', 'plan only, do not send')
@@ -314,6 +315,7 @@ export function registerOps(program: Command): void {
         limit: string;
         deployment: string;
         rpc: string;
+        swapRouter?: string;
         dryRun?: boolean;
       }) => {
         const log = makeLogger('flow');
@@ -337,7 +339,7 @@ export function registerOps(program: Command): void {
           return;
         }
         const dep = loadDeployment(o.deployment as DeploymentName);
-        if (!dep.poolSwapTest) throw new Error('deployment has no poolSwapTest');
+        const router = flowRouter(dep.poolSwapTest, o.swapRouter) as Address;
         const { publicClient, walletClient, account } = clients(o.rpc, 'FLOW_PRIVATE_KEY');
         const pool = await publicClient.readContract({
           address: dep.hook as Hex,
@@ -356,7 +358,7 @@ export function registerOps(program: Command): void {
           return decodeSlot0(word);
         };
         // PoolSwapTest pulls tokens with transferFrom, so the spender is the router, not the manager.
-        const spender = dep.poolSwapTest as Address;
+        const spender = router;
         const approve = async (token: Address) => {
           const allowance = await publicClient.readContract({
             address: token,
@@ -433,7 +435,7 @@ export function registerOps(program: Command): void {
             simulate: async (s) => {
               const params = await priced(s);
               await publicClient.simulateContract({
-                address: dep.poolSwapTest as Hex,
+                address: router,
                 abi: swapAbi,
                 functionName: 'swap',
                 args: [pool.key, params, { takeClaims: false, settleUsingBurn: false }, '0x'],
@@ -443,7 +445,7 @@ export function registerOps(program: Command): void {
             send: async (s) => {
               const params = await priced(s);
               const hash = await walletClient.writeContract({
-                address: dep.poolSwapTest as Hex,
+                address: router,
                 abi: swapAbi,
                 functionName: 'swap',
                 args: [pool.key, params, { takeClaims: false, settleUsingBurn: false }, '0x'],

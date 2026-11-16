@@ -17,9 +17,11 @@ export function demoCommands(opts: DemoOptions): string[] {
   const dataset = 'data/unichain_ethusdc_61233331_61440000.json';
   if (opts.mode === 'testnet') {
     const pool = '0x66fde799c9b706dff46d6f335e90228d0c846df5fa1e85ba5528dafdb470ccb1';
+    // `--wallets` is logged and not used; every swap is signed by FLOW_PRIVATE_KEY.
+    // Sepolia's deployment file omits PoolSwapTest, so the official v4 address is passed.
     const chain = '--deployment ethereum-sepolia --rpc "$ETH_SEPOLIA_RPC"';
     return [
-      `pnpm tenure flow --pool ${pool} --dataset ${dataset} --scale 0.01 --speed 20 --wallets 3 ${chain}`,
+      `pnpm tenure flow --pool ${pool} --dataset ${dataset} --scale 0.01 --speed 20 --wallets 1 --swap-router 0x9b6b46e2c869aa39918db7f52f5557fe577b6eee ${chain}`,
       `pnpm tenure keeper --pool ${pool} --interval 15s ${chain}`,
       `pnpm tenure manager --strategy 2 --brain volband --every 30s ${chain}`,
       `pnpm tenure manager --strategy 3 --brain volband --every 30s --k 5 ${chain}`,
