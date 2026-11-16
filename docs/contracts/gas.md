@@ -1,7 +1,9 @@
 # Contract gas
 
-Source: `contracts/.gas-snapshot`, profile `ci` (`FOUNDRY_PROFILE=ci forge snapshot`). CI checks it with
-`forge snapshot --check --tolerance 5`. Regenerate with `make -C contracts snapshot`.
+Source: `contracts/.gas-snapshot`, profile `ci`. CI checks it with
+`forge snapshot --check --tolerance 5 --no-match-path 'test/replay/*' --nmt '^invariant_'`.
+Regenerate with `make -C contracts snapshot`. Invariant tests are left out of that file.
+Forge 1.5.1 reports a diff for those lines even when the runs, calls, and reverts match.
 
 Callback budgets are measured around the hook call itself. The table below is the gas of the whole test,
 which includes deployment and setup, so it is an upper bound on the user-facing transaction rather than

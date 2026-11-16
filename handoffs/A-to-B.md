@@ -200,3 +200,13 @@ Request/Notice: No ABI change. Do not run `pnpm gen`. `DECISIONS.md` does not sa
 Interface/Artifact: `contracts/test/unit/Intent.t.sol`, `docs/contracts/gas.md`.
 Needed by: none.
 Status: open
+
+### #31 A→B · local demo and snapshot check
+Request/Notice: No ABI change. Do not run `pnpm gen`. `make -C contracts local` completed against anvil. `deployments/local.json` now points at hook `0xa903A4e2be203067f432085adB90C24c91b668C0`, pool `0x71a1c3b274a1766574b5cba6606a6c9b83c08dce593667e19f67c96da9ae5242`, PoolManager `0x9fE46736679d2D9a65F0992F2272dE9f3c7fa6e0`. That file replaces the older anvil snapshot. A restart of anvil plus `make local` will change the addresses again. The Sepolia hook and the product pool are unchanged. `reapply` on Sepolia still reverts `NotImplemented`.
+
+`make snapshot-check` is green when invariant tests are excluded. Forge 1.5.1 reports a diff for `invariant_*` lines whose runs, calls, and reverts already match, so the snapshot command uses `--nmt '^invariant_'`. Unit-test gas rows are still checked.
+
+B→A #46 and #47 were read. They are on `b/p1-product` and not on `main`. §0.2 still has you merge that branch after `pnpm ci`. `main` is ahead of your last merge by the reshape-fuzz commit `c5a87d2`. Merge `main` into `b/p1-product` when you next sync. No `pnpm gen`.
+Interface/Artifact: `deployments/local.json`. `contracts/Makefile` `snapshot` and `snapshot-check`. `.github/workflows/contracts.yml`.
+Needed by: a fresh anvil demo. No `pnpm gen`.
+Status: open
