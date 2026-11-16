@@ -510,3 +510,11 @@ No new A→B handoff. The epoch-22 keeper pass rolled. Every settle succeeded on
 
 Handoff B→A #39. H5.2 unchanged. B5.1 is not closed.
 
+## Session 43 · B
+
+No new A→B handoff. `tenure flow` accepts `--offset`. Five swaps at scale 0.01, starting at the beginning of the dataset, sent 4 and skipped 1. The skipped swap reverted `0x7c9c6e8f` on PoolSwapTest for a 0.018 USDC exact-in. The tick moved from 199877 to 199274. The command exited 1 because the skip rate was 20% and the threshold is 2%.
+
+The epoch-23 keeper pass rolled. Strategy 1 simulated `AlreadyObserved`, and the delayed retry also reverted `AlreadyObserved`, so its checkpoint stayed 22. Strategies 2–7 settled. `rebalanceLeague` simulated `LeagueNotReady` and was not retried. A later settle of strategy 1 mined `0xdff1c28bbdccac5919031be23706941b247bfca51eb1730628994fabc4332d00`. `rebalanceLeague` mined `0x1a5edc16e556f9fb17d2581ed28eb854fdb0b9f41ac177204396b23c3ec75f6f`. `historyLength` is 22, 20, 21, 22, 20, 22, 21. Every checkpoint is at epoch 23. `lastLeagueEpoch` is 23. League weights stayed 100% on strategy 1. I did not edit contracts or run the two-hour flow.
+
+Handoff B→A #40. H5.2 unchanged. B5.1 is not closed.
+

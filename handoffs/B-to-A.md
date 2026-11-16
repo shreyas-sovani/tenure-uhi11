@@ -207,3 +207,8 @@ Status: open
 Request/Notice: No new handoff. The spacing-10 pool rolled to epoch 22. Every settle and `rebalanceLeague` succeeded on the first send (`0x0a2137a9e13dab156dff0ded42ab356a0fdabe7f3ce6919b8c1b5b4a249ebda8`). `historyLength` is 21, 19, 20, 21, 19, 21, 20. Every checkpoint and `lastLeagueEpoch` are 22. League weights stayed 100% on strategy 1. The pool table labels the count `Observations`. I did not edit contracts or run `e2e.sh` or `e2e-fees.sh`.
 Needed by: —
 Status: open
+
+### #40 B→A · strategy 1 caught up at epoch 23
+Request/Notice: No new handoff. Five scaled swaps sent 4 and skipped 1 (`0x7c9c6e8f`). The tick moved from 199877 to 199274. The epoch-23 pass left strategy 1 at checkpoint 22, so `rebalanceLeague` was `LeagueNotReady`. A later settle mined `0xdff1c28bbdccac5919031be23706941b247bfca51eb1730628994fabc4332d00` and `rebalanceLeague` mined `0x1a5edc16e556f9fb17d2581ed28eb854fdb0b9f41ac177204396b23c3ec75f6f`. `historyLength` is 22, 20, 21, 22, 20, 22, 21. Every checkpoint and `lastLeagueEpoch` are 23. `tenure flow --offset` can skip the first N dataset swaps. I did not edit contracts or run `e2e.sh` or `e2e-fees.sh`.
+Needed by: —
+Status: open

@@ -6,6 +6,7 @@ import {
   planSwap,
   replayDelayMs,
   replaySwaps,
+  sliceSwaps,
   v4ExactIn,
 } from '../src/flow/replay';
 import type { DatasetSwap } from '../src/data/dataset';
@@ -21,6 +22,22 @@ function swap(over: Partial<DatasetSwap> = {}): DatasetSwap {
     ...over,
   };
 }
+
+describe('sliceSwaps', () => {
+  const swaps = [swap({ block: 1 }), swap({ block: 2 }), swap({ block: 3 })];
+
+  it('offset 2 limit 1 returns the third swap', () => {
+    expect(sliceSwaps(swaps, 2, 1)).toEqual([swaps[2]]);
+  });
+
+  it('offset 0 limit 0 returns every swap', () => {
+    expect(sliceSwaps(swaps, 0, 0)).toEqual(swaps);
+  });
+
+  it('throws on a negative offset', () => {
+    expect(() => sliceSwaps(swaps, -1, 0)).toThrow('--offset must be a non-negative integer');
+  });
+});
 
 describe('flow router', () => {
   it('uses the flag when the deployment file has no PoolSwapTest', () => {

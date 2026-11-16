@@ -17,7 +17,7 @@ import { loadDeployment, type DeploymentName } from '../contracts';
 import { makeLogger } from '../log';
 import { planKeeper, stageCanSettle, type KeeperSnap, type StrategySnap } from '../keeper/plan';
 import { executePlan, addMetrics, type LoopMetrics } from '../keeper/run';
-import { flowRouter, parseScale, replaySwaps, sqrtPriceLimit } from '../flow/replay';
+import { flowRouter, parseScale, replaySwaps, sliceSwaps, sqrtPriceLimit } from '../flow/replay';
 import { ANVIL_TEST_KEY_0 } from '../eip712';
 import { datasetSchema } from '../data/dataset';
 import { repoRoot } from '../paths';
@@ -300,6 +300,7 @@ export function registerOps(program: Command): void {
     .option('--max-slippage <bps>', 'sqrt-price limit slack in bps', '100')
     .option('--wallets <n>', 'number of flow wallets (keys derived from FLOW_PRIVATE_KEY)', '3')
     .option('--limit <n>', 'stop after N swaps (0 = all)', '0')
+    .option('--offset <n>', 'skip the first N swaps', '0')
     .option('--swap-router <address>', 'PoolSwapTest address when the deployment file omits it')
     .option('--deployment <name>', 'deployments/<name>.json', 'local')
     .option('--rpc <url>', 'rpc url', 'http://127.0.0.1:8545')
@@ -313,6 +314,7 @@ export function registerOps(program: Command): void {
         maxSlippage: string;
         wallets: string;
         limit: string;
+        offset: string;
         deployment: string;
         rpc: string;
         swapRouter?: string;
@@ -327,7 +329,7 @@ export function registerOps(program: Command): void {
         const raw = JSON.parse(fs.readFileSync(datasetPath, 'utf8'));
         const ds = datasetSchema.parse(raw);
         const limit = Number(o.limit);
-        const swaps = limit > 0 ? ds.swaps.slice(0, limit) : ds.swaps;
+        const swaps = sliceSwaps(ds.swaps, Number(o.offset), limit);
         const scalePpm = parseScale(o.scale);
         const speed = Number(o.speed);
         log.info(
