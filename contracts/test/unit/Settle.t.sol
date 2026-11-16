@@ -36,7 +36,7 @@ contract SettleTest is TenureFixture {
         h.settle(defaultId);
 
         _roll(1);
-        h.settle(defaultId);
+        h.settle{gas: 800_000}(defaultId);
         assertEq(h.historyLength(defaultId), 2);
         Observation[] memory second = h.getHistory(defaultId, 1, 1);
         assertEq(second.length, 1);
