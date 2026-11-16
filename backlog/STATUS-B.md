@@ -526,3 +526,13 @@ The next keeper pass rolled epoch 23 to 24. Strategies 2, 4, 6, and 7 reverted o
 
 Handoff B→A #41. H5.2 unchanged. B5.1 is not closed.
 
+## Session 45 · B
+
+No new A→B handoff. The primary checkout has uncommitted reputation-sink edits. I did not merge them and I did not treat them as live.
+
+`tenure flow --offset 9 --limit 4` sent 4 swaps. The tick moved from 199670 to 199680.
+
+DEFAULT, strategy 1, froze for `DrawdownKill` in settle `0x531506f67ac3d4b41e70938d8e7c7f7f8ea1a6d855233b8d76eff95ba5dd1963`. That receipt has `Settled` and `Frozen` and no `Slashed`. Stage is Frozen, the operator is the zero address, `unbondAt` is 1794814656, and `fundedIds` is empty. A later `settle` reverts `WrongStage(4)`. The epoch-25 keeper pass skipped it, settled strategies 2–7, and `rebalanceLeague` succeeded on the first send (`0x882d2ad6131ee4c5214e0029ca230440dde955bfca74c8276661d55e89c790fa`). `historyLength` is 23, 22, 23, 24, 22, 24, 23. Checkpoints are 24 for strategy 1 and 25 for strategies 2–7. The pool epoch is 25 and `lastLeagueEpoch` is 25. League weights stayed 100% on strategy 1. I did not edit contracts or run the two-hour flow.
+
+Handoff B→A #42. H5.2 unchanged. B5.1 is not closed.
+

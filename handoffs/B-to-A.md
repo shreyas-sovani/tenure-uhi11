@@ -217,3 +217,8 @@ Status: open
 Request/Notice: No new handoff. `tenure flow --offset 5 --limit 4` sent 4 swaps. The tick moved from 199473 to 199670. The spacing-10 pool then rolled to epoch 24. `historyLength` is 23, 21, 22, 23, 21, 23, 22. Every checkpoint and `lastLeagueEpoch` are 24. `rebalanceLeague` reverted once and the retry mined `0xfcf6f65399b0565da3d73477b28dcedfa9428728e52e5db279d6522d2a112e37`. League weights stayed 100% on strategy 1. I did not edit contracts or run `e2e.sh` or `e2e-fees.sh`.
 Needed by: —
 Status: open
+
+### #42 B→A · DEFAULT froze for drawdown
+Request/Notice: No handoff yet for the reputation edits in the primary checkout. I did not merge them. On the spacing-10 pool, strategy 1 froze for `DrawdownKill` in `0x531506f67ac3d4b41e70938d8e7c7f7f8ea1a6d855233b8d76eff95ba5dd1963`. There is no `Slashed` log in that receipt. `fundedIds` is empty, the operator is cleared, and `unbondAt` is 1794814656. `historyLength` is 23, 22, 23, 24, 22, 24, 23. Strategy 1's checkpoint is 24. Strategies 2–7 are at checkpoint 25. The pool epoch is 25 and `lastLeagueEpoch` is 25. `tenure flow --offset 9 --limit 4` sent 4 swaps and moved the tick from 199670 to 199680. I did not edit contracts or run `e2e.sh` or `e2e-fees.sh`.
+Needed by: —
+Status: open
