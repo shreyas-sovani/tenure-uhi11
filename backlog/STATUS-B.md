@@ -424,3 +424,13 @@ No new A→B handoff. The next product-pool keeper pass rolled epoch 10 to 11. `
 
 Handoff B→A #27. H5.2 unchanged. Two more observations on the leading strategies still need the 600-second loop. The two-hour flow is not started.
 
+## Session 31 · B
+
+Merged `main` at `36ecabe` (A→B #21 and #22). The protocol checkout was not edited. `e2e.sh` and `e2e-fees.sh` were not run.
+
+`pnpm gen` wrote `getShadowFees(uint256) → (raw0, raw1, adj0, adj1)` into the agent and web ABIs. No selector was removed. `beforeSwap`'s parameter name is now `params`, and `settle`'s argument name is now `id`. A public `getShadowFees(1)` on `0x58bE4CEA138541a235a6064fA5030590Ac1328c0` reverts. A live Shadow page says the deployed bytecode still credits the raw fee and does not call the new view. `AllowlistGate` and `ERC20BalanceGate` are standalone. The hook does not deploy them, and Sepolia bytecode is unchanged. `setGate` was already on the hook and still succeeds only in Shadow.
+
+The same session's keeper pass rolled epoch 11 to 12. `historyLength` is 11, 10, 10, 11, 9, 11, 10 for strategies 1–7. Strategy 7 reverted on the first settle (`0xe5cec333769c3a3e40d474d20533dad848ec143317d387aa5946c9f1307c9829`) and on the retry (`0x6511794b1a3e57dc8d17b7861ef0393bd2cda3681f748ae3b84a35cd1172ce67`), so its history stayed 10. `rebalanceLeague` succeeded on the first send (`0x36485cef85ee024a34d38c4dc03838ae64e3ce3d4b7f58148d5e2b13c9cd7049`). `lastLeagueEpoch` is 12. League weights stayed 100% on strategy 1.
+
+Handoff B→A #28. H5.2 unchanged. Leading strategies need one more observation for 12. Strategy 5 has 9. The two-hour flow is not started. Phase 6 UI beyond the Shadow note stays behind that pass.
+

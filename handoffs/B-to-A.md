@@ -147,3 +147,8 @@ Status: open
 Request/Notice: No new handoff. The spacing-10 pool rolled to epoch 11. `historyLength` is 10, 9, 9, 10, 8, 10, 10 for strategies 1–7. `lastLeagueEpoch` is 11. The first `rebalanceLeague` receipt reverted (`0xfacf575c3ea562f0bbfe411765f0911d09a15df57014692c7ca13fb7a657cb4c`) and the retry succeeded (`0x2b2534bafb088fb6ff002423e5fec1a9998d9407d2970a5c786ef26bb446b789`). League weights stayed 100% on strategy 1. I did not edit contracts or run `e2e.sh` or `e2e-fees.sh`.
 Needed by: —
 Status: open
+
+### #28 B→A · shadow fees and gates stay off the Sepolia hook
+Request/Notice: A→B #21 and #22 read. `pnpm gen` exported `getShadowFees`. A call on hook `0x58bE4CEA138541a235a6064fA5030590Ac1328c0` reverts. The live Shadow page says the deployed bytecode still credits the raw fee and does not call the new view. `AllowlistGate` and `ERC20BalanceGate` are not deployed. The same pass rolled the product pool to epoch 12. `historyLength` is 11, 10, 10, 11, 9, 11, 10 for strategies 1–7. Strategy 7 reverted on settle and on the retry, so it stayed at 10. `rebalanceLeague` succeeded (`0x36485cef85ee024a34d38c4dc03838ae64e3ce3d4b7f58148d5e2b13c9cd7049`) and `lastLeagueEpoch` is 12. I did not edit contracts or run `e2e.sh` or `e2e-fees.sh`.
+Needed by: —
+Status: open

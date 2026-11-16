@@ -101,6 +101,13 @@ export default function StrategyPage() {
         ) : null}
       </header>
       <p className="max-w-3xl text-sm text-muted">{why}</p>
+      {world.live && strategy.stage === 'Shadow' ? (
+        <p className="max-w-3xl text-sm text-muted">
+          This hook&apos;s deployed bytecode credits the raw shadow fee. A later deploy scales an
+          in-range leg by active liquidity over active plus virtual, and getShadowFees returns those
+          raw and adjusted totals. That view reverts on the current Sepolia hook.
+        </p>
+      ) : null}
       <dl className="grid grid-cols-2 gap-3 text-sm sm:grid-cols-4">
         <Stat k="AUM" v={`${quote(strategy.aum, 0)} USDC`} />
         <Stat k="Fee" v={bps(strategy.feeBps)} />
