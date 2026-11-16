@@ -100,6 +100,7 @@ contract TenureHook is TenureBase, IHooks, IUnlockCallback {
     {
         bytes32 pid = _cdPoolId(key);
         _observeSwap(pid);
+        _tryLazy(pid);
         PoolConfig storage p = pools[pid];
         // `dirFeeMaxBps == 0` leaves the stored dynamic fee (no override flag). The holdings scan is not here.
         uint24 fee = p.dirFeeMaxBps == 0
@@ -118,6 +119,22 @@ contract TenureHook is TenureBase, IHooks, IUnlockCallback {
         PoolConfig storage p = pools[pid];
         if (block.timestamp >= uint256(p.epochStart) + p.epochLength) _roll(pid, p);
         return (IHooks.afterSwap.selector, 0);
+    }
+
+    /// @dev One queued target, under `LAZY_GAS`. The PoolManager unlock is already open, so this does not unlock.
+    ///      A revert or an out-of-gas stipend is discarded; the swap still returns its fee.
+    function _tryLazy(bytes32 pid) private {
+        LazyQueue storage q = lazyQueue[pid];
+        if (q.head >= q.ids.length || STRATEGY == address(0)) return;
+        bytes memory data = abi.encodeWithSignature("lazyApply(bytes32)", pid);
+        uint256 cap = LAZY_GAS;
+        // EIP-150: a child that asks for `cap` and then runs out of gas also reverts the parent unless
+        // `gasleft` covers `cap + cap/63`. The extra 2_000 is the gap between this check and the call.
+        if (gasleft() < cap + cap / 63 + 2000) return;
+        address module = STRATEGY;
+        assembly ("memory-safe") {
+            pop(delegatecall(cap, module, add(data, 0x20), mload(data), 0, 0))
+        }
     }
 
     function _cdPoolId(PoolKey calldata key) private pure returns (bytes32 pid) {
@@ -227,7 +244,8 @@ contract TenureHook is TenureBase, IHooks, IUnlockCallback {
     }
 
     function _moduleFor(Action a) internal view returns (address m) {
-        if (a <= Action.Withdraw || a == Action.Retire) m = LEDGER;
+        if (a == Action.Reapply) m = STRATEGY;
+        else if (a <= Action.Withdraw || a == Action.Retire) m = LEDGER;
         else if (a == Action.Switch || a >= Action.DepositLeague) m = LEAGUE;
         else m = STRATEGY;
         if (m == address(0)) revert NotImplemented();
@@ -280,6 +298,10 @@ contract TenureHook is TenureBase, IHooks, IUnlockCallback {
     }
 
     function submitTarget(uint256, Target calldata, uint64, uint64, bytes calldata) external {
+        _fwd(STRATEGY);
+    }
+
+    function queueTarget(uint256, Target calldata, uint64, uint64, bytes calldata) external {
         _fwd(STRATEGY);
     }
 

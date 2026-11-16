@@ -54,6 +54,8 @@ abstract contract TenureBase is ITenureEvents, ITenureErrors {
     uint256 internal constant HISTORY = 512;
     uint256 internal constant GATE_GAS = 100_000;
     uint256 internal constant PROGRAM_GAS = 200_000;
+    /// @dev Stipend for one `lazyApply` inside `beforeSwap`. A 3-leg Shadow or Funded reshape fits.
+    uint256 internal constant LAZY_GAS = 800_000;
     uint256 internal constant REG_BURN_BPS = 1000; // 10% of the registration bond burned on retire
     bytes32 internal constant LOCK_SLOT = keccak256("tenure.lock");
     bytes32 internal constant CREATING_SLOT = keccak256("tenure.creating");
@@ -76,7 +78,8 @@ abstract contract TenureBase is ITenureEvents, ITenureErrors {
         Retire,
         DepositLeague,
         WithdrawLeague,
-        RebalanceLeague
+        RebalanceLeague,
+        Reapply
     }
 
     // ------------------------------------------------------------------ immutables
@@ -138,6 +141,25 @@ abstract contract TenureBase is ITenureEvents, ITenureErrors {
 
     /// @dev Cached `skew_pool` in WAD. Not a `PoolConfig` field, so `getPool`'s word layout is unchanged.
     mapping(bytes32 => int256) internal poolSkew;
+
+    /// @dev Signed target waiting for the next swap or for `reapply`. Not a `Strategy` field.
+    struct PendingTarget {
+        int24 lower;
+        int24 upper;
+        uint16 coreWeightBps;
+        bool queued;
+    }
+
+    /// @dev Per-pool strategy ids. `head` makes removal of the front O(1); live ids are `ids[head .. length)`.
+    struct LazyQueue {
+        uint256[] ids;
+        uint256 head;
+    }
+
+    mapping(uint256 => PendingTarget) internal pendingTargets;
+    mapping(bytes32 => LazyQueue) internal lazyQueue;
+    /// @dev Index of a queued id in `lazyQueue[pool].ids`. Meaningful only while `pendingTargets[id].queued`.
+    mapping(uint256 => uint256) internal lazyPos;
 
     constructor(IPoolManager pm, address program) {
         manager = pm;

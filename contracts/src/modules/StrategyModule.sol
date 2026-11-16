@@ -23,6 +23,7 @@ contract StrategyModule is EngineClient {
         if (a == Action.SubmitTarget) return _cbSubmit(args);
         if (a == Action.Poke) return _cbPoke(args);
         if (a == Action.PostBond) return _cbPostBond(who, args);
+        if (a == Action.Reapply) return _cbReapply(args);
         revert UnknownAction();
     }
 
@@ -31,21 +32,41 @@ contract StrategyModule is EngineClient {
         external
         onlyDelegated
     {
-        Strategy storage s = _strategy(id);
-        if (s.stage == Stage.Retired) revert WrongStage(s.stage);
-        if (nonce != s.nonce + 1) revert BadNonce(s.nonce + 1, nonce);
-        if (deadline < block.timestamp) revert Expired(deadline);
-        bytes32 dig = _digest(id, t, nonce, deadline);
-        if (!_signedBy(s.manager, s.operator, dig, sig)) revert InvalidSignature();
-        IntentLib.enforce(
-            t,
-            pools[s.pool].key.tickSpacing,
-            pools[s.pool].policy,
-            PriceMemoryLib.valTick(headers[s.pool]),
-            s.lastTargetAt,
-            block.timestamp
-        );
+        _authorizeTarget(id, t, nonce, deadline, sig);
         _unlockAction(Action.SubmitTarget, abi.encode(id, t, nonce));
+    }
+
+    /// @dev Same checks as `submitTarget`, then store the target and consume `nonce`. No reshape, and `lastTargetAt` stays.
+    ///      A second call for the same id replaces the stored target and does not push the id again.
+    function queueTarget(uint256 id, Target calldata t, uint64 nonce, uint64 deadline, bytes calldata sig)
+        external
+        onlyDelegated
+    {
+        Strategy storage s = _authorizeTarget(id, t, nonce, deadline, sig);
+        PendingTarget storage pend = pendingTargets[id];
+        pend.lower = t.lower;
+        pend.upper = t.upper;
+        pend.coreWeightBps = t.coreWeightBps;
+        s.nonce = nonce;
+        if (pend.queued) return;
+        pend.queued = true;
+        LazyQueue storage q = lazyQueue[s.pool];
+        lazyPos[id] = q.ids.length;
+        q.ids.push(id);
+    }
+
+    /// @dev Head of this pool's queue only. Called from `beforeSwap` while the PoolManager is already unlocked.
+    ///      A target that no longer fits is dropped. Otherwise the same apply path as `submitTarget`.
+    function lazyApply(bytes32 poolId) external onlyDelegated {
+        LazyQueue storage q = lazyQueue[poolId];
+        uint256 head = q.head;
+        if (head >= q.ids.length) return;
+        uint256 id = q.ids[head];
+        if (!pendingTargets[id].queued) {
+            q.head = head + 1;
+            return;
+        }
+        _applyQueued(id);
     }
 
     function DOMAIN_SEPARATOR() external view onlyDelegated returns (bytes32) {
@@ -94,8 +115,11 @@ contract StrategyModule is EngineClient {
         emit FastTracked(id, msg.sender);
     }
 
-    function reapply(uint256) external view onlyDelegated {
-        revert NotImplemented();
+    /// @dev Permissionless. Applies the pending target with the caller's gas, or reverts when nothing is queued.
+    ///      Opens an unlock: unlike `lazyApply`, the caller is not already inside `beforeSwap`.
+    function reapply(uint256 id) external onlyDelegated {
+        if (!pendingTargets[id].queued) revert NothingQueued();
+        _unlockAction(Action.Reapply, abi.encode(id));
     }
 
     /// @dev After Freeze or Retire, once `unbondAt` has passed, the manager's shares are no longer locked.
@@ -108,6 +132,65 @@ contract StrategyModule is EngineClient {
         if (sh == 0) return;
         s.bondedShares = 0;
         emit Unbonded(id, msg.sender, sh);
+    }
+
+    /// @dev Shared by `submitTarget` and `queueTarget`. Does not write storage.
+    function _authorizeTarget(uint256 id, Target calldata t, uint64 nonce, uint64 deadline, bytes calldata sig)
+        internal
+        view
+        returns (Strategy storage s)
+    {
+        s = _strategy(id);
+        if (s.stage == Stage.Retired) revert WrongStage(s.stage);
+        if (nonce != s.nonce + 1) revert BadNonce(s.nonce + 1, nonce);
+        if (deadline < block.timestamp) revert Expired(deadline);
+        if (!_signedBy(s.manager, s.operator, _digest(id, t, nonce, deadline), sig)) revert InvalidSignature();
+        IntentLib.enforce(
+            t,
+            pools[s.pool].key.tickSpacing,
+            pools[s.pool].policy,
+            PriceMemoryLib.valTick(headers[s.pool]),
+            s.lastTargetAt,
+            block.timestamp
+        );
+    }
+
+    function _cbReapply(bytes calldata args) internal returns (bytes memory) {
+        _applyQueued(abi.decode(args, (uint256)));
+        return "";
+    }
+
+    /// @dev Drops the queued id, then reshapes when the target still fits. A failing reshape reverts this whole frame,
+    ///      so the queue entry is restored for `reapply`.
+    function _applyQueued(uint256 id) internal {
+        PendingTarget memory pend = pendingTargets[id];
+        if (!pend.queued) revert NothingQueued();
+        Target memory t = Target({lower: pend.lower, upper: pend.upper, coreWeightBps: pend.coreWeightBps});
+        bytes32 poolId = strategies[id].pool;
+        _unlink(poolId, id);
+        delete pendingTargets[id];
+        PoolConfig storage p = pools[poolId];
+        if (!IntentLib.fits(t, p.key.tickSpacing, p.policy, PriceMemoryLib.valTick(headers[poolId]))) return;
+        _apply(id, t, strategies[id].nonce);
+    }
+
+    /// @dev O(1). The head advances. Any other live index is swapped with the last live id and popped.
+    function _unlink(bytes32 poolId, uint256 id) internal {
+        LazyQueue storage q = lazyQueue[poolId];
+        uint256 n = q.ids.length;
+        if (n == 0) return;
+        uint256 idx = lazyPos[id];
+        if (idx >= n || q.ids[idx] != id) return;
+        uint256 last = n - 1;
+        if (idx == q.head) {
+            q.head = idx + 1;
+        } else {
+            uint256 moved = q.ids[last];
+            q.ids[idx] = moved;
+            if (moved != id) lazyPos[moved] = idx;
+            q.ids.pop();
+        }
+        delete lazyPos[id];
     }
 
     function _digest(uint256 id, Target calldata t, uint64 nonce, uint64 deadline) internal view returns (bytes32) {

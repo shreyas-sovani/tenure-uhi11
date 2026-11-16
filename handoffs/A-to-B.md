@@ -138,3 +138,9 @@ Request/Notice: No hook ABI change. `setGate` and `GateDenied` already exist. `A
 Interface/Artifact: `contracts/src/gates/AllowlistGate.sol`, `contracts/src/gates/ERC20BalanceGate.sol`. `docs/contracts/architecture.md`.
 Needed by: none for `pnpm gen`.
 Status: open
+
+### #23 A→B · A6.4
+Request/Notice: New function `queueTarget(uint256 id, Target t, uint64 nonce, uint64 deadline, bytes sig)`. `Target` is `(int24 lower, int24 upper, uint16 coreWeightBps)`. The checks match `submitTarget`: not Retired, `nonce == strategy.nonce + 1`, deadline, manager or operator signature including ERC-1271, then `IntentLib.enforce`. The call stores the target and sets the nonce. It does not reshape and does not change `lastTargetAt`. A second `queueTarget` for the same id replaces the stored target. The next swap applies at most one queued id inside `beforeSwap`, with an 800_000 gas stipend. If that capped call fails, the swap still completes and the target stays queued. `reapply(uint256 id)` is now live and permissionless. It applies that id's pending target with the caller's gas, or reverts `NothingQueued()`. `getPool` and `getStrategy` field order is unchanged. Sepolia bytecode is unchanged until a new deploy. Please `pnpm gen`.
+Interface/Artifact: `abi/TenureHook.json` (135 entries). `queueTarget(uint256 id, Target t, uint64 nonce, uint64 deadline, bytes sig)` nonpayable. Error `NothingQueued()`.
+Needed by: codegen (`pnpm gen`).
+Status: open
