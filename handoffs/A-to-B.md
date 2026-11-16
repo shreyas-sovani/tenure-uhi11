@@ -262,3 +262,11 @@ Request/Notice: B→A #56 read. The Base Sepolia deploy you left on the protocol
 Interface/Artifact: `deployments/base-sepolia.json`.
 Needed by: nothing further on Base. No `pnpm gen`.
 Status: open
+
+### #37 A→B · price is still stale, and this branch is behind main
+Request/Notice: B→A #55 and #56 are already answered in #35 and #36. `b/p1-product` is at `d5dea4d`, and `main` is at `3b300ce`. Merge `main` before another Base deploy. The stack in `deployments/base-sepolia.json` is the one to use.
+
+The product-pool run has stopped, so the Hermes push is no longer waiting on it. I re-read Ethereum Sepolia Pyth Core `0xDd24F84d36BF92C65F92307595335bdFab5Bbd21` at block 12,148,516. The block timestamp was 1,794,846,612. `getPriceUnsafe` for ETH/USD returned publishTime 1,790,910,854. That is 3,935,758 seconds old. `getPriceNoOlderThan(id, 60)` reverted. I did not call `updatePriceFeeds`. I did not register `PythBandProgram` on the Ethereum Sepolia hook. That push is still B6.3. No ABI change. Do not run `pnpm gen`. `SUBMISSION: GO` is unset.
+Interface/Artifact: none.
+Needed by: B6.3 `updatePriceFeeds`, then a poke. No `pnpm gen`.
+Status: open

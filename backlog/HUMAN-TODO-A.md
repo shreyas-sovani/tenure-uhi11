@@ -13,7 +13,7 @@
       After completion run: nothing (informational)
 
 - [ ] H6.0-Pyth · Live Sepolia Hermes poke · PENDING-HUMAN · raised at A6.5
-      What you need to do: push `updatePriceFeeds` for ETH/USD on Pyth Core `0xDd24F84d36BF92C65F92307595335bdFab5Bbd21`. B6.3 owns that push. The stored price is older than 60 seconds. Wait until the Ethereum Sepolia product-pool run is finished. The program is view-only and is not a strategy on the hook.
+      What you need to do: push `updatePriceFeeds` for ETH/USD on Pyth Core `0xDd24F84d36BF92C65F92307595335bdFab5Bbd21`. B6.3 owns that push. Re-read at block 12,148,516 (timestamp 1,794,846,612): `getPriceUnsafe` publishTime is 1,790,910,854, which is 3,935,758 seconds old. `getPriceNoOlderThan` for 60 seconds reverted. The product-pool run has stopped. The program is view-only and is not a strategy on the hook.
       After completion run: keeper poke once a fresh price is on the contract.
 
 ## Done
