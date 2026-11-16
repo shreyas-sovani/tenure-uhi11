@@ -1,4 +1,5 @@
 /** VolBand target — PRD §7.13. `half = clamp(k·σ·√horizon, minW, maxW)`, center = valTick. */
+import { encodeAbiParameters, type Hex } from 'viem';
 import { floorToSpacing, ceilToSpacing } from '../math/tick';
 import { isqrt, WAD } from '../math/wad';
 
@@ -31,6 +32,28 @@ export interface VolBandTarget {
   coreWeightBps: number;
   half: number;
   shouldUpdate: boolean;
+}
+
+/** Matches `VolBandProgram.encodeParams` / `LedgerModule.DEFAULT_PARAMS`. */
+export function encodeVolbandParams(p: {
+  kWad: bigint;
+  horizonBlocks: bigint;
+  tauWad: bigint;
+  minHalf: number;
+  maxHalf: number;
+  coreWeightBps: number;
+}): Hex {
+  return encodeAbiParameters(
+    [
+      { type: 'uint256' },
+      { type: 'uint256' },
+      { type: 'uint256' },
+      { type: 'int24' },
+      { type: 'int24' },
+      { type: 'uint16' },
+    ],
+    [p.kWad, p.horizonBlocks, p.tauWad, p.minHalf, p.maxHalf, p.coreWeightBps],
+  );
 }
 
 export const DEFAULT_VOLBAND: VolBandParams = {

@@ -2,7 +2,7 @@
 
 A prop firm for liquidity providers, enforced by a Uniswap v4 hook. Managers prove themselves in shadow on live flow, earn capital by beating a passive liquidity twin, get paid only above a high-water mark, and get frozen and slashed when they do not.
 
-The interface is frozen (`docs/contracts/interface-v1.md`, `abi/`). On `main`: pool creation, exclusive liquidity, reshape, deposit/withdraw, block-open valuation, realized vol, epoch roll, and `settle` (one observation per epoch, readable from `getHistory` and `getLadderProgress`). `registerStrategy` opens a Shadow strategy against a quote-token bond. Intents, `poke`, the ladder, the performance fee, bond lock and slash, the League (`depositLeague`, `withdrawLeague`, `rebalanceLeague`), and `switchStrategy` are live. `reapply` still reverts `NotImplemented`.
+The interface is frozen (`docs/contracts/interface-v1.md`, `abi/`). On `main`: pool creation, exclusive liquidity, reshape, deposit and withdraw into `DEFAULT`, block-open valuation, realized vol, epoch roll, and `settle` (one observation per epoch for Shadow, Seeded, and Funded). `registerStrategy` opens a Shadow with virtual inventory and a 1-wei sensor per leg. `submitTarget` applies an EIP-712 target from the manager or operator. `poke` asks `VolBandProgram` for a range and does nothing when the program fails or spot is still inside the band. `postBond` promotes an eligible or fast-tracked Shadow to Seeded. `fastTrack` and `pauseDeposits` are curator calls. `settle` promotes Seeded to Funded, freezes on a kill, crystallizes a Funded performance fee in new shares when `R` is above the high-water mark, and burns `slashBps` of bonded shares once when that kill sets the slash flag. `unbond` clears the bond lock after Frozen or Retired and the cooldown. `withdraw` reverts `BondLocked` if the manager would be left under `bondedShares`. `depositLeague`, `withdrawLeague`, `rebalanceLeague`, and `getLeague` are live. `switchStrategy` and `previewSwitch` are live. The capital panel sends the switch when the preview returns shares. Source `queueTarget` stores a signed target and the next swap applies at most one. `reapply` applies that pending target or reverts `NothingQueued`. The Sepolia hook still reverts `reapply` with `NotImplemented`. The web sends `deposit`, `withdraw`, `postBond`, `unbond`, `depositLeague`, `withdrawLeague`, `switchStrategy`, `createPool`, `fastTrack`, and `pauseDeposits`. `/manage` releases the bond after Frozen or Retired once the cooldown has passed. The strategy page lists `FeeCrystallized` and `Slashed` from the deployment block and shows a bond-lock badge. Transaction status links the hash on Sepolia and Base Sepolia. A manager withdraw that would leave fewer shares than `bondedShares` stays disabled. The keeper settles Shadow, Seeded, and Funded strategies, then calls `rebalanceLeague` when `LEAGUE` is set and every funded strategy can be settled in that pass.
 
 ## Architecture
 
@@ -18,7 +18,7 @@ flowchart LR
   SwapTest --> PM
 ```
 
-Liquidity is hook-owned. A target is at most three legs (core, upper wing, lower wing) reshaped without a swap. `beforeSwap` records the block-open tick; `afterSwap` updates realized vol and rolls the epoch when it is due. `settle` writes one observation per epoch (`getHistory`, last 512). The League holds Funded strategies at capped evidence weights and rebalances without a swap. `switchStrategy` moves a holder's inventory the same way. Module layout: `docs/contracts/architecture.md`.
+Liquidity is hook-owned. A target is at most three legs (core, upper wing, lower wing) reshaped without a swap. `beforeSwap` records the block-open tick; `afterSwap` updates realized vol and rolls the epoch when it is due. `settle` writes one observation per epoch (`getHistory`, last 512). The pool page shows `getValuation` and `getVolatility`. The strategy page charts `getHistory` after `settle`. The League holds Funded strategies at capped evidence weights and rebalances without a swap. `switchStrategy` moves a holder's inventory the same way. Module layout: `docs/contracts/architecture.md`.
 
 ## Ladder
 
@@ -30,11 +30,11 @@ Shadow, on a refundable registration bond, is scored on live flow with a virtual
 
 ## Addresses
 
-| Chain                 | Status                                                                                                                                                                                                                                                        |
-| --------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Anvil 31337           | Last `make -C contracts local` snapshot in `deployments/local.json`. Hook `0x7A59FD6b0E5A28d017A6dF5D6Ee6b46937E1a8C0`, pool `0x0da05b69909ff483fffb72ec4bddd326e1e3efeeaa19fb756b1fc8fc38987ad1`, DEFAULT strategy `1`. A fresh anvil run rewrites the file. |
-| Ethereum Sepolia 11155111 | Hook `0x58bE4CEA138541a235a6064fA5030590Ac1328c0` on PoolManager `0xE03A1074c86CFeDd5C142C4F04F1a1536e203543`. Pool and module addresses: `deployments/ethereum-sepolia.json`. |
-| Base Sepolia 84532        | Not deployed yet (reserved for the ERC-8004 sink)                                                                          |
+| Chain                     | Status                                                                                                                                                                                                                                                                |
+| ------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Anvil 31337               | Snapshot in `deployments/local.json`. Hook `0xf73008448e3869541dCc442130A15b07AeEF28c0`, pool `0xc8d1f0d2477843b60d728d620301851e49679a7b75f61fa3bf12d3c7a0f93e3d`, DEFAULT strategy `1`. `make -C contracts local` currently runs out of memory in `HookMiner.find`. |
+| Ethereum Sepolia 11155111 | Hook `0x58bE4CEA138541a235a6064fA5030590Ac1328c0` on PoolManager `0xE03A1074c86CFeDd5C142C4F04F1a1536e203543`. Pool `0x66fde799c9b706dff46d6f335e90228d0c846df5fa1e85ba5528dafdb470ccb1`. Addresses: `deployments/ethereum-sepolia.json`.                             |
+| Base Sepolia 84532        | Not deployed yet (reserved for the ERC-8004 sink)                                                                                                                                                                                                                     |
 
 `pnpm gen:readme` can refresh the address block from `deployments/ethereum-sepolia.json`. This table matches that file.
 
@@ -46,7 +46,7 @@ Requirements: Node 20, pnpm 9, Foundry (for the contract side).
 pnpm i
 pnpm fixtures          # math fixtures + docs/math.md
 anvil &
-make -C contracts local          # writes deployments/local.json
+make -C contracts local          # writes deployments/local.json; currently OOGs in HookMiner.find (see handoffs/B-to-A.md #9)
 pnpm tenure --help
 pnpm --filter @tenure/web dev          # Ethereum Sepolia by default; switch the wallet to anvil (31337) for the local pool
 NEXT_PUBLIC_MOCK=1 pnpm --filter @tenure/web dev   # demo book, no chain
@@ -56,12 +56,14 @@ Agent:
 
 ```bash
 pnpm tenure keeper --pool "$POOL" --interval 15s --once
+pnpm tenure keeper --pool "$POOL" --epochs 24   # anvil only: warp 24 epochs and settle
 pnpm tenure flow --pool "$POOL" --dataset data/unichain_ethusdc_61233331_61440000.json --scale 0.01 --speed 20 --wallets 3 --dry-run
-pnpm tenure manager --strategy 1 --brain volband --every 30s --once
+pnpm tenure register --pool "$POOL" --fee 500
+pnpm tenure manager --strategy 2 --brain volband --every 30s --once
 pnpm tenure charts --in contracts/out/replay_results.json --out docs/replay
 pnpm tenure control                    # 127.0.0.1:8787 for the admin flow buttons
 pnpm demo:local                        # prints the anvil + make local + flow + keeper + managers sequence
-pnpm demo:testnet                      # the one-liner for Ethereum Sepolia once S5 exists
+pnpm demo:testnet                      # prints flow, keeper, and two managers. Flow passes the official Sepolia PoolSwapTest because the deployment file omits it. `--wallets` is logged and every swap uses FLOW_PRIVATE_KEY.
 ```
 
 `KEEPER_PRIVATE_KEY` and `FLOW_PRIVATE_KEY` come from the environment (see `.env.example`). The manager uses `OPERATOR_PRIVATE_KEY`, then `FLOW_PRIVATE_KEY`, then anvil account #1. Never commit `.env`.
@@ -74,16 +76,16 @@ Datasets: `data/unichain_ethusdc_61233331_61440000.json` (21,000 swaps) and `dat
 pnpm run ci     # lint, typecheck, agent vitest, web build
 ```
 
-`make -C contracts ci` is the contract suite (111 tests as of the invariant run: pool, reshape, valuation, vol, roll, benchmark, scoring, deposit and withdraw, settle, intents, poke, shadow, ladder, fees, bond and slash, league, switch, and invariants I1–I10). `make -C contracts replay` is separate and replays 21,000 swaps. `pnpm run ci` is lint, typecheck, agent vitest, and the web build. `pnpm ci` is a pnpm builtin, so the script is `pnpm run ci`. Per-op gas: `docs/contracts/gas.md`.
+`make -C contracts ci` is the contract suite. The last full total recorded in `backlog/STATUS-A.md` is 111 passed, at the switch commit. Replay is separate (`make -C contracts replay`, 21,000 swaps). `pnpm run ci` is lint, typecheck, agent vitest, and the web build. `pnpm ci` is a pnpm builtin, so the script is `pnpm run ci`. Per-op gas: `docs/contracts/gas.md`.
 
-The replay table is `docs/contracts/replay.md`. `contracts/out/replay_results.json` is gitignored and is rewritten by that test. Charts still read that JSON when it exists.
+The 21,000-swap replay table is `docs/contracts/replay.md`. Charts from that run are in `docs/replay/`. `contracts/out/replay_results.json` is gitignored and rewritten by `make -C contracts replay`. `contracts/scripts/e2e.sh` and `contracts/scripts/e2e-fees.sh` drive a second Sepolia pool, `0x30e9365ae6633b80ef0f14e2920a65139f6e8905189a5108b23ac8ba70c7f9ae` (tick spacing 1, 60-second epoch, `n1 = n2 = 1`). The pool in `deployments/ethereum-sepolia.json` stays spacing 10 with a 600-second epoch. The app links that product pool. `nextStrategyId` on the hook is 15 after the fast-pool run. Strategy 14 on the fast pool is not a long-lived Funded position.
 
 ## Partner integrations
 
 No partner integration is live in the contracts.
 
-- Pyth: `tenure manager --brain pyth` reads the Hermes ETH/USD price and recenters a band. The on-chain `PythBandProgram` is not in this tree.
-- ERC-8004: `tenure register-agent --uri https://…` prints the `register(string)` arguments for the Base Sepolia identity registry. The hook does not call `giveFeedback` yet.
+- Pyth: `tenure manager --brain pyth` reads the Hermes ETH/USD price and recenters a band. `PythBandProgram` is in source (`contracts/src/programs/PythBandProgram.sol`, `contracts/test/unit/PythBand.t.sol`). It is view-only, uses Sepolia Pyth Core `0xDd24F84d36BF92C65F92307595335bdFab5Bbd21`, and is not deployed. The keeper does not push `updatePriceFeeds`.
+- ERC-8004: `tenure register-agent --uri https://…` prints the `register(string)` arguments for the Base Sepolia identity registry. `ERC8004Sink` is in source (`contracts/src/sinks/ERC8004Sink.sol`, `contracts/test/unit/Reputation.t.sol`). A curator can point a future hook at it with `setReputationSink`. The Sepolia hook does not have that call, Base Sepolia is not deployed, and this app does not call `giveFeedback`.
 
 ## Prior art and credits
 
@@ -91,7 +93,7 @@ Uniswap v4-core, v4-periphery, and the v4-template. Solady. OpenZeppelin `uniswa
 
 ## Limitations
 
-Shadow NAV is a counterfactual on other people's flow and is diluted when the pool is thin. The local demo uses mock WETH/USDC. Valuation is the mean of block-open ticks, not an oracle. Intents can be front-run; lazy apply is P1. `reapply` is not wired yet. Testnet flow is replayed, not organic. The default deploy chain is Ethereum Sepolia. The hook address is in `deployments/ethereum-sepolia.json`. Source verification on Sourcify is still open.
+A Shadow has virtual inventory and 1-wei sensors. Its observation stores `aum = 0`. Shadow NAV is a counterfactual on other people's flow and is diluted when the pool is thin. Funded `settle` mints fee shares only when `R` beats `hwmR`; the observation's `S` is the pre-fee value, and the share count is the `FeeCrystallized` event. A kill burns `slashBps` of bonded shares once and leaves the inventory in place, so other holders' claim on the tokens rises. Fee shares are not bonded. Source `queueTarget` does not reshape. `reapply` applies the stored target or reverts `NothingQueued` (`contracts/test/unit/LazyApply.t.sol`). The Sepolia hook does not have those calls. The anvil snapshot in `deployments/local.json` (hook `0xf7300844…`) was deployed before fee minting, the slash, the League, and `switchStrategy`. `make -C contracts local` still runs out of memory in `HookMiner.find`. Valuation is the mean of block-open ticks, not an oracle. Intents can be front-run. The Ethereum Sepolia hook is `0x58bE4CEA138541a235a6064fA5030590Ac1328c0`. Its bytecode does not apply the directional fee. `getPool` on the product pool still stores `dirFeeMaxBps` 3000, and the pool page labels that as the stored cap. A later deploy charges more when a swap adds to the heavy Funded token and less when it reduces the skew. That charged fee is word 5 of the PoolManager `Swap` log, not a `getPool` field. `dirFeeMaxBps == 0` leaves the stored dynamic fee. Source also scales an in-range Shadow leg by `L_active / (L_active + L_virtual)` and adds `getShadowFees`. `AllowlistGate` and `ERC20BalanceGate` are standalone contracts the hook does not deploy. `pnpm gen` exported `getShadowFees`. A call on the Sepolia hook reverts, and a live Shadow page says so. `setGate` is already on that hook and still succeeds only in Shadow. Source pays the caller of a direct `settle` or `roll` a quote-token tip of `min(cap, reserve)` (`contracts/test/unit/Bounty.t.sol`). Cap 0 or reserve 0 pays nothing. The `afterSwap` roll does not pay. The Sepolia hook does not include that payment, and the keeper does not call `fundBounty` or `setBountyCap`. On the Sepolia product pool, DEFAULT (strategy 1) is Frozen for `DrawdownKill`. Its operator is cleared, `fundedIds` is empty, and `unbondAt` is 1794814656. That settle did not emit `Slashed`. Sourcify verification is still open.
 
 ## License
 

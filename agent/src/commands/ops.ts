@@ -1,17 +1,63 @@
 import fs from 'node:fs';
 import path from 'node:path';
-import { createPublicClient, createWalletClient, http, type Hex } from 'viem';
+import {
+  createPublicClient,
+  createWalletClient,
+  encodePacked,
+  http,
+  keccak256,
+  maxUint256,
+  type Address,
+  type Hex,
+} from 'viem';
 import { privateKeyToAccount } from 'viem/accounts';
 import type { Command } from 'commander';
-import { tenureHookAbi } from '../abi';
+import { mockERC20Abi, tenureHookAbi } from '../abi';
 import { loadDeployment, type DeploymentName } from '../contracts';
 import { makeLogger } from '../log';
-import { planKeeper, type KeeperSnap, type StrategySnap } from '../keeper/plan';
+import { planKeeper, stageCanSettle, type KeeperSnap, type StrategySnap } from '../keeper/plan';
 import { executePlan, addMetrics, type LoopMetrics } from '../keeper/run';
-import { parseScale, replaySwaps } from '../flow/replay';
+import { flowRouter, parseScale, replaySwaps, sliceSwaps, sqrtPriceLimit } from '../flow/replay';
+import { ANVIL_TEST_KEY_0 } from '../eip712';
 import { datasetSchema } from '../data/dataset';
+import { repoRoot } from '../paths';
 import { anvil } from 'viem/chains';
 import { replayCharts } from '../charts/png';
+
+/** PoolManager slot0 via `extsload` (v4 StateLibrary: pools mapping is slot 6). */
+const POOLS_SLOT = `0x${'0'.repeat(63)}6` as Hex;
+const extsloadAbi = [
+  {
+    type: 'function',
+    name: 'extsload',
+    stateMutability: 'view',
+    inputs: [{ name: 'slot', type: 'bytes32' }],
+    outputs: [{ name: '', type: 'bytes32' }],
+  },
+] as const;
+
+export function poolStateSlot(poolId: Hex): Hex {
+  return keccak256(encodePacked(['bytes32', 'bytes32'], [poolId, POOLS_SLOT]));
+}
+
+export function decodeSlot0(word: Hex): { sqrt: bigint; tick: number } {
+  const data = BigInt(word);
+  const sqrt = data & ((1n << 160n) - 1n);
+  let tick = Number((data >> 160n) & 0xffffffn);
+  if (tick >= 0x800000) tick -= 0x1000000;
+  return { sqrt, tick };
+}
+
+async function anvilRpc(rpc: string, method: string, params: unknown[]): Promise<void> {
+  const res = await fetch(rpc, {
+    method: 'POST',
+    headers: { 'content-type': 'application/json' },
+    body: JSON.stringify({ jsonrpc: '2.0', id: 1, method, params }),
+  });
+  if (!res.ok) throw new Error(`${method} HTTP ${res.status}`);
+  const body = (await res.json()) as { error?: { message?: string } };
+  if (body.error) throw new Error(body.error.message ?? method);
+}
 
 function parseInterval(raw: string): number {
   const m = /^(\d+)(ms|s|m)?$/.exec(raw.trim());
@@ -23,14 +69,16 @@ function parseInterval(raw: string): number {
   return n * 1000;
 }
 
-function accountFrom(envName: string) {
+function accountFrom(envName: string, rpc: string) {
   const key = process.env[envName];
-  if (!key) throw new Error(`missing ${envName} in the environment`);
-  return privateKeyToAccount(key as Hex);
+  if (key) return privateKeyToAccount(key as Hex);
+  const local = rpc.includes('127.0.0.1') || rpc.includes('localhost');
+  if (local) return privateKeyToAccount(ANVIL_TEST_KEY_0);
+  throw new Error(`missing ${envName} in the environment`);
 }
 
 function clients(rpc: string, keyEnv: string) {
-  const account = accountFrom(keyEnv);
+  const account = accountFrom(keyEnv, rpc);
   const transport = http(rpc);
   const publicClient = createPublicClient({ chain: anvil, transport });
   const walletClient = createWalletClient({ account, chain: anvil, transport });
@@ -62,10 +110,12 @@ async function readSnap(
       functionName: 'getStrategy',
       args: [id],
     });
+    const stage = Number(s.stage);
     strategies.push({
       id,
       cpEpoch: Number(s.cp.epoch),
       hasProgram: s.program !== '0x0000000000000000000000000000000000000000',
+      settleable: stageCanSettle(stage),
     });
   }
   return {
@@ -74,26 +124,45 @@ async function readSnap(
     epochStart: Number(pool.epochStart),
     epochLength: Number(pool.epochLength),
     lastLeagueEpoch: Number(pool.lastLeagueEpoch),
+    leagueLinked: (await readLeague(publicClient, hook)).toLowerCase() !== ZERO_ADDRESS,
+    fundedIds: pool.fundedIds,
     strategies,
   };
+}
+
+const ZERO_ADDRESS = '0x0000000000000000000000000000000000000000';
+
+async function readLeague(
+  publicClient: ReturnType<typeof createPublicClient>,
+  hook: Hex,
+): Promise<string> {
+  return publicClient.readContract({
+    address: hook,
+    abi: tenureHookAbi,
+    functionName: 'LEAGUE',
+  });
 }
 
 export function registerOps(program: Command): void {
   program
     .command('keeper')
-    .description('roll → settle laggards → rebalanceLeague → poke. Reverts are logged, not thrown.')
+    .description(
+      'roll → settle laggards → rebalanceLeague when LEAGUE is set → poke. Reverts are logged, not thrown.',
+    )
     .requiredOption('--pool <id>', 'pool id (bytes32)')
     .option('--interval <dur>', 'loop interval', '15s')
     .option('--once', 'run a single pass')
+    .option('--epochs <n>', 'on localhost, warp one epochLength and run this many passes', '1')
     .option('--deployment <name>', 'deployments/<name>.json', 'local')
     .option('--rpc <url>', 'rpc url', 'http://127.0.0.1:8545')
     .option('--metrics-every <n>', 'log a summary every N loops', '4')
-    .option('--bounty', 'try claimBounty when the ABI grows it (P1)')
+    .option('--bounty', 'plan a claimBounty action; the runner still skips it because payment is inside settle and roll')
     .action(
       async (o: {
         pool: string;
         interval: string;
         once?: boolean;
+        epochs: string;
         deployment: string;
         rpc: string;
         metricsEvery: string;
@@ -118,6 +187,16 @@ export function registerOps(program: Command): void {
           }
           const actions = planKeeper(snap, { bounty: o.bounty });
           log.info({ actions: actions.map((a) => a.kind), epoch: snap.epoch }, 'plan');
+          if (snap.leagueLinked && !actions.some((a) => a.kind === 'rebalanceLeague')) {
+            const due = snap.now >= snap.epochStart + snap.epochLength;
+            const targetEpoch = due ? snap.epoch + 1 : snap.epoch;
+            if (snap.lastLeagueEpoch < targetEpoch) {
+              log.info(
+                { fundedIds: (snap.fundedIds ?? []).map((id) => id.toString()) },
+                'rebalance skipped: a funded strategy cannot be settled this pass',
+              );
+            }
+          }
           const sender = {
             simulate: async (call: { functionName: string; args: readonly unknown[] }) => {
               await publicClient.simulateContract({
@@ -137,6 +216,12 @@ export function registerOps(program: Command): void {
                 account,
                 chain: anvil,
               });
+              const receipt = await publicClient.waitForTransactionReceipt({ hash });
+              if (receipt.status === 'reverted') {
+                throw new Error(
+                  `execution reverted: receipt status 0 for ${call.functionName} ${call.args.map(String).join(',')} ${hash}`,
+                );
+              }
               return hash;
             },
           };
@@ -145,9 +230,52 @@ export function registerOps(program: Command): void {
             supportsBounty: false,
             log: (fields, msg) => log.info(fields, msg),
           });
+          if (snap.leagueLinked) {
+            try {
+              const view = await publicClient.readContract({
+                address: dep.hook as Hex,
+                abi: tenureHookAbi,
+                functionName: 'getLeague',
+                args: [poolId],
+              });
+              log.info(
+                {
+                  nav: view.nav.toString(),
+                  ids: view.ids.map((id) => id.toString()),
+                  weightsBps: view.weightsBps.map((weight) => weight.toString()),
+                  epoch: Number(view.lastRebalanceEpoch),
+                },
+                'league',
+              );
+            } catch (err) {
+              log.info(
+                { err: err instanceof Error ? err.message : String(err) },
+                'league read failed',
+              );
+            }
+          }
           metrics = addMetrics(metrics, report);
           if (metrics.loops % every === 0) log.info(metrics, 'summary');
         };
+        const epochs = Number(o.epochs);
+        if (!Number.isInteger(epochs) || epochs < 1)
+          throw new Error('--epochs must be a positive integer');
+        if (epochs > 1) {
+          const local = o.rpc.includes('127.0.0.1') || o.rpc.includes('localhost');
+          if (!local) throw new Error('--epochs warps anvil time and only runs on localhost');
+          for (let i = 0; i < epochs; i++) {
+            const pool = await publicClient.readContract({
+              address: dep.hook as Hex,
+              abi: tenureHookAbi,
+              functionName: 'getPool',
+              args: [poolId],
+            });
+            await anvilRpc(o.rpc, 'evm_increaseTime', [Number(pool.epochLength)]);
+            await anvilRpc(o.rpc, 'evm_mine', []);
+            await once();
+          }
+          return;
+        }
         await once();
         if (o.once) return;
         const timer = setInterval(() => {
@@ -172,8 +300,10 @@ export function registerOps(program: Command): void {
     .option('--max-slippage <bps>', 'sqrt-price limit slack in bps', '100')
     .option('--wallets <n>', 'number of flow wallets (keys derived from FLOW_PRIVATE_KEY)', '3')
     .option('--limit <n>', 'stop after N swaps (0 = all)', '0')
-    .option('--deployment <name>', 'local')
-    .option('--rpc <url>', 'http://127.0.0.1:8545')
+    .option('--offset <n>', 'skip the first N swaps', '0')
+    .option('--swap-router <address>', 'PoolSwapTest address when the deployment file omits it')
+    .option('--deployment <name>', 'deployments/<name>.json', 'local')
+    .option('--rpc <url>', 'rpc url', 'http://127.0.0.1:8545')
     .option('--dry-run', 'plan only, do not send')
     .action(
       async (o: {
@@ -184,15 +314,22 @@ export function registerOps(program: Command): void {
         maxSlippage: string;
         wallets: string;
         limit: string;
+        offset: string;
         deployment: string;
         rpc: string;
+        swapRouter?: string;
         dryRun?: boolean;
       }) => {
         const log = makeLogger('flow');
-        const raw = JSON.parse(fs.readFileSync(o.dataset, 'utf8'));
+        const datasetPath = path.isAbsolute(o.dataset)
+          ? o.dataset
+          : fs.existsSync(o.dataset)
+            ? o.dataset
+            : path.join(repoRoot(), o.dataset);
+        const raw = JSON.parse(fs.readFileSync(datasetPath, 'utf8'));
         const ds = datasetSchema.parse(raw);
         const limit = Number(o.limit);
-        const swaps = limit > 0 ? ds.swaps.slice(0, limit) : ds.swaps;
+        const swaps = sliceSwaps(ds.swaps, Number(o.offset), limit);
         const scalePpm = parseScale(o.scale);
         const speed = Number(o.speed);
         log.info(
@@ -204,7 +341,7 @@ export function registerOps(program: Command): void {
           return;
         }
         const dep = loadDeployment(o.deployment as DeploymentName);
-        if (!dep.poolSwapTest) throw new Error('deployment has no poolSwapTest');
+        const router = flowRouter(dep.poolSwapTest, o.swapRouter) as Address;
         const { publicClient, walletClient, account } = clients(o.rpc, 'FLOW_PRIVATE_KEY');
         const pool = await publicClient.readContract({
           address: dep.hook as Hex,
@@ -212,6 +349,40 @@ export function registerOps(program: Command): void {
           functionName: 'getPool',
           args: [o.pool as Hex],
         });
+        const poolId = o.pool as Hex;
+        const readTick = async () => {
+          const word = await publicClient.readContract({
+            address: dep.poolManager as Address,
+            abi: extsloadAbi,
+            functionName: 'extsload',
+            args: [poolStateSlot(poolId)],
+          });
+          return decodeSlot0(word);
+        };
+        // PoolSwapTest pulls tokens with transferFrom, so the spender is the router, not the manager.
+        const spender = router;
+        const approve = async (token: Address) => {
+          const allowance = await publicClient.readContract({
+            address: token,
+            abi: mockERC20Abi,
+            functionName: 'allowance',
+            args: [account.address, spender],
+          });
+          if (allowance > 0n) return;
+          const hash = await walletClient.writeContract({
+            address: token,
+            abi: mockERC20Abi,
+            functionName: 'approve',
+            args: [spender, maxUint256],
+            account,
+            chain: anvil,
+          });
+          await publicClient.waitForTransactionReceipt({ hash });
+        };
+        await approve(pool.key.currency0);
+        await approve(pool.key.currency1);
+        const before = await readTick();
+        const slippageBps = Number(o.maxSlippage);
         const swapAbi = [
           {
             type: 'function',
@@ -251,53 +422,50 @@ export function registerOps(program: Command): void {
             outputs: [{ name: 'delta', type: 'int256' }],
           },
         ] as const;
+        const priced = async (s: { zeroForOne: boolean; amountSpecified: bigint }) => {
+          const { sqrt } = await readTick();
+          return {
+            zeroForOne: s.zeroForOne,
+            amountSpecified: s.amountSpecified,
+            sqrtPriceLimitX96: sqrtPriceLimit(s.zeroForOne, sqrt, slippageBps),
+          };
+        };
         const report = await replaySwaps(
           swaps,
-          { scalePpm, slippageBps: Number(o.maxSlippage), speed },
+          { scalePpm, slippageBps, speed },
           {
             simulate: async (s) => {
+              const params = await priced(s);
               await publicClient.simulateContract({
-                address: dep.poolSwapTest as Hex,
+                address: router,
                 abi: swapAbi,
                 functionName: 'swap',
-                args: [
-                  pool.key,
-                  {
-                    zeroForOne: s.zeroForOne,
-                    amountSpecified: s.amountSpecified,
-                    sqrtPriceLimitX96: s.sqrtPriceLimitX96,
-                  },
-                  { takeClaims: false, settleUsingBurn: false },
-                  '0x',
-                ],
+                args: [pool.key, params, { takeClaims: false, settleUsingBurn: false }, '0x'],
                 account,
               });
             },
             send: async (s) => {
-              await walletClient.writeContract({
-                address: dep.poolSwapTest as Hex,
+              const params = await priced(s);
+              const hash = await walletClient.writeContract({
+                address: router,
                 abi: swapAbi,
                 functionName: 'swap',
-                args: [
-                  pool.key,
-                  {
-                    zeroForOne: s.zeroForOne,
-                    amountSpecified: s.amountSpecified,
-                    sqrtPriceLimitX96: s.sqrtPriceLimitX96,
-                  },
-                  { takeClaims: false, settleUsingBurn: false },
-                  '0x',
-                ],
+                args: [pool.key, params, { takeClaims: false, settleUsingBurn: false }, '0x'],
                 account,
                 chain: anvil,
               });
+              await publicClient.waitForTransactionReceipt({ hash });
             },
           },
           { log: (m) => log.warn(m) },
         );
-        const rate = report.planned === 0 ? 0 : report.skipped / report.planned;
-        log.info({ ...report, skipRate: rate }, 'done');
-        if (report.failed > 0) process.exitCode = 1;
+        const after = await readTick();
+        const rate = report.planned === 0 ? 0 : (report.skipped + report.failed) / report.planned;
+        log.info(
+          { ...report, skipRate: rate, tickBefore: before.tick, tickAfter: after.tick },
+          'done',
+        );
+        if (report.failed > 0 || rate >= 0.02) process.exitCode = 1;
       },
     );
 

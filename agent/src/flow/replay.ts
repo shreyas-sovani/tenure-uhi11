@@ -90,10 +90,24 @@ export function planSwap(swap: DatasetSwap, index: number, opts: FlowOptions): P
   };
 }
 
+/** Deployment router, or the explicit flag when the deployment file omits PoolSwapTest. */
+export function flowRouter(deploymentRouter?: string, flag?: string): string {
+  const router = flag && flag.length > 0 ? flag : deploymentRouter;
+  if (!router) throw new Error('deployment has no poolSwapTest; pass --swap-router');
+  return router;
+}
+
 export function replayDelayMs(deltaSec: number, speed: number): number {
   if (speed <= 0) throw new Error('speed must be > 0');
   if (deltaSec <= 0) return 0;
   return Math.max(0, Math.round((deltaSec * 1000) / speed));
+}
+
+export function sliceSwaps<T>(swaps: readonly T[], offset: number, limit: number): T[] {
+  if (!Number.isInteger(offset) || offset < 0) throw new Error('--offset must be a non-negative integer');
+  if (!Number.isInteger(limit) || limit < 0) throw new Error('--limit must be a non-negative integer');
+  const rest = swaps.slice(offset);
+  return limit > 0 ? rest.slice(0, limit) : rest;
 }
 
 export interface FlowSender {

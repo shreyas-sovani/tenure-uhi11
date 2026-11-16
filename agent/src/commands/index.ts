@@ -5,10 +5,12 @@ import { repoRoot } from '../paths';
 import { registerControl } from './control';
 import { registerDataCommands } from './data';
 import { registerManager } from './manager';
+import { registerRegister } from './register';
 import { registerOps } from './ops';
 
 export function registerCommands(program: Command): void {
   registerManager(program);
+  registerRegister(program);
   registerOps(program);
   registerControl(program);
   registerDataCommands(program);

@@ -8,6 +8,26 @@ export function tickToQuote(tick: number): number {
   return 1.0001 ** tick * 1e12;
 }
 
+/**
+ * Human price of 1 WETH in USDC when the pair is WETH/USDC, whatever the currency order.
+ * Otherwise, token1 per 1 token0.
+ */
+export function pairPrice(
+  tick: number,
+  token0: { symbol: string; decimals: number },
+  token1: { symbol: string; decimals: number },
+): { label: string; price: number } {
+  const token1PerToken0 = 1.0001 ** tick * 10 ** (token0.decimals - token1.decimals);
+  const wethUsdc =
+    (token0.symbol === 'WETH' && token1.symbol === 'USDC') ||
+    (token0.symbol === 'USDC' && token1.symbol === 'WETH');
+  if (!wethUsdc) {
+    return { label: `${token1.symbol}/${token0.symbol}`, price: token1PerToken0 };
+  }
+  const usdcPerEth = token0.symbol === 'WETH' ? token1PerToken0 : 1 / token1PerToken0;
+  return { label: 'USDC/ETH', price: usdcPerEth };
+}
+
 export function quote(n: number, digits = 2): string {
   if (!Number.isFinite(n)) return '—';
   return n.toLocaleString('en-US', {

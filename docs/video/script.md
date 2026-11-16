@@ -1,6 +1,6 @@
 # Demo video script (≤ 5:00)
 
-The Owner speaks. The shots are in `shotlist.md`. Pool creation, a DEFAULT deposit, `getPool`, promotion, fees, freeze, a League deposit, and `switchStrategy` can be recorded against `make -C contracts local`.
+The Owner speaks. Record the product pool `0x66fde799c9b706dff46d6f335e90228d0c846df5fa1e85ba5528dafdb470ccb1`, not the 60-second pool. The deployed Sepolia hook does not charge the directional fee, and `getShadowFees` reverts on it. The shots are in `shotlist.md`. Pool creation, deposit, shadow registration, `postBond`, fee minting, freeze, slash, a League deposit, and `switchStrategy` are on the hook. `make -C contracts local` still runs out of memory in `HookMiner.find`. The anvil snapshot in `deployments/local.json` (hook `0xf7300844…`) predates the fee, the slash, the League, and switch, so those shots need a fresh deploy.
 
 | Time | Say                                                                                                                                                  | On screen                                                               |
 | ---- | ---------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------- |

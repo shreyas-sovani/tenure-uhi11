@@ -2,12 +2,18 @@
 
 import { useState } from 'react';
 import { bps, feeTier } from '@/lib/format';
+import { useWorld } from '@/lib/use-world';
 import { mockPools } from '@/lib/world';
 
 export default function RulesPage() {
-  const pools = mockPools();
-  const [id, setId] = useState<string>(pools[0]!.id);
-  const pool = pools.find((p) => p.id === id) ?? pools[0]!;
+  const world = useWorld();
+  const options = [
+    ...(world.live ? world.pools.map((pool) => ({ pool, source: 'chain' as const })) : []),
+    ...mockPools().map((pool) => ({ pool, source: 'demo' as const })),
+  ];
+  const [id, setId] = useState<string | null>(null);
+  const selected = options.find((o) => o.pool.id === id) ?? options[0]!;
+  const pool = selected.pool;
   const L = pool.ladder;
   const P = pool.policy;
   return (
@@ -15,8 +21,10 @@ export default function RulesPage() {
       <header className="space-y-2">
         <h1 className="text-2xl font-semibold">Rules</h1>
         <p className="max-w-2xl text-sm text-muted">
-          Every number on this page is the selected pool&apos;s config. Nothing here is a hardcoded
-          demo constant.
+          Every number below is the selected pool&apos;s config.
+          {selected.source === 'chain'
+            ? ' This pool was read from getPool.'
+            : ' This pool is the demo book.'}
         </p>
         <label className="block text-sm">
           Pool
@@ -25,9 +33,10 @@ export default function RulesPage() {
             value={pool.id}
             onChange={(e) => setId(e.target.value)}
           >
-            {pools.map((p) => (
-              <option key={p.id} value={p.id}>
-                {p.label}
+            {options.map((o) => (
+              <option key={`${o.source}-${o.pool.id}`} value={o.pool.id}>
+                {o.pool.label}
+                {o.source === 'demo' ? ' (demo book)' : ''}
               </option>
             ))}
           </select>

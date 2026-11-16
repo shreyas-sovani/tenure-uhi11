@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { DEFAULT_VOLBAND, volbandTarget } from '../src/brains/volband';
+import { decodeAbiParameters, type Hex } from 'viem';
+import { DEFAULT_VOLBAND, encodeVolbandParams, volbandTarget } from '../src/brains/volband';
 import { WAD } from '../src/math/wad';
 
 describe('volband target (PRD §7.13)', () => {
@@ -65,5 +66,28 @@ describe('volband target (PRD §7.13)', () => {
       },
     );
     expect(t.shouldUpdate).toBe(true);
+  });
+
+  it('encodes params the way VolBandProgram.encodeParams does', () => {
+    const encoded = encodeVolbandParams({
+      kWad: 3n * 10n ** 18n,
+      horizonBlocks: 3600n,
+      tauWad: 5n * 10n ** 17n,
+      minHalf: 600,
+      maxHalf: 6000,
+      coreWeightBps: 10_000,
+    });
+    const decoded = decodeAbiParameters(
+      [
+        { type: 'uint256' },
+        { type: 'uint256' },
+        { type: 'uint256' },
+        { type: 'int24' },
+        { type: 'int24' },
+        { type: 'uint16' },
+      ],
+      encoded as Hex,
+    );
+    expect(decoded).toEqual([3n * 10n ** 18n, 3600n, 5n * 10n ** 17n, 600, 6000, 10_000]);
   });
 });

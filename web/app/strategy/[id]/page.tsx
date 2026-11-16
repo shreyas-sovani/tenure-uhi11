@@ -1,35 +1,70 @@
 'use client';
 
 import { useParams } from 'next/navigation';
+import { BondBadge } from '@/components/bond-badge';
 import { CapitalPanel } from '@/components/capital-panel';
 import { NavChart, RangeChart } from '@/components/charts';
+import { FeeTimeline } from '@/components/fee-timeline';
 import { Meter } from '@/components/meter';
 import { StageBadge } from '@/components/stage-badge';
+import { SwitchLog } from '@/components/switch-log';
 import { divergence } from '@agent/ux/reasons';
-import { bps, quote, shortAddr, tickToQuote } from '@/lib/format';
+import { bps, pairPrice, quote, shortAddr, tickToQuote } from '@/lib/format';
+import { quoteDecimalsOf } from '@/lib/chain-view';
+import { useLiveHistory } from '@/lib/use-history';
 import { useWorld } from '@/lib/use-world';
-import { findStrategy, mockStrategies, DEMO_POOL } from '@/lib/world';
+import { findStrategy, mockStrategies } from '@/lib/world';
 
 export default function StrategyPage() {
   const params = useParams<{ id: string }>();
   const world = useWorld();
-  const strategy = findStrategy(params.id);
-  if (!strategy) {
+  const lookedUp = world.loading
+    ? undefined
+    : (world.strategyById(params.id) ?? (world.live ? undefined : findStrategy(params.id)));
+  const poolForHistory = lookedUp
+    ? world.pools.find((p) => p.id.toLowerCase() === lookedUp.poolId.toLowerCase())
+    : undefined;
+  const chain = useLiveHistory(
+    lookedUp?.id ?? '0',
+    Boolean(world.live && lookedUp),
+    poolForHistory ? quoteDecimalsOf(poolForHistory) : 6,
+  );
+  const strategy = lookedUp
+    ? {
+        ...lookedUp,
+        ...(chain.ladder ?? {}),
+        history: world.live ? chain.history : lookedUp.history,
+      }
+    : undefined;
+  if (world.loading && !strategy) {
     return (
       <p className="text-sm text-muted" role="status">
-        No strategy with that id in the demo book.
+        Reading getStrategy.
       </p>
     );
   }
-  const siblings = mockStrategies(strategy.poolId || DEMO_POOL);
+  if (!strategy) {
+    return (
+      <p className="text-sm text-muted" role="status">
+        No strategy with that id on this chain or in the demo book.
+      </p>
+    );
+  }
+  const siblings = world.live ? world.strategies(strategy.poolId) : mockStrategies(strategy.poolId);
+  const pool = poolForHistory;
+  const price = pool
+    ? pairPrice(strategy.history.at(-1)?.valTick ?? pool.valuationTick, pool.token0, pool.token1)
+    : { label: 'USDC/ETH', price: tickToQuote(strategy.history.at(-1)?.valTick ?? 0) };
   const why =
     strategy.stage === 'Shadow' && !strategy.eligible
-      ? `Not promoted yet: need ${strategy.nRequired} observations (have ${strategy.n}), evidence ${strategy.evidenceRequired.toFixed(2)} (have ${strategy.evidence.toFixed(2)}), drawdown under ${bps(strategy.ddLimitBps)}, consistency ${bps(strategy.consRequiredBps)}.`
+      ? `Not promoted yet: need ${strategy.nRequired} observations (have ${strategy.n}), evidence ${strategy.evidenceRequired.toFixed(2)} (have ${strategy.evidence.toFixed(2)}), drawdown under ${bps(strategy.ddLimitBps)}, consistency ${bps(strategy.consRequiredBps)}. A curator fast-track also opens the bond.`
       : strategy.stage === 'Frozen'
         ? `Frozen because drawdown reached ${bps(strategy.maxDdBps)} against a kill limit of ${bps(strategy.killDdBps)}. Operator is revoked. Withdrawals stay open.`
         : strategy.stage === 'Seeded'
           ? `Seeded. Funded needs ${strategy.nRequired} observations, evidence ${strategy.evidenceRequired.toFixed(2)}, drawdown under ${bps(strategy.ddLimitBps)}.`
-          : 'This strategy is Funded. Fees crystallize only when R is above the high-water mark.';
+          : strategy.stage === 'Shadow' && strategy.eligible
+            ? 'Eligible for Seeded. Post the bond from /manage. A fast-track also opens that button.'
+            : 'This strategy is Funded. Settle mints fee shares only when R is above the high-water mark, and a kill can freeze it and slash the bond once.';
   const declared =
     strategy.claimedAlphaBps !== null && strategy.claimedDdBps !== null
       ? divergence(
@@ -37,7 +72,6 @@ export default function StrategyPage() {
           { alphaBps: strategy.claimedAlphaBps, ddBps: strategy.claimedDdBps },
         )
       : null;
-  const fees = strategy.history.filter((h) => h.feeShares > 0);
   return (
     <div className="space-y-6">
       {world.banner ? (
@@ -51,6 +85,12 @@ export default function StrategyPage() {
       <header className="flex flex-wrap items-center gap-3">
         <h1 className="text-2xl font-semibold">{strategy.name}</h1>
         <StageBadge stage={strategy.stage} />
+        <BondBadge
+          strategyId={strategy.id}
+          stage={strategy.stage}
+          unbondAt={strategy.unbondAt}
+          live={world.live}
+        />
         {declared?.worse ? (
           <span
             className="rounded-sm border border-loss/40 px-2 py-0.5 text-xs text-loss"
@@ -61,11 +101,18 @@ export default function StrategyPage() {
         ) : null}
       </header>
       <p className="max-w-3xl text-sm text-muted">{why}</p>
+      {world.live && strategy.stage === 'Shadow' ? (
+        <p className="max-w-3xl text-sm text-muted">
+          This hook&apos;s deployed bytecode credits the raw shadow fee. A later deploy scales an
+          in-range leg by active liquidity over active plus virtual, and getShadowFees returns those
+          raw and adjusted totals. That view reverts on the current Sepolia hook.
+        </p>
+      ) : null}
       <dl className="grid grid-cols-2 gap-3 text-sm sm:grid-cols-4">
         <Stat k="AUM" v={`${quote(strategy.aum, 0)} USDC`} />
         <Stat k="Fee" v={bps(strategy.feeBps)} />
         <Stat k="R / HWM" v={`${strategy.r.toFixed(3)} / ${strategy.hwm.toFixed(3)}`} />
-        <Stat k="Price" v={quote(tickToQuote(strategy.history.at(-1)?.valTick ?? 0))} />
+        <Stat k="Price" v={`${quote(price.price)} ${price.label}`} />
         <Stat k="Manager" v={shortAddr(strategy.manager)} />
         <Stat
           k="Operator"
@@ -74,14 +121,27 @@ export default function StrategyPage() {
         <Stat k="Gate" v={strategy.gate ? shortAddr(strategy.gate) : 'none'} />
         <Stat k="Range" v={`${strategy.lower} → ${strategy.upper}`} />
       </dl>
-      <section className="space-y-2 rounded-md border border-line bg-panel p-4">
-        <h2 className="text-sm font-semibold">NAV vs benchmark vs HODL</h2>
-        <NavChart history={strategy.history} />
-      </section>
-      <section className="space-y-2 rounded-md border border-line bg-panel p-4">
-        <h2 className="text-sm font-semibold">Range over price</h2>
-        <RangeChart history={strategy.history} />
-      </section>
+      {strategy.history.length === 0 ? (
+        <p
+          className="rounded-sm border border-line bg-panel px-3 py-2 text-sm text-muted"
+          role="status"
+        >
+          {chain.loading
+            ? 'Reading getHistory.'
+            : 'No observations yet. Roll the epoch, then settle, and one row appears here.'}
+        </p>
+      ) : (
+        <>
+          <section className="space-y-2 rounded-md border border-line bg-panel p-4">
+            <h2 className="text-sm font-semibold">NAV vs benchmark vs HODL</h2>
+            <NavChart history={strategy.history} />
+          </section>
+          <section className="space-y-2 rounded-md border border-line bg-panel p-4">
+            <h2 className="text-sm font-semibold">Range over price</h2>
+            <RangeChart history={strategy.history} />
+          </section>
+        </>
+      )}
       <section className="grid gap-3 rounded-md border border-line bg-panel p-4 sm:grid-cols-2">
         <Meter
           label="Observations"
@@ -140,24 +200,40 @@ export default function StrategyPage() {
           </table>
         </section>
         <div className="space-y-4">
-          <CapitalPanel strategy={strategy} others={siblings} />
-          <section className="rounded-md border border-line bg-panel p-4 text-sm">
-            <h2 className="font-semibold">Fees</h2>
-            {fees.length === 0 ? (
-              <p className="mt-2 text-muted">
-                No crystallization in this window. A gain below the high-water mark pays nothing.
-              </p>
-            ) : (
-              <ul className="mt-2 space-y-1">
-                {fees.map((f) => (
-                  <li key={f.epoch} className="num">
-                    Epoch {f.epoch}: R {f.r.toFixed(3)} vs HWM {f.hwm.toFixed(3)} → {f.feeShares}{' '}
-                    fee shares
-                  </li>
-                ))}
-              </ul>
-            )}
-          </section>
+          <CapitalPanel strategy={strategy} others={siblings} pool={pool} live={world.live} />
+          {pool && strategy.maxDdBps >= pool.ladder.dSlash ? (
+            <p className="rounded-md border border-loss/40 bg-panel px-3 py-2 text-sm text-loss">
+              Drawdown is past the slash line ({bps(pool.ladder.dSlash)}). A kill burns{' '}
+              {bps(pool.ladder.slashBps)} of the bonded shares once.
+            </p>
+          ) : null}
+          {world.live ? (
+            <>
+              <FeeTimeline strategyId={strategy.id} enabled />
+              <SwitchLog strategyId={strategy.id} enabled />
+            </>
+          ) : (
+            <section className="rounded-md border border-line bg-panel p-4 text-sm">
+              <h2 className="font-semibold">Fees</h2>
+              {strategy.history.every((h) => h.feeShares === 0) ? (
+                <p className="mt-2 text-muted">
+                  No fee-share rows in this window. Funded settle mints them when R beats the
+                  high-water mark.
+                </p>
+              ) : (
+                <ul className="mt-2 space-y-1">
+                  {strategy.history
+                    .filter((h) => h.feeShares > 0)
+                    .map((f) => (
+                      <li key={f.epoch} className="num">
+                        Epoch {f.epoch}: R {f.r.toFixed(3)} vs HWM {f.hwm.toFixed(3)} →{' '}
+                        {f.feeShares} fee shares
+                      </li>
+                    ))}
+                </ul>
+              )}
+            </section>
+          )}
         </div>
       </div>
     </div>

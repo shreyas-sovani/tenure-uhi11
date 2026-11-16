@@ -8,7 +8,7 @@ import { humanPriceToTick, pythIsStale, PYTH_ETH_USD_ID } from '../brains/pyth';
 import { loadDeployment, type DeploymentName } from '../contracts';
 import { ANVIL_TEST_KEY_1, signIntent, type TargetIntent } from '../eip712';
 import { makeLogger } from '../log';
-import { targetPolicyErrors } from '../policy';
+import { prepareTarget } from '../policy';
 
 function operatorKey(rpc: string): Hex {
   const key = process.env.OPERATOR_PRIVATE_KEY ?? process.env.FLOW_PRIVATE_KEY;
@@ -25,8 +25,8 @@ export function registerManager(program: Command): void {
     .option('--brain <name>', 'volband | pyth | csv', 'volband')
     .option('--every <sec>', 'seconds between targets', '30')
     .option('--once', 'submit a single target and exit')
-    .option('--deployment <name>', 'local')
-    .option('--rpc <url>', 'http://127.0.0.1:8545')
+    .option('--deployment <name>', 'deployments/<name>.json', 'local')
+    .option('--rpc <url>', 'rpc url', 'http://127.0.0.1:8545')
     .option('--k <n>', 'volband k', String(DEFAULT_VOLBAND.k))
     .option('--csv <file>', 'csv brain: lines of tickLower,tickUpper,coreWeightBps')
     .action(
@@ -131,9 +131,10 @@ export function registerManager(program: Command): void {
           } else {
             throw new Error(`unknown brain ${o.brain}`);
           }
-          const errors = targetPolicyErrors({
+          const prepared = prepareTarget({
             tickLower: lower,
             tickUpper: upper,
+            coreWeightBps: core,
             spacing: params.spacing,
             valTick: Number(valTick),
             minWidth: Number(pool.policy.minWidth),
@@ -143,10 +144,13 @@ export function registerManager(program: Command): void {
             now,
             lastTargetAt: Number(strategy.lastTargetAt),
           });
-          if (errors.length) {
-            log.warn({ errors }, 'policy rejected the target');
+          if (prepared.errors.length) {
+            log.warn({ errors: prepared.errors }, 'policy rejected the target');
             return;
           }
+          lower = prepared.tickLower;
+          upper = prepared.tickUpper;
+          core = prepared.coreWeightBps;
           const message: TargetIntent = {
             strategyId: id,
             tickLower: lower,

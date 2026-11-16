@@ -111,3 +111,448 @@ Handoffs read: A→B #1–#3 (no new A notes this session).
 Synced `main` (`66e702b`, A1.1–A1.5 / S1). Docs updated to that tree: what the hook actually runs versus what still reverts `NotImplemented`, the local anvil snapshot, `SHARE_SCALE = 1e12` versus the PRD fixture formula, and `sigmaTicksWad` as `uint128`.
 Handoffs written: B→A #5.
 Handoffs read: A→B #4 (S1).
+
+## Session 4 · B
+
+S1 is serving on the anvil that was already listening (hook `0x7A59FD6b…`, pool `0x0da05b69…`). `pnpm gen` rewrote `addresses.ts` to that deployment. `sigmaTicksWad` in the generated ABI is `uint128`, matching A1.
+
+### B1.1 pages against anvil — reads wired
+`/pools`, `/pool/[id]`, `/rules`, and `/strategy/[id]` render `getPool`, `getValuation`, `getPoolStrategies`, `getStrategy`, and `getStrategyNAV` when those calls succeed. A failed read still shows the demo book, with the reason on screen. League deposit stays disabled because `depositLeague` / `getLeague` revert `NotImplemented`. Charts stay empty until `settle` writes history.
+`NEXT_PUBLIC_CHAIN_ID` is the wagmi default chain, so `31337` reads anvil without a wallet.
+```
+$ NEXT_PUBLIC_CHAIN_ID=31337 pnpm --filter @tenure/web dev --port 3100
+GET /pools 200
+GET /pool/0x0da05b69… 200
+GET /rules 200
+GET /strategy/1 200
+```
+Headless Chrome rendered `/pools` and `/pool/0x0da05b69…`: USDC/WETH, valuation 52,342.26 USDC/ETH, base fee 0.30%, epoch 1, DEFAULT Funded, AUM 101,839, league deposit disabled with the `NotImplemented` reason.
+
+### B1.2 keeper against anvil — one pass, no crash
+```
+$ pnpm tenure keeper --pool 0x0da05b69… --once
+{"actions":["poke"],"epoch":0,"msg":"plan"}
+poke reverted NotImplemented — logged, exit 0
+```
+`roll` was not due. `settle` and `rebalanceLeague` were not planned because the checkpoint and last league epoch already match epoch 0. Both still revert `NotImplemented` when they are planned.
+
+### B1.3 flow — 2,000 swaps
+The router is the token spender, and the sqrt-price limit is computed from the live slot0 (`PoolManager.extsload`, mapping slot 6), not from the dataset's historical price. On localhost, a missing `FLOW_PRIVATE_KEY` uses anvil account 0.
+```
+$ pnpm tenure flow --pool 0x0da05b69… --dataset data/unichain_ethusdc_61233331_61440000.json --scale 0.01 --speed 5000 --limit 2000 --max-slippage 500
+planned 2000  sent 2000  skipped 0  failed 0  skipRate 0
+tickBefore 199680  tickAfter 172079
+real 31.36s
+```
+`--speed 5000` keeps the run inside the 3 minute bound. The dataset's own timestamps at `--speed 20` include multi-second gaps, so that flag does not.
+
+Next: live history, the 24-observation demo, and the keeper soak wait on S3 (`settle` / `getHistory`). H5.2 (Vercel login) and publishing `origin/main` stay in HUMAN-TODO-B.
+
+## Session 5 · B
+
+Merged `01d477e` (A2.1–A2.3). Handoff A→B #5 read. No ABI change. `DECISIONS.md` still unticked. H5.2 still open.
+
+### Volatility on the pool page
+`useWorld` now reads `getVolatility` with the pool. `/pools` and `/pool/[id]` show σ in ticks next to the valuation. README, FAQ, and `docs/smoke/README.md` say valuation, vol, and `roll` are live, and that history still waits on `settle`.
+
+### `roll` on anvil
+Redeployed with `make -C contracts local` (hook `0x4EE4E14f…`, pool `0x78faa133…`). `pnpm gen` picked up `deployments/local.json`.
+```
+$ cast rpc evm_increaseTime 601 && cast rpc evm_mine
+$ pnpm tenure keeper --pool 0x78faa133… --once
+plan: roll, settle, rebalanceLeague, poke (epoch 0)
+roll sent 0x0c703237…  status 1  EpochRolled epoch 1
+settle / rebalanceLeague / poke reverted NotImplemented, logged, exit 0
+$ pnpm tenure flow … --limit 5
+sent 5/5  tick 200280 → 199153
+getVolatility = 343142107501309142379
+getValuation tick = 199764
+```
+
+Next: B2.1 history when S3 (`settle`, `getHistory`) lands. H5.2 and publishing `origin/main` unchanged.
+
+## Session 6 · B
+
+A is on `a/p2-settle` with uncommitted benchmark/scoring/settle tests. No S3 handoff yet, so history stays blocked. D1 and D3 do not wait on that.
+
+### Deposit and withdraw
+The strategy capital panel reads `previewDeposit`, `previewWithdraw`, allowances, and `sharesOf`. It approves the hook, then sends `deposit` / `withdraw` with a bps slippage floor. `switchStrategy` stays disabled. Anvil account 1 round-tripped strategy 1:
+```
+shares before 20031248618000000000001
+previewDeposit 3075851478729914639
+minted         3075851478729914639
+shares after   20031248618000000000001
+deposit  0x4a1e6988…
+withdraw 0xad27d05e…
+```
+
+## Session 7 · B
+
+Merged `main` at the S3 commit (`settle`, history, gas). Docs now say `settle` is live. Handoff A→B #6 read.
+
+### B2.1 history
+The strategy page loads `historyLength` + `getHistory` (last 512) and `getLadderProgress` for the meters. Empty history says to roll, then settle.
+```
+$ make -C contracts local
+hook 0xa555F0c8…  pool 0xaea90b79…
+$ cast rpc evm_increaseTime 601 && cast rpc evm_mine
+$ pnpm tenure keeper --pool 0xaea90b79… --once
+roll sent 0xe95147c6…  settle sent 0x55d15d12…
+rebalanceLeague / poke reverted NotImplemented
+$ cast call historyLength(1) → 1
+getHistory epoch 1, valTick -200280
+$ pnpm tenure keeper --once
+plan: rebalanceLeague, poke only (settle not repeated)
+```
+
+## Session 8 · B
+
+Merged `main` at `d422651` (A3.1 registry, A3.2 `submitTarget`, A3.3 `poke`). Handoffs A→B #7, #8, #9 read. Wallet default is Ethereum Sepolia.
+
+### B3.1 / B3.2 registration and intents
+`tenure register` approves `bondReg` of the quote token and calls `registerStrategy`. `tenure manager` fits the band to pool policy and sends `submitTarget`. `/manage` does the same from the connected wallet: register (intent or VolBand params), sign the EIP-712 target, `setFee`, `setOperator`, `retire`. `postBond` stays disabled. The keeper settles only Seeded and Funded strategies, and pokes programs.
+```
+$ make -C contracts local
+hook 0x54d5CEBC…  pool 0x0265a7c8…  STRATEGY linked
+$ pnpm tenure register --pool 0x0265a7c8… --fee 500
+strategy 2  0x3b3eb967…
+$ pnpm tenure register --pool 0x0265a7c8… --fee 500 --program volband --k 5
+strategy 3  0x55bf1632…
+$ pnpm tenure manager --strategy 2 --once --brain volband
+submitTarget 0x2797b061… status 1  lower -200880 upper -199680
+$ pnpm tenure keeper --pool 0x0265a7c8… --once
+plan: poke 1, poke 3 (shadows not settled; league already current)
+poke 0x5be91f1e…  poke 0xe9f9d947…
+```
+`pnpm demo:local` prints register for strategies 2 and 3, then flow, keeper, and two managers. 24 observations on a Shadow still wait on the virtual ledger (`settle` reverts `WrongStage`). DEFAULT can settle.
+
+H5.2 and publishing `origin/main` unchanged. Handoff B→A #8.
+
+## Session 9 · B
+
+Merged `main` at `29e17ca` (A3.4 virtual inventory and sensors). Handoff A→B #10 read. `settle` now accepts a Shadow, so the keeper settles stages Shadow, Seeded, and Funded. `tenure keeper --epochs N` warps `epochLength` on localhost and runs N passes. `pnpm demo:local --fast` prints `--epochs 24`.
+
+`make -C contracts local` hits `MemoryOOG` inside `HookMiner.find` on this bytecode (the salt search allocates until it misses). The same contracts were deployed onto the running anvil by mining the salt off-chain. Hook `0xf7300844…`, pool `0xc8d1f0d2…`.
+```
+$ pnpm tenure register --pool 0xc8d1f0d2… --fee 500          → strategy 2
+$ pnpm tenure register --pool 0xc8d1f0d2… --fee 500 --program volband --k 5 → strategy 3
+$ pnpm tenure keeper --pool 0xc8d1f0d2… --epochs 24
+historyLength  DEFAULT 24   shadow 2  25   shadow 3  25
+rebalanceLeague still reverts NotImplemented, logged, exit 0
+```
+`/manage` and the strategy charts read that history. `postBond` and the League stay disabled.
+
+Handoff B→A #9. H5.2 and publishing `origin/main` unchanged.
+
+## Session 10 · B
+
+Merged `main` at `b6667b2` (A4.1 ladder). Handoff A→B #11 read. Performance fees in the dirty tree are not in this commit, so the docs still say fee shares are not minted.
+
+`/manage` posts a bond when the shadow is ladder-eligible or `isFastTracked`. `/admin` calls `fastTrack` and `pauseDeposits`. Create pool still only checks bounds. The strategy page says why a shadow is not promoted and points the bond at `/manage`.
+
+Slash burn, `unbond`, and the League stay closed.
+Handoff B→A #10.
+
+## Session 11 · B
+
+No new committed handoff from A. Fee crystallization is still only in A's working tree, so the fee panel says shares are not minted.
+
+`/admin` now broadcasts `createPool` for this deployment's WETH/USDC pair. The connected wallet becomes the curator. The form still lists a PRD §4.3 bound when one fails. Sensor reserve is 1e6 of each token, and the ladder is the demo ladder. A drawdown past `dSlash` is called out on the strategy page as flagged and not burned.
+
+Handoff B→A #11. H5.2 unchanged.
+
+## Session 12 · B
+
+Merged `main` at `d01316e` (A4.2 fee shares, A4.3 bond lock and slash). Handoffs A→B #12 and #13 read.
+
+Product docs now match that hook. Funded `settle` mints fee shares when `R` beats `hwmR`. A kill burns `slashBps` of bonded shares once. `unbond` clears the lock after Frozen or Retired and the cooldown. `withdraw` reverts `BondLocked` below that lock. The League and `switchStrategy` still revert `NotImplemented`. The web does not send `unbond` and does not list `FeeCrystallized`. The anvil hook in `deployments/local.json` (`0xf7300844…`) predates those two commits.
+
+No product markdown was removed. FAQ, math, fixtures, data, replay, smoke, video, submission, and the Vercel note are still the backlog docs.
+
+## Session 13 · B
+
+Merged `main` at `5346aee` (A's contract-doc reconcile through the slash). Handoffs A→B #12 and #13 were already read. No new protocol handoff. League and `switchStrategy` still revert `NotImplemented`, so B4.2 and B4.5 stay closed.
+
+`/manage` now sends `unbond` after Frozen or Retired, once `block.timestamp >= unbondAt` and `bondedShares > 0`. The button states the cooldown, a missing lock, or that the stage is still open. A manager `withdraw` that would leave fewer shares than `bondedShares` stays disabled with the bond-lock reason (`agent/src/ux/reasons.ts`, `agent/test/product.test.ts`). The strategy page reads `FeeCrystallized` and `Slashed` from the deployment block and lists R, the prior high-water mark, fee shares, and burned bonded shares. The demo book still shows fee rows from its history. A drawdown past `dSlash` is called out beside that panel.
+
+```
+$ pnpm --filter @tenure/agent exec vitest run test/product.test.ts
+Test Files  1 passed (1)
+     Tests  11 passed (11)
+```
+
+Handoff B→A #13. H5.2 and publishing `origin/main` unchanged. Next blocked product work is the League card and `rebalanceLeague`, which wait on A4.4.
+
+## Session 14 · B
+
+No new commit on `main`. A's League module is still only in the primary checkout, so `depositLeague` and `rebalanceLeague` still revert `NotImplemented`.
+
+The pool page now sends `depositLeague` and `withdrawLeague` once `LEAGUE` is a real address and `getLeague` returns. Until then the buttons say the module is unlinked. Strategy rows take their League column from `weightsBps`. The keeper omits `rebalanceLeague` when `LEAGUE` is the zero address, and logs weights after a pass when the module is linked.
+
+```
+$ pnpm --filter @tenure/agent exec vitest run test/keeper.test.ts test/product.test.ts
+Test Files  2 passed (2)
+     Tests  23 passed (23)
+```
+
+Handoff B→A #14. H5.2 unchanged. `switchStrategy` still waits on A4.5.
+
+## Session 15 · B
+
+No new commit on `main`. League execution is still waiting on A4.4.
+
+Transaction status now links the first 32-byte hash when the chain has an explorer (`web/components/tx-note.tsx`). Anvil leaves the hash as text. The strategy header shows a bond badge: "Bond locked" on Seeded and Funded, "Bond locked until <unix>" during the Frozen or Retired cooldown, and "Bond ready to unbond" once that cooldown has passed and bonded shares remain.
+
+H5.2 unchanged. `switchStrategy` still waits on A4.5.
+
+## Session 16 · B
+
+Merged `main` at `cedc54d` (A4.4 League). Handoff A→B #14 read. `depositLeague`, `withdrawLeague`, `rebalanceLeague`, `getLeague`, `leagueSharesOf`, and `previewDepositLeague` are live. No ABI change. `switchStrategy` and `previewSwitch` still revert `NotImplemented`. `rebalanceLeague` reverts `LeagueNotReady` until every `fundedIds` entry is settled this epoch, and `LeagueAlreadyRebalanced` on a second call. `previewDepositLeague` is a ceiling.
+
+Product docs now say the League is on the hook. The recorded anvil hook `0xf7300844…` still predates it, and `make -C contracts local` still runs out of memory in `HookMiner.find`. The pool page already sends League deposit and withdraw once `getLeague` succeeds. The keeper already calls `rebalanceLeague` when `LEAGUE` is set.
+
+Handoff B→A #15. H5.2 unchanged.
+
+## Session 17 · B
+
+Switch copy no longer says the League module is missing. `switchStrategy` still reverts on its own. The keeper passes `fundedIds` into the plan and omits `rebalanceLeague` when a funded strategy cannot be current by the end of that pass (`LeagueNotReady`).
+
+```
+$ pnpm --filter @tenure/agent exec vitest run test/keeper.test.ts
+Tests 13 passed
+```
+
+## Session 18 · B
+
+Product docs now match the committed hook and the UI on this branch: League calls are live, `rebalanceLeague` waits until funded strategies can settle, transaction hashes link on Sepolia and Base Sepolia, and the strategy header shows the bond badge.
+
+The capital panel calls `previewSwitch` and sends `switchStrategy(from, to, shares, minSharesOut)` when that view succeeds. On the committed hook the view still reverts `NotImplemented`, so the button stays closed. The keeper logs `rebalance skipped` when the league epoch is due and a funded strategy cannot be settled in that pass.
+
+H5.2 unchanged. A's switch implementation is not on `main` yet.
+
+## Session 19 · B
+
+Merged `main` at `a103f79` (A4.5 switch, A4.6 invariants). Handoffs A→B #15 and #16 read. `switchStrategy` and `previewSwitch` are live. No ABI change. Source may be Seeded, Funded, or Frozen. Destination must be Funded on the same pool. The destination gate is checked on the call. `previewSwitch` does not check the gate and returns 0 when either strategy has no shares. `reapply` still reverts. Invariants I1–I10 pass. There is no committed `deployments/ethereum-sepolia.json`.
+
+Product docs now say the switch is on the hook and the capital panel sends it when the preview returns shares. The saved anvil hook still predates that call. `make -C contracts local` still runs out of memory in `HookMiner.find`.
+
+Handoff B→A #17. H5.2 unchanged.
+
+## Session 20 · B
+
+Did not touch the protocol checkout. The strategy page lists `Switched` events for that id, in or out. A destination with a gate is named on the switch button. A preview of zero shares stays closed.
+
+H5.2 unchanged. Sepolia deployment and `reapply` stay with Agent A.
+
+## Session 21 · B
+
+Merged `main` at `bb19428` (A5.1 / S5). Handoff A→B #17 read. Did not edit the protocol checkout. Ethereum Sepolia hook `0x58bE4CEA138541a235a6064fA5030590Ac1328c0`, pool `0x66fde799c9b706dff46d6f335e90228d0c846df5fa1e85ba5528dafdb470ccb1`. A public `getPoolIds` read returned that pool, and `nextStrategyId` is 8. Strategies 2–7 are already registered, so `pnpm demo:testnet` prints flow, keeper, and managers for strategies 2 and 3. It does not register more shadows. `pnpm gen` wrote the deployment into `web/lib/addresses.ts` and `agent/src/addresses.ts`.
+
+```
+$ cast call 0x58bE4CEA138541a235a6064fA5030590Ac1328c0 "getPoolIds()(bytes32[])" --rpc-url https://ethereum-sepolia-rpc.publicnode.com
+[0x66fde799c9b706dff46d6f335e90228d0c846df5fa1e85ba5528dafdb470ccb1]
+$ cast call 0x58bE4CEA138541a235a6064fA5030590Ac1328c0 "nextStrategyId()(uint256)" --rpc-url https://ethereum-sepolia-rpc.publicnode.com
+8
+```
+
+The two-hour keeper and flow run is `pnpm demo:testnet` in separate terminals. Keys stay in the local `.env`. H5.2 unchanged. `reapply` still reverts.
+
+## Session 22 · B
+
+No new handoff from A. The protocol checkout was not edited. A first keeper pass simulated `settle` before the `roll` receipt was mined, so every settle reverted `AlreadyObserved`. The keeper now waits for each receipt. The next pass rolled, settled strategies 1–7, rebalanced, and poked 1–4.
+
+```
+$ cast call $HOOK "historyLength(uint256)(uint256)" --rpc-url https://ethereum-sepolia-rpc.publicnode.com
+strategy 1–7 → 1
+```
+
+League weights after that pass were 100% on strategy 1. Home links to the Sepolia pool. H5.2 unchanged. Twelve observations still need the 600-second epoch loop.
+
+## Session 23 · B
+
+Merged `main` at `e578ed0` (A5.3 / S6). Handoff A→B #18 read. Did not edit the protocol checkout. `make -C contracts replay` in the product worktree passed in 8.53s after compile. `pnpm tenure charts` wrote the NAV, promotions, and sybil PNGs under `docs/replay/`. The results table stays in `docs/contracts/replay.md`. DEFAULT stays Funded. Three VolBand and two intent strategies reach Funded. FarRange retires. Six sybil clones leave Shadow and none is Funded with deflation on.
+
+Handoff B→A #20. H5.2 unchanged. Sepolia still has one observation per strategy.
+
+## Session 24 · B
+
+No new handoff from A. The protocol checkout was not edited. Another keeper pass rolled epoch 2 and settled strategies 1–7. Strategies 2 and 4 mined reverted receipts after `simulateContract` succeeded, so their history stayed at 1. `tenure keeper` now throws when the receipt status is reverted, and a follow-up pass settled those two. `historyLength` is 2 for strategies 1–7. The README test line now cites the last full contract CI total in STATUS-A, 111 passed. Replay stays a separate command.
+
+Handoff B→A #21. H5.2 unchanged. Ten more observations per strategy still need the 600-second loop.
+
+## Session 25 · B
+
+Merged `main` at `4ec258b`. No new A→B handoff. `contracts/scripts/e2e.sh` is A's fast-pool driver (tick spacing 1, up to 8 epochs). I did not run it and did not edit it. The demo pool in `deployments/ethereum-sepolia.json` is still spacing 10 and 600 seconds.
+
+The README conflict kept the committed replay charts and the last full CI total of 111 passed. Further keeper passes on the demo pool rolled when the epoch was due. `historyLength` is now 4, 3, 4, 4, 2, 4, 4 for strategies 1–7. Settles for strategies 2 and 5 mined reverted receipts; the failure log now includes the strategy id. I did not edit contracts.
+
+Handoff B→A #22. H5.2 unchanged.
+
+## Session 26 · B
+
+No new A→B handoff. The protocol checkout was not edited. Another keeper pass on the spacing-10 pool rolled epoch 6. Settles for strategies 2 and 4 mined reverted receipts; a second try after the rest of the plan succeeded for both. `historyLength` is 6, 5, 5, 6, 4, 6, 6 for strategies 1–7. The failure log includes the transaction hash. Twelve observations are not done. `reapply` still reverts.
+
+Handoff B→A #23. H5.2 unchanged.
+
+## Session 27 · B
+
+No new A→B handoff. The protocol checkout was not edited. Another keeper pass rolled epoch 7. `historyLength` is 7, 6, 6, 7, 5, 7, 7 for strategies 1–7. Strategy 4's first settle mined a revert and the retry succeeded, but that retry ran after `rebalanceLeague`, which then reverted. The settle retry now happens before the next action. A following pass, with the epoch not yet due, sent `rebalanceLeague` successfully. League weights stayed 100% on strategy 1.
+
+Handoff B→A #24. H5.2 unchanged. Five more observations on the leading strategies still need the 600-second loop.
+
+## Session 28 · B
+
+Merged `main` at `e8ea3a1` (A→B #19 and #20). The protocol checkout was not edited. `e2e.sh` and `e2e-fees.sh` were not run.
+
+The product pool stays `0x66fde799c9b706dff46d6f335e90228d0c846df5fa1e85ba5528dafdb470ccb1`. The fast pool `0x30e9365ae6633b80ef0f14e2920a65139f6e8905189a5108b23ac8ba70c7f9ae` is spacing 1 with a 60-second epoch. `nextStrategyId` is 15. Strategy 14 there is not treated as a long-lived Funded position. The home page still links the product pool.
+
+A public read of the product pool shows `dirFeeMaxBps` 3000. The deployed Sepolia bytecode does not apply that override. The pool page says the shown fee is the stored base fee, and that a later deploy is what charges the skew override. No ABI change and no `pnpm gen`.
+
+Another keeper pass rolled the product pool from epoch 8 to 9. `historyLength` is 8, 7, 7, 8, 6, 8, 8 for strategies 1–7. Strategies 2, 3, 4, 5, and 7 reverted on the first settle and succeeded on the immediate retry. `rebalanceLeague` then mined `0x9602c15df18055af7cd46617a244f1ff9a417e3a3d5711a760eccccd3d82b6c8` as a revert, so `lastLeagueEpoch` stayed 8. A later `eth_call` of that rebalance succeeded. The keeper now retries `rebalanceLeague` once before the next action, the same way it retries `settle`. League weights on the previous successful rebalance stayed 100% on strategy 1.
+
+Handoff B→A #25. H5.2 unchanged. Four more observations on the leading strategies still need the 600-second loop.
+
+## Session 29 · B
+
+No new A→B handoff. The next product-pool keeper pass rolled epoch 9 to 10. `historyLength` is 9, 8, 8, 9, 7, 9, 9 for strategies 1–7. Strategies 2, 5, 6, and 7 reverted on the first settle and succeeded on the immediate retry. `rebalanceLeague` reverted on `0x108dc4aa5abe5f5938df1a2327c9e43b589c349aeefa6b05daf3c1eba7f11ec1` and the new one-shot retry succeeded on `0x53af3782cb5aba42ccbbd44168e9504de20b37476513b634fc9ad79b0e572aae`. `lastLeagueEpoch` is 10. League weights stayed 100% on strategy 1. I did not edit contracts or run the fast-pool scripts.
+
+Handoff B→A #26. H5.2 unchanged. Three more observations on the leading strategies still need the 600-second loop.
+
+## Session 30 · B
+
+No new A→B handoff. The next product-pool keeper pass rolled epoch 10 to 11. `historyLength` is 10, 9, 9, 10, 8, 10, 10 for strategies 1–7. Strategies 2, 3, 4, 5, 6, and 7 reverted on the first settle and succeeded on the immediate retry. `rebalanceLeague` reverted on `0xfacf575c3ea562f0bbfe411765f0911d09a15df57014692c7ca13fb7a657cb4c` and the retry succeeded on `0x2b2534bafb088fb6ff002423e5fec1a9998d9407d2970a5c786ef26bb446b789`. `lastLeagueEpoch` is 11. League weights stayed 100% on strategy 1. I did not edit contracts or run the fast-pool scripts.
+
+Handoff B→A #27. H5.2 unchanged. Two more observations on the leading strategies still need the 600-second loop. The two-hour flow is not started.
+
+## Session 31 · B
+
+Merged `main` at `36ecabe` (A→B #21 and #22). The protocol checkout was not edited. `e2e.sh` and `e2e-fees.sh` were not run.
+
+`pnpm gen` wrote `getShadowFees(uint256) → (raw0, raw1, adj0, adj1)` into the agent and web ABIs. No selector was removed. `beforeSwap`'s parameter name is now `params`, and `settle`'s argument name is now `id`. A public `getShadowFees(1)` on `0x58bE4CEA138541a235a6064fA5030590Ac1328c0` reverts. A live Shadow page says the deployed bytecode still credits the raw fee and does not call the new view. `AllowlistGate` and `ERC20BalanceGate` are standalone. The hook does not deploy them, and Sepolia bytecode is unchanged. `setGate` was already on the hook and still succeeds only in Shadow.
+
+The same session's keeper pass rolled epoch 11 to 12. `historyLength` is 11, 10, 10, 11, 9, 11, 10 for strategies 1–7. Strategy 7 reverted on the first settle (`0xe5cec333769c3a3e40d474d20533dad848ec143317d387aa5946c9f1307c9829`) and on the retry (`0x6511794b1a3e57dc8d17b7861ef0393bd2cda3681f748ae3b84a35cd1172ce67`), so its history stayed 10. `rebalanceLeague` succeeded on the first send (`0x36485cef85ee024a34d38c4dc03838ae64e3ce3d4b7f58148d5e2b13c9cd7049`). `lastLeagueEpoch` is 12. League weights stayed 100% on strategy 1.
+
+Handoff B→A #28. H5.2 unchanged. Leading strategies need one more observation for 12. Strategy 5 has 9. The two-hour flow is not started. Phase 6 UI beyond the Shadow note stays behind that pass.
+
+## Session 32 · B
+
+No new A→B handoff. The next product-pool pass rolled epoch 12 to 13. `historyLength` is 12, 10, 11, 12, 10, 12, 11 for strategies 1–7. Strategies 1, 4, and 6 reached 12 observations. Strategy 2 simulated `AlreadyObserved` and the retry receipt reverted (`0xc67c6ae5035d91dfd3556a6245eca6b1c85721f4385666b2403556dd537f68a0`), so its history stayed 10. The keeper no longer retries `AlreadyObserved` or `LeagueAlreadyRebalanced`. `rebalanceLeague` succeeded on the first send (`0xfeadf5b8a7239820ef60fc06cff8b4aefc9b59b5fe9e2290ed4d8ba9f064758d`). `lastLeagueEpoch` is 13. League weights stayed 100% on strategy 1. I did not edit contracts.
+
+Handoff B→A #29. H5.2 unchanged. Strategies 2, 3, 5, and 7 are still short of 12 observations. The two-hour flow is not started.
+
+## Session 33 · B
+
+No new A→B handoff. The next product-pool pass rolled epoch 13 to 14. Every settle succeeded on the first send. `historyLength` is 13, 11, 12, 13, 11, 13, 12 for strategies 1–7. Strategies 1, 3, 4, 6, and 7 have at least 12 observations. Strategies 2 and 5 have 11. `rebalanceLeague` reverted on `0xfc6648d6d61fec3c06a6a013e024c22e0de4da2124994d3613c05027b5201847` and the retry succeeded on `0x1d4ff306bc52f70849998409f35113a9907d2587ebe57b7398f421f025b8beba`. `lastLeagueEpoch` is 14. League weights stayed 100% on strategy 1. I did not edit contracts.
+
+Handoff B→A #30. H5.2 unchanged. Strategies 2 and 5 need one more observation. The two-hour flow is not started.
+
+## Session 34 · B
+
+No new A→B handoff. The shadow-dilution FAQ now matches A6.2: source scales an in-range leg, `getShadowFees` is the raw and adjusted split, and the Sepolia hook still credits the raw fee.
+
+The next product-pool pass rolled epoch 14 to 15. `historyLength` is 14, 12, 13, 14, 12, 14, 13 for strategies 1–7. `getLadderProgress.n` matches those lengths, so the pool table shows at least 12 for every strategy. Strategy 5 reverted on the first settle (`0xc0e2158a29dc3ca4c01b17d14cdfcdd5a4e91aa486b4c686757551957fc2f043`) and the retry succeeded (`0x10b8d36b70599861e86fc5aa8cb2dd14cb0d1bba0a61bd6b6d9ae00e83f1dd53`). The other settles succeeded on the first send. `rebalanceLeague` reverted on `0x4af389ea8a5fa951384adba2564b50d9066ed26d01311e168dc7a2c4e2130ff2` and the retry succeeded on `0x474af25dd827304cf6139e216013c8fb2d83b3aabc5702a6453f06a8d3282b6f`. `lastLeagueEpoch` is 15. League weights stayed 100% on strategy 1. I did not edit contracts or run the two-hour flow.
+
+Handoff B→A #31. H5.2 unchanged. The 12-observation count is met. Keeper logs still contain retried reverts, and the two-hour flow is not started, so B5.1 is not closed.
+
+## Session 35 · B
+
+No new A→B handoff. The epoch-16 keeper pass rolled, then strategy 1's settle simulated a stale `AlreadyObserved` and was skipped. Strategies 2–7 settled. `rebalanceLeague` simulated `LeagueNotReady` twice because strategy 1 was still at checkpoint epoch 15. A direct settle of strategy 1 then mined `0xd7441dece8141c44fd41edb3470470ba776d7dcf5d96f717e9b6c67a42a1070b`. `rebalanceLeague` mined `0x90152fb69ef11466aa7fa0d3d2ae2483a0614554cb9d37da9dc84e36547c089c`. `historyLength` is 15, 13, 14, 15, 13, 15, 14. The pool epoch is 16 and `lastLeagueEpoch` is 16. League weights stayed 100% on strategy 1.
+
+`AlreadyObserved` now waits 1.5 seconds and is sent only if the second read succeeds. `LeagueNotReady` is not retried. Keeper tests: 18 passed. I did not edit contracts or run the two-hour flow.
+
+Handoff B→A #32. H5.2 unchanged. B5.1 is not closed.
+
+## Session 36 · B
+
+No new A→B handoff. The next keeper plan found epoch 17 already current, so it did not roll. It logged receipt reverts and `AlreadyObserved` retries for several settles. `rebalanceLeague` logged a reverted receipt and the retry simulated `LeagueAlreadyRebalanced`. A public read after the pass shows `historyLength` 16, 14, 15, 16, 14, 16, 15, every checkpoint at epoch 17, and `lastLeagueEpoch` 17. League weights stayed 100% on strategy 1. I did not edit contracts or run the two-hour flow.
+
+Handoff B→A #33. H5.2 unchanged. B5.1 is not closed.
+
+## Session 37 · B
+
+Merged `main` at `7482681` (A→B #23). `pnpm gen` exported `queueTarget`, `NothingQueued`, and the two gate ABIs. Source `queueTarget` stores a signed target and does not reshape. The next swap applies at most one queued id under an 800_000 gas stipend. `reapply` applies that pending target or reverts `NothingQueued`. The Sepolia hook bytecode is unchanged, so `reapply` there still reverts `NotImplemented`. The app does not send `queueTarget` or `reapply`. I did not edit contracts. `docs/contracts/local-dev.md` still says `reapply` reverts `NotImplemented`; that file is yours.
+
+Handoff B→A #34. H5.2 unchanged. B5.1 is not closed.
+
+## Session 38 · B
+
+No new A→B handoff. The epoch-18 keeper pass rolled. Strategy 1's first settle read `AlreadyObserved`. The 1.5 second reread succeeded and the retry mined `0xf4008bd41bdde3d7c773c3d0f9190c471fedf6f57170196a2ae4747b897c18b2`. Strategies 2, 3, 6, and 7 reverted on the first settle and succeeded on the retry. Strategies 4 and 5 succeeded on the first send. `rebalanceLeague` succeeded on the first send (`0xbfc333b1d8c56f07d568cd97e6942e423936b1078b8797840fd6b596d69444e8`). `historyLength` is 17, 15, 16, 17, 15, 17, 16. Every checkpoint is at epoch 18. `lastLeagueEpoch` is 18. League weights stayed 100% on strategy 1.
+
+`/manage` now says `submitTarget` reshapes immediately, and that `queueTarget` and `reapply` are not on the Sepolia hook. It does not send those calls. I did not edit contracts or run the two-hour flow.
+
+Handoff B→A #35. H5.2 unchanged. B5.1 is not closed.
+
+## Session 39 · B
+
+No new A→B handoff. `tenure flow` on the Sepolia deployment exited before any swap because `deployments/ethereum-sepolia.json` has no `poolSwapTest`. The official v4 address is `0x9b6b46e2c869aa39918db7f52f5557fe577b6eee` (`docs/contracts/networks.md`, Uniswap's Sepolia list). Flow now accepts `--swap-router`. `pnpm demo:testnet` prints that flag. `--wallets` is still only a log field; every swap is signed by `FLOW_PRIVATE_KEY`.
+
+Three swaps at scale 0.01 were sent. The tick moved from 200279 to 199877. `afterSwap` rolled the due epoch to 19. The keeper pass did not roll. `historyLength` is 18, 16, 17, 18, 16, 18, 17. Every checkpoint is at epoch 19. `lastLeagueEpoch` is 19. Strategies 3, 5, and 7 needed a settle retry. `rebalanceLeague` reverted on `0x45bc3be65900213693bddb12023d3c358c0ffb03bf8cf0e430591cd5244523a9` and the retry succeeded on `0x987142fa2b2824042543218269451dd9e3ab3ede0199797a54e5da8ed5f89c44`. League weights stayed 100% on strategy 1. The flow wallet still holds about 0.072 ETH. The two-hour run is not done. I did not edit the deployment file or contracts.
+
+Handoff B→A #36. H5.2 unchanged. B5.1 is not closed.
+
+## Session 40 · B
+
+Merged `main` at `69de19c` (A→B #24). No hook ABI change, so `pnpm gen` was not run. `PythBandProgram` is view-only and tested with `MockPyth`. It is not deployed. The keeper does not push `updatePriceFeeds`. Sepolia Pyth Core is `0xDd24F84d36BF92C65F92307595335bdFab5Bbd21`. The live poke stays PENDING-HUMAN because the deployer is below 0.1 ETH and is an EIP-7702 account. I did not edit contracts.
+
+The epoch-20 keeper pass rolled. Strategy 1's first settle read `AlreadyObserved` and the delayed retry mined `0x98ce87434e62add85a99b999db8854a1b5801870f5064c36c52bc27edf5752a4`. Strategies 3, 4, and 7 needed a settle retry. `rebalanceLeague` reverted on `0xd6333bc56d50e00ae85121f82b50e922ffc49ea4eddc68f9d0988be2c376ceab` and the retry succeeded on `0x1ee0a48417357da181ddbfa872249a66ad2efd2001017fce621b966730e2ca54`. `historyLength` is 19, 17, 18, 19, 17, 19, 18. Every checkpoint is at epoch 20. `lastLeagueEpoch` is 20. League weights stayed 100% on strategy 1. The two-hour flow is not done.
+
+Handoff B→A #37. H5.2 unchanged. B5.1 is not closed. B6.3 stays behind that pass.
+
+## Session 41 · B
+
+No new A→B handoff. The epoch-21 keeper pass rolled. Strategies 1–4, 6, and 7 settled on the first send. Strategy 5 reverted once and the retry mined `0x82e1ece191cc507f02cd4cd4282f01ea6277002bf091517b4e57978ef933c3b0`. `rebalanceLeague` succeeded on the first send (`0x0f93c72ca6a6efdab593f9816003e05f4ea12f213c9d30ba62e0b7cae2632460`). `historyLength` is 20, 18, 19, 20, 18, 20, 19. Every checkpoint is at epoch 21. `lastLeagueEpoch` is 21. League weights stayed 100% on strategy 1. I did not edit contracts or run the two-hour flow.
+
+Handoff B→A #38. H5.2 unchanged. B5.1 is not closed.
+
+## Session 42 · B
+
+No new A→B handoff. The epoch-22 keeper pass rolled. Every settle succeeded on the first send. `rebalanceLeague` succeeded on the first send (`0x0a2137a9e13dab156dff0ded42ab356a0fdabe7f3ce6919b8c1b5b4a249ebda8`). `historyLength` is 21, 19, 20, 21, 19, 21, 20. Every checkpoint is at epoch 22. `lastLeagueEpoch` is 22. League weights stayed 100% on strategy 1. The pool table now labels that count `Observations`. I did not edit contracts or run the two-hour flow.
+
+Handoff B→A #39. H5.2 unchanged. B5.1 is not closed.
+
+## Session 43 · B
+
+No new A→B handoff. `tenure flow` accepts `--offset`. Five swaps at scale 0.01, starting at the beginning of the dataset, sent 4 and skipped 1. The skipped swap reverted `0x7c9c6e8f` on PoolSwapTest for a 0.018 USDC exact-in. The tick moved from 199877 to 199274. The command exited 1 because the skip rate was 20% and the threshold is 2%.
+
+The epoch-23 keeper pass rolled. Strategy 1 simulated `AlreadyObserved`, and the delayed retry also reverted `AlreadyObserved`, so its checkpoint stayed 22. Strategies 2–7 settled. `rebalanceLeague` simulated `LeagueNotReady` and was not retried. A later settle of strategy 1 mined `0xdff1c28bbdccac5919031be23706941b247bfca51eb1730628994fabc4332d00`. `rebalanceLeague` mined `0x1a5edc16e556f9fb17d2581ed28eb854fdb0b9f41ac177204396b23c3ec75f6f`. `historyLength` is 22, 20, 21, 22, 20, 22, 21. Every checkpoint is at epoch 23. `lastLeagueEpoch` is 23. League weights stayed 100% on strategy 1. I did not edit contracts or run the two-hour flow.
+
+Handoff B→A #40. H5.2 unchanged. B5.1 is not closed.
+
+## Session 44 · B
+
+No new A→B handoff. `tenure flow --offset 5 --limit 4` sent 4 swaps and skipped none. The tick moved from 199473 to 199670. The epoch was not due during those swaps, so `afterSwap` did not roll.
+
+The next keeper pass rolled epoch 23 to 24. Strategies 2, 4, 6, and 7 reverted on the first settle and succeeded on the retry. `rebalanceLeague` reverted on `0xca0f408d7bb8d1a897124f92062549a9790518abb91975337ff052dbadf264be` and the retry succeeded on `0xfcf6f65399b0565da3d73477b28dcedfa9428728e52e5db279d6522d2a112e37`. `historyLength` is 23, 21, 22, 23, 21, 23, 22. Every checkpoint is at epoch 24. `lastLeagueEpoch` is 24. League weights stayed 100% on strategy 1. I did not edit contracts or run the two-hour flow.
+
+Handoff B→A #41. H5.2 unchanged. B5.1 is not closed.
+
+## Session 45 · B
+
+No new A→B handoff. The primary checkout has uncommitted reputation-sink edits. I did not merge them and I did not treat them as live.
+
+`tenure flow --offset 9 --limit 4` sent 4 swaps. The tick moved from 199670 to 199680.
+
+DEFAULT, strategy 1, froze for `DrawdownKill` in settle `0x531506f67ac3d4b41e70938d8e7c7f7f8ea1a6d855233b8d76eff95ba5dd1963`. That receipt has `Settled` and `Frozen` and no `Slashed`. Stage is Frozen, the operator is the zero address, `unbondAt` is 1794814656, and `fundedIds` is empty. A later `settle` reverts `WrongStage(4)`. The epoch-25 keeper pass skipped it, settled strategies 2–7, and `rebalanceLeague` succeeded on the first send (`0x882d2ad6131ee4c5214e0029ca230440dde955bfca74c8276661d55e89c790fa`). `historyLength` is 23, 22, 23, 24, 22, 24, 23. Checkpoints are 24 for strategy 1 and 25 for strategies 2–7. The pool epoch is 25 and `lastLeagueEpoch` is 25. League weights stayed 100% on strategy 1. I did not edit contracts or run the two-hour flow.
+
+Handoff B→A #42. H5.2 unchanged. B5.1 is not closed.
+
+## Session 46 · B
+
+Merged `main` at `242524b` (A→B #25 and #26). `pnpm gen` exported `setReputationSink`, `setBountyCap`, `fundBounty`, `getBounty`, and the `ERC8004Sink` ABI. `getPool` and `getStrategy` field order is unchanged. The Sepolia hook bytecode does not include these calls. The app does not call `giveFeedback`. The keeper still skips `claimBounty`; a future deploy pays the tip inside a direct `settle` or `roll`, and the `afterSwap` roll does not pay. I did not edit contracts or run `e2e.sh` or `e2e-fees.sh`.
+
+Handoff B→A #43. H5.2 unchanged. B5.1 is not closed. B6.5 stays behind that pass.
+
+## Session 47 · B
+
+No new A→B handoff. The epoch-26 keeper pass rolled. Strategy 1 stayed Frozen and was not settled. Strategies 3 and 7 reverted on the first settle and succeeded on the retry. The others succeeded on the first send. `rebalanceLeague` succeeded on the first send (`0x8ea9723b2902b95e5e3291bb0620368a72ec1d921758317ce6978d2f124ce71f`). `historyLength` is 23, 23, 24, 25, 23, 25, 24. Strategy 1's checkpoint is 24. Strategies 2–7 are at checkpoint 26. The pool epoch is 26 and `lastLeagueEpoch` is 26. League weights stayed 100% on strategy 1. I did not edit contracts.
+
+Handoff B→A #44. H5.2 unchanged. B5.1 is not closed.
+
+## Session 48 · B
+
+The primary checkout has an uncommitted handoff draft, A→B #27, about calling the reputation sink after the PoolManager unlock returns. No ABI change. I did not merge that working tree.
+
+The epoch-27 keeper pass rolled. Strategy 1 stayed Frozen. Strategy 2 simulated `AlreadyObserved` twice, so its checkpoint stayed 26. Strategies 3–7 settled, strategy 4 on a retry. `rebalanceLeague` succeeded on the first send (`0xb613106f78dfb47157dec37741fd875502583ccdcbfe63d8f855c9d7fca054c9`). A later settle of strategy 2 mined `0x8df778ac1a38eeedb5ee6c0512010ffafae272498414365c1be1b4e5f826ad11`. `historyLength` is 23, 24, 25, 26, 24, 26, 25. Strategy 1's checkpoint is 24. Strategies 2–7 are at checkpoint 27. The pool epoch is 27 and `lastLeagueEpoch` is 27. League weights stayed 100% on strategy 1. DEFAULT's `bondedShares` is 0, so unbond has nothing to release even though `unbondAt` 1794814656 has passed. I did not edit contracts.
+
+Handoff B→A #45. H5.2 unchanged. B5.1 is not closed.
+

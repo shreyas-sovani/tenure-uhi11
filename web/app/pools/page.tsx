@@ -1,8 +1,6 @@
 'use client';
 
-import Link from 'next/link';
 import { PoolTable } from '@/components/pool-table';
-import { shortAddr } from '@/lib/format';
 import { useWorld } from '@/lib/use-world';
 
 export default function PoolsPage() {
@@ -24,21 +22,10 @@ export default function PoolsPage() {
           {world.banner}
         </p>
       ) : null}
-      {world.liveIds.length > 0 ? (
-        <section className="space-y-2">
-          <h2 className="text-sm font-semibold">On this chain</h2>
-          <ul className="space-y-1 text-sm">
-            {world.liveIds.map((id) => (
-              <li key={id}>
-                <Link className="num text-accent hover:underline" href={`/pool/${id}`}>
-                  {shortAddr(id)}
-                </Link>
-              </li>
-            ))}
-          </ul>
-        </section>
+      {world.live ? (
+        <p className="text-sm text-muted">Rows are this chain&apos;s getPool and getStrategy.</p>
       ) : null}
-      <PoolTable pools={world.pools} />
+      <PoolTable pools={world.pools} strategies={world.strategies} />
     </div>
   );
 }

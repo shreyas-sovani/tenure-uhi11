@@ -43,9 +43,25 @@ export function actionToCall(action: KeeperAction, poolId: Hex): KeeperCall {
   }
 }
 
+/** A revert that a second attempt in this pass cannot fix. */
+function terminalRevert(err: unknown): boolean {
+  const text = err instanceof Error ? err.message : String(err);
+  return text.includes('LeagueAlreadyRebalanced') || text.includes('LeagueNotReady');
+}
+
+function alreadyObserved(err: unknown): boolean {
+  const text = err instanceof Error ? err.message : String(err);
+  return text.includes('AlreadyObserved');
+}
+
 /**
  * Simulate-then-send. Reverts are logged and skipped (stub hooks must not crash the loop).
- * Transport errors retry with backoff. A revert is not retried.
+ * Transport errors retry with backoff. A revert is not retried, except `settle` and
+ * `rebalanceLeague`: each is simulated and sent once more before the next action. The settle
+ * retry lands the observation before `rebalanceLeague`. The rebalance retry covers a receipt
+ * that reverts after simulation succeeded. `LeagueAlreadyRebalanced` and `LeagueNotReady`
+ * are not retried. `AlreadyObserved` waits briefly and is read once more, because the first
+ * read can be stale just after `roll`, and it is sent only if that second read succeeds.
  */
 export async function executePlan(
   actions: KeeperAction[],
@@ -78,7 +94,36 @@ export async function executePlan(
             { action: action.kind, err: err instanceof Error ? err.message : String(err) },
             'reverted',
           );
-          report.skipped++;
+          if (
+            (action.kind === 'settle' || action.kind === 'rebalanceLeague') &&
+            !terminalRevert(err)
+          ) {
+            try {
+              if (alreadyObserved(err)) await wait(1_500);
+              await sender.simulate(call);
+              const hash = await sender.send(call);
+              log(
+                { action: action.kind, hash, args: call.args.map(String), retry: true },
+                'sent',
+              );
+              report.sent++;
+            } catch (retryErr) {
+              const text = retryErr instanceof Error ? retryErr.message : String(retryErr);
+              if (isRevert(retryErr)) {
+                log(
+                  { action: action.kind, err: text, args: call.args.map(String), retry: true },
+                  'reverted',
+                );
+                report.skipped++;
+              } else {
+                log(
+                  { action: action.kind, err: text, args: call.args.map(String), retry: true },
+                  'failed',
+                );
+                report.failed++;
+              }
+            }
+          } else report.skipped++;
           sent = true;
           break;
         }

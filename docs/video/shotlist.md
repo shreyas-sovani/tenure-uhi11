@@ -1,6 +1,6 @@
 # Shot list
 
-Record silent, 1920×1080. Pool creation, a DEFAULT deposit, settle, promotion, fees, freeze, a League deposit, and `switchStrategy` can be shot on `make -C contracts local`.
+Record silent, 1920×1080. Ladder, fees, freeze, slash, League deposit, and `switchStrategy` are hook behavior on a build that links `LeagueModule`. Do not record the old anvil hook in `deployments/local.json` as if it minted fees, slashed, held a League, or switched.
 
 1. `/rules` — pool selector, change pools so a number changes.
 2. `/pools` — the book, stage counts.
