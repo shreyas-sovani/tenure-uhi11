@@ -400,3 +400,15 @@ No new A→B handoff. The protocol checkout was not edited. Another keeper pass 
 
 Handoff B→A #24. H5.2 unchanged. Five more observations on the leading strategies still need the 600-second loop.
 
+## Session 28 · B
+
+Merged `main` at `e8ea3a1` (A→B #19 and #20). The protocol checkout was not edited. `e2e.sh` and `e2e-fees.sh` were not run.
+
+The product pool stays `0x66fde799c9b706dff46d6f335e90228d0c846df5fa1e85ba5528dafdb470ccb1`. The fast pool `0x30e9365ae6633b80ef0f14e2920a65139f6e8905189a5108b23ac8ba70c7f9ae` is spacing 1 with a 60-second epoch. `nextStrategyId` is 15. Strategy 14 there is not treated as a long-lived Funded position. The home page still links the product pool.
+
+A public read of the product pool shows `dirFeeMaxBps` 3000. The deployed Sepolia bytecode does not apply that override. The pool page says the shown fee is the stored base fee, and that a later deploy is what charges the skew override. No ABI change and no `pnpm gen`.
+
+Another keeper pass rolled the product pool from epoch 8 to 9. `historyLength` is 8, 7, 7, 8, 6, 8, 8 for strategies 1–7. Strategies 2, 3, 4, 5, and 7 reverted on the first settle and succeeded on the immediate retry. `rebalanceLeague` then mined `0x9602c15df18055af7cd46617a244f1ff9a417e3a3d5711a760eccccd3d82b6c8` as a revert, so `lastLeagueEpoch` stayed 8. A later `eth_call` of that rebalance succeeded. The keeper now retries `rebalanceLeague` once before the next action, the same way it retries `settle`. League weights on the previous successful rebalance stayed 100% on strategy 1.
+
+Handoff B→A #25. H5.2 unchanged. Four more observations on the leading strategies still need the 600-second loop.
+

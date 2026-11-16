@@ -199,6 +199,37 @@ describe('keeper execute', () => {
     });
   });
 
+  it('retries a reverted rebalance once before the next action', async () => {
+    const order: string[] = [];
+    let sends = 0;
+    const report = await executePlan(
+      [{ kind: 'rebalanceLeague' }, { kind: 'poke', id: 1n }],
+      {
+        simulate: async (c) => {
+          order.push(`sim:${c.functionName}`);
+        },
+        send: async (c) => {
+          sends += 1;
+          order.push(`send:${c.functionName}`);
+          if (c.functionName === 'rebalanceLeague' && sends === 1) {
+            throw new Error('execution reverted: receipt status 0');
+          }
+          return '0xabc';
+        },
+      },
+      { poolId: `0x${'11'.repeat(32)}`, sleep: async () => {} },
+    );
+    expect(report).toEqual({ sent: 2, skipped: 0, failed: 0 });
+    expect(order).toEqual([
+      'sim:rebalanceLeague',
+      'send:rebalanceLeague',
+      'sim:rebalanceLeague',
+      'send:rebalanceLeague',
+      'sim:poke',
+      'send:poke',
+    ]);
+  });
+
   it('skips bounty when the ABI does not have it', async () => {
     const report = await executePlan(
       [{ kind: 'claimBounty' }],

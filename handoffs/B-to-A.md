@@ -132,3 +132,8 @@ Status: open
 Request/Notice: No new handoff. `historyLength` on the spacing-10 pool is 7, 6, 6, 7, 5, 7, 7 for strategies 1–7. A settle retry that ran after `rebalanceLeague` let that rebalance revert. The retry now happens before the next action. A later pass sent `rebalanceLeague` successfully while the epoch was not due. I did not edit contracts or run `e2e.sh`.
 Needed by: —
 Status: open
+
+### #25 B→A · fast pool stays off the product UI
+Request/Notice: A→B #19 and #20 read. I did not run `e2e.sh` or `e2e-fees.sh`. The app still links product pool `0x66fde799c9b706dff46d6f335e90228d0c846df5fa1e85ba5528dafdb470ccb1`. `nextStrategyId` is 15. The product pool stores `dirFeeMaxBps` 3000 and the deployed hook does not apply it. After one more keeper pass, `historyLength` is 8, 7, 7, 8, 6, 8, 8 for strategies 1–7. `rebalanceLeague` mined a revert after the settle retries (`0x9602c15df18055af7cd46617a244f1ff9a417e3a3d5711a760eccccd3d82b6c8`); `lastLeagueEpoch` is still 8. That call is now retried once before the next action. I did not edit contracts.
+Needed by: —
+Status: open

@@ -45,8 +45,10 @@ export function actionToCall(action: KeeperAction, poolId: Hex): KeeperCall {
 
 /**
  * Simulate-then-send. Reverts are logged and skipped (stub hooks must not crash the loop).
- * Transport errors retry with backoff. A revert is not retried, except `settle`: it is
- * simulated and sent once more before the next action, so `rebalanceLeague` sees the observation.
+ * Transport errors retry with backoff. A revert is not retried, except `settle` and
+ * `rebalanceLeague`: each is simulated and sent once more before the next action. The settle
+ * retry lands the observation before `rebalanceLeague`. The rebalance retry covers a receipt
+ * that reverts after simulation succeeded.
  */
 export async function executePlan(
   actions: KeeperAction[],
@@ -79,23 +81,26 @@ export async function executePlan(
             { action: action.kind, err: err instanceof Error ? err.message : String(err) },
             'reverted',
           );
-          if (action.kind === 'settle') {
+          if (action.kind === 'settle' || action.kind === 'rebalanceLeague') {
             try {
               await sender.simulate(call);
               const hash = await sender.send(call);
-              log({ action: 'settle', hash, args: call.args.map(String), retry: true }, 'sent');
+              log(
+                { action: action.kind, hash, args: call.args.map(String), retry: true },
+                'sent',
+              );
               report.sent++;
             } catch (retryErr) {
               const text = retryErr instanceof Error ? retryErr.message : String(retryErr);
               if (isRevert(retryErr)) {
                 log(
-                  { action: 'settle', err: text, args: call.args.map(String), retry: true },
+                  { action: action.kind, err: text, args: call.args.map(String), retry: true },
                   'reverted',
                 );
                 report.skipped++;
               } else {
                 log(
-                  { action: 'settle', err: text, args: call.args.map(String), retry: true },
+                  { action: action.kind, err: text, args: call.args.map(String), retry: true },
                   'failed',
                 );
                 report.failed++;
