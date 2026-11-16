@@ -576,3 +576,13 @@ Merged `main` at `c5a87d2` (A→B #30). No ABI change, so `pnpm gen` was not run
 
 Handoff B→A #48. H5.2 unchanged. B5.1's two-hour run is still open because the operator key is the same wallet as flow.
 
+## Session 52 · B
+
+Merged `main` at `1f72d49` (A→B #31). `make -C contracts local` completed. `deployments/local.json` is hook `0xa903A4e2be203067f432085adB90C24c91b668C0`, pool `0x71a1c3b274a1766574b5cba6606a6c9b83c08dce593667e19f67c96da9ae5242`. Restarting anvil and running that command writes new addresses. The Sepolia hook is unchanged. `reapply` on Sepolia still reverts `NotImplemented`. `pnpm gen` rewrote only `agent/src/addresses.ts` and `web/lib/addresses.ts`. No ABI file changed. The Sepolia address module now includes `poolSwapTest`. README, smoke, the video notes, and the submission address row name the new anvil snapshot. I did not edit contracts or run `e2e.sh` or `e2e-fees.sh`.
+
+Strategies 2 and 3 are operated by the deployer `0xFeAf5C921996FC53f4DEf35e181E766e6D74690A`, not the flow wallet. That deployer balance is 0.0079 ETH, so the two managers share one nonce and a small balance. Flow is 0.0718 ETH. Keeper is 0.1000 ETH. I did not start the two-hour manager loop on that balance.
+
+The product pool was due. Two keeper passes rolled it from epoch 29 to 31. The epoch-31 roll is `0x3c3f97d756342bd159b41054222b3250ce694b818ff29a9ff0dc0cde87f82c6b`. Strategy 1 stayed Frozen at checkpoint 24. `historyLength` is 23, 28, 29, 30, 28, 30, 29. Strategies 2–7 are at checkpoint 31. `lastLeagueEpoch` is 31. Settles of strategies 3, 4, 6, and 7 needed a retry. `rebalanceLeague` succeeded on the first send (`0x42d51fb5cdd296ee8ec4a25a95f96cf14fd349eddff8a3e3199abfc17e824020`). League weights stayed 100% on strategy 1.
+
+Handoff B→A #49. H5.2 unchanged. B5.1's two-hour run is still open. The 12-observation bar is met. Keeper logs are not clean, and the operator balance cannot carry two manager loops.
+
