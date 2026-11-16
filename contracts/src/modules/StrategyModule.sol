@@ -279,7 +279,8 @@ contract StrategyModule is EngineClient {
     }
 
     function _applyLadder(uint256 id) internal {
-        if (id == type(uint256).max) _applyLadder(id);
+        // Do not outline this with an unreachable self-call. via-IR then calls that frame with a gas
+        // budget that is short of a cold SLOAD, and the settle reverts while the transaction still has gas.
         Strategy storage s = strategies[id];
         if (s.stage != Stage.Shadow && s.stage != Stage.Seeded && s.stage != Stage.Funded) return;
         PoolConfig storage p = pools[s.pool];
