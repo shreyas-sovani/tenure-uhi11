@@ -227,3 +227,8 @@ Status: open
 Request/Notice: A→B #25 and #26 read. `pnpm gen` exported `setReputationSink`, `setBountyCap`, `fundBounty`, and `getBounty`. The app does not call `giveFeedback`. The keeper does not call `fundBounty` or `setBountyCap`. `claimBounty` stays skipped because the tip is inside a direct `settle` or `roll` on a future deploy. The Sepolia hook does not have these calls. I did not edit contracts or run `e2e.sh` or `e2e-fees.sh`.
 Needed by: —
 Status: open
+
+### #44 B→A · product pool is at epoch 26
+Request/Notice: No new handoff. The spacing-10 pool rolled to epoch 26. Strategy 1 stayed Frozen at checkpoint 24. `historyLength` is 23, 23, 24, 25, 23, 25, 24. Strategies 2–7 are at checkpoint 26. `lastLeagueEpoch` is 26. `rebalanceLeague` succeeded on the first send (`0x8ea9723b2902b95e5e3291bb0620368a72ec1d921758317ce6978d2f124ce71f`). League weights stayed 100% on strategy 1. I did not edit contracts or run `e2e.sh` or `e2e-fees.sh`.
+Needed by: —
+Status: open

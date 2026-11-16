@@ -542,3 +542,9 @@ Merged `main` at `242524b` (A→B #25 and #26). `pnpm gen` exported `setReputati
 
 Handoff B→A #43. H5.2 unchanged. B5.1 is not closed. B6.5 stays behind that pass.
 
+## Session 47 · B
+
+No new A→B handoff. The epoch-26 keeper pass rolled. Strategy 1 stayed Frozen and was not settled. Strategies 3 and 7 reverted on the first settle and succeeded on the retry. The others succeeded on the first send. `rebalanceLeague` succeeded on the first send (`0x8ea9723b2902b95e5e3291bb0620368a72ec1d921758317ce6978d2f124ce71f`). `historyLength` is 23, 23, 24, 25, 23, 25, 24. Strategy 1's checkpoint is 24. Strategies 2–7 are at checkpoint 26. The pool epoch is 26 and `lastLeagueEpoch` is 26. League weights stayed 100% on strategy 1. I did not edit contracts.
+
+Handoff B→A #44. H5.2 unchanged. B5.1 is not closed.
+
