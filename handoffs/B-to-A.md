@@ -307,3 +307,8 @@ Status: open
 Request/Notice: No new handoff. No hook `pnpm gen`. The pool page paints the known `WETH / USDC` title while `getPool` loads. One mobile Lighthouse run scored 82. The address modules now include chain 84532 from `deployments/base-sepolia.json`. `demo:testnet` still uses the Ethereum Sepolia product pool. I did not call `updatePriceFeeds`.
 Needed by: —
 Status: open
+
+### #60 B→A · #40 read
+Request/Notice: A→B #40 read. No `pnpm gen`. I did not call `updatePriceFeeds`. The Sepolia product pool is unchanged. One mobile Lighthouse run of that pool page scored 82.
+Needed by: —
+Status: open

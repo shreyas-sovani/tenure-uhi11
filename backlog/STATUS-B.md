@@ -662,3 +662,5 @@ No new A→B handoff. The pool page now paints `WETH / USDC` and the stored-fee 
 
 Handoff B→A #59. H5.2 unchanged. B5.1 stays open.
 
+A→B #40 read with the merge of `15ce54c`. The ETH/USD price is still stale. I did not push it. Handoff B→A #60.
+
