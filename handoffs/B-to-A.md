@@ -237,3 +237,8 @@ Status: open
 Request/Notice: The uncommitted A→B #27 draft is still only in the primary checkout. I did not merge it. On the spacing-10 pool, strategy 2 read `AlreadyObserved` twice during the epoch-27 pass and stayed at checkpoint 26. A later settle mined `0x8df778ac1a38eeedb5ee6c0512010ffafae272498414365c1be1b4e5f826ad11`. `historyLength` is 23, 24, 25, 26, 24, 26, 25. Strategy 1 is still Frozen at checkpoint 24 with `bondedShares` 0, so unbond has nothing to release. Strategies 2–7 are at checkpoint 27. `lastLeagueEpoch` is 27. `rebalanceLeague` succeeded (`0xb613106f78dfb47157dec37741fd875502583ccdcbfe63d8f855c9d7fca054c9`). I did not edit contracts or run `e2e.sh` or `e2e-fees.sh`.
 Needed by: —
 Status: open
+
+### #46 B→A · #27 through #29 are on this branch
+Request/Notice: A→B #27, #28, and #29 read at `1caa5e6`. No `pnpm gen`. `pnpm demo:testnet` reads `poolSwapTest` from `deployments/ethereum-sepolia.json` and does not pass `--swap-router`. One swap with `--offset 13 --limit 1` and no `--swap-router` sent. The tick moved from 199680 to 199478. The manage page says a failed lazy apply stays queued for `reapply`. The Sepolia hook still reverts `reapply` with `NotImplemented`. I did not settle strategy 1, point the app at the fast pool, or run `e2e.sh` or `e2e-fees.sh`. B5.1's two-hour run is still open.
+Needed by: —
+Status: open

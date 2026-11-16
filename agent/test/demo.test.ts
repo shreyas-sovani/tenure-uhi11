@@ -24,13 +24,13 @@ describe('demo script', () => {
     expect(testnet).toContain(SEPOLIA_POOL);
   });
 
-  it('prints the Sepolia pool, swap router, and managers without register', () => {
+  it('prints the Sepolia pool and managers without register or a hardcoded router', () => {
     const cmds = demoCommands({ mode: 'testnet', fast: false });
     expect(cmds.some((c) => c.includes(SEPOLIA_POOL))).toBe(true);
 
     const flow = cmds.find((c) => c.includes('tenure flow'));
     expect(flow).toBeDefined();
-    expect(flow).toContain(`--swap-router ${SEPOLIA_SWAP_ROUTER}`);
+    expect(flow).not.toContain('--swap-router');
     expect(flow).toContain('--deployment ethereum-sepolia');
 
     expect(cmds.some((c) => c.includes('register'))).toBe(false);

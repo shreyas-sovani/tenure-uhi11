@@ -63,7 +63,7 @@ pnpm tenure manager --strategy 2 --brain volband --every 30s --once
 pnpm tenure charts --in contracts/out/replay_results.json --out docs/replay
 pnpm tenure control                    # 127.0.0.1:8787 for the admin flow buttons
 pnpm demo:local                        # prints the anvil + make local + flow + keeper + managers sequence
-pnpm demo:testnet                      # prints flow, keeper, and two managers. Flow passes the official Sepolia PoolSwapTest because the deployment file omits it. `--wallets` is logged and every swap uses FLOW_PRIVATE_KEY.
+pnpm demo:testnet                      # prints flow, keeper, and two managers. Flow reads PoolSwapTest from deployments/ethereum-sepolia.json. `--wallets` is logged and every swap uses FLOW_PRIVATE_KEY.
 ```
 
 `KEEPER_PRIVATE_KEY` and `FLOW_PRIVATE_KEY` come from the environment (see `.env.example`). The manager uses `OPERATOR_PRIVATE_KEY`, then `FLOW_PRIVATE_KEY`, then anvil account #1. Never commit `.env`.

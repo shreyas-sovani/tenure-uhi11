@@ -556,3 +556,11 @@ The epoch-27 keeper pass rolled. Strategy 1 stayed Frozen. Strategy 2 simulated 
 
 Handoff B→A #45. H5.2 unchanged. B5.1 is not closed.
 
+## Session 49 · B
+
+`main` and this branch are the same commit `1caa5e6` at the start of the session. A→B #27, #28, and #29 are on that commit. No ABI change, so `pnpm gen` was not run.
+
+#27: the reputation sink is called after the PoolManager unlock returns. #28: a failed lazy apply stays queued for `reapply` and later swaps do not retry that id. #29: `deployments/ethereum-sepolia.json` now has `poolSwapTest` `0x9B6b46e2c869aa39918Db7f52f5557FE577B6eEe`. `pnpm demo:testnet` no longer passes `--swap-router`. One swap with `--offset 13 --limit 1` and no `--swap-router` sent. The tick moved from 199680 to 199478. The manage page says a failed apply is not retried. The Sepolia hook address is unchanged, and `reapply` there still reverts `NotImplemented`. `HookSalt.sol` did not redeploy Sepolia. I did not settle strategy 1. I did not point the app at the fast pool. I did not run `e2e.sh` or `e2e-fees.sh`.
+
+Handoff B→A #46. H5.2 unchanged. B5.1 is still the open product item: the two-hour flow, keeper, and two managers, and keeper logs without the settle and rebalance retries.
+
