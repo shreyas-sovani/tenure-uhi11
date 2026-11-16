@@ -1017,3 +1017,15 @@ Pending-human: H0.2 branch protection. H5.1 module Sourcify for the post-deploy 
 Handoffs written: A→B #36
 Handoffs read/acked: B→A #1–#56
 
+## Session 37 · A
+Done: re-read the Ethereum Sepolia ETH/USD price. No contract change.
+`b/p1-product` is at `d5dea4d`. `main` is at `3b300ce`, which already contains the Base Sepolia deploy and A→B #35 and #36. B→A #55 and #56 have no new request. `SUBMISSION: GO` is unset, so Phase 7 is not started. The Ethereum Sepolia hook was not touched.
+
+Pyth Core `0xDd24F84d36BF92C65F92307595335bdFab5Bbd21`, block 12,148,516, timestamp 1,794,846,612. `getPriceUnsafe` publishTime 1,790,910,854. Age 3,935,758 seconds. `getPriceNoOlderThan(id, 60)` reverted with `0x19abf40e`. `PythBandProgram` `0xe4cF174a2d79a06075Fc0CECa1e01A9d42865005` still has code size 4,577. I did not call `updatePriceFeeds` and I did not register a strategy. That push is B6.3. `docs/contracts/gas.md` now says `StrategyModule` is 17,968 bytes, matching the size check.
+
+In progress: none.
+Next: B6.3 Hermes push, then the A6.5 poke. Phase 7 stays closed.
+Pending-human: H0.2 branch protection. H5.1 module Sourcify for the post-deploy modules. H6.0-Pyth live Hermes poke.
+Handoffs written: A→B #37
+Handoffs read/acked: B→A #1–#56
+
