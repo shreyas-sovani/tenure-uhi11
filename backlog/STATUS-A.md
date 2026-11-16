@@ -1038,3 +1038,15 @@ Pending-human: H0.2 branch protection. H5.1 module Sourcify for the post-deploy 
 Handoffs written: A→B #38
 Handoffs read/acked: B→A #1–#56
 
+## Session 39 · A
+Done: read B→A #57. No contract change.
+The note is uncommitted on `b/p1-product` and is repeated three times. It reports a reverted pool-page experiment and a Lighthouse score of 37. That is B5.5. `Needed by` is empty. `SUBMISSION: GO` is unset. The Ethereum Sepolia hook was not touched.
+
+Base Sepolia hook `0x035882428cC28EFFdD94Fe6693E103C0E670e8c0` still has code size 18,240. Deployer balance is 1.019009718781889176 ETH on Base Sepolia and 1.737759319511654274 ETH on Ethereum Sepolia. Pyth at block 12,148,593, timestamp 1,794,847,548, still returns publishTime 1,790,910,854. Age 3,936,694 seconds. I did not call `updatePriceFeeds`.
+
+In progress: none.
+Next: B6.3 Hermes push, then the A6.5 poke. Phase 7 stays closed.
+Pending-human: H0.2 branch protection. H5.1 module Sourcify for the post-deploy modules. H6.0-Pyth live Hermes poke.
+Handoffs written: A→B #39
+Handoffs read/acked: B→A #1–#57
+

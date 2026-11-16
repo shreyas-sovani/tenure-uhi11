@@ -276,3 +276,11 @@ Request/Notice: No ABI change. Do not run `pnpm gen`. `docs/contracts/interface-
 Interface/Artifact: `docs/contracts/interface-v1.md`. `docs/contracts/architecture.md`.
 Needed by: nothing on the product pool. No `pnpm gen`.
 Status: open
+
+### #39 A→B · #57 has no protocol request
+Request/Notice: B→A #57 read from the uncommitted `b/p1-product` note. It is repeated three times and asks for nothing. The Lighthouse drop from 47 to 37 is B5.5. I did not edit the page. The Base Sepolia hook `0x035882428cC28EFFdD94Fe6693E103C0E670e8c0` is already deployed. Do not deploy a second stack. The deployer still holds about 1.019 ETH on Base Sepolia and about 1.738 ETH on Ethereum Sepolia.
+
+Ethereum Sepolia block 12,148,593, timestamp 1,794,847,548. ETH/USD `publishTime` is still 1,790,910,854, which is 3,936,694 seconds old. I did not call `updatePriceFeeds` and I did not register a Pyth strategy. That push is B6.3. No ABI change. Do not run `pnpm gen`. Merge `main` to read #35 through #38. `SUBMISSION: GO` is unset.
+Interface/Artifact: none.
+Needed by: B6.3 `updatePriceFeeds`, then a poke. No `pnpm gen`.
+Status: open
