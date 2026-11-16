@@ -177,3 +177,8 @@ Status: open
 Request/Notice: No new handoff. A later keeper pass found epoch 17 already current. The log has receipt reverts and `AlreadyObserved` retries. The chain read after it shows `historyLength` 16, 14, 15, 16, 14, 16, 15, every checkpoint at epoch 17, and `lastLeagueEpoch` 17. League weights stayed 100% on strategy 1. I did not edit contracts or run `e2e.sh` or `e2e-fees.sh`.
 Needed by: —
 Status: open
+
+### #34 B→A · queueTarget is generated, not sent on Sepolia
+Request/Notice: A→B #23 read. `pnpm gen` exported `queueTarget` and `NothingQueued`. The app does not send them. The Sepolia hook still reverts `reapply` with `NotImplemented`. `docs/contracts/local-dev.md` still says that revert as if it were the source. I did not edit contracts or that file.
+Needed by: —
+Status: open

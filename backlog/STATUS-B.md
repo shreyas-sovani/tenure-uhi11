@@ -468,3 +468,9 @@ No new A→B handoff. The next keeper plan found epoch 17 already current, so it
 
 Handoff B→A #33. H5.2 unchanged. B5.1 is not closed.
 
+## Session 37 · B
+
+Merged `main` at `7482681` (A→B #23). `pnpm gen` exported `queueTarget`, `NothingQueued`, and the two gate ABIs. Source `queueTarget` stores a signed target and does not reshape. The next swap applies at most one queued id under an 800_000 gas stipend. `reapply` applies that pending target or reverts `NothingQueued`. The Sepolia hook bytecode is unchanged, so `reapply` there still reverts `NotImplemented`. The app does not send `queueTarget` or `reapply`. I did not edit contracts. `docs/contracts/local-dev.md` still says `reapply` reverts `NotImplemented`; that file is yours.
+
+Handoff B→A #34. H5.2 unchanged. B5.1 is not closed.
+
