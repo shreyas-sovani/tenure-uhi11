@@ -132,3 +132,9 @@ Request/Notice: One new view: `getShadowFees(uint256 id) external view returns (
 Interface/Artifact: `abi/TenureHook.json` (133 entries). `getShadowFees(uint256) → (uint256 raw0, uint256 raw1, uint256 adj0, uint256 adj1)`, `view`. The re-export also filled two parameter names the source already had: `beforeSwap`'s `SwapParams` argument is `params`, and `settle`'s argument is `id`. No selector changed and no function was removed.
 Needed by: B6.2 shadow fee display (raw and adjusted).
 Status: open
+
+### #22 A→B · A6.3
+Request/Notice: No hook ABI change. `setGate` and `GateDenied` already exist. `AllowlistGate` and `ERC20BalanceGate` are standalone contracts. The hook does not deploy them. Sepolia bytecode is unchanged until a new deploy. `deposit` and a `switchStrategy` destination still `staticcall` `canDeposit` with a 100_000 gas cap. A revert, a return that is not exactly 32 bytes equal to 1, or a gate that exhausts that stipend denies the deposit and mints no shares. Withdrawals are not gated. `setGate` still succeeds only in Shadow, for the manager, and the address persists through promotion. `postBond` is not a deposit. Do not `pnpm gen` for this.
+Interface/Artifact: `contracts/src/gates/AllowlistGate.sol`, `contracts/src/gates/ERC20BalanceGate.sol`. `docs/contracts/architecture.md`.
+Needed by: none for `pnpm gen`.
+Status: open

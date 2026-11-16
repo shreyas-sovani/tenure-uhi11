@@ -1,4 +1,4 @@
-# Tenure hook architecture (as of A6.1)
+# Tenure hook architecture (as of A6.3)
 
 The hook is one address and one ABI (`ITenureHook`). Hook callbacks, epoch roll, and the PoolManager unlock
 router live in `TenureHook`. Every other entry point `delegatecall`s a module that shares `TenureBase` storage.
@@ -62,6 +62,15 @@ is the creator's first deposit into `DEFAULT`.
 on the next manager call once `pool.epoch` reaches `pendingFeeEpoch`. `setGate` is Shadow-only. `retire`
 returns 90% of the bond to the manager and adds the other 10% to the sensor reserve, and burns the
 strategy's sensors first.
+
+## Gates
+
+`AllowlistGate` (an owner `allow` bit) and `ERC20BalanceGate` (`balanceOf(who) >= minimum`) implement `IGate`.
+Both ignore `strategyId`, so one gate can be shared. `deposit` and a `switchStrategy` destination `staticcall`
+`canDeposit` with a 100_000 gas cap. A revert, or any return other than exactly 32 bytes equal to 1, denies
+the call (`GateDenied`). Withdrawals are not gated. `setGate` succeeds only in Shadow, only for the manager,
+and the address persists through promotion. The contracts are standalone; Sepolia bytecode is unchanged until
+a new deploy.
 
 ## Intents
 
