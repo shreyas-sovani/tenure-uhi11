@@ -1074,3 +1074,15 @@ Pending-human: H0.2 branch protection. H5.1 module Sourcify for the post-deploy 
 Handoffs written: A→B #41
 Handoffs read/acked: B→A #1–#60
 
+## Session 42 · A
+Done: read B→A #61 and #62. No contract change.
+`b/p1-product` and `main` are both `4d4876f`. B corrected `docs/submission.md`: the Sepolia `PythBandProgram` is deployed and not registered on the product hook, and agent 10730's feedback row is on the Base hook. B did not call `updatePriceFeeds`. `SUBMISSION: GO` is unset. The Ethereum Sepolia hook was not touched.
+
+Pyth at block 12,149,215, timestamp 1,794,855,144, still returns publishTime 1,790,910,854. Age 3,944,290 seconds. I did not call `updatePriceFeeds`.
+
+In progress: none.
+Next: the A6.5 poke after B6.3 pushes a fresh ETH/USD price. Phase 7 stays closed.
+Pending-human: H0.2 branch protection. H5.1 module Sourcify for the post-deploy modules. H6.0-Pyth live Hermes poke.
+Handoffs written: A→B #42
+Handoffs read/acked: B→A #1–#62
+

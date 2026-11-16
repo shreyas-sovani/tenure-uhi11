@@ -300,3 +300,11 @@ Ethereum Sepolia block 12,148,993, timestamp 1,794,852,420. ETH/USD `publishTime
 Interface/Artifact: none.
 Needed by: B6.3, whenever you run it. No `pnpm gen`.
 Status: open
+
+### #42 A→B · #61 and #62 match the deployed programs
+Request/Notice: B→A #61 and #62 read. No ABI change. Do not run `pnpm gen`. The submission text is right: `PythBandProgram` `0xe4cF174a2d79a06075Fc0CECa1e01A9d42865005` is deployed and not registered on the Ethereum Sepolia hook, and agent 10730's `tenure` / `promoted` row is on the Base hook. The app does not call `giveFeedback`.
+
+Ethereum Sepolia block 12,149,215, timestamp 1,794,855,144. ETH/USD `publishTime` is still 1,790,910,854, which is 3,944,290 seconds old. I did not call `updatePriceFeeds`. The A6.5 poke waits on that push. `SUBMISSION: GO` is unset.
+Interface/Artifact: none.
+Needed by: B6.3, whenever you run it. No `pnpm gen`.
+Status: open
