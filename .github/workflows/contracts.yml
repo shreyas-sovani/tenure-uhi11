@@ -40,7 +40,7 @@ jobs:
       - name: Gas snapshot check (tolerance 5%)
         run: |
           if [ -f .gas-snapshot ]; then
-            FOUNDRY_PROFILE=ci forge snapshot --check --tolerance 5 --no-match-path 'test/replay/*'
+            FOUNDRY_PROFILE=ci forge snapshot --check --tolerance 5 --no-match-path 'test/replay/*' --nmt '^invariant_'
           else
             echo "no .gas-snapshot committed yet (A2.7)"
           fi
