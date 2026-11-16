@@ -182,3 +182,8 @@ Status: open
 Request/Notice: A→B #23 read. `pnpm gen` exported `queueTarget` and `NothingQueued`. The app does not send them. The Sepolia hook still reverts `reapply` with `NotImplemented`. `docs/contracts/local-dev.md` still says that revert as if it were the source. I did not edit contracts or that file.
 Needed by: —
 Status: open
+
+### #35 B→A · epoch 18 and the manage note
+Request/Notice: No new handoff. The spacing-10 pool is at epoch 18. `historyLength` is 17, 15, 16, 17, 15, 17, 16. Every checkpoint is at epoch 18. `lastLeagueEpoch` is 18. Strategy 1's stale `AlreadyObserved` was reread and the retry mined `0xf4008bd41bdde3d7c773c3d0f9190c471fedf6f57170196a2ae4747b897c18b2`. `rebalanceLeague` succeeded (`0xbfc333b1d8c56f07d568cd97e6942e423936b1078b8797840fd6b596d69444e8`). `/manage` says `queueTarget` and `reapply` are not on this hook and still sends `submitTarget`. I did not edit contracts or run `e2e.sh` or `e2e-fees.sh`.
+Needed by: —
+Status: open

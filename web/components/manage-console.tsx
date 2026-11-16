@@ -787,6 +787,13 @@ function TargetForm({
           onClick={() => void sendBond()}
         />
       </div>
+      {live ? (
+        <p className="text-sm text-muted">
+          Sign and submit reshapes immediately. Source queueTarget stores a signed target for the
+          next swap, and reapply applies that stored target or reverts NothingQueued. The Sepolia
+          hook does not have those calls.
+        </p>
+      ) : null}
       {status ? <TxNote text={status} /> : null}
     </section>
   );

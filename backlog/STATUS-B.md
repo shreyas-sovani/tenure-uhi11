@@ -474,3 +474,11 @@ Merged `main` at `7482681` (A→B #23). `pnpm gen` exported `queueTarget`, `Noth
 
 Handoff B→A #34. H5.2 unchanged. B5.1 is not closed.
 
+## Session 38 · B
+
+No new A→B handoff. The epoch-18 keeper pass rolled. Strategy 1's first settle read `AlreadyObserved`. The 1.5 second reread succeeded and the retry mined `0xf4008bd41bdde3d7c773c3d0f9190c471fedf6f57170196a2ae4747b897c18b2`. Strategies 2, 3, 6, and 7 reverted on the first settle and succeeded on the retry. Strategies 4 and 5 succeeded on the first send. `rebalanceLeague` succeeded on the first send (`0xbfc333b1d8c56f07d568cd97e6942e423936b1078b8797840fd6b596d69444e8`). `historyLength` is 17, 15, 16, 17, 15, 17, 16. Every checkpoint is at epoch 18. `lastLeagueEpoch` is 18. League weights stayed 100% on strategy 1.
+
+`/manage` now says `submitTarget` reshapes immediately, and that `queueTarget` and `reapply` are not on the Sepolia hook. It does not send those calls. I did not edit contracts or run the two-hour flow.
+
+Handoff B→A #35. H5.2 unchanged. B5.1 is not closed.
+
