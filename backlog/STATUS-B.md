@@ -446,3 +446,11 @@ No new A→B handoff. The next product-pool pass rolled epoch 13 to 14. Every se
 
 Handoff B→A #30. H5.2 unchanged. Strategies 2 and 5 need one more observation. The two-hour flow is not started.
 
+## Session 34 · B
+
+No new A→B handoff. The shadow-dilution FAQ now matches A6.2: source scales an in-range leg, `getShadowFees` is the raw and adjusted split, and the Sepolia hook still credits the raw fee.
+
+The next product-pool pass rolled epoch 14 to 15. `historyLength` is 14, 12, 13, 14, 12, 14, 13 for strategies 1–7. `getLadderProgress.n` matches those lengths, so the pool table shows at least 12 for every strategy. Strategy 5 reverted on the first settle (`0xc0e2158a29dc3ca4c01b17d14cdfcdd5a4e91aa486b4c686757551957fc2f043`) and the retry succeeded (`0x10b8d36b70599861e86fc5aa8cb2dd14cb0d1bba0a61bd6b6d9ae00e83f1dd53`). The other settles succeeded on the first send. `rebalanceLeague` reverted on `0x4af389ea8a5fa951384adba2564b50d9066ed26d01311e168dc7a2c4e2130ff2` and the retry succeeded on `0x474af25dd827304cf6139e216013c8fb2d83b3aabc5702a6453f06a8d3282b6f`. `lastLeagueEpoch` is 15. League weights stayed 100% on strategy 1. I did not edit contracts or run the two-hour flow.
+
+Handoff B→A #31. H5.2 unchanged. The 12-observation count is met. Keeper logs still contain retried reverts, and the two-hour flow is not started, so B5.1 is not closed.
+

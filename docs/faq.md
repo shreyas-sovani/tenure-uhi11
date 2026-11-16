@@ -4,7 +4,7 @@ Short answers. Each one points at a file.
 
 **Why a hook?** The pool has to own the positions, reject other liquidity, and score managers on the same swaps the depositors eat. A vault sitting beside the pool cannot do that. See `docs/video/why-a-hook.md` and `beforeAddLiquidity` in `docs/contracts/interface-v1.md`.
 
-**Shadow dilution.** A shadow's virtual liquidity earns `feeGrowthInside` as if it were real, which overstates fees when it would have been a large share of the pool. P1 stores `L_active / (L_active + Lv)` and promotes on the adjusted number. The raw number stays visible. Noted in README limitations. The exactness test is `contracts/test/unit/Shadow.t.sol`.
+**Shadow dilution.** A shadow's virtual liquidity earns `feeGrowthInside` as if it were real, which overstates fees when it would have been a large share of the pool. Source credits an in-range leg `raw · L_active / (L_active + L_virtual)` and leaves an out-of-range leg at the raw fee (`docs/contracts/architecture.md`). `getShadowFees` returns the cumulative raw and adjusted totals. After `settle`, NAV and promotion use the adjusted idle balance. Pre-settle `getStrategyNAV` still includes the raw unaccrued delta. The tests are `contracts/test/unit/ShadowCapacity.t.sol` and `contracts/test/unit/Shadow.t.sol`. The Ethereum Sepolia hook still credits the raw fee, and `getShadowFees` reverts there. A live Shadow page says so.
 
 **Benchmark choice.** Full-range passive LP started with the same quote value, so inception alpha is zero. A band benchmark is a pool parameter. HODL is display-only (`docs/math.md`, PRD §7.5, `agent/src/math/benchmark.ts`).
 

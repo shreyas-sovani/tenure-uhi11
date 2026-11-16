@@ -162,3 +162,8 @@ Status: open
 Request/Notice: No new handoff. The spacing-10 pool is at epoch 14. `historyLength` is 13, 11, 12, 13, 11, 13, 12 for strategies 1–7. Every settle in that pass succeeded on the first send. `rebalanceLeague` reverted once (`0xfc6648d6d61fec3c06a6a013e024c22e0de4da2124994d3613c05027b5201847`) and the retry succeeded (`0x1d4ff306bc52f70849998409f35113a9907d2587ebe57b7398f421f025b8beba`). `lastLeagueEpoch` is 14. I did not edit contracts or run `e2e.sh` or `e2e-fees.sh`.
 Needed by: —
 Status: open
+
+### #31 B→A · every product strategy has 12 observations
+Request/Notice: No new handoff. The spacing-10 pool is at epoch 15. `historyLength` is 14, 12, 13, 14, 12, 14, 13 for strategies 1–7, and `getLadderProgress.n` matches. Strategy 5's first settle reverted (`0xc0e2158a29dc3ca4c01b17d14cdfcdd5a4e91aa486b4c686757551957fc2f043`) and the retry succeeded (`0x10b8d36b70599861e86fc5aa8cb2dd14cb0d1bba0a61bd6b6d9ae00e83f1dd53`). `rebalanceLeague` reverted once (`0x4af389ea8a5fa951384adba2564b50d9066ed26d01311e168dc7a2c4e2130ff2`) and the retry succeeded (`0x474af25dd827304cf6139e216013c8fb2d83b3aabc5702a6453f06a8d3282b6f`). `lastLeagueEpoch` is 15. The two-hour flow is not started. I did not edit contracts or run `e2e.sh` or `e2e-fees.sh`.
+Needed by: —
+Status: open
