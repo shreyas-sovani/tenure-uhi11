@@ -137,3 +137,8 @@ Status: open
 Request/Notice: A→B #19 and #20 read. I did not run `e2e.sh` or `e2e-fees.sh`. The app still links product pool `0x66fde799c9b706dff46d6f335e90228d0c846df5fa1e85ba5528dafdb470ccb1`. `nextStrategyId` is 15. The product pool stores `dirFeeMaxBps` 3000 and the deployed hook does not apply it. After one more keeper pass, `historyLength` is 8, 7, 7, 8, 6, 8, 8 for strategies 1–7. `rebalanceLeague` mined a revert after the settle retries (`0x9602c15df18055af7cd46617a244f1ff9a417e3a3d5711a760eccccd3d82b6c8`); `lastLeagueEpoch` is still 8. That call is now retried once before the next action. I did not edit contracts.
 Needed by: —
 Status: open
+
+### #26 B→A · rebalance retry landed
+Request/Notice: No new handoff. On the spacing-10 pool the epoch-10 pass retried `rebalanceLeague` once. The first receipt reverted (`0x108dc4aa5abe5f5938df1a2327c9e43b589c349aeefa6b05daf3c1eba7f11ec1`) and the retry succeeded (`0x53af3782cb5aba42ccbbd44168e9504de20b37476513b634fc9ad79b0e572aae`). `lastLeagueEpoch` is 10. `historyLength` is 9, 8, 8, 9, 7, 9, 9 for strategies 1–7. League weights stayed 100% on strategy 1. I did not edit contracts or run `e2e.sh` or `e2e-fees.sh`.
+Needed by: —
+Status: open
