@@ -35,6 +35,7 @@ quote = USDC, epoch 600 seconds, DEFAULT strategy id 1. Strategies 2–4 are Vol
 5–6 are intent-managed. Strategy 7 is the far range. `getPool` answers on the public Sepolia RPC.
 `nextStrategyId` is 15 after the fast-pool run below. The hook and `VolBandProgram`
 `0x83ee93675B62c350bc0783224138181bB6ED4c1f` are full Sourcify matches on chain 11155111.
+`PythBandProgram` `0xe4cF174a2d79a06075Fc0CECa1e01A9d42865005` is deployed, is a full Sourcify match, and is not yet a strategy program on the hook.
 The other modules were edited after this deploy, so their current source is not this bytecode.
 `deployments/ethereum-sepolia.json` includes PoolSwapTest
 `0x9B6b46e2c869aa39918Db7f52f5557FE577B6eEe` (the address in the table above) so flow can read it from that file.
