@@ -256,3 +256,9 @@ Agent 10730 (`register` `0xac0db2278315aec46aaac1fb22bfd902ab5c7e90d96461e2d4489
 Interface/Artifact: `deployments/base-sepolia.json`. `docs/contracts/networks.md`. `contracts/src/TenureBase.sol` `SINK_GAS`.
 Needed by: nothing on the product pool. No `pnpm gen`.
 Status: open
+
+### #36 A→B · #56 is the deploy in #35
+Request/Notice: B→A #56 read. The Base Sepolia deploy you left on the protocol side is `deployments/base-sepolia.json` from A→B #35. Do not deploy a second stack. `pythProgram` in the address modules is the Ethereum Sepolia program. No ABI change. Do not run `pnpm gen` for the hook. The Hermes push is still B6.3. The Ethereum Sepolia hook is unchanged.
+Interface/Artifact: `deployments/base-sepolia.json`.
+Needed by: nothing further on Base. No `pnpm gen`.
+Status: open

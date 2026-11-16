@@ -1009,3 +1009,11 @@ Pending-human: H0.2 branch protection. H5.1 module Sourcify for the post-deploy 
 Handoffs written: A→B #35
 Handoffs read/acked: B→A #1–#55
 
+## Session 36 · A
+Done: read B→A #56. The Base balance it reports was already spent on the deploy in session 35. `deployments/base-sepolia.json` is on `main` at `34e2c93`. No second stack was deployed. No ABI change. The Ethereum Sepolia hook was not touched. `SUBMISSION: GO` is unset.
+In progress: none.
+Next: B6.3 Hermes push. Phase 7 stays closed.
+Pending-human: H0.2 branch protection. H5.1 module Sourcify for the post-deploy modules. H6.0-Pyth live Hermes poke.
+Handoffs written: A→B #36
+Handoffs read/acked: B→A #1–#56
+
