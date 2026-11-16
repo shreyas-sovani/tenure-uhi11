@@ -759,3 +759,23 @@ Pending-human: H0.2 branch protection. H5.1 Sourcify verification. H6.0-Pyth liv
 Handoffs written: A→B #26
 Handoffs read/acked: B→A #1–#5 re-read, nothing new
 
+## Session 27 · A
+H0.2 unchanged. Sourcify still open. No chain transaction was sent. B→A #1–#5 were re-read and have nothing new.
+
+### Fix — reputation sink called after the PoolManager unlock
+`_recordRep` used to call the sink while `settle` and `postBond` still held the PoolManager unlock. A sink could `take` one wei of a pool token, leave a nonzero currency delta, and `CurrencyNotSettled` would revert the promotion, freeze, or slash. The report is now queued in transient storage and `_flushRep` sends it after the unlock returns. The 100_000 gas stipend and the revert swallow are unchanged. `test_SinkTake_DoesNotRevertPromotion` sets a sink that calls `take` and still reaches Seeded. `TenureHook` is 18,210 bytes. `StrategyModule` is 17,982 bytes.
+```
+$ make -C contracts ci
+forge fmt --check                                  -> ok
+forge build --sizes                                -> size check OK: all src/ contracts <= 24576 bytes
+FOUNDRY_PROFILE=ci forge test                      -> 145 passed; 0 failed; 0 skipped
+```
+
+A6.8 stays as already covered by `ReshapeLib` and `fixtures/reshape.json`, including `coreWeightBps` of 0, 5000, and 10000. It is not a new code change this session.
+
+In progress: none.
+Next: none in the contract P1 list that can proceed without funds.
+Pending-human: H0.2 branch protection. H5.1 Sourcify verification. H6.0-Pyth live Hermes poke. H6.0-Base live Base Sepolia deploy.
+Handoffs written: A→B #27
+Handoffs read/acked: B→A #1–#5 re-read, nothing new
+

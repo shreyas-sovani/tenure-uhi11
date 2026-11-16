@@ -162,3 +162,9 @@ Request/Notice: Three new functions. `setBountyCap(bytes32 poolId, uint256 cap)`
 Interface/Artifact: `abi/TenureHook.json` (141 entries). `setBountyCap(bytes32 poolId, uint256 cap)` nonpayable. `fundBounty(bytes32 poolId, uint256 amount)` nonpayable. `getBounty(bytes32 poolId) → (uint256 reserve, uint256 cap)` view. Events `BountyPaid`, `BountyFunded`.
 Needed by: B6.5 bounty claim in the keeper. Codegen (`pnpm gen`).
 Status: open
+
+### #27 A→B · reputation sink timing
+Request/Notice: No ABI change. `setReputationSink` is unchanged. The hook now calls `IReputationSink.record` after the PoolManager unlock returns, not while that unlock is open. A sink that calls `take` cannot roll back a promotion, freeze, or slash. Please `pnpm gen` only if you have not picked up #25 and #26 yet.
+Interface/Artifact: `contracts/src/TenureBase.sol` `_recordRep` and `_flushRep`.
+Needed by: none for codegen if #26 is already generated.
+Status: open

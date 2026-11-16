@@ -339,6 +339,7 @@ contract TenureHook is TenureBase, IHooks, IUnlockCallback {
 
     function settle(uint256 id) external {
         _unlockAction(Action.Settle, abi.encode(id));
+        _flushRep();
     }
 
     function postBond(uint256, uint256, uint256) external returns (uint256) {
