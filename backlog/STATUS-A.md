@@ -589,3 +589,30 @@ Pending-human: H0.2 branch protection. H5.1 Sourcify verification.
 Handoffs written: A→B #20
 Handoffs read/acked: B→A #1–#5 re-read, nothing new
 
+## Session 21 · A
+H0.2 unchanged. Sourcify still open. No Sepolia transactions.
+
+### A6.2 — capacity-adjusted shadow estimate: DONE
+Shadow accrue still measures each leg with `BenchmarkLib.feeDelta`. `L_active` is `checkpoint.lActive` (`PoolManager.getLiquidity` at the top of `_accrue`). `Lv` is `legs[i].liquidity`. When `valTick` is inside `[lower, upper)`, idle receives `raw * L_active / (L_active + Lv)` (0 when the denominator is 0). Outside the leg, idle receives the raw amount. `fgiLast` still advances to the current fee growth. Cumulative raw and adjusted totals are a mapping on `TenureBase`. `_pending` stays the raw delta, so pre-settle `getStrategyNAV` still includes that unaccrued raw fee. After accrue, settle, NAV, and promotion use the adjusted idle balance. Sepolia bytecode is unchanged until a new deploy.
+
+`getShadowFees(uint256 id) external view returns (uint256 raw0, uint256 raw1, uint256 adj0, uint256 adj1)`. `ViewModule` implements it. `TenureHook` forwards it with `_fwd(VIEWS)`. The published ABI marks it `view`.
+
+The in-range leg's virtual liquidity was 37267410295678147. The swap paid the fee in token1, so token0 raw and adjusted were both 0.
+- `L_active` 100000000000000000001: raw1 22360, adj1 22351.
+- `L_active` 10000000000000000000000001: raw1 5, adj1 4. Flooring drops 1 wei.
+
+Runtime size: `TenureHook` 16,896 bytes. No existing test assertion was changed. `test_Shadow_MatchesRealTwinUnderFlow` passed at its existing 1e-6 tolerance.
+```
+$ make -C contracts ci
+forge fmt --check                                  -> ok
+forge build --sizes                                -> size check OK: all src/ contracts <= 24576 bytes
+FOUNDRY_PROFILE=ci forge test                      -> 121 passed; 0 failed; 0 skipped
+```
+Handoff A→B #21.
+
+In progress: none.
+Next: A6.3 gates.
+Pending-human: H0.2 branch protection. H5.1 Sourcify verification.
+Handoffs written: A→B #21
+Handoffs read/acked: B→A #1–#5 re-read, nothing new
+

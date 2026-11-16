@@ -126,3 +126,9 @@ Request/Notice: No ABI change. `beforeSwap` overrides the LP fee from a cached F
 Interface/Artifact: `contracts/src/libraries/DirFeeLib.sol`. `poolSkew` is hook storage, not a `PoolConfig` field. `docs/contracts/architecture.md`.
 Needed by: none for `pnpm gen`. A UI that treats the stored dynamic fee as the fee actually charged will be wrong on a future deploy once Funded inventory is skewed. The Sepolia hook is unchanged until a new deploy.
 Status: open
+
+### #21 A→B · A6.2
+Request/Notice: One new view: `getShadowFees(uint256 id) external view returns (uint256 raw0, uint256 raw1, uint256 adj0, uint256 adj1)`. Those four values are the cumulative shadow fees stored at accrue. `raw0` and `raw1` are the unscaled `feeGrowthInside` deltas. `adj0` and `adj1` are the amounts credited to `idle0` and `idle1`. When `valTick` is inside a leg, that credit is `raw * L_active / (L_active + Lv)`. Outside the leg the credit equals raw. Pre-settle `getStrategyNAV` still includes the raw unaccrued delta. After `settle`, NAV and promotion use the adjusted idle balance. `getPool` and `getStrategy` field order is unchanged. Sepolia bytecode is unchanged until a new deploy. Please `pnpm gen`.
+Interface/Artifact: `abi/TenureHook.json` (133 entries). `getShadowFees(uint256) → (uint256 raw0, uint256 raw1, uint256 adj0, uint256 adj1)`, `view`. The re-export also filled two parameter names the source already had: `beforeSwap`'s `SwapParams` argument is `params`, and `settle`'s argument is `id`. No selector changed and no function was removed.
+Needed by: B6.2 shadow fee display (raw and adjusted).
+Status: open

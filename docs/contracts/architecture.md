@@ -100,11 +100,17 @@ Registration seeds virtual inventory from `shadowV0`, split 50/50 by value at th
 NAV scaled by WAD. `ReshapeLib` turns that inventory into virtual legs. Each leg also gets a 1-wei
 sensor minted from `sensorReserve`, at salt `bytes32((strategyId << 8) | legIndex)` — the same salt real
 legs use. The sensor keeps the ticks initialized so `feeGrowthInside` is exact. Sensor liquidity is not
-part of NAV. Accrual adds `L_virtual · (feeGrowthInside_now − feeGrowthInside_last) / 2^128` into virtual
-idle. `settle` accepts Shadow, writes one observation, and stores real AUM as 0. Retire burns the sensors
+part of NAV. `settle` accepts Shadow, writes one observation, and stores real AUM as 0. Retire burns the sensors
 back into the reserve and discards the virtual balances.
 
-Every accrue samples `PoolManager.getLiquidity` into `checkpoint.lActive` for the later capacity adjustment.
+Shadow accrue measures each leg's raw fee as `L_virtual · (feeGrowthInside_now − feeGrowthInside_last) / 2^128`
+and books the capacity-adjusted amount into virtual idle. `L_active` is `PoolManager.getLiquidity`, sampled
+into `checkpoint.lActive`. `L_virtual` is that leg's virtual liquidity, not the 1-wei sensor. When `valTick`
+is inside `[lower, upper)`, the credit is `raw · L_active / (L_active + L_virtual)` (0 when the denominator
+is 0). Outside that leg the raw fee is credited in full. Cumulative raw and adjusted totals are
+`getShadowFees(uint256) → (uint256 raw0, uint256 raw1, uint256 adj0, uint256 adj1)`. Pre-settle
+`getStrategyNAV` still includes the raw unaccrued delta through `_pending`. After accrue, settle, NAV, and
+promotion use the adjusted idle balance. Sepolia bytecode is unchanged until a new deploy.
 
 ## Ladder
 
