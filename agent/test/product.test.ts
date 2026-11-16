@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { humanPriceToTick, pythIsStale } from '../src/brains/pyth';
 import {
+  decideChainSwitch,
   decideDeposit,
   decideLeagueDeposit,
   decideLeagueWithdraw,
@@ -92,6 +93,15 @@ describe('depositor button reasons', () => {
         destPaused: false,
       }).reason,
     ).toMatch(/gate/i);
+  });
+
+  it('asks a connected wallet on another chain to switch', () => {
+    expect(decideChainSwitch(false, 1, 11155111).show).toBe(false);
+    expect(decideChainSwitch(true, 11155111, 11155111).show).toBe(false);
+    expect(decideChainSwitch(true, 84532, 11155111)).toEqual({
+      show: true,
+      label: 'Switch to Ethereum Sepolia',
+    });
   });
 
   it('opens unbond for a frozen manager after the cooldown', () => {

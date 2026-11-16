@@ -1,8 +1,29 @@
 'use client';
 
 import { ConnectButton } from '@rainbow-me/rainbowkit';
+import { decideChainSwitch } from '@agent/ux/reasons';
 import Link from 'next/link';
+import { useAccount, useChainId, useSwitchChain } from 'wagmi';
 import { PROJECT_NAME } from '@/lib/brand';
+import { defaultChainId } from '@/lib/chains';
+
+function ChainSwitch() {
+  const { isConnected } = useAccount();
+  const chainId = useChainId();
+  const expected = defaultChainId();
+  const { switchChain } = useSwitchChain();
+  const decision = decideChainSwitch(isConnected, chainId, expected);
+  if (!decision.show) return null;
+  return (
+    <button
+      type="button"
+      className="rounded-sm border border-accent px-2 py-1 text-xs text-accent"
+      onClick={() => switchChain({ chainId: expected })}
+    >
+      {decision.label}
+    </button>
+  );
+}
 
 const links = [
   { href: '/pools', label: 'Pools' },
@@ -27,7 +48,10 @@ export function Header() {
             ))}
           </nav>
         </div>
-        <ConnectButton chainStatus="icon" showBalance={false} />
+        <div className="flex items-center gap-2">
+          <ChainSwitch />
+          <ConnectButton chainStatus="icon" showBalance={false} />
+        </div>
       </div>
     </header>
   );

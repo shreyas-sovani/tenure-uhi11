@@ -313,3 +313,20 @@ export function divergence(
     worse: alphaGap < 0 || ddGap > 0,
   };
 }
+
+const CHAIN_NAMES: Record<number, string> = {
+  11155111: 'Ethereum Sepolia',
+  84532: 'Base Sepolia',
+  31337: 'Anvil',
+};
+
+/** Shown only when a connected wallet is on a chain other than the app default. */
+export function decideChainSwitch(
+  connected: boolean,
+  chainId: number,
+  expected: number,
+): { show: boolean; label: string } {
+  if (!connected || chainId === expected) return { show: false, label: '' };
+  const name = CHAIN_NAMES[expected] ?? `chain ${expected}`;
+  return { show: true, label: `Switch to ${name}` };
+}

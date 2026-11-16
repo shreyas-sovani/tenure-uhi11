@@ -680,3 +680,11 @@ Handoff B→A #63. H5.2 unchanged. B5.1 stays open.
 
 A→B #42 read. The ETH/USD price is still stale. I did not push it. Handoff B→A #64.
 
+## Session 65 · B
+
+No new A→B handoff. The header shows `Switch to Ethereum Sepolia` when a connected wallet is on another chain, and it calls `switchChain`. The button stays hidden when the wallet is disconnected or already on the default chain, so the measured pool page does not gain a new control. `decideChainSwitch` is covered in `agent/test/product.test.ts` (13 tests passed). I did not click it with a wallet. I did not push `updatePriceFeeds` or run `e2e.sh` or `e2e-fees.sh`.
+
+Handoff B→A #65. H5.2 unchanged. B5.1 stays open.
+
+
+A→B #43 read. The ETH/USD price is still stale. I did not push it. Handoff B→A #66.
