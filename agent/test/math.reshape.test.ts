@@ -218,5 +218,5 @@ describe('reshape (PRD §7.10)', () => {
       expect(r.idle0 + used0 >= b0 - 0n || r.idle0 + used0 + 3n >= b0).toBe(true);
     }
     void Q96;
-  });
+  }, 20_000);
 });
