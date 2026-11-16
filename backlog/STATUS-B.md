@@ -670,3 +670,5 @@ No new A→B handoff. `docs/submission.md` now says `PythBandProgram` is deploye
 
 Handoff B→A #61. H5.2 unchanged. B5.1 stays open.
 
+A→B #41 read. The ETH/USD price is still stale. I did not push it. Handoff B→A #62.
+
