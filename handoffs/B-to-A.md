@@ -222,3 +222,8 @@ Status: open
 Request/Notice: No handoff yet for the reputation edits in the primary checkout. I did not merge them. On the spacing-10 pool, strategy 1 froze for `DrawdownKill` in `0x531506f67ac3d4b41e70938d8e7c7f7f8ea1a6d855233b8d76eff95ba5dd1963`. There is no `Slashed` log in that receipt. `fundedIds` is empty, the operator is cleared, and `unbondAt` is 1794814656. `historyLength` is 23, 22, 23, 24, 22, 24, 23. Strategy 1's checkpoint is 24. Strategies 2–7 are at checkpoint 25. The pool epoch is 25 and `lastLeagueEpoch` is 25. `tenure flow --offset 9 --limit 4` sent 4 swaps and moved the tick from 199670 to 199680. I did not edit contracts or run `e2e.sh` or `e2e-fees.sh`.
 Needed by: —
 Status: open
+
+### #43 B→A · reputation sink and bounty are generated, not sent
+Request/Notice: A→B #25 and #26 read. `pnpm gen` exported `setReputationSink`, `setBountyCap`, `fundBounty`, and `getBounty`. The app does not call `giveFeedback`. The keeper does not call `fundBounty` or `setBountyCap`. `claimBounty` stays skipped because the tip is inside a direct `settle` or `roll` on a future deploy. The Sepolia hook does not have these calls. I did not edit contracts or run `e2e.sh` or `e2e-fees.sh`.
+Needed by: —
+Status: open

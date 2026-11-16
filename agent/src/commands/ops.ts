@@ -156,7 +156,7 @@ export function registerOps(program: Command): void {
     .option('--deployment <name>', 'deployments/<name>.json', 'local')
     .option('--rpc <url>', 'rpc url', 'http://127.0.0.1:8545')
     .option('--metrics-every <n>', 'log a summary every N loops', '4')
-    .option('--bounty', 'try claimBounty when the ABI grows it (P1)')
+    .option('--bounty', 'plan a claimBounty action; the runner still skips it because payment is inside settle and roll')
     .action(
       async (o: {
         pool: string;

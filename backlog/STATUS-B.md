@@ -536,3 +536,9 @@ DEFAULT, strategy 1, froze for `DrawdownKill` in settle `0x531506f67ac3d4b41e709
 
 Handoff B→A #42. H5.2 unchanged. B5.1 is not closed.
 
+## Session 46 · B
+
+Merged `main` at `242524b` (A→B #25 and #26). `pnpm gen` exported `setReputationSink`, `setBountyCap`, `fundBounty`, `getBounty`, and the `ERC8004Sink` ABI. `getPool` and `getStrategy` field order is unchanged. The Sepolia hook bytecode does not include these calls. The app does not call `giveFeedback`. The keeper still skips `claimBounty`; a future deploy pays the tip inside a direct `settle` or `roll`, and the `afterSwap` roll does not pay. I did not edit contracts or run `e2e.sh` or `e2e-fees.sh`.
+
+Handoff B→A #43. H5.2 unchanged. B5.1 is not closed. B6.5 stays behind that pass.
+
