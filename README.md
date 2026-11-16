@@ -30,11 +30,11 @@ Shadow, on a refundable registration bond, is scored on live flow with a virtual
 
 ## Addresses
 
-| Chain                     | Status                                                                                                                                                                                                                                                                |
-| ------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Chain                     | Status                                                                                                                                                                                                                                                                 |
+| ------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | Anvil 31337               | Snapshot in `deployments/local.json`. Hook `0xa903A4e2be203067f432085adB90C24c91b668C0`, pool `0x71a1c3b274a1766574b5cba6606a6c9b83c08dce593667e19f67c96da9ae5242`, DEFAULT strategy `1`. Restarting anvil and running `make -C contracts local` writes new addresses. |
-| Ethereum Sepolia 11155111 | Hook `0x58bE4CEA138541a235a6064fA5030590Ac1328c0` on PoolManager `0xE03A1074c86CFeDd5C142C4F04F1a1536e203543`. Pool `0x66fde799c9b706dff46d6f335e90228d0c846df5fa1e85ba5528dafdb470ccb1`. Addresses: `deployments/ethereum-sepolia.json`.                             |
-| Base Sepolia 84532        | Not deployed yet (reserved for the ERC-8004 sink)                                                                                                                                                                                                                     |
+| Ethereum Sepolia 11155111 | Hook `0x58bE4CEA138541a235a6064fA5030590Ac1328c0` on PoolManager `0xE03A1074c86CFeDd5C142C4F04F1a1536e203543`. Pool `0x66fde799c9b706dff46d6f335e90228d0c846df5fa1e85ba5528dafdb470ccb1`. Addresses: `deployments/ethereum-sepolia.json`.                              |
+| Base Sepolia 84532        | Not deployed yet (reserved for the ERC-8004 sink)                                                                                                                                                                                                                      |
 
 `pnpm gen:readme` can refresh the address block from `deployments/ethereum-sepolia.json`. This table matches that file.
 

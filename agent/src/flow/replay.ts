@@ -104,8 +104,10 @@ export function replayDelayMs(deltaSec: number, speed: number): number {
 }
 
 export function sliceSwaps<T>(swaps: readonly T[], offset: number, limit: number): T[] {
-  if (!Number.isInteger(offset) || offset < 0) throw new Error('--offset must be a non-negative integer');
-  if (!Number.isInteger(limit) || limit < 0) throw new Error('--limit must be a non-negative integer');
+  if (!Number.isInteger(offset) || offset < 0)
+    throw new Error('--offset must be a non-negative integer');
+  if (!Number.isInteger(limit) || limit < 0)
+    throw new Error('--limit must be a non-negative integer');
   const rest = swaps.slice(offset);
   return limit > 0 ? rest.slice(0, limit) : rest;
 }
