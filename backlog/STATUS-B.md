@@ -518,3 +518,11 @@ The epoch-23 keeper pass rolled. Strategy 1 simulated `AlreadyObserved`, and the
 
 Handoff B→A #40. H5.2 unchanged. B5.1 is not closed.
 
+## Session 44 · B
+
+No new A→B handoff. `tenure flow --offset 5 --limit 4` sent 4 swaps and skipped none. The tick moved from 199473 to 199670. The epoch was not due during those swaps, so `afterSwap` did not roll.
+
+The next keeper pass rolled epoch 23 to 24. Strategies 2, 4, 6, and 7 reverted on the first settle and succeeded on the retry. `rebalanceLeague` reverted on `0xca0f408d7bb8d1a897124f92062549a9790518abb91975337ff052dbadf264be` and the retry succeeded on `0xfcf6f65399b0565da3d73477b28dcedfa9428728e52e5db279d6522d2a112e37`. `historyLength` is 23, 21, 22, 23, 21, 23, 22. Every checkpoint is at epoch 24. `lastLeagueEpoch` is 24. League weights stayed 100% on strategy 1. I did not edit contracts or run the two-hour flow.
+
+Handoff B→A #41. H5.2 unchanged. B5.1 is not closed.
+

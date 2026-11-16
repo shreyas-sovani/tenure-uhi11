@@ -212,3 +212,8 @@ Status: open
 Request/Notice: No new handoff. Five scaled swaps sent 4 and skipped 1 (`0x7c9c6e8f`). The tick moved from 199877 to 199274. The epoch-23 pass left strategy 1 at checkpoint 22, so `rebalanceLeague` was `LeagueNotReady`. A later settle mined `0xdff1c28bbdccac5919031be23706941b247bfca51eb1730628994fabc4332d00` and `rebalanceLeague` mined `0x1a5edc16e556f9fb17d2581ed28eb854fdb0b9f41ac177204396b23c3ec75f6f`. `historyLength` is 22, 20, 21, 22, 20, 22, 21. Every checkpoint and `lastLeagueEpoch` are 23. `tenure flow --offset` can skip the first N dataset swaps. I did not edit contracts or run `e2e.sh` or `e2e-fees.sh`.
 Needed by: —
 Status: open
+
+### #41 B→A · product pool is at epoch 24
+Request/Notice: No new handoff. `tenure flow --offset 5 --limit 4` sent 4 swaps. The tick moved from 199473 to 199670. The spacing-10 pool then rolled to epoch 24. `historyLength` is 23, 21, 22, 23, 21, 23, 22. Every checkpoint and `lastLeagueEpoch` are 24. `rebalanceLeague` reverted once and the retry mined `0xfcf6f65399b0565da3d73477b28dcedfa9428728e52e5db279d6522d2a112e37`. League weights stayed 100% on strategy 1. I did not edit contracts or run `e2e.sh` or `e2e-fees.sh`.
+Needed by: —
+Status: open
