@@ -19,13 +19,15 @@ export function demoCommands(opts: DemoOptions): string[] {
     const pool = '0x66fde799c9b706dff46d6f335e90228d0c846df5fa1e85ba5528dafdb470ccb1';
     // `--wallets` is logged and not used; every swap is signed by FLOW_PRIVATE_KEY.
     // PoolSwapTest comes from deployments/ethereum-sepolia.json.
-    // Managers use OPERATOR_PRIVATE_KEY. Do not run them on FLOW_PRIVATE_KEY while flow is sending.
+    // Managers take --key-env. Do not point either env var at FLOW_PRIVATE_KEY or KEEPER_PRIVATE_KEY.
+    // On this deployment both strategies are operated by the deployer, so both vars are that key.
+    // Sends for one address take a file lock.
     const chain = '--deployment ethereum-sepolia --rpc "$ETH_SEPOLIA_RPC"';
     return [
       `pnpm tenure flow --pool ${pool} --dataset ${dataset} --scale 0.01 --speed 20 --wallets 1 ${chain}`,
       `pnpm tenure keeper --pool ${pool} --interval 15s ${chain}`,
-      `pnpm tenure manager --strategy 2 --brain volband --every 30s ${chain}`,
-      `pnpm tenure manager --strategy 3 --brain volband --every 30s --k 5 ${chain}`,
+      `pnpm tenure manager --strategy 2 --brain volband --every 30s --key-env OPERATOR_PRIVATE_KEY ${chain}`,
+      `pnpm tenure manager --strategy 3 --brain volband --every 30s --k 5 --key-env OPERATOR2_PRIVATE_KEY ${chain}`,
       'pnpm --filter @tenure/web start',
     ];
   }

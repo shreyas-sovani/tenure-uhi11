@@ -1,4 +1,7 @@
 import type { Command } from 'commander';
+import { closeSync, openSync, statSync, unlinkSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
 import { createPublicClient, createWalletClient, http, type Hex } from 'viem';
 import { privateKeyToAccount } from 'viem/accounts';
 import { anvil } from 'viem/chains';
@@ -10,11 +13,58 @@ import { ANVIL_TEST_KEY_1, signIntent, type TargetIntent } from '../eip712';
 import { makeLogger } from '../log';
 import { prepareTarget } from '../policy';
 
-function operatorKey(rpc: string): Hex {
-  const key = process.env.OPERATOR_PRIVATE_KEY ?? process.env.FLOW_PRIVATE_KEY;
-  if (key) return key as Hex;
-  if (rpc.includes('127.0.0.1') || rpc.includes('localhost')) return ANVIL_TEST_KEY_1;
-  throw new Error('set OPERATOR_PRIVATE_KEY (or FLOW_PRIVATE_KEY)');
+export function normalizePrivateKey(key: string | undefined): Hex | undefined {
+  if (!key) return undefined;
+  const trimmed = key.trim();
+  if (/^[0-9a-fA-F]{64}$/.test(trimmed)) return `0x${trimmed}`;
+  return trimmed as Hex;
+}
+
+/** The default env falls back to the flow key, then the anvil test key on localhost. A named env does not. */
+export function resolveOperatorKey(
+  env: Record<string, string | undefined>,
+  rpc: string,
+  keyEnv = 'OPERATOR_PRIVATE_KEY',
+): Hex {
+  const named = normalizePrivateKey(env[keyEnv]);
+  if (named) return named;
+  if (keyEnv === 'OPERATOR_PRIVATE_KEY') {
+    const flow = normalizePrivateKey(env.FLOW_PRIVATE_KEY);
+    if (flow) return flow;
+    if (rpc.includes('127.0.0.1') || rpc.includes('localhost')) return ANVIL_TEST_KEY_1;
+  }
+  throw new Error(`set ${keyEnv}`);
+}
+
+/** One send at a time for an address, so two manager processes can share an operator. */
+export async function withAddressLock<T>(address: string, fn: () => Promise<T>): Promise<T> {
+  const path = join(tmpdir(), `tenure-manager-${address.toLowerCase()}.lock`);
+  const start = Date.now();
+  for (;;) {
+    try {
+      const fd = openSync(path, 'wx');
+      try {
+        return await fn();
+      } finally {
+        closeSync(fd);
+        try {
+          unlinkSync(path);
+        } catch {
+          /* the other side already cleared a stale lock */
+        }
+      }
+    } catch (err) {
+      const code = (err as NodeJS.ErrnoException).code;
+      if (code !== 'EEXIST') throw err;
+      try {
+        if (Date.now() - statSync(path).mtimeMs > 60_000) unlinkSync(path);
+      } catch {
+        /* the holder removed it between the stat and the unlink */
+      }
+      if (Date.now() - start > 90_000) throw new Error('manager key lock timed out');
+      await new Promise((resolve) => setTimeout(resolve, 50));
+    }
+  }
 }
 
 export function registerManager(program: Command): void {
@@ -27,6 +77,7 @@ export function registerManager(program: Command): void {
     .option('--once', 'submit a single target and exit')
     .option('--deployment <name>', 'deployments/<name>.json', 'local')
     .option('--rpc <url>', 'rpc url', 'http://127.0.0.1:8545')
+    .option('--key-env <name>', 'env var for this manager process', 'OPERATOR_PRIVATE_KEY')
     .option('--k <n>', 'volband k', String(DEFAULT_VOLBAND.k))
     .option('--csv <file>', 'csv brain: lines of tickLower,tickUpper,coreWeightBps')
     .action(
@@ -37,12 +88,14 @@ export function registerManager(program: Command): void {
         once?: boolean;
         deployment: string;
         rpc: string;
+        keyEnv: string;
         k: string;
         csv?: string;
       }) => {
         const log = makeLogger('manager');
         const dep = loadDeployment(o.deployment as DeploymentName);
-        const account = privateKeyToAccount(operatorKey(o.rpc));
+        const signingKey = resolveOperatorKey(process.env, o.rpc, o.keyEnv);
+        const account = privateKeyToAccount(signingKey);
         const transport = http(o.rpc);
         const publicClient = createPublicClient({ chain: anvil, transport });
         const wallet = createWalletClient({ account, chain: anvil, transport });
@@ -159,20 +212,24 @@ export function registerManager(program: Command): void {
             nonce: strategy.nonce + 1n,
             deadline: BigInt(now + 3600),
           };
-          const signature = await signIntent(operatorKey(o.rpc), chainId, dep.hook as Hex, message);
-          const hash = await wallet.writeContract({
-            address: dep.hook as Hex,
-            abi: tenureHookAbi,
-            functionName: 'submitTarget',
-            args: [
-              id,
-              { lower, upper, coreWeightBps: core },
-              message.nonce,
-              message.deadline,
-              signature,
-            ],
-            account,
-            chain: anvil,
+          const signature = await signIntent(signingKey, chainId, dep.hook as Hex, message);
+          const hash = await withAddressLock(account.address, async () => {
+            const sent = await wallet.writeContract({
+              address: dep.hook as Hex,
+              abi: tenureHookAbi,
+              functionName: 'submitTarget',
+              args: [
+                id,
+                { lower, upper, coreWeightBps: core },
+                message.nonce,
+                message.deadline,
+                signature,
+              ],
+              account,
+              chain: anvil,
+            });
+            await publicClient.waitForTransactionReceipt({ hash: sent });
+            return sent;
           });
           log.info({ hash, lower, upper, core }, 'submitted');
         };
