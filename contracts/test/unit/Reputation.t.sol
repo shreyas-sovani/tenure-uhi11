@@ -21,7 +21,7 @@ contract RevertSink is IReputationSink {
     }
 }
 
-/// @dev Burns every gas it is given. The hook forwards at most 100_000.
+/// @dev Burns every gas it is given. The hook forwards at most 300_000.
 contract GasGriefSink is IReputationSink {
     function record(uint256, uint256, RepEvent, int256) external pure {
         assembly {

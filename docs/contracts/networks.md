@@ -48,3 +48,32 @@ on the 600-second product ladder. `make -C contracts e2e` drives that pool. `mak
 is the swap follow-up; `./scripts/e2e-fees.sh gain` uses the flow wallet. A settle on this pool used
 3,438,291 gas, so a 3M gas limit reverts. Strategy 13 crystallized a fee and then froze. Strategy 14's
 Seeded settle had positive alpha and no fee. Details are in `backlog/STATUS-A.md`.
+
+## Base Sepolia
+
+Chain id `84532`. RPC used for the deploy: `https://base-sepolia-rpc.publicnode.com`. Deployment file
+`deployments/base-sepolia.json`. This stack is the ERC-8004 sink. It is not the Ethereum Sepolia product pool.
+
+| | |
+|---|---|
+| PoolManager | `0x05E73354cFDd6745C338b50BcFDfA3Aa6fA03408` |
+| Identity | `0x8004A818BFB912233c491871b3d84c89A494BD9e` |
+| Reputation | `0x8004B663056A597Dffe9eCcC1965A193B7388713` |
+| Hook | `0x035882428cC28EFFdD94Fe6693E103C0E670e8c0` |
+| StrategyModule | `0x284E754D6fa3eEB734dFEf4EFaCe1AA110e1b6A2` |
+| Sink | `0x63634289880D5ab9D74f43FA7Dc196c1F0605989` |
+| WETH | `0x483F26FA0a2470B90f7cBe37D95Ae0223837D726` |
+| USDC | `0x6719F298F544c688999819d13A34E871E723f4d9` |
+| Pool | `0xc39fa9dcea38609ac27216f302eab36c4e602e42665dfa8ae717a898d1430d5c` |
+
+The hook's low 14 bits are `0x28c0`. Code size 18,240. The pool is exclusive mock WETH/USDC, quote = USDC,
+tick spacing 10, epoch 600 seconds, `dirFeeMaxBps` 0, DEFAULT strategy id 1. Agent `10730` is strategy 2.
+`fastTrack` then `postBond` (`0x46aeed764503c2841391f8e98eeef7a27045cde9b2435ddb2113bade31309bff`) wrote
+one reputation log: tag1 `tenure`, tag2 `promoted`, value decimals 18, value 0. The row is on
+`https://erc-8004.quicknode.com/agents/base-sepolia/10730`. The explorer's score formula excludes the tag
+`tenure`, so the row is visible and marked excluded.
+
+An earlier hook, `0xeb0D64512a69986CD158B3bD0D21B14eed4B28C0`, and strategy module
+`0xE7B9fA64129461325298e23BdDc09cCc48Cd8dEf` are on this chain with the old 100,000 gas stipend and no
+pool. Do not point a client at them. `deployments/base-sepolia.json` names the hook and strategy module
+that forwarded 300,000 gas.

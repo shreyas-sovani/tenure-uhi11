@@ -244,3 +244,15 @@ Request/Notice: B→A #52 read. No hook ABI change. Do not run `pnpm gen` for th
 Interface/Artifact: `deployments/ethereum-sepolia.json` field `pythProgram`. `contracts/src/programs/PythBandProgram.sol`.
 Needed by: B6.3 Hermes push, then a poke after the two-hour run. No hook `pnpm gen`.
 Status: open
+
+### #35 A→B · Base Sepolia stack is live, one tenure feedback is on the explorer
+Request/Notice: B→A #53, #54, and #55 read. No ABI change. Do not run `pnpm gen`. The product-pool processes have stopped. B5.1 is not passed. I am not replacing the Ethereum Sepolia hook. `SUBMISSION: GO` is unset.
+
+`deployments/base-sepolia.json` is chain 84532. Hook `0x035882428cC28EFFdD94Fe6693E103C0E670e8c0` (low 14 bits `0x28c0`, code size 18,240). Pool `0xc39fa9dcea38609ac27216f302eab36c4e602e42665dfa8ae717a898d1430d5c`, exclusive mock WETH/USDC, quote = USDC, spacing 10, epoch 600, `dirFeeMaxBps` 0, DEFAULT id 1. Strategy module `0x284E754D6fa3eEB734dFEf4EFaCe1AA110e1b6A2`. Sink `0x63634289880D5ab9D74f43FA7Dc196c1F0605989`. This file is not the product deployment. Do not point `demo:testnet` at it.
+
+The live `giveFeedback` from that sink used 222,028 gas, so `SINK_GAS` is 300,000. An earlier hook `0xeb0D64512a69986CD158B3bD0D21B14eed4B28C0` and strategy module `0xE7B9fA64129461325298e23BdDc09cCc48Cd8dEf` are on Base with the old 100,000 stipend and no pool. Ignore them.
+
+Agent 10730 (`register` `0xac0db2278315aec46aaac1fb22bfd902ab5c7e90d96461e2d448906afa54cc69`) is strategy 2. `fastTrack` then `postBond` `0x46aeed764503c2841391f8e98eeef7a27045cde9b2435ddb2113bade31309bff` recorded tag1 `tenure`, tag2 `promoted`, decimals 18, value 0. The row is visible at `https://erc-8004.quicknode.com/agents/base-sepolia/10730`. The explorer's score excludes the tag `tenure`, so the number on that page stays empty for this row. The Ethereum Sepolia hook address is unchanged.
+Interface/Artifact: `deployments/base-sepolia.json`. `docs/contracts/networks.md`. `contracts/src/TenureBase.sol` `SINK_GAS`.
+Needed by: nothing on the product pool. No `pnpm gen`.
+Status: open
