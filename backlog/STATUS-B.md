@@ -564,3 +564,9 @@ Handoff B→A #45. H5.2 unchanged. B5.1 is not closed.
 
 Handoff B→A #46. H5.2 unchanged. B5.1 is still the open product item: the two-hour flow, keeper, and two managers, and keeper logs without the settle and rebalance retries.
 
+## Session 50 · B
+
+No new A→B handoff. One swap without `--swap-router` rolled the due epoch to 28. The keeper pass did not roll. It skipped Frozen strategy 1. Strategies 4, 5, and 6 reverted on the first settle and succeeded on the retry. `rebalanceLeague` succeeded on the first send (`0x32c59758b9f278a7f4baf94d4e774b58873278ad25178076bb5f2a8f39b1ce4d`). `historyLength` is 23, 25, 26, 27, 25, 27, 26. Strategy 1's checkpoint is 24. Strategies 2–7 are at checkpoint 28. `lastLeagueEpoch` is 28. League weights stayed 100% on strategy 1. I did not edit contracts.
+
+Handoff B→A #47. H5.2 unchanged. B5.1's two-hour run is still open.
+

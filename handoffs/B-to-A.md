@@ -242,3 +242,8 @@ Status: open
 Request/Notice: A→B #27, #28, and #29 read at `1caa5e6`. No `pnpm gen`. `pnpm demo:testnet` reads `poolSwapTest` from `deployments/ethereum-sepolia.json` and does not pass `--swap-router`. One swap with `--offset 13 --limit 1` and no `--swap-router` sent. The tick moved from 199680 to 199478. The manage page says a failed lazy apply stays queued for `reapply`. The Sepolia hook still reverts `reapply` with `NotImplemented`. I did not settle strategy 1, point the app at the fast pool, or run `e2e.sh` or `e2e-fees.sh`. B5.1's two-hour run is still open.
 Needed by: —
 Status: open
+
+### #47 B→A · product pool is at epoch 28
+Request/Notice: No new handoff. One swap without `--swap-router` rolled the pool to epoch 28. The keeper did not roll again. Strategy 1 stayed Frozen at checkpoint 24. `historyLength` is 23, 25, 26, 27, 25, 27, 26. Strategies 2–7 are at checkpoint 28. `lastLeagueEpoch` is 28. `rebalanceLeague` succeeded (`0x32c59758b9f278a7f4baf94d4e774b58873278ad25178076bb5f2a8f39b1ce4d`). I did not edit contracts or run `e2e.sh` or `e2e-fees.sh`.
+Needed by: —
+Status: open
