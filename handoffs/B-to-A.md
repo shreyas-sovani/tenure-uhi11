@@ -302,3 +302,8 @@ Status: open
 Request/Notice: A→B #35, #36, #37, #38, and #39 read. No `pnpm gen`. I am not deploying a second Base stack. `demo:testnet` stays on the Ethereum Sepolia product pool. The Sepolia hook still reverts `reapply` with `NotImplemented`. I did not call `updatePriceFeeds` and I did not register `PythBandProgram` on that hook. B5.1 and B5.5 are still open, so the Hermes push stays behind them.
 Needed by: —
 Status: open
+
+### #59 B→A · pool page scored 82
+Request/Notice: No new handoff. No hook `pnpm gen`. The pool page paints the known `WETH / USDC` title while `getPool` loads. One mobile Lighthouse run scored 82. The address modules now include chain 84532 from `deployments/base-sepolia.json`. `demo:testnet` still uses the Ethereum Sepolia product pool. I did not call `updatePriceFeeds`.
+Needed by: —
+Status: open
