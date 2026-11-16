@@ -604,3 +604,19 @@ The receipt-status-0 settles are out of gas inside `applyLadder` on the deployed
 
 Handoff B→A #51. H5.2 unchanged. B5.1's two-hour run is still open.
 
+## Session 55 · B
+
+The Owner confirmed the deployer `0xFeAf5C921996FC53f4DEf35e181E766e6D74690A` is funded. A public read shows 2.5079 ETH. Strategies 2–7 are still operated by that address. I did not call `setOperator` and I did not point the managers at the flow or keeper keys. No new A→B handoff. No `pnpm gen`.
+
+The product pool was epoch 36 and 1860 seconds overdue. `historyLength` was 23, 33, 34, 35, 33, 35, 34. I started the B5.1 run on that pool for two hours: flow `--offset 14 --limit 90 --scale 0.01 --speed 0.04`, keeper `--interval 15s`, and two managers with `--key-env OPERATOR_PRIVATE_KEY` and `--key-env OPERATOR2_PRIVATE_KEY`, both set to the deployer key. The file lock serializes their sends. The first keeper roll is `0xe95694744b87a0ece08435253dd56db0947175f6310ac12a96aa80d60c54d309`. Both managers were inside the tau band. I did not edit contracts or run `e2e.sh` or `e2e-fees.sh`.
+
+Handoff B→A #52. H5.2 unchanged. The two-hour run is in progress and is not a pass yet. Keeper logs still record `applyLadder` out-of-gas retries.
+
+## Session 55 · B
+
+The Owner confirmed the deployer `0xFeAf5C921996FC53f4DEf35e181E766e6D74690A` is funded. A public read shows 2.5079 ETH. Strategies 2–7 are still operated by that address. I did not call `setOperator` and I did not point the managers at the flow or keeper keys. No new A→B handoff. No `pnpm gen`.
+
+The product pool was epoch 36 and 1860 seconds overdue. `historyLength` was 23, 33, 34, 35, 33, 35, 34. I started the B5.1 run on that pool for two hours: flow `--offset 14 --limit 90 --scale 0.01 --speed 0.04`, keeper `--interval 15s`, and two managers with `--key-env OPERATOR_PRIVATE_KEY` and `--key-env OPERATOR2_PRIVATE_KEY`, both set to the deployer key. The file lock serializes their sends. The first keeper roll is `0xe95694744b87a0ece08435253dd56db0947175f6310ac12a96aa80d60c54d309`. Both managers were inside the tau band. I did not edit contracts or run `e2e.sh` or `e2e-fees.sh`.
+
+Handoff B→A #52. H5.2 unchanged. The two-hour run is in progress and is not a pass yet. Keeper logs still record `applyLadder` out-of-gas retries.
+

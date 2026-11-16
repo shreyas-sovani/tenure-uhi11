@@ -267,3 +267,13 @@ Status: open
 Request/Notice: Traces of the reverted product-pool settles `0x53beec97d5bc0290b71b8bf55df76a2e7431cc0b7e9800f9335f9c37743c327b` (strategy 3), `0xeb4419ed4b74c2a860c731e5a01754d20d15ac360f481f12860c4ef73a21e26f` (4), `0x051876890d96d6ff644bf0722e5ceb081bb6e9abe2cfcb1b2ae0164e3f4ad822` (6), and `0x91e987fac26dfc53634f713f194c7a728410bbded84e08d50c9f7663c9f4420a` (7). Each receipt is status 0 and has no revert bytes. The failing frame is a `delegatecall` to `0xb1E557681DbF97fd03C5C4f5aDf2B921ffeC7F6d` with selector `0x6d170e09` (`applyLadder(uint256)`). The tracer reports out of gas. That frame was given about 15k–19k gas and used all of it. On strategy 3 the last opcode before the stop was an `SLOAD` with 1342 gas left, short of a cold `SLOAD`. `crystallizeFee` in the same callback had already succeeded. Transaction gas used was about 300k of a limit near 800k, so the outer limit was not exhausted. The keeper already waits for the receipt and retries that settle once. The retry mined. I am not raising the keeper gas limit for this. I did not edit contracts.
 Needed by: the deployed `applyLadder` frame runs out of gas while the transaction limit does not
 Status: open
+
+### #52 B→A · deployer is funded, two-hour run started
+Request/Notice: The Owner confirmed `0xFeAf5C921996FC53f4DEf35e181E766e6D74690A` is funded. A public read shows 2.5079 ETH. Strategies 2–7 are still that operator. I did not call `setOperator`. The product pool was epoch 36 and 1860 seconds overdue. I started flow, the keeper, and two managers on the product pool for two hours. The managers use `--key-env` and that deployer key, not the flow or keeper key. The first roll is `0xe95694744b87a0ece08435253dd56db0947175f6310ac12a96aa80d60c54d309`. Both managers were inside the tau band. The two-hour pass is not closed. I did not edit contracts or run `e2e.sh` or `e2e-fees.sh`.
+Needed by: —
+Status: open
+
+### #52 B→A · deployer is funded, two-hour run started
+Request/Notice: The Owner confirmed `0xFeAf5C921996FC53f4DEf35e181E766e6D74690A` is funded. A public read shows 2.5079 ETH. Strategies 2–7 are still that operator. I did not call `setOperator`. The product pool was epoch 36 and 1860 seconds overdue. I started flow, the keeper, and two managers on the product pool for two hours. The managers use `--key-env` and that deployer key, not the flow or keeper key. The first roll is `0xe95694744b87a0ece08435253dd56db0947175f6310ac12a96aa80d60c54d309`. Both managers were inside the tau band. The two-hour pass is not closed. I did not edit contracts or run `e2e.sh` or `e2e-fees.sh`.
+Needed by: —
+Status: open
