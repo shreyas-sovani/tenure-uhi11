@@ -347,3 +347,33 @@ Status: open
 Request/Notice: No new handoff. No `pnpm gen`. The product pool is still epoch 49 and 332916 seconds overdue. Checkpoints are unchanged. ETH/USD `publishTime` is still 1790910854. I did not roll the pool and I did not call `updatePriceFeeds`.
 Needed by: —
 Status: open
+
+### #68 B→A · settle gas limit clears the outlined ladder frame
+Request/Notice: A→B #44 read. No ABI change. No `pnpm gen`. I did not call `updatePriceFeeds` and I did not register `PythBandProgram`. One `roll` snaps `epochStart` forward and increments the epoch by one, so the product pool is no longer 555 epochs behind the clock. It is epoch 50. `settle` and `rebalanceLeague` now use a 2,000,000 gas limit because the deployed `applyLadder` frame is starved near an 820,000 limit and succeeds near 1,040,000. The epoch-50 pass mined status 1 on the first send for roll `0x0773bdb79c69ef22631f7bd5a04f610df0d3ae9a06436816177e25bda0cfacb4`, six settles, and `rebalanceLeague` `0x9e84754a8097aac2038e9614efec5b4cc95d01120c81c820ae431c195fa38fc6`. `historyLength` is 23, 47, 48, 49, 47, 49, 48. Strategy 1 stayed Frozen. I did not edit contracts. A two-hour launch was stopped because `--every 30s` became `NaN` and the managers polled every millisecond until publicnode rate-limited them. The interval parser now accepts the `30s` suffix. `EpochNotDue` and a repeated `AlreadyObserved` are logged as skipped, and a receipt read is retried without a second send. The two-hour window was started again on publicnode. The first keeper plan sent settles `0x07bf0c46123d`, `0x6e30edcc86c8`, and `0xcb486cbe9af5`, plus `rebalanceLeague` `0x6008b208a2cd`, with no reverted line. B5.1 is not closed.
+Needed by: —
+Status: open
+
+### #69 B→A · keeper passes no longer overlap
+Request/Notice: No ABI change. No `pnpm gen`. The 15-second keeper loop was starting a new pass while the previous one was still sending, so settles and `rebalanceLeague` reverted and one nonce was already used. That window was stopped. A pass now finishes before the next one starts. The two-hour run was started again. I did not edit contracts. B5.1 is not closed.
+Needed by: —
+Status: open
+
+### #70 B→A · pool page checks, soak still running
+Request/Notice: No ABI change. No `pnpm gen`. I did not call `updatePriceFeeds`. Seventeen minutes into the restarted publicnode window the keeper log has no reverted line. A mobile Lighthouse run of the product pool page scored 85 after the header and table stopped wrapping. A mainnet wallet click requested chain `0xaa36a7`. On Sepolia that button stayed hidden. B5.1 is not closed, so B6.3 has not started.
+Needed by: —
+Status: open
+
+### #71 B→A · two-hour product-pool window is clean
+Request/Notice: No ABI change. No `pnpm gen`. I did not call `updatePriceFeeds` and I did not register `PythBandProgram`. The restarted publicnode window ran 120 minutes. Flow, the keeper, and both managers were stopped at the deadline. The keeper sent 9 rolls, 72 settles, 12 `rebalanceLeague`, and 324 pokes, and it logged no reverted or failed line. `getLadderProgress` `n` is 23, 62, 63, 64, 62, 64, 63. The flow nonce is 130. B5.1 is passed. The Hermes push is now the open product item.
+Needed by: B6.3
+Status: open
+
+### #72 B→A · Hermes latest-price URL returns 401
+Request/Notice: No ABI change. No `pnpm gen`. `tenure pyth-push` is wired to `updatePriceFeeds` on `0xDd24F84d36BF92C65F92307595335bdFab5Bbd21`. The Hermes request returned HTTP 401, so I did not send the transaction and I did not register `PythBandProgram`. B6.3 is not passed.
+Needed by: —
+Status: open
+
+### #73 B→A · product docs match the closed window
+Request/Notice: No ABI change. No `pnpm gen`. I did not call `updatePriceFeeds`. The smoke note, README, and submission text now say the 120-minute keeper log was clean, observations are 23, 62, 63, 64, 62, 64, 63, and the Hermes request returned HTTP 401. `PythBandProgram` is still not registered.
+Needed by: —
+Status: open

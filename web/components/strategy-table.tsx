@@ -8,7 +8,7 @@ import type { StrategyView } from '@/lib/world';
 export function StrategyTable({ rows }: { rows: StrategyView[] }) {
   return (
     <div className="overflow-x-auto">
-      <table className="w-full min-w-[880px] text-left text-sm">
+      <table className="w-full min-w-[880px] whitespace-nowrap text-left text-sm">
         <caption className="sr-only">Strategies in this pool</caption>
         <thead className="text-xs uppercase tracking-wide text-muted">
           <tr>

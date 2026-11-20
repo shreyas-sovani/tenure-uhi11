@@ -694,3 +694,45 @@ A→B #43 read. The ETH/USD price is still stale. I did not push it. Handoff B�
 No new A→B handoff. No `pnpm gen`. A public read of the product pool is still epoch 49, `lastLeagueEpoch` 49, and `historyLength` 23, 46, 47, 48, 46, 48, 47. Strategies 2–7 are Shadow at checkpoint 49. Strategy 1 is Frozen at checkpoint 24. `fundedIds` is empty. The pool is 332916 seconds overdue, about 555 epoch lengths. One keeper pass would write one observation, so it would not catch the pool up, and the deployed `applyLadder` would still log receipt-status-0 retries. ETH/USD `publishTime` is still 1790910854, now 4262506 seconds old. The deployer holds 1.7378 ETH. I did not call `updatePriceFeeds`, roll the pool, edit contracts, or run `e2e.sh` or `e2e-fees.sh`.
 
 Handoff B→A #67. H5.2 unchanged. B5.1 stays open. B6.3 stays behind it.
+
+## Session 67 · B
+
+Merged `main` at `87ad373` (A→B #44). No ABI change, so `pnpm gen` was not run. I did not call `updatePriceFeeds`.
+
+The Sepolia `applyLadder` frame gets its stipend from the transaction gas limit. Settle `0x53beec97d5bc0290b71b8bf55df76a2e7431cc0b7e9800f9335f9c37743c327b` was limited to 820805 gas and handed that frame 15943 gas, which died on a cold SLOAD. Settle `0x9a073155e89743287c27d250675ebe921f064ca9090ad21a10d1aa2d5a25aec3` was limited to 1041146 gas, handed the frame 40662, used 24881, and the transaction used 1000282. `eth_estimateGas` was returning the failing limit. `settle` and `rebalanceLeague` now send with a 2,000,000 gas limit. A recovered receipt-status-0 is no longer logged as reverted when the retry send succeeds.
+
+One keeper pass on the product pool: roll `0x0773bdb79c69ef22631f7bd5a04f610df0d3ae9a06436816177e25bda0cfacb4`, settles `0xc5adc97366d33ea61da9da3c2d6389a6e02b66253e1fced97fc3ddce149cae46` (strategy 2, 1,094,892 gas), `0x9d2350f4a40964fcf1c6fb3b61cdb529215e23c05db04f0ffd812fd185786be8`, `0xa0fd05af941ea94ff3ce085063a8ee6fb4a95b47366c9c17481a9f8262ce689b`, `0x0f3f517f8a8201195bc9d79755a0982c69005541021674f12b918495a8a2b138`, `0x9e5d2d2acc7db20dd645fbd1b5995f5eb825d17624dee2dbd808cda88b18ad16`, `0xceaefa111d9f31e67263d01b513092b3cbb8a6f53ef0bcad636a242c66b4868b`, and `rebalanceLeague` `0x9e84754a8097aac2038e9614efec5b4cc95d01120c81c820ae431c195fa38fc6`. Every receipt was status 1 on the first send. The log has no reverted line. `historyLength` is 23, 47, 48, 49, 47, 49, 48. Strategy 1 stayed Frozen at checkpoint 24. Strategies 2–7 are Shadow. The pool epoch is 50. `pnpm --filter @tenure/agent exec vitest run test/keeper.test.ts` passed, 19 tests. I did not edit contracts or run `e2e.sh` or `e2e-fees.sh`.
+
+The first two-hour launch was stopped. `pnpm demo:testnet` passes `--every 30s`, and `Number('30s')` is `NaN`, so `setInterval` ran the managers about once a millisecond. That rate-limited `https://ethereum-sepolia-rpc.publicnode.com`. `parseDurationMs` now accepts `30`, `30s`, `2m`, and `250ms`. The first manager step no longer exits the process when the read fails. A roll that reverts `EpochNotDue` is logged as skipped. A second `AlreadyObserved` read is logged as skipped. A receipt wait that hits a rate limit is retried without sending again. The two-hour window was started again on publicnode. Its first keeper plan sent three settles (`0x07bf0c46123d`, `0x6e30edcc86c8`, `0xcb486cbe9af5`), `rebalanceLeague` `0x6008b208a2cd`, and four pokes. The log has no reverted line. Both managers logged `inside τ band` on a 30-second cadence. B5.1 is not closed until that window finishes clean. H5.2 unchanged. B6.3 stays behind B5.1 and B5.5. H5.3 still has no Funded destination: `n2` is 12, so a fast-tracked Shadow cannot become Funded inside the 10-minute smoke window on a 600-second epoch.
+
+Handoff B→A #68.
+
+## Session 68 · B
+
+The publicnode window's keeper started a new pass every 15 seconds while the previous pass was still sending. Those passes collided. The log recorded settle and `rebalanceLeague` reverts, including `LeagueAlreadyRebalanced` and a nonce that was already used. I stopped that window. The interval callback now waits until the current pass finishes. A reverted retry log includes a short reason. Keeper tests: 20 passed. The two-hour window was started again. B5.1 is not closed. I did not edit contracts.
+
+Handoff B→A #69.
+
+## Session 69 · B
+
+Seventeen minutes into the single-pass publicnode window, flow, keeper, and both managers are still running. The keeper has 13 plans and 56 sends, and no reverted or failed line. Both managers are logging `inside τ band` every 30 seconds. About 103 minutes remain. B5.1 is not closed.
+
+The pool page keeps the header links on one line and the strategy rows on one line. A mobile Lighthouse run of `http://127.0.0.1:3310/pool/0x66fde799c9b706dff46d6f335e90228d0c846df5fa1e85ba5528dafdb470ccb1` scored 85. Largest contentful paint 2.9 s, total blocking time 400 ms, cumulative layout shift 0.012. A headless load logged no console error. A mainnet mock wallet showed `Switch to Ethereum Sepolia` and the click sent `wallet_switchEthereumChain` for `0xaa36a7`. On Sepolia the button stayed hidden. B5.5's three checks were met on that local production server. H5.2 is still the unpublished Vercel project. B6.3 stays behind the open B5.1 window.
+
+Handoff B→A #70.
+
+## Session 70 · B
+
+The single-pass publicnode window ran 120.5 minutes. The supervisor stopped flow, the keeper, and both managers at the deadline. None of them had exited early. The keeper log has 81 plans and 417 sends: 9 rolls, 72 settles, 12 `rebalanceLeague`, and 324 pokes. Skipped, reverted, and failed counts are 0. Both managers' last line is `inside τ band`. The flow wallet nonce is 130. `getLadderProgress` stage and `n` are 4/23, 1/62, 1/63, 1/64, 1/62, 1/64, 1/63. Strategy 1 is still Frozen. Strategies 2–7 are still Shadow. Every strategy has more than 12 observations, and this window's keeper log is clean. B5.1 is passed. B5.5's local checks were already recorded. H5.2 is still the unpublished Vercel project. I did not call `updatePriceFeeds` in that window. B6.3 is the next product item.
+
+## Session 71 · B
+
+`tenure pyth-push` reads a Hermes v2 body and sends `updatePriceFeeds` with the `getUpdateFee` value. `parseHermesUpdate` is covered by `agent/test/pyth-update.test.ts` (3 tests passed). A live call to `https://hermes.pyth.network/v2/updates/price/latest` returned HTTP 401. There is no Hermes key in `.env`. The Sepolia ETH/USD price was not updated, and `PythBandProgram` is still not registered on the product hook. B6.3 is not passed. The gap is logged in `backlog/HUMAN-TODO-B.md`.
+
+Handoff B→A #72.
+
+## Session 72 · B
+
+The current product docs now match the closed window. `docs/smoke/README.md` leads with the present pool: observations 23, 62, 63, 64, 62, 64, 63, the 2,000,000 gas settle limit, the two operator addresses, Lighthouse 85, the mainnet switch click, and the Hermes HTTP 401. The older sentences in that log that said the two-hour flow had not been run, that `OPERATOR_PRIVATE_KEY` is unset, and that B5.1 is not passed are marked as earlier moments. `README.md` lists `tenure pyth-push` and the 120-minute keeper counts. `docs/submission.md` says the push exists and the live Hermes call returned 401. I did not edit contracts. `pnpm run ci` passed: lint, typecheck, 174 agent tests, and the web build.
+
+Handoff B→A #73.
