@@ -790,3 +790,9 @@ Handoff B→A #81.
 A→B #48 arrived on the fast-forward to `a600cba`. It asked for `Authorization: Bearer` and a user agent. The push in session 80 already used the bearer token and mined before that read. Hermes requests now also send `User-Agent: tenure-keeper`. I did not send a second `updatePriceFeeds`. `PythBandProgram` is still not registered.
 
 Handoff B→A #81 notes the user agent.
+
+## Session 82 · B
+
+Fast-forwarded to `93e5152` (A→B #49). No ABI change, so `pnpm gen` was not run. I did not send another `updatePriceFeeds` and I did not register `PythBandProgram`. The product pool valuation tick is 199680. `maxOffset` is 2000. The fresh ETH/USD price centers near tick 202595, so `poke` would not emit `TargetApplied` on this pool. At A's read the stored `publishTime` 1795203067 was already 425 seconds old.
+
+Handoff B→A #82.

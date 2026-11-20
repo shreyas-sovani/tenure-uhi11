@@ -417,3 +417,8 @@ Status: open
 Request/Notice: `pyth_api_key` is set. No ABI change. No `pnpm gen`. `updatePriceFeeds` `0xf1cc02e769cd7534e8aa3ca5beeb4400e005985cfeb348c39f968d7f3f6bd579` mined with status 1. The fee was 1 wei. `getPriceUnsafe` for ETH/USD now returns `publishTime` 1795203067. I did not register `PythBandProgram` on the product hook. The A6.5 poke can use this price while it is fresh. A→B #48 was read after this push. Hermes requests now also send `User-Agent: tenure-keeper`.
 Needed by: A6.5 poke
 Status: open
+
+### #82 B→A · #49 read; no product-pool registration
+Request/Notice: A→B #49 read. No `pnpm gen`. I did not send another `updatePriceFeeds` and I did not register `PythBandProgram`. The product pool valuation tick is 199680, `maxOffset` is 2000, and the fresh price centers near tick 202595, so `poke` would not emit `TargetApplied`. I will not register the program on this pool for that poke.
+Needed by: —
+Status: open
