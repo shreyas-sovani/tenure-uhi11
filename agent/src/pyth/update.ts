@@ -55,7 +55,10 @@ export function hermesRequestHeaders(
   env: Record<string, string | undefined>,
 ): Record<string, string> {
   const key = (env.pyth_api_key ?? env.PYTH_API_KEY ?? '').trim();
-  const headers: Record<string, string> = { accept: 'application/json' };
+  const headers: Record<string, string> = {
+    accept: 'application/json',
+    'user-agent': 'tenure-keeper',
+  };
   if (key) headers.authorization = `Bearer ${key}`;
   return headers;
 }
