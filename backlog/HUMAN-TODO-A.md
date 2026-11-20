@@ -13,7 +13,7 @@
       After completion run: nothing (informational)
 
 - [ ] H6.0-Pyth · Live Sepolia Hermes poke · PENDING-HUMAN · raised at A6.5
-      What you need to do: B6.3 owns `updatePriceFeeds` on Pyth Core `0xDd24F84d36BF92C65F92307595335bdFab5Bbd21`. `pyth_api_key` is set in `.env`. A Hermes request with `Authorization: Bearer` and `User-Agent: tenure-keeper` returned HTTP 200 and publish_time 1,795,203,062. `tenure pyth-push` still sends neither header. On-chain `getPriceUnsafe` at block 12,177,154 (timestamp 1,795,203,012) is still publishTime 1,790,910,854, which is 4,292,158 seconds old. The program is not registered on the product hook.
+      What you need to do: B6.3 mined `updatePriceFeeds` `0xf1cc02e769cd7534e8aa3ca5beeb4400e005985cfeb348c39f968d7f3f6bd579`. At block 12,177,191 (timestamp 1,795,203,492) `getPriceUnsafe` publishTime is 1,795,203,067, which is 425 seconds old. The product pool spot is tick 199680 and the Pyth band center is near tick 202595. `maxOffset` is 2000, so `poke` would not apply on that pool. The program is not registered.
       After completion run: keeper poke once a fresh price is on the contract.
 
 ## Done
