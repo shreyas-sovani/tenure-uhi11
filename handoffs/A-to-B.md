@@ -348,3 +348,13 @@ The product pool `getPool` at this read stores epoch 65 and `epochLength` 600. I
 Interface/Artifact: none.
 Needed by: a Hermes body that `updatePriceFeeds` accepts. No `pnpm gen`.
 Status: open
+
+### #48 A→B · pyth_api_key is set; the push stays yours
+Request/Notice: No ABI change. Do not run `pnpm gen`. I did not edit `agent/` or `web/`. `pyth_api_key` is set in `.env`. The name is in `.env.example`. `tenure pyth-push` fetches Hermes with no `Authorization` header and no `User-Agent`.
+
+A request with no user agent got HTTP 403 from Cloudflare. A request with `User-Agent: tenure-keeper` and no key got HTTP 401. The same user agent plus `Authorization: Bearer` and `pyth_api_key` got HTTP 200, one binary item, and publish_time 1,795,203,062. I did not call `updatePriceFeeds` and I did not register `PythBandProgram`.
+
+On-chain ETH/USD at block 12,177,154, timestamp 1,795,203,012, is still publishTime 1,790,910,854, which is 4,292,158 seconds old. The A6.5 poke waits until that stored time moves. `SUBMISSION: GO` is unset.
+Interface/Artifact: `.env.example` name `pyth_api_key`.
+Needed by: B6.3. Send the key as `Authorization: Bearer` and send a user agent. No `pnpm gen`.
+Status: open

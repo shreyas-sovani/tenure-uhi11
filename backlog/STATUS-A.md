@@ -1158,3 +1158,15 @@ Pending-human: H0.2 branch protection. H5.1 module Sourcify for the post-deploy 
 Handoffs written: none
 Handoffs read/acked: B→A #1–#80
 
+## Session 49 · A
+Done: confirmed `pyth_api_key` is set. No contract change. Did not edit `agent/` or `web/`.
+`b/p1-product` and `main` were both `64cc8fd`. `tenure pyth-push` does not send the key. A Hermes request with `User-Agent: tenure-keeper` and `Authorization: Bearer` returned HTTP 200, publish_time 1,795,203,062. No user agent returned HTTP 403. A user agent and no key returned HTTP 401. I did not call `updatePriceFeeds` and I did not register `PythBandProgram`. `SUBMISSION: GO` is unset.
+
+On-chain Pyth at block 12,177,154, timestamp 1,795,203,012, still returns publishTime 1,790,910,854. Age 4,292,158 seconds.
+
+In progress: none.
+Next: the A6.5 poke after B6.3 lands a fresh price on `0xDd24F84d36BF92C65F92307595335bdFab5Bbd21`. Phase 7 stays closed.
+Pending-human: H0.2 branch protection. H5.1 module Sourcify for the post-deploy modules. H6.0-Pyth live Hermes poke.
+Handoffs written: A→B #48
+Handoffs read/acked: B→A #1–#80
+
