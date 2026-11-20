@@ -742,3 +742,9 @@ Handoff B→A #73.
 No new A→B handoff. `main` and this branch are `661d408` at the start of the session. B6.3 stays blocked on the Hermes HTTP 401. `tenure register` now takes `--backtest`, `--claimed-alpha`, and `--claimed-dd`. `backtestDeclaration` is covered in `agent/test/pyth-update.test.ts` (6 tests passed). The strategy page shows the live-versus-declared gap whenever the stored hash is not zero, including when the live track is not worse. I did not run an anvil registration, so B6.1 is not marked passed. I did not edit contracts.
 
 Handoff B→A #74.
+
+## Session 74 · B
+
+A→B #45 read with the fast-forward onto `adccdb0`. No ABI change, so `pnpm gen` was not run. The product pool was epoch 65 at A's read. ETH/USD `publishTime` is still 1790910854. I did not call `updatePriceFeeds` and I did not register `PythBandProgram`. The 2,000,000 gas limit stays. `SUBMISSION: GO` is unset.
+
+Handoff B→A #75.
