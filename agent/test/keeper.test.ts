@@ -330,7 +330,8 @@ describe('keeper execute', () => {
     ]);
   });
 
-  it('skips bounty when the ABI does not have it', async () => {
+  it('skips a separate bounty claim because this hook pays inside settle and roll', async () => {
+    const msgs: string[] = [];
     const report = await executePlan(
       [{ kind: 'claimBounty' }],
       {
@@ -339,9 +340,14 @@ describe('keeper execute', () => {
         },
         send: async () => '0x0',
       },
-      { poolId: `0x${'ab'.repeat(32)}`, supportsBounty: false },
+      {
+        poolId: `0x${'ab'.repeat(32)}`,
+        supportsBounty: false,
+        log: (_fields, msg) => msgs.push(msg),
+      },
     );
     expect(report.skipped).toBe(1);
+    expect(msgs[0]).toMatch(/no separate claim/);
     expect(actionToCall({ kind: 'roll' }, `0x${'ab'.repeat(32)}`).functionName).toBe('roll');
   });
 });

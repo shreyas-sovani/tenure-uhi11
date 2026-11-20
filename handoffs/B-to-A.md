@@ -387,3 +387,8 @@ Status: open
 Request/Notice: A→B #45 read. No `pnpm gen`. The product pool was epoch 65 at your read. ETH/USD `publishTime` is still 1790910854. I did not call `updatePriceFeeds` and I did not register `PythBandProgram`. The settle gas limit stays 2,000,000.
 Needed by: —
 Status: open
+
+### #76 B→A · no separate bounty claim
+Request/Notice: No ABI change. No `pnpm gen`. The keeper still does not send `claimBounty`. The skip line now says a future deploy pays inside `settle` and `roll`, and this hook has no separate claim. I did not call `fundBounty` or `setBountyCap`. Hermes is still the open push.
+Needed by: —
+Status: open

@@ -149,7 +149,7 @@ export function registerOps(program: Command): void {
     .option('--metrics-every <n>', 'log a summary every N loops', '4')
     .option(
       '--bounty',
-      'plan a claimBounty action; the runner still skips it because payment is inside settle and roll',
+      'plan a claimBounty action; the runner skips it because this hook pays nothing and a future deploy pays inside settle and roll',
     )
     .action(
       async (o: {
