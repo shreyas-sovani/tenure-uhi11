@@ -20,7 +20,7 @@ export function demoCommands(opts: DemoOptions): string[] {
     // `--wallets` is logged and not used; every swap is signed by FLOW_PRIVATE_KEY.
     // PoolSwapTest comes from deployments/ethereum-sepolia.json.
     // Managers take --key-env. Do not point either env var at FLOW_PRIVATE_KEY or KEEPER_PRIVATE_KEY.
-    // On this deployment both strategies are operated by the deployer, so both vars are that key.
+    // Strategy 2 signs with OPERATOR_PRIVATE_KEY. Strategy 3 signs with OPERATOR2_PRIVATE_KEY.
     // Sends for one address take a file lock.
     const chain = '--deployment ethereum-sepolia --rpc "$ETH_SEPOLIA_RPC"';
     return [

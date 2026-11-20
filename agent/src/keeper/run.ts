@@ -28,6 +28,23 @@ export interface ExecuteReport {
 
 const sleep = (ms: number) => new Promise<void>((r) => setTimeout(r, ms));
 
+/**
+ * Gas limit pinned on `settle` and `rebalanceLeague`.
+ *
+ * The deployed Sepolia hook outlines `applyLadder`. A settle limited to 820805
+ * gas handed that frame 15943 gas and it died on a cold SLOAD (`0x53beec97…`).
+ * The same call at limit 1041146 handed the frame 40662 gas, used 24881, and the
+ * transaction used 1000282 (`0x9a073155…`). `eth_estimateGas` returns the failing
+ * limit because the low-gas path reverts without a reason, so these sends do not
+ * use the estimate.
+ */
+export const LADDER_TX_GAS = 2_000_000n;
+
+export function transactionGas(kind: string): bigint | undefined {
+  if (kind === 'settle' || kind === 'rebalanceLeague') return LADDER_TX_GAS;
+  return undefined;
+}
+
 export function actionToCall(action: KeeperAction, poolId: Hex): KeeperCall {
   switch (action.kind) {
     case 'roll':
@@ -52,6 +69,11 @@ function terminalRevert(err: unknown): boolean {
 function alreadyObserved(err: unknown): boolean {
   const text = err instanceof Error ? err.message : String(err);
   return text.includes('AlreadyObserved');
+}
+
+function epochNotDue(err: unknown): boolean {
+  const text = err instanceof Error ? err.message : String(err);
+  return text.includes('EpochNotDue');
 }
 
 /**
@@ -90,37 +112,45 @@ export async function executePlan(
         break;
       } catch (err) {
         if (isRevert(err)) {
-          log(
-            { action: action.kind, err: err instanceof Error ? err.message : String(err) },
-            'reverted',
-          );
-          if (
-            (action.kind === 'settle' || action.kind === 'rebalanceLeague') &&
-            !terminalRevert(err)
-          ) {
-            try {
-              if (alreadyObserved(err)) await wait(1_500);
-              await sender.simulate(call);
-              const hash = await sender.send(call);
-              log({ action: action.kind, hash, args: call.args.map(String), retry: true }, 'sent');
-              report.sent++;
-            } catch (retryErr) {
-              const text = retryErr instanceof Error ? retryErr.message : String(retryErr);
-              if (isRevert(retryErr)) {
-                log(
-                  { action: action.kind, err: text, args: call.args.map(String), retry: true },
-                  'reverted',
-                );
-                report.skipped++;
-              } else {
-                log(
-                  { action: action.kind, err: text, args: call.args.map(String), retry: true },
-                  'failed',
-                );
-                report.failed++;
-              }
+          if (action.kind === 'roll' && epochNotDue(err)) {
+            log({ action: action.kind, args: call.args.map(String) }, 'skipped');
+            report.skipped++;
+            sent = true;
+            break;
+          }
+          const recoverable =
+            (action.kind === 'settle' || action.kind === 'rebalanceLeague') && !terminalRevert(err);
+          if (!recoverable) {
+            log(
+              { action: action.kind, err: err instanceof Error ? err.message : String(err) },
+              'reverted',
+            );
+            report.skipped++;
+            sent = true;
+            break;
+          }
+          try {
+            if (alreadyObserved(err)) await wait(1_500);
+            await sender.simulate(call);
+            const hash = await sender.send(call);
+            log({ action: action.kind, hash, args: call.args.map(String), retry: true }, 'sent');
+            report.sent++;
+          } catch (retryErr) {
+            const text = retryErr instanceof Error ? retryErr.message : String(retryErr);
+            if (isRevert(retryErr)) {
+              log(
+                { action: action.kind, args: call.args.map(String), retry: true },
+                alreadyObserved(retryErr) ? 'skipped' : 'reverted',
+              );
+              report.skipped++;
+            } else {
+              log(
+                { action: action.kind, err: text, args: call.args.map(String), retry: true },
+                'failed',
+              );
+              report.failed++;
             }
-          } else report.skipped++;
+          }
           sent = true;
           break;
         }

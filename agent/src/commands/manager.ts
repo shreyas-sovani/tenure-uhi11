@@ -11,6 +11,7 @@ import { humanPriceToTick, pythIsStale, PYTH_ETH_USD_ID } from '../brains/pyth';
 import { loadDeployment, type DeploymentName } from '../contracts';
 import { ANVIL_TEST_KEY_1, signIntent, type TargetIntent } from '../eip712';
 import { makeLogger } from '../log';
+import { parseDurationMs } from '../duration';
 import { prepareTarget } from '../policy';
 
 export function normalizePrivateKey(key: string | undefined): Hex | undefined {
@@ -234,9 +235,13 @@ export function registerManager(program: Command): void {
           log.info({ hash, lower, upper, core }, 'submitted');
         };
 
-        await step();
+        try {
+          await step();
+        } catch (err) {
+          log.error({ err: err instanceof Error ? err.message : String(err) }, 'step');
+        }
         if (o.once) return;
-        const ms = Number(o.every) * 1000;
+        const ms = parseDurationMs(o.every);
         setInterval(() => {
           step().catch((err: unknown) =>
             log.error({ err: err instanceof Error ? err.message : String(err) }, 'step'),

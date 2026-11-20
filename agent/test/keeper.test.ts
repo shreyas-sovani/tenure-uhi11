@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { backoffMs, planKeeper, stageCanSettle, type KeeperSnap } from '../src/keeper/plan';
-import { actionToCall, executePlan } from '../src/keeper/run';
+import { actionToCall, executePlan, LADDER_TX_GAS, transactionGas } from '../src/keeper/run';
 
 function snap(over: Partial<KeeperSnap> = {}): KeeperSnap {
   return {
@@ -134,6 +134,17 @@ describe('keeper plan', () => {
   });
 });
 
+describe('keeper gas', () => {
+  it('pins settle and rebalance above the Sepolia applyLadder failure', () => {
+    expect(LADDER_TX_GAS).toBe(2_000_000n);
+    expect(transactionGas('settle')).toBe(LADDER_TX_GAS);
+    expect(transactionGas('rebalanceLeague')).toBe(LADDER_TX_GAS);
+    expect(transactionGas('roll')).toBeUndefined();
+    expect(transactionGas('poke')).toBeUndefined();
+    expect(transactionGas('claimBounty')).toBeUndefined();
+  });
+});
+
 describe('keeper execute', () => {
   it('logs reverts and does not throw', async () => {
     const report = await executePlan(
@@ -197,6 +208,7 @@ describe('keeper execute', () => {
       args: ['1'],
       retry: true,
     });
+    expect(logs.some((row) => 'err' in row)).toBe(false);
   });
 
   it('does not send when a second read still says AlreadyObserved', async () => {
@@ -243,6 +255,26 @@ describe('keeper execute', () => {
     );
     expect(sims).toBe(2);
     expect(report).toEqual({ sent: 1, skipped: 0, failed: 0 });
+  });
+
+  it('skips a roll that is already not due', async () => {
+    const msgs: string[] = [];
+    const report = await executePlan(
+      [{ kind: 'roll' }, { kind: 'settle', id: 2n }],
+      {
+        simulate: async (c) => {
+          if (c.functionName === 'roll') throw new Error('execution reverted: EpochNotDue()');
+        },
+        send: async () => '0xabc',
+      },
+      {
+        poolId: `0x${'11'.repeat(32)}`,
+        sleep: async () => {},
+        log: (_fields, msg) => msgs.push(msg),
+      },
+    );
+    expect(report).toEqual({ sent: 1, skipped: 1, failed: 0 });
+    expect(msgs).toEqual(['skipped', 'sent']);
   });
 
   it('does not retry LeagueNotReady', async () => {

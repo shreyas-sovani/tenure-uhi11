@@ -1,6 +1,17 @@
 import { describe, expect, it } from 'vitest';
 import { normalizePrivateKey, resolveOperatorKey, withAddressLock } from '../src/commands/manager';
+import { parseDurationMs } from '../src/duration';
 import { ANVIL_TEST_KEY_1 } from '../src/eip712';
+
+describe('durations', () => {
+  it('treats a bare number as seconds and accepts a unit suffix', () => {
+    expect(parseDurationMs('30')).toBe(30_000);
+    expect(parseDurationMs('30s')).toBe(30_000);
+    expect(parseDurationMs('15s')).toBe(15_000);
+    expect(parseDurationMs('2m')).toBe(120_000);
+    expect(parseDurationMs('250ms')).toBe(250);
+  });
+});
 
 describe('manager keys', () => {
   it('prefixes a 64-character hex key', () => {

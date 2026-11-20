@@ -16,13 +16,14 @@ import { mockERC20Abi, tenureHookAbi } from '../abi';
 import { loadDeployment, type DeploymentName } from '../contracts';
 import { makeLogger } from '../log';
 import { planKeeper, stageCanSettle, type KeeperSnap, type StrategySnap } from '../keeper/plan';
-import { executePlan, addMetrics, type LoopMetrics } from '../keeper/run';
+import { executePlan, addMetrics, transactionGas, type LoopMetrics } from '../keeper/run';
 import { flowRouter, parseScale, replaySwaps, sliceSwaps, sqrtPriceLimit } from '../flow/replay';
 import { ANVIL_TEST_KEY_0 } from '../eip712';
 import { datasetSchema } from '../data/dataset';
 import { repoRoot } from '../paths';
 import { anvil } from 'viem/chains';
 import { replayCharts } from '../charts/png';
+import { parseDurationMs } from '../duration';
 
 /** PoolManager slot0 via `extsload` (v4 StateLibrary: pools mapping is slot 6). */
 const POOLS_SLOT = `0x${'0'.repeat(63)}6` as Hex;
@@ -57,16 +58,6 @@ async function anvilRpc(rpc: string, method: string, params: unknown[]): Promise
   if (!res.ok) throw new Error(`${method} HTTP ${res.status}`);
   const body = (await res.json()) as { error?: { message?: string } };
   if (body.error) throw new Error(body.error.message ?? method);
-}
-
-function parseInterval(raw: string): number {
-  const m = /^(\d+)(ms|s|m)?$/.exec(raw.trim());
-  if (!m) throw new Error(`bad interval: ${raw}`);
-  const n = Number(m[1]);
-  const unit = m[2] ?? 's';
-  if (unit === 'ms') return n;
-  if (unit === 'm') return n * 60_000;
-  return n * 1000;
 }
 
 function accountFrom(envName: string, rpc: string) {
@@ -211,6 +202,7 @@ export function registerOps(program: Command): void {
               });
             },
             send: async (call: { functionName: string; args: readonly unknown[] }) => {
+              const gas = transactionGas(call.functionName);
               const hash = await walletClient.writeContract({
                 address: dep.hook as Hex,
                 abi: tenureHookAbi,
@@ -218,8 +210,21 @@ export function registerOps(program: Command): void {
                 args: call.args as never,
                 account,
                 chain: anvil,
+                ...(gas === undefined ? {} : { gas }),
               });
-              const receipt = await publicClient.waitForTransactionReceipt({ hash });
+              let receipt: Awaited<ReturnType<typeof publicClient.waitForTransactionReceipt>> | undefined;
+              let waitErr: unknown;
+              for (let i = 0; i < 5; i++) {
+                try {
+                  receipt = await publicClient.waitForTransactionReceipt({ hash, timeout: 60_000 });
+                  waitErr = undefined;
+                  break;
+                } catch (err) {
+                  waitErr = err;
+                  await new Promise((resolve) => setTimeout(resolve, 1_000 * (i + 1)));
+                }
+              }
+              if (!receipt) throw waitErr;
               if (receipt.status === 'reverted') {
                 throw new Error(
                   `execution reverted: receipt status 0 for ${call.functionName} ${call.args.map(String).join(',')} ${hash}`,
@@ -283,7 +288,7 @@ export function registerOps(program: Command): void {
         if (o.once) return;
         const timer = setInterval(() => {
           once().catch((err: unknown) => log.error({ err }, 'loop'));
-        }, parseInterval(o.interval));
+        }, parseDurationMs(o.interval));
         await new Promise<void>((resolve) => {
           process.on('SIGINT', () => {
             clearInterval(timer);

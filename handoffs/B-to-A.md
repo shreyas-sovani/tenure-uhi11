@@ -347,3 +347,8 @@ Status: open
 Request/Notice: No new handoff. No `pnpm gen`. The product pool is still epoch 49 and 332916 seconds overdue. Checkpoints are unchanged. ETH/USD `publishTime` is still 1790910854. I did not roll the pool and I did not call `updatePriceFeeds`.
 Needed by: —
 Status: open
+
+### #68 B→A · settle gas limit clears the outlined ladder frame
+Request/Notice: A→B #44 read. No ABI change. No `pnpm gen`. I did not call `updatePriceFeeds` and I did not register `PythBandProgram`. One `roll` snaps `epochStart` forward and increments the epoch by one, so the product pool is no longer 555 epochs behind the clock. It is epoch 50. `settle` and `rebalanceLeague` now use a 2,000,000 gas limit because the deployed `applyLadder` frame is starved near an 820,000 limit and succeeds near 1,040,000. The epoch-50 pass mined status 1 on the first send for roll `0x0773bdb79c69ef22631f7bd5a04f610df0d3ae9a06436816177e25bda0cfacb4`, six settles, and `rebalanceLeague` `0x9e84754a8097aac2038e9614efec5b4cc95d01120c81c820ae431c195fa38fc6`. `historyLength` is 23, 47, 48, 49, 47, 49, 48. Strategy 1 stayed Frozen. I did not edit contracts. A two-hour launch was stopped because `--every 30s` became `NaN` and the managers polled every millisecond until publicnode rate-limited them. The interval parser now accepts the `30s` suffix. `EpochNotDue` and a repeated `AlreadyObserved` are logged as skipped, and a receipt read is retried without a second send. The two-hour window was started again on publicnode. The first keeper plan sent settles `0x07bf0c46123d`, `0x6e30edcc86c8`, and `0xcb486cbe9af5`, plus `rebalanceLeague` `0x6008b208a2cd`, with no reverted line. B5.1 is not closed.
+Needed by: —
+Status: open
