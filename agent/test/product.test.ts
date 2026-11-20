@@ -9,6 +9,7 @@ import {
   decideUnbond,
   decideWithdraw,
   divergence,
+  liveBacktest,
 } from '../src/ux/reasons';
 import { createPoolErrors, DEMO_CREATE } from '../src/ux/bounds';
 import { reduceControl, initialControl } from '../src/control/state';
@@ -206,6 +207,22 @@ describe('depositor button reasons', () => {
     expect(divergence({ alphaBps: 300, ddBps: 100 }, { alphaBps: 200, ddBps: 300 }).worse).toBe(
       false,
     );
+    expect(
+      liveBacktest({
+        claimedAlphaBps: 200,
+        claimedDdBps: 300,
+        latestAlphaBps: null,
+        maxDdBps: 100,
+      }),
+    ).toBeNull();
+    expect(
+      liveBacktest({
+        claimedAlphaBps: 200,
+        claimedDdBps: 300,
+        latestAlphaBps: 100,
+        maxDdBps: 100,
+      })?.worse,
+    ).toBe(true);
   });
 });
 

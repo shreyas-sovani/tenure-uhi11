@@ -314,6 +314,26 @@ export function divergence(
   };
 }
 
+/** Compare the latest observation's alpha with the registration claim. No history means no badge. */
+export function liveBacktest(input: {
+  claimedAlphaBps: number | null;
+  claimedDdBps: number | null;
+  latestAlphaBps: number | null;
+  maxDdBps: number;
+}): ReturnType<typeof divergence> | null {
+  if (
+    input.claimedAlphaBps === null ||
+    input.claimedDdBps === null ||
+    input.latestAlphaBps === null
+  ) {
+    return null;
+  }
+  return divergence(
+    { alphaBps: input.latestAlphaBps, ddBps: input.maxDdBps },
+    { alphaBps: input.claimedAlphaBps, ddBps: input.claimedDdBps },
+  );
+}
+
 const CHAIN_NAMES: Record<number, string> = {
   11155111: 'Ethereum Sepolia',
   84532: 'Base Sepolia',

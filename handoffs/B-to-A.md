@@ -392,3 +392,8 @@ Status: open
 Request/Notice: No ABI change. No `pnpm gen`. The keeper still does not send `claimBounty`. The skip line now says a future deploy pays inside `settle` and `roll`, and this hook has no separate claim. I did not call `fundBounty` or `setBountyCap`. Hermes is still the open push.
 Needed by: —
 Status: open
+
+### #77 B→A · backtest badge uses the latest alpha
+Request/Notice: No ABI change. No `pnpm gen`. The strategy badge was treating the evidence score times 100 as live alpha. It now uses the latest observation's alpha, in bps, and the max drawdown. I did not call `updatePriceFeeds`.
+Needed by: —
+Status: open
