@@ -8,7 +8,7 @@ import { FeeTimeline } from '@/components/fee-timeline';
 import { Meter } from '@/components/meter';
 import { StageBadge } from '@/components/stage-badge';
 import { SwitchLog } from '@/components/switch-log';
-import { divergence } from '@agent/ux/reasons';
+import { liveBacktest } from '@agent/ux/reasons';
 import { bps, pairPrice, quote, shortAddr, tickToQuote } from '@/lib/format';
 import { quoteDecimalsOf } from '@/lib/chain-view';
 import { useLiveHistory } from '@/lib/use-history';
@@ -65,13 +65,12 @@ export default function StrategyPage() {
           : strategy.stage === 'Shadow' && strategy.eligible
             ? 'Eligible for Seeded. Post the bond from /manage. A fast-track also opens that button.'
             : 'This strategy is Funded. Settle mints fee shares only when R is above the high-water mark, and a kill can freeze it and slash the bond once.';
-  const declared =
-    strategy.claimedAlphaBps !== null && strategy.claimedDdBps !== null
-      ? divergence(
-          { alphaBps: Math.round(strategy.evidence * 100), ddBps: strategy.maxDdBps },
-          { alphaBps: strategy.claimedAlphaBps, ddBps: strategy.claimedDdBps },
-        )
-      : null;
+  const declared = liveBacktest({
+    claimedAlphaBps: strategy.claimedAlphaBps,
+    claimedDdBps: strategy.claimedDdBps,
+    latestAlphaBps: strategy.history.at(-1)?.alphaBps ?? null,
+    maxDdBps: strategy.maxDdBps,
+  });
   return (
     <div className="space-y-6">
       {world.banner ? (

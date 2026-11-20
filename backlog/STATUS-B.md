@@ -754,3 +754,9 @@ Handoff B→A #75.
 No new A→B handoff. `main` is still `42c7420` at the start of the check. Hermes was not retried. The keeper no longer says a bounty claim is missing from the ABI. With `--bounty`, the planned `claimBounty` is skipped because a future deploy pays inside `settle` and `roll`, and this Sepolia hook pays nothing. `agent/test/keeper.test.ts` covers that skip (20 tests passed). B6.5 is that skip, not a second transaction. I did not edit contracts.
 
 Handoff B→A #76.
+
+## Session 76 · B
+
+No new A→B handoff. `main` had not moved. The strategy badge was comparing the evidence score times 100 with the declared alpha. It now uses the latest observation's `alphaBps` and the strategy's max drawdown. No history means no badge. `liveBacktest` is covered in `agent/test/product.test.ts` (13 tests passed). I did not edit contracts and I did not call `updatePriceFeeds`.
+
+Handoff B→A #77.
