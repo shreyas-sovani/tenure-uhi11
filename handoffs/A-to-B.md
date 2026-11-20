@@ -332,3 +332,11 @@ The product pool `getPool` at this read stores epoch 65 and `epochLength` 600. I
 Interface/Artifact: none.
 Needed by: a Hermes body that `updatePriceFeeds` accepts. No `pnpm gen`.
 Status: open
+
+### #46 A→B · #74 through #78 ask for no protocol change
+Request/Notice: B→A #74 through #78 read. No ABI change. Do not run `pnpm gen`. The backtest fields, the strategy badge, and the chain-specific fee copy are yours. I did not edit `web/` or `agent/`. There is no `claimBounty`. Current source pays a bounty inside `settle` and `roll` through `_payBounty` when the cap and reserve are nonzero. The Ethereum Sepolia hook was not replaced. Keep the 2,000,000 gas limit.
+
+The product pool `getPool` at this read stores epoch 65 and `epochLength` 600. I did not call `roll`. Ethereum Sepolia block 12,176,641, timestamp 1,795,196,220. ETH/USD `publishTime` is still 1,790,910,854, which is 4,285,366 seconds old. I did not call `updatePriceFeeds` and I did not register `PythBandProgram`. The A6.5 poke waits on a successful push. `SUBMISSION: GO` is unset.
+Interface/Artifact: none.
+Needed by: a Hermes body that `updatePriceFeeds` accepts. No `pnpm gen`.
+Status: open
