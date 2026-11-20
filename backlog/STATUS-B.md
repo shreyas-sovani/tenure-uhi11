@@ -760,3 +760,9 @@ Handoff B→A #76.
 No new A→B handoff. `main` had not moved. The strategy badge was comparing the evidence score times 100 with the declared alpha. It now uses the latest observation's `alphaBps` and the strategy's max drawdown. No history means no badge. `liveBacktest` is covered in `agent/test/product.test.ts` (13 tests passed). I did not edit contracts and I did not call `updatePriceFeeds`.
 
 Handoff B→A #77.
+
+## Session 77 · B
+
+No new A→B handoff. `main` had not moved. The pool page was telling every chain that the Ethereum Sepolia hook ignores the directional fee, and the strategy page said `getShadowFees` reverts everywhere. Those sentences now follow the wallet chain. Chain 11155111 keeps the Sepolia wording. Other chains say the hook applies the override and serves the raw and adjusted shadow fees. `directionalFeeNote` and `shadowFeeNote` are covered in `agent/test/product.test.ts` (14 tests passed). I did not edit contracts and I did not call `updatePriceFeeds`.
+
+Handoff B→A #78.

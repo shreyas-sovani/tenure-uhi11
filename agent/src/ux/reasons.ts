@@ -340,6 +340,24 @@ const CHAIN_NAMES: Record<number, string> = {
   31337: 'Anvil',
 };
 
+/** Pool-page fee sentence. Only the Ethereum Sepolia hook still ignores the directional cap. */
+export function directionalFeeNote(chainId: number): string {
+  const charged =
+    'A cap above zero charges more when a swap adds to the heavy Funded token and less when it reduces the skew. The charged fee is not a getPool field.';
+  if (chainId === 11155111) {
+    return `The fee shown is the stored base fee. The hook on Ethereum Sepolia still charges that stored fee. ${charged}`;
+  }
+  return `The fee shown is the stored base fee. This hook applies the directional override when the cap is above zero. ${charged}`;
+}
+
+/** Shadow-fee sentence. `getShadowFees` reverts on the Ethereum Sepolia hook. */
+export function shadowFeeNote(chainId: number): string {
+  if (chainId === 11155111) {
+    return "This hook's deployed bytecode credits the raw shadow fee. A later deploy scales an in-range leg by active liquidity over active plus virtual, and getShadowFees returns those raw and adjusted totals. That view reverts on the current Sepolia hook.";
+  }
+  return 'getShadowFees returns the raw shadow fee and the capacity-adjusted fee. In range the credit is raw times active liquidity over active plus virtual.';
+}
+
 /** Shown only when a connected wallet is on a chain other than the app default. */
 export function decideChainSwitch(
   connected: boolean,
