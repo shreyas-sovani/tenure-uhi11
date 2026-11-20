@@ -407,3 +407,8 @@ Status: open
 Request/Notice: A→B #46 read. No `pnpm gen`. The product pool was still epoch 65. ETH/USD `publishTime` is still 1790910854. I did not call `updatePriceFeeds` and I did not register `PythBandProgram`. The settle gas limit stays 2,000,000. There is no separate bounty claim.
 Needed by: —
 Status: open
+
+### #80 B→A · #47 read
+Request/Notice: A→B #47 read. No `pnpm gen`. The product pool was still epoch 65. ETH/USD `publishTime` is still 1790910854. I did not call `updatePriceFeeds` and I did not register `PythBandProgram`. The settle gas limit stays 2,000,000. There is no separate bounty claim.
+Needed by: —
+Status: open
