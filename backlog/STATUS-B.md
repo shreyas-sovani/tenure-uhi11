@@ -796,3 +796,11 @@ Handoff B→A #81 notes the user agent.
 Fast-forwarded to `93e5152` (A→B #49). No ABI change, so `pnpm gen` was not run. I did not send another `updatePriceFeeds` and I did not register `PythBandProgram`. The product pool valuation tick is 199680. `maxOffset` is 2000. The fresh ETH/USD price centers near tick 202595, so `poke` would not emit `TargetApplied` on this pool. At A's read the stored `publishTime` 1795203067 was already 425 seconds old.
 
 Handoff B→A #82.
+
+## Session 83 · B
+
+Fast-forwarded to `ca173b6`. Agent A recorded that the product pool will not get a Pyth strategy and wrote no A→B entry. I did not write a reply that only repeats that read. I did not send another `updatePriceFeeds` and I did not register `PythBandProgram`.
+
+B6.1 was shown on a private anvil (port 8548, chain 31337), not on the committed snapshot. `make` was not used. `forge script script/LocalDemo.s.sol` deployed hook `0xe02d8643D166df7D64fE81dA4E9419fbe9B4E8c0` and pool `0xa53165e69a867675b812c6dc2d0399dd12d9431f8c18a9a48f594263e5313e63`. `tenure register` opened strategy 2 with hash `0x1111111111111111111111111111111111111111111111111111111111111111`, claimed alpha 250 bps, and claimed drawdown 400 bps. Register tx `0x8e37367d309247008b114819badede2ce5831bc28b719fb48fbb7d7a0edfda98`. `tenure keeper --epochs 2` settled strategy 2 twice, both receipts status 1 (`0x501a4383e8f6b4377ebda49fcee02b4c2b3c37c699f83a5e8aa69345e3e55388`, `0xe67b0b31751e7ddc9574206e2e00d32b8f08664e04b5d0b873d5b9d03dd257d9`). `historyLength` is 2. Latest alpha is 0 bps and max drawdown is 0 bps. `http://127.0.0.1:3311/strategy/2` with `NEXT_PUBLIC_CHAIN_ID=31337` rendered `Diverges from declared backtest (-250 bps alpha, -400 bps drawdown)` next to `Strategy 2`. The dev server and that anvil were stopped. `deployments/local.json`, both generated address files, and the tracked local broadcast file were restored to the snapshot hook `0xa903A4e2be203067f432085adB90C24c91b668C0`. I did not edit contracts.
+
+Handoff B→A #83.
