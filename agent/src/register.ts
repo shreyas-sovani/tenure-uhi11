@@ -30,6 +30,26 @@ export interface RegisterDraft {
   agentId?: bigint;
 }
 
+/** Registration backtest fields. An empty hash stores the zero bytes32 and hides the badge. */
+export function backtestDeclaration(input: { hash?: string; alpha?: string; dd?: string }): {
+  backtestHash: Hex;
+  claimedAlphaBps: number;
+  claimedDDBps: number;
+} {
+  const hash = (input.hash ?? '').trim();
+  const backtestHash = (hash === '' ? ZERO_BYTES32 : hash) as Hex;
+  if (backtestHash !== ZERO_BYTES32 && !/^0x[0-9a-fA-F]{64}$/.test(backtestHash)) {
+    throw new Error('backtest hash must be bytes32');
+  }
+  const claimedAlphaBps =
+    input.alpha === undefined || input.alpha.trim() === '' ? 0 : Number(input.alpha);
+  const claimedDDBps = input.dd === undefined || input.dd.trim() === '' ? 0 : Number(input.dd);
+  if (!Number.isInteger(claimedAlphaBps) || !Number.isInteger(claimedDDBps)) {
+    throw new Error('claimed alpha and drawdown must be integers');
+  }
+  return { backtestHash, claimedAlphaBps, claimedDDBps };
+}
+
 export function registerArgs(d: RegisterDraft) {
   return {
     pool: d.pool,

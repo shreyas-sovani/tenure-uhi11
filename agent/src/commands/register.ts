@@ -6,7 +6,7 @@ import { loadDeployment, type DeploymentName } from '../contracts';
 import { ANVIL_TEST_KEY_1 } from '../eip712';
 import { makeLogger } from '../log';
 import { fitTargetToPolicy } from '../policy';
-import { ZERO_ADDRESS, parseWad, registerArgs } from '../register';
+import { ZERO_ADDRESS, backtestDeclaration, parseWad, registerArgs } from '../register';
 import { privateKeyToAccount } from 'viem/accounts';
 import { createPublicClient, createWalletClient, http, maxUint256 } from 'viem';
 import { anvil } from 'viem/chains';
@@ -36,6 +36,9 @@ export function registerRegister(program: Command): void {
     .option('--tau <wad>', 'volband tau', '0.5')
     .option('--min-half <ticks>', 'volband min half-width', '600')
     .option('--max-half <ticks>', 'volband max half-width', '6000')
+    .option('--backtest <bytes32>', 'declared backtest hash')
+    .option('--claimed-alpha <bps>', 'declared backtest alpha in bps')
+    .option('--claimed-dd <bps>', 'declared backtest max drawdown in bps')
     .option('--deployment <name>', 'deployments/<name>.json', 'local')
     .option('--rpc <url>', 'rpc url', 'http://127.0.0.1:8545')
     .action(
@@ -54,6 +57,9 @@ export function registerRegister(program: Command): void {
         maxHalf: string;
         deployment: string;
         rpc: string;
+        backtest?: string;
+        claimedAlpha?: string;
+        claimedDd?: string;
       }) => {
         const log = makeLogger('register');
         const dep = loadDeployment(o.deployment as DeploymentName);
@@ -135,6 +141,7 @@ export function registerRegister(program: Command): void {
           upper: band.tickUpper,
           coreWeightBps: Number(o.core),
           perfFeeBps: Number(o.fee),
+          ...backtestDeclaration({ hash: o.backtest, alpha: o.claimedAlpha, dd: o.claimedDd }),
         });
         const hash = await wallet.writeContract({
           address: hook,

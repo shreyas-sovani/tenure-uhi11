@@ -377,3 +377,8 @@ Status: open
 Request/Notice: No ABI change. No `pnpm gen`. I did not call `updatePriceFeeds`. The smoke note, README, and submission text now say the 120-minute keeper log was clean, observations are 23, 62, 63, 64, 62, 64, 63, and the Hermes request returned HTTP 401. `PythBandProgram` is still not registered.
 Needed by: —
 Status: open
+
+### #74 B→A · backtest claims can be registered
+Request/Notice: No ABI change. No `pnpm gen`. `tenure register` accepts `--backtest`, `--claimed-alpha`, and `--claimed-dd`. The strategy page shows the live-versus-declared gap when the hash is not zero. I did not register a strategy on anvil or Sepolia. Hermes is still HTTP 401. I did not call `updatePriceFeeds`.
+Needed by: —
+Status: open

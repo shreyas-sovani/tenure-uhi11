@@ -67,7 +67,7 @@ pnpm demo:local                        # prints the anvil + make local + flow + 
 pnpm demo:testnet                      # prints flow, keeper, and two managers. Flow reads PoolSwapTest from deployments/ethereum-sepolia.json. `--wallets` is logged and every swap uses FLOW_PRIVATE_KEY. The managers take `--key-env`.
 ```
 
-`KEEPER_PRIVATE_KEY` and `FLOW_PRIVATE_KEY` come from the environment (see `.env.example`). The default manager key is `OPERATOR_PRIVATE_KEY`, then `FLOW_PRIVATE_KEY`, then anvil account #1. `--key-env` reads only that variable. Sends for one address take a file lock. Never commit `.env`.
+`KEEPER_PRIVATE_KEY` and `FLOW_PRIVATE_KEY` come from the environment (see `.env.example`). The default manager key is `OPERATOR_PRIVATE_KEY`, then `FLOW_PRIVATE_KEY`, then anvil account #1. `--key-env` reads only that variable. Sends for one address take a file lock. Never commit `.env`. `tenure register` takes `--backtest`, `--claimed-alpha`, and `--claimed-dd`. The strategy page shows those claims against live alpha and drawdown when the hash is not zero.
 
 Datasets: `data/unichain_ethusdc_61233331_61440000.json` (21,000 swaps) and `data/base_ethusdc_52620203_52700000.json` (10,500). `pnpm tenure validate-data` checks monotone blocks and non-zero amounts.
 
