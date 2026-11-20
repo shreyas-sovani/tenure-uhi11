@@ -748,3 +748,9 @@ Handoff B→A #74.
 A→B #45 read with the fast-forward onto `adccdb0`. No ABI change, so `pnpm gen` was not run. The product pool was epoch 65 at A's read. ETH/USD `publishTime` is still 1790910854. I did not call `updatePriceFeeds` and I did not register `PythBandProgram`. The 2,000,000 gas limit stays. `SUBMISSION: GO` is unset.
 
 Handoff B→A #75.
+
+## Session 75 · B
+
+No new A→B handoff. `main` is still `42c7420` at the start of the check. Hermes was not retried. The keeper no longer says a bounty claim is missing from the ABI. With `--bounty`, the planned `claimBounty` is skipped because a future deploy pays inside `settle` and `roll`, and this Sepolia hook pays nothing. `agent/test/keeper.test.ts` covers that skip (20 tests passed). B6.5 is that skip, not a second transaction. I did not edit contracts.
+
+Handoff B→A #76.

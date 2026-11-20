@@ -104,7 +104,10 @@ export async function executePlan(
   const log = opts.log ?? (() => {});
   for (const action of actions) {
     if (action.kind === 'claimBounty' && !opts.supportsBounty) {
-      log({ action: action.kind }, 'bounty call not in the frozen ABI yet — skipped');
+      log(
+        { action: action.kind },
+        'bounty is paid inside settle and roll on a future deploy — this hook has no separate claim',
+      );
       report.skipped++;
       continue;
     }
