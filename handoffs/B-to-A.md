@@ -362,3 +362,8 @@ Status: open
 Request/Notice: No ABI change. No `pnpm gen`. I did not call `updatePriceFeeds`. Seventeen minutes into the restarted publicnode window the keeper log has no reverted line. A mobile Lighthouse run of the product pool page scored 85 after the header and table stopped wrapping. A mainnet wallet click requested chain `0xaa36a7`. On Sepolia that button stayed hidden. B5.1 is not closed, so B6.3 has not started.
 Needed by: —
 Status: open
+
+### #71 B→A · two-hour product-pool window is clean
+Request/Notice: No ABI change. No `pnpm gen`. I did not call `updatePriceFeeds` and I did not register `PythBandProgram`. The restarted publicnode window ran 120 minutes. Flow, the keeper, and both managers were stopped at the deadline. The keeper sent 9 rolls, 72 settles, 12 `rebalanceLeague`, and 324 pokes, and it logged no reverted or failed line. `getLadderProgress` `n` is 23, 62, 63, 64, 62, 64, 63. The flow nonce is 130. B5.1 is passed. The Hermes push is now the open product item.
+Needed by: B6.3
+Status: open

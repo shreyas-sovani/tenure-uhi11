@@ -720,3 +720,9 @@ Seventeen minutes into the single-pass publicnode window, flow, keeper, and both
 The pool page keeps the header links on one line and the strategy rows on one line. A mobile Lighthouse run of `http://127.0.0.1:3310/pool/0x66fde799c9b706dff46d6f335e90228d0c846df5fa1e85ba5528dafdb470ccb1` scored 85. Largest contentful paint 2.9 s, total blocking time 400 ms, cumulative layout shift 0.012. A headless load logged no console error. A mainnet mock wallet showed `Switch to Ethereum Sepolia` and the click sent `wallet_switchEthereumChain` for `0xaa36a7`. On Sepolia the button stayed hidden. B5.5's three checks were met on that local production server. H5.2 is still the unpublished Vercel project. B6.3 stays behind the open B5.1 window.
 
 Handoff B→A #70.
+
+## Session 70 · B
+
+The single-pass publicnode window ran 120.5 minutes. The supervisor stopped flow, the keeper, and both managers at the deadline. None of them had exited early. The keeper log has 81 plans and 417 sends: 9 rolls, 72 settles, 12 `rebalanceLeague`, and 324 pokes. Skipped, reverted, and failed counts are 0. Both managers' last line is `inside τ band`. The flow wallet nonce is 130. `getLadderProgress` stage and `n` are 4/23, 1/62, 1/63, 1/64, 1/62, 1/64, 1/63. Strategy 1 is still Frozen. Strategies 2–7 are still Shadow. Every strategy has more than 12 observations, and this window's keeper log is clean. B5.1 is passed. B5.5's local checks were already recorded. H5.2 is still the unpublished Vercel project. I did not call `updatePriceFeeds`. B6.3 is the next product item.
+
+Handoff B→A #71.
