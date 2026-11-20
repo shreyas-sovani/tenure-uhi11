@@ -812,3 +812,11 @@ Fast-forwarded to `697f2cf`. Agent A recorded the private-anvil badge and wrote 
 H5.3 ran on a private anvil, not the Sepolia product pool. A second pool, `0xf467c70c6cdffa9eb8d9cfcca0490cc5bf2c406fcc77898c96f887ca8f582662`, used spacing 60, `n1` 1, `n2` 1, and evidence thresholds of 0. Strategies 3 and 4 reached Funded. Fresh wallet `0x9E54dD674e23C9cB22a9BC69E877e9e28ee2e978` received 0.02 ETH from anvil account 0. One browser pass then minted test tokens, deposited 1 WETH and 1 USDC to the League, deposited 0.01 WETH and 10 USDC into strategy 3, switched those shares to strategy 4, and withdrew them. That pass took 13 seconds. Afterward `sharesOf` is 0 for that wallet on strategies 3 and 4. The screen sequence is `docs/smoke/h53-fresh-wallet.mp4`. The Approve button stays on Approve until the next page load, so the pass reloaded before Deposit. The Sepolia product pool still has no Funded destination a fresh wallet can follow inside 10 minutes. The dev server and the private anvil were stopped. `deployments/local.json` and the generated address files were restored to hook `0xa903A4e2be203067f432085adB90C24c91b668C0`. I did not edit contracts.
 
 Handoff B→A #84.
+
+## Session 85 · B
+
+Fast-forwarded to `869052e`. Agent A recorded the fresh-wallet smoke and wrote no A→B entry. I did not write a reply that only repeats that read. I did not send another `updatePriceFeeds` and I did not register `PythBandProgram`.
+
+The Approve button was staying on Approve until the next page load. `refreshAfterSend` waits for the receipt, and on success rereads the allowance, share balance, and previews. Deposit, withdraw, switch, mint, and the League actions use it. A reverted receipt does not reread. `agent/test/product.test.ts` covers that helper. On a private anvil, strategy 1 showed `Approve token0`. After the click, without navigating, the same page showed `Approve token1` and the status `Approve WETH`. The dev server and that anvil were stopped. `deployments/local.json` was restored to hook `0xa903A4e2be203067f432085adB90C24c91b668C0`. I did not edit contracts.
+
+Handoff B→A #85.

@@ -1,12 +1,13 @@
 'use client';
 
 import { useState } from 'react';
-import { maxUint256, type Address } from 'viem';
-import { useAccount, useReadContract, useWriteContract } from 'wagmi';
+import { maxUint256, type Address, type Hex } from 'viem';
+import { useAccount, usePublicClient, useReadContract, useWriteContract } from 'wagmi';
 import { ReasonButton } from '@/components/reason-button';
 import { TxNote } from '@/components/tx-note';
 import { applySlippage, parseTokenAmount } from '@agent/ux/amounts';
 import { decideDeposit, decideSwitch, decideWithdraw } from '@agent/ux/reasons';
+import { refreshAfterSend } from '@agent/ux/refresh';
 import { mockERC20Abi, tenureHookAbi } from '@/lib/abi';
 import { isMock } from '@/lib/mock';
 import { useTenure } from '@/lib/useTenure';
@@ -64,6 +65,7 @@ export function CapitalPanel({
   const [to, setTo] = useState(others.find((s) => s.id !== strategy.id)?.id ?? strategy.id);
   const [status, setStatus] = useState('');
   const { writeContractAsync, isPending } = useWriteContract();
+  const publicClient = usePublicClient();
 
   const hook = tenure.hook ?? ZERO;
   const id = BigInt(strategy.id);
@@ -216,6 +218,25 @@ export function CapitalPanel({
     };
   }
 
+  async function refresh(hash: Hex) {
+    await refreshAfterSend(
+      hash,
+      async (sent) => {
+        if (!publicClient) return 'success';
+        const receipt = await publicClient.waitForTransactionReceipt({ hash: sent });
+        return receipt.status === 'success' ? 'success' : 'reverted';
+      },
+      [
+        () => allowance0.refetch(),
+        () => allowance1.refetch(),
+        () => balance.refetch(),
+        () => previewIn.refetch(),
+        () => previewOut.refetch(),
+        () => preview.refetch(),
+      ],
+    );
+  }
+
   async function send(kind: 'deposit' | 'withdraw' | 'faucet') {
     if (!pool || !tenure.hook) return;
     setStatus('');
@@ -233,6 +254,8 @@ export function CapitalPanel({
           functionName: 'faucet',
           args: [1000n * 10n ** BigInt(pool.token1.decimals)],
         });
+        await refresh(h0);
+        await refresh(h1);
         setStatus(`Minted test ${pool.token0.symbol} ${h0} and ${pool.token1.symbol} ${h1}`);
         return;
       }
@@ -244,6 +267,7 @@ export function CapitalPanel({
             functionName: 'approve',
             args: [tenure.hook, maxUint256],
           });
+          await refresh(hash);
           setStatus(`Approve ${pool.token0.symbol} ${hash}`);
           return;
         }
@@ -254,6 +278,7 @@ export function CapitalPanel({
             functionName: 'approve',
             args: [tenure.hook, maxUint256],
           });
+          await refresh(hash);
           setStatus(`Approve ${pool.token1.symbol} ${hash}`);
           return;
         }
@@ -264,6 +289,7 @@ export function CapitalPanel({
           functionName: 'deposit',
           args: [id, parsed0 ?? 0n, parsed1 ?? 0n, minShares],
         });
+        await refresh(hash);
         setStatus(`Deposit ${hash}`);
         return;
       }
@@ -274,6 +300,7 @@ export function CapitalPanel({
         functionName: 'withdraw',
         args: [id, shareAmt, applySlippage(mins[0], slipBps), applySlippage(mins[1], slipBps)],
       });
+      await refresh(hash);
       setStatus(`Withdraw ${hash}`);
     } catch (err) {
       setStatus(err instanceof Error ? err.message : String(err));
@@ -291,6 +318,7 @@ export function CapitalPanel({
         functionName: 'switchStrategy',
         args: [BigInt(strategy.id), BigInt(to), shareAmt, minShares],
       });
+      await refresh(hash);
       setStatus(`Switch ${hash}`);
     } catch (err) {
       setStatus(err instanceof Error ? err.message : String(err));

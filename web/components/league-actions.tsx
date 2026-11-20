@@ -2,9 +2,10 @@
 
 import { useState } from 'react';
 import { maxUint256, type Address, type Hex } from 'viem';
-import { useAccount, useReadContract, useWriteContract } from 'wagmi';
+import { useAccount, usePublicClient, useReadContract, useWriteContract } from 'wagmi';
 import { applySlippage, parseTokenAmount } from '@agent/ux/amounts';
 import { decideLeagueDeposit, decideLeagueWithdraw } from '@agent/ux/reasons';
+import { refreshAfterSend } from '@agent/ux/refresh';
 import { LeagueCard } from '@/components/league-card';
 import { ReasonButton } from '@/components/reason-button';
 import { TxNote } from '@/components/tx-note';
@@ -43,6 +44,7 @@ export function LeagueActions({
   const [slippage, setSlippage] = useState('50');
   const [status, setStatus] = useState('');
   const { writeContractAsync, isPending } = useWriteContract();
+  const publicClient = usePublicClient();
 
   const parsed0 = parseTokenAmount(amount0, pool.token0.decimals);
   const parsed1 = parseTokenAmount(amount1, pool.token1.decimals);
@@ -114,6 +116,23 @@ export function LeagueActions({
       ? { ...withdraw, disabled: true, reason: 'getLeague reverted' }
       : withdraw;
 
+  async function refresh(hash: Hex) {
+    await refreshAfterSend(
+      hash,
+      async (sent) => {
+        if (!publicClient) return 'success';
+        const receipt = await publicClient.waitForTransactionReceipt({ hash: sent });
+        return receipt.status === 'success' ? 'success' : 'reverted';
+      },
+      [
+        () => allowance0.refetch(),
+        () => allowance1.refetch(),
+        () => balance.refetch(),
+        () => preview.refetch(),
+      ],
+    );
+  }
+
   async function sendDeposit() {
     if (!tenure.hook || parsed0 === null || parsed1 === null) return;
     setStatus('');
@@ -125,6 +144,7 @@ export function LeagueActions({
           functionName: 'approve',
           args: [tenure.hook, maxUint256],
         });
+        await refresh(hash);
         setStatus(`Approve ${pool.token0.symbol} ${hash}`);
         return;
       }
@@ -135,6 +155,7 @@ export function LeagueActions({
           functionName: 'approve',
           args: [tenure.hook, maxUint256],
         });
+        await refresh(hash);
         setStatus(`Approve ${pool.token1.symbol} ${hash}`);
         return;
       }
@@ -145,6 +166,7 @@ export function LeagueActions({
         functionName: 'depositLeague',
         args: [pool.id as Hex, parsed0, parsed1, minShares],
       });
+      await refresh(hash);
       setStatus(`League deposit ${hash}`);
     } catch (err) {
       setStatus(err instanceof Error ? err.message : String(err));
@@ -161,6 +183,7 @@ export function LeagueActions({
         functionName: 'withdrawLeague',
         args: [pool.id as Hex, shareAmt, 0n, 0n],
       });
+      await refresh(hash);
       setStatus(`League withdraw ${hash}`);
     } catch (err) {
       setStatus(err instanceof Error ? err.message : String(err));

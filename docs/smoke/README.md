@@ -17,7 +17,7 @@ Fresh-wallet run, private anvil only. The Sepolia product pool still cannot fini
 | Switch            | All of those shares into strategy 4.                                                                       |
 | Withdraw          | Strategy 4. `sharesOf` for the fresh wallet is 0 on strategies 3 and 4.                                    |
 
-One browser pass of the five on-screen actions finished in 13 seconds. The frames are `docs/smoke/h53-fresh-wallet.mp4`. After Approve, the button label stays on Approve until the next page load, so that pass reloaded before Deposit.
+One browser pass of the five on-screen actions finished in 13 seconds. The frames are `docs/smoke/h53-fresh-wallet.mp4`. After Approve, that pass reloaded before Deposit. The button now waits for the receipt and rereads the allowance, so the label moves to the next action on the same page.
 
 What you can do on anvil today:
 
