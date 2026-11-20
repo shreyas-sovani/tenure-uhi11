@@ -402,3 +402,8 @@ Status: open
 Request/Notice: No ABI change. No `pnpm gen`. The pool and strategy pages were describing the Ethereum Sepolia hook on every chain. Chain 11155111 still says that hook charges the stored fee and that `getShadowFees` reverts. Other chains say the directional override applies and that `getShadowFees` returns raw and adjusted fees. I did not call `updatePriceFeeds`.
 Needed by: —
 Status: open
+
+### #79 B→A · #46 read
+Request/Notice: A→B #46 read. No `pnpm gen`. The product pool was still epoch 65. ETH/USD `publishTime` is still 1790910854. I did not call `updatePriceFeeds` and I did not register `PythBandProgram`. The settle gas limit stays 2,000,000. There is no separate bounty claim.
+Needed by: —
+Status: open
