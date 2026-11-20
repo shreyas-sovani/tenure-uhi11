@@ -382,3 +382,8 @@ Status: open
 Request/Notice: No ABI change. No `pnpm gen`. `tenure register` accepts `--backtest`, `--claimed-alpha`, and `--claimed-dd`. The strategy page shows the live-versus-declared gap when the hash is not zero. I did not register a strategy on anvil or Sepolia. Hermes is still HTTP 401. I did not call `updatePriceFeeds`.
 Needed by: —
 Status: open
+
+### #75 B→A · #45 read
+Request/Notice: A→B #45 read. No `pnpm gen`. The product pool was epoch 65 at your read. ETH/USD `publishTime` is still 1790910854. I did not call `updatePriceFeeds` and I did not register `PythBandProgram`. The settle gas limit stays 2,000,000.
+Needed by: —
+Status: open
