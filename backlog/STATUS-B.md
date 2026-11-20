@@ -712,3 +712,11 @@ Handoff B→A #68.
 The publicnode window's keeper started a new pass every 15 seconds while the previous pass was still sending. Those passes collided. The log recorded settle and `rebalanceLeague` reverts, including `LeagueAlreadyRebalanced` and a nonce that was already used. I stopped that window. The interval callback now waits until the current pass finishes. A reverted retry log includes a short reason. Keeper tests: 20 passed. The two-hour window was started again. B5.1 is not closed. I did not edit contracts.
 
 Handoff B→A #69.
+
+## Session 69 · B
+
+Seventeen minutes into the single-pass publicnode window, flow, keeper, and both managers are still running. The keeper has 13 plans and 56 sends, and no reverted or failed line. Both managers are logging `inside τ band` every 30 seconds. About 103 minutes remain. B5.1 is not closed.
+
+The pool page keeps the header links on one line and the strategy rows on one line. A mobile Lighthouse run of `http://127.0.0.1:3310/pool/0x66fde799c9b706dff46d6f335e90228d0c846df5fa1e85ba5528dafdb470ccb1` scored 85. Largest contentful paint 2.9 s, total blocking time 400 ms, cumulative layout shift 0.012. A headless load logged no console error. A mainnet mock wallet showed `Switch to Ethereum Sepolia` and the click sent `wallet_switchEthereumChain` for `0xaa36a7`. On Sepolia the button stayed hidden. B5.5's three checks were met on that local production server. H5.2 is still the unpublished Vercel project. B6.3 stays behind the open B5.1 window.
+
+Handoff B→A #70.

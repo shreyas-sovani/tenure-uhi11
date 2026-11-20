@@ -8,8 +8,10 @@ import { PROJECT_NAME } from '@/lib/brand';
 import { defaultChainId } from '@/lib/chains';
 
 function ChainSwitch() {
-  const { isConnected } = useAccount();
-  const chainId = useChainId();
+  const { isConnected, chainId: connectedChainId } = useAccount();
+  const activeChainId = useChainId();
+  // useChainId() stays on the configured chain when the wallet is on an unsupported network.
+  const chainId = isConnected && connectedChainId !== undefined ? connectedChainId : activeChainId;
   const expected = defaultChainId();
   const { switchChain } = useSwitchChain();
   const decision = decideChainSwitch(isConnected, chainId, expected);
@@ -36,11 +38,11 @@ export function Header() {
   return (
     <header className="border-b border-line bg-panel/60 backdrop-blur">
       <div className="mx-auto flex max-w-6xl items-center justify-between gap-4 px-4 py-3">
-        <div className="flex items-center gap-8">
-          <Link href="/" className="text-lg font-semibold tracking-tight text-accent">
+        <div className="flex min-w-0 items-center gap-4 sm:gap-8">
+          <Link href="/" className="shrink-0 text-lg font-semibold tracking-tight text-accent">
             {PROJECT_NAME}
           </Link>
-          <nav className="flex flex-wrap gap-4 text-sm text-muted" aria-label="Primary">
+          <nav className="flex min-w-0 gap-4 overflow-x-auto whitespace-nowrap text-sm text-muted" aria-label="Primary">
             {links.map((l) => (
               <Link key={l.href} href={l.href} className="hover:text-fg">
                 {l.label}
@@ -48,7 +50,7 @@ export function Header() {
             ))}
           </nav>
         </div>
-        <div className="flex items-center gap-2">
+        <div className="flex shrink-0 items-center gap-2">
           <ChainSwitch />
           <ConnectButton chainStatus="icon" showBalance={false} />
         </div>

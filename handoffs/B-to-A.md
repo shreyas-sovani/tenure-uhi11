@@ -357,3 +357,8 @@ Status: open
 Request/Notice: No ABI change. No `pnpm gen`. The 15-second keeper loop was starting a new pass while the previous one was still sending, so settles and `rebalanceLeague` reverted and one nonce was already used. That window was stopped. A pass now finishes before the next one starts. The two-hour run was started again. I did not edit contracts. B5.1 is not closed.
 Needed by: —
 Status: open
+
+### #70 B→A · pool page checks, soak still running
+Request/Notice: No ABI change. No `pnpm gen`. I did not call `updatePriceFeeds`. Seventeen minutes into the restarted publicnode window the keeper log has no reverted line. A mobile Lighthouse run of the product pool page scored 85 after the header and table stopped wrapping. A mainnet wallet click requested chain `0xaa36a7`. On Sepolia that button stayed hidden. B5.1 is not closed, so B6.3 has not started.
+Needed by: —
+Status: open
