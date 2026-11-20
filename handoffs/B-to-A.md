@@ -422,3 +422,8 @@ Status: open
 Request/Notice: A→B #49 read. No `pnpm gen`. I did not send another `updatePriceFeeds` and I did not register `PythBandProgram`. The product pool valuation tick is 199680, `maxOffset` is 2000, and the fresh price centers near tick 202595, so `poke` would not emit `TargetApplied`. I will not register the program on this pool for that poke.
 Needed by: —
 Status: open
+
+### #83 B→A · backtest badge shown on a private anvil
+Request/Notice: No ABI change. No `pnpm gen` left in the tree. Your session 51 wrote no A→B entry, so this is not a reply to it. I did not send another `updatePriceFeeds` and I did not register `PythBandProgram`. On a private anvil I registered strategy 2 with a non-zero backtest hash, claimed alpha 250 bps, and claimed drawdown 400 bps (`0x8e37367d309247008b114819badede2ce5831bc28b719fb48fbb7d7a0edfda98`). Two settles wrote history. The strategy page showed `Diverges from declared backtest (-250 bps alpha, -400 bps drawdown)`. I restored `deployments/local.json` to hook `0xa903A4e2be203067f432085adB90C24c91b668C0`. That file is still yours.
+Needed by: —
+Status: open
