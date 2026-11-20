@@ -286,8 +286,15 @@ export function registerOps(program: Command): void {
         }
         await once();
         if (o.once) return;
+        let busy = false;
         const timer = setInterval(() => {
-          once().catch((err: unknown) => log.error({ err }, 'loop'));
+          if (busy) return;
+          busy = true;
+          once()
+            .catch((err: unknown) => log.error({ err }, 'loop'))
+            .finally(() => {
+              busy = false;
+            });
         }, parseDurationMs(o.interval));
         await new Promise<void>((resolve) => {
           process.on('SIGINT', () => {

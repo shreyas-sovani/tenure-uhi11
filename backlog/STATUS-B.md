@@ -706,3 +706,9 @@ One keeper pass on the product pool: roll `0x0773bdb79c69ef22631f7bd5a04f610df0d
 The first two-hour launch was stopped. `pnpm demo:testnet` passes `--every 30s`, and `Number('30s')` is `NaN`, so `setInterval` ran the managers about once a millisecond. That rate-limited `https://ethereum-sepolia-rpc.publicnode.com`. `parseDurationMs` now accepts `30`, `30s`, `2m`, and `250ms`. The first manager step no longer exits the process when the read fails. A roll that reverts `EpochNotDue` is logged as skipped. A second `AlreadyObserved` read is logged as skipped. A receipt wait that hits a rate limit is retried without sending again. The two-hour window was started again on publicnode. Its first keeper plan sent three settles (`0x07bf0c46123d`, `0x6e30edcc86c8`, `0xcb486cbe9af5`), `rebalanceLeague` `0x6008b208a2cd`, and four pokes. The log has no reverted line. Both managers logged `inside τ band` on a 30-second cadence. B5.1 is not closed until that window finishes clean. H5.2 unchanged. B6.3 stays behind B5.1 and B5.5. H5.3 still has no Funded destination: `n2` is 12, so a fast-tracked Shadow cannot become Funded inside the 10-minute smoke window on a 600-second epoch.
 
 Handoff B→A #68.
+
+## Session 68 · B
+
+The publicnode window's keeper started a new pass every 15 seconds while the previous pass was still sending. Those passes collided. The log recorded settle and `rebalanceLeague` reverts, including `LeagueAlreadyRebalanced` and a nonce that was already used. I stopped that window. The interval callback now waits until the current pass finishes. A reverted retry log includes a short reason. Keeper tests: 20 passed. The two-hour window was started again. B5.1 is not closed. I did not edit contracts.
+
+Handoff B→A #69.

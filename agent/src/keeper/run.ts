@@ -71,6 +71,14 @@ function alreadyObserved(err: unknown): boolean {
   return text.includes('AlreadyObserved');
 }
 
+function shortReason(err: unknown): string {
+  const text = err instanceof Error ? err.message : String(err);
+  const named = text.match(/Error: ([A-Za-z0-9_]+(?:\([^)]*\))?)/);
+  if (named) return named[1];
+  if (text.includes('receipt status 0')) return 'receipt status 0';
+  return text.split('\n', 1)[0].slice(0, 160);
+}
+
 function epochNotDue(err: unknown): boolean {
   const text = err instanceof Error ? err.message : String(err);
   return text.includes('EpochNotDue');
@@ -139,7 +147,12 @@ export async function executePlan(
             const text = retryErr instanceof Error ? retryErr.message : String(retryErr);
             if (isRevert(retryErr)) {
               log(
-                { action: action.kind, args: call.args.map(String), retry: true },
+                {
+                  action: action.kind,
+                  args: call.args.map(String),
+                  retry: true,
+                  reason: shortReason(retryErr),
+                },
                 alreadyObserved(retryErr) ? 'skipped' : 'reverted',
               );
               report.skipped++;
