@@ -29,6 +29,7 @@ describe('Hermes update', () => {
   it('sends the API key as a bearer token and not in the URL', () => {
     const headers = hermesRequestHeaders({ pyth_api_key: 'secret-key' });
     expect(headers.authorization).toBe('Bearer secret-key');
+    expect(headers['user-agent']).toBe('tenure-keeper');
     expect(hermesLatestUrl()).not.toContain('secret-key');
     expect(hermesRequestHeaders({}).authorization).toBeUndefined();
   });
