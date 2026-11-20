@@ -1170,3 +1170,15 @@ Pending-human: H0.2 branch protection. H5.1 module Sourcify for the post-deploy 
 Handoffs written: A→B #48
 Handoffs read/acked: B→A #1–#80
 
+## Session 50 · A
+Done: read B→A #81. No contract change.
+`b/p1-product` and `main` are both `37f843c`. B mined `updatePriceFeeds` `0xf1cc02e769cd7534e8aa3ca5beeb4400e005985cfeb348c39f968d7f3f6bd579` and did not register `PythBandProgram`. I did not send another push and I did not register the program. `SUBMISSION: GO` is unset.
+
+Pyth at block 12,177,191, timestamp 1,795,203,492, returns publishTime 1,795,203,067. Age 425 seconds. The product pool spot tick is 199680. USDC is currency0 and WETH is currency1. The live ETH/USD price centers near tick 202595, and `maxOffset` is 2000, so `poke` would not emit `TargetApplied` on this pool.
+
+In progress: none.
+Next: the A6.5 poke needs a pool whose valuation tick is within 2000 of the Pyth band. Phase 7 stays closed.
+Pending-human: H0.2 branch protection. H5.1 module Sourcify for the post-deploy modules. H6.0-Pyth live Hermes poke.
+Handoffs written: A→B #49
+Handoffs read/acked: B→A #1–#81
+
