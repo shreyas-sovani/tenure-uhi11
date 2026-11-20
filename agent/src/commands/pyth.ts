@@ -3,7 +3,13 @@ import { createPublicClient, createWalletClient, http, type Hex } from 'viem';
 import { privateKeyToAccount } from 'viem/accounts';
 import { anvil } from 'viem/chains';
 import { makeLogger } from '../log';
-import { hermesLatestUrl, parseHermesUpdate, pythCoreAbi, SEPOLIA_PYTH } from '../pyth/update';
+import {
+  hermesLatestUrl,
+  hermesRequestHeaders,
+  parseHermesUpdate,
+  pythCoreAbi,
+  SEPOLIA_PYTH,
+} from '../pyth/update';
 
 function keeperAccount() {
   const key = process.env.KEEPER_PRIVATE_KEY;
@@ -19,7 +25,7 @@ export function registerPyth(program: Command): void {
     .option('--pyth <address>', 'Pyth contract', SEPOLIA_PYTH)
     .action(async (o: { rpc: string; pyth: string }) => {
       const log = makeLogger('pyth');
-      const res = await fetch(hermesLatestUrl());
+      const res = await fetch(hermesLatestUrl(), { headers: hermesRequestHeaders(process.env) });
       if (!res.ok) throw new Error(`Hermes HTTP ${res.status}`);
       const update = parseHermesUpdate(await res.json());
       const account = keeperAccount();

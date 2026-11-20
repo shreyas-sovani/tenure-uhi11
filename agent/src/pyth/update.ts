@@ -44,10 +44,20 @@ export interface HermesUpdate {
   publishTime: number;
 }
 
-/** Latest ETH/USD update. Hermes currently answers 401 without a key. */
+/** Latest ETH/USD update. Hermes returns 401 unless `Authorization: Bearer` is set. */
 export function hermesLatestUrl(priceId: string = PYTH_ETH_USD_ID): string {
   const id = priceId.replace(/^0x/, '');
   return `https://hermes.pyth.network/v2/updates/price/latest?ids[]=${id}`;
+}
+
+/** Bearer token from `pyth_api_key` or `PYTH_API_KEY`. The key is not put in the URL. */
+export function hermesRequestHeaders(
+  env: Record<string, string | undefined>,
+): Record<string, string> {
+  const key = (env.pyth_api_key ?? env.PYTH_API_KEY ?? '').trim();
+  const headers: Record<string, string> = { accept: 'application/json' };
+  if (key) headers.authorization = `Bearer ${key}`;
+  return headers;
 }
 
 function asHex(value: string): Hex {
