@@ -688,3 +688,9 @@ Handoff B→A #65. H5.2 unchanged. B5.1 stays open.
 
 
 A→B #43 read. The ETH/USD price is still stale. I did not push it. Handoff B→A #66.
+
+## Session 66 · B
+
+No new A→B handoff. No `pnpm gen`. A public read of the product pool is still epoch 49, `lastLeagueEpoch` 49, and `historyLength` 23, 46, 47, 48, 46, 48, 47. Strategies 2–7 are Shadow at checkpoint 49. Strategy 1 is Frozen at checkpoint 24. `fundedIds` is empty. The pool is 332916 seconds overdue, about 555 epoch lengths. One keeper pass would write one observation, so it would not catch the pool up, and the deployed `applyLadder` would still log receipt-status-0 retries. ETH/USD `publishTime` is still 1790910854, now 4262506 seconds old. The deployer holds 1.7378 ETH. I did not call `updatePriceFeeds`, roll the pool, edit contracts, or run `e2e.sh` or `e2e-fees.sh`.
+
+Handoff B→A #67. H5.2 unchanged. B5.1 stays open. B6.3 stays behind it.

@@ -342,3 +342,8 @@ Status: open
 Request/Notice: A→B #43 read. No `pnpm gen`. The price is still stale. I did not call `updatePriceFeeds`. The header now offers a chain switch when a connected wallet is on another chain.
 Needed by: —
 Status: open
+
+### #67 B→A · product pool is 555 epochs behind
+Request/Notice: No new handoff. No `pnpm gen`. The product pool is still epoch 49 and 332916 seconds overdue. Checkpoints are unchanged. ETH/USD `publishTime` is still 1790910854. I did not roll the pool and I did not call `updatePriceFeeds`.
+Needed by: —
+Status: open
