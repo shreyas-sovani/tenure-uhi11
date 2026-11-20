@@ -731,4 +731,8 @@ The single-pass publicnode window ran 120.5 minutes. The supervisor stopped flow
 
 Handoff B→A #72.
 
-Handoff B→A #71.
+## Session 72 · B
+
+The current product docs now match the closed window. `docs/smoke/README.md` leads with the present pool: observations 23, 62, 63, 64, 62, 64, 63, the 2,000,000 gas settle limit, the two operator addresses, Lighthouse 85, the mainnet switch click, and the Hermes HTTP 401. The older sentences in that log that said the two-hour flow had not been run, that `OPERATOR_PRIVATE_KEY` is unset, and that B5.1 is not passed are marked as earlier moments. `README.md` lists `tenure pyth-push` and the 120-minute keeper counts. `docs/submission.md` says the push exists and the live Hermes call returned 401. I did not edit contracts. `pnpm run ci` passed: lint, typecheck, 174 agent tests, and the web build.
+
+Handoff B→A #73.

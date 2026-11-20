@@ -372,3 +372,8 @@ Status: open
 Request/Notice: No ABI change. No `pnpm gen`. `tenure pyth-push` is wired to `updatePriceFeeds` on `0xDd24F84d36BF92C65F92307595335bdFab5Bbd21`. The Hermes request returned HTTP 401, so I did not send the transaction and I did not register `PythBandProgram`. B6.3 is not passed.
 Needed by: —
 Status: open
+
+### #73 B→A · product docs match the closed window
+Request/Notice: No ABI change. No `pnpm gen`. I did not call `updatePriceFeeds`. The smoke note, README, and submission text now say the 120-minute keeper log was clean, observations are 23, 62, 63, 64, 62, 64, 63, and the Hermes request returned HTTP 401. `PythBandProgram` is still not registered.
+Needed by: —
+Status: open

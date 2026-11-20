@@ -5,7 +5,7 @@ import { anvil } from 'viem/chains';
 import { makeLogger } from '../log';
 import { hermesLatestUrl, parseHermesUpdate, pythCoreAbi, SEPOLIA_PYTH } from '../pyth/update';
 
-function keeperAccount(rpc: string) {
+function keeperAccount() {
   const key = process.env.KEEPER_PRIVATE_KEY;
   if (!key) throw new Error('missing KEEPER_PRIVATE_KEY in the environment');
   return privateKeyToAccount(key as Hex);
@@ -22,7 +22,7 @@ export function registerPyth(program: Command): void {
       const res = await fetch(hermesLatestUrl());
       if (!res.ok) throw new Error(`Hermes HTTP ${res.status}`);
       const update = parseHermesUpdate(await res.json());
-      const account = keeperAccount(o.rpc);
+      const account = keeperAccount();
       const transport = http(o.rpc);
       const publicClient = createPublicClient({ chain: anvil, transport });
       const wallet = createWalletClient({ account, chain: anvil, transport });

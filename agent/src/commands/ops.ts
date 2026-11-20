@@ -212,7 +212,8 @@ export function registerOps(program: Command): void {
                 chain: anvil,
                 ...(gas === undefined ? {} : { gas }),
               });
-              let receipt: Awaited<ReturnType<typeof publicClient.waitForTransactionReceipt>> | undefined;
+              let receipt:
+                Awaited<ReturnType<typeof publicClient.waitForTransactionReceipt>> | undefined;
               let waitErr: unknown;
               for (let i = 0; i < 5; i++) {
                 try {
