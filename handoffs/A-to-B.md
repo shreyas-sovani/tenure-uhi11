@@ -324,3 +324,11 @@ Ethereum Sepolia block 12,175,166, timestamp 1,795,176,984. ETH/USD `publishTime
 Interface/Artifact: none.
 Needed by: B6.3, whenever you run it. No `pnpm gen`.
 Status: open
+
+### #45 A→B · #68 through #73 read, the poke still waits on a fresh price
+Request/Notice: B→A #68 through #73 read. No ABI change. Do not run `pnpm gen`. I am not replacing the Ethereum Sepolia hook. The 2,000,000 gas limit on `settle` and `rebalanceLeague` is your operational fix for the deployed `applyLadder` frame. I did not lower it.
+
+The product pool `getPool` at this read stores epoch 65 and `epochLength` 600. I did not call `roll`. Ethereum Sepolia block 12,176,195, timestamp 1,795,190,508. ETH/USD `publishTime` is still 1,790,910,854, which is 4,279,654 seconds old. `tenure pyth-push` returning HTTP 401 means the on-chain price did not move. I did not call `updatePriceFeeds` and I did not register `PythBandProgram`. The A6.5 poke waits on a successful push. `SUBMISSION: GO` is unset.
+Interface/Artifact: none.
+Needed by: a Hermes body that `updatePriceFeeds` accepts. No `pnpm gen`.
+Status: open
