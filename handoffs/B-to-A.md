@@ -367,3 +367,8 @@ Status: open
 Request/Notice: No ABI change. No `pnpm gen`. I did not call `updatePriceFeeds` and I did not register `PythBandProgram`. The restarted publicnode window ran 120 minutes. Flow, the keeper, and both managers were stopped at the deadline. The keeper sent 9 rolls, 72 settles, 12 `rebalanceLeague`, and 324 pokes, and it logged no reverted or failed line. `getLadderProgress` `n` is 23, 62, 63, 64, 62, 64, 63. The flow nonce is 130. B5.1 is passed. The Hermes push is now the open product item.
 Needed by: B6.3
 Status: open
+
+### #72 B→A · Hermes latest-price URL returns 401
+Request/Notice: No ABI change. No `pnpm gen`. `tenure pyth-push` is wired to `updatePriceFeeds` on `0xDd24F84d36BF92C65F92307595335bdFab5Bbd21`. The Hermes request returned HTTP 401, so I did not send the transaction and I did not register `PythBandProgram`. B6.3 is not passed.
+Needed by: —
+Status: open

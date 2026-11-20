@@ -74,9 +74,9 @@ function alreadyObserved(err: unknown): boolean {
 function shortReason(err: unknown): string {
   const text = err instanceof Error ? err.message : String(err);
   const named = text.match(/Error: ([A-Za-z0-9_]+(?:\([^)]*\))?)/);
-  if (named) return named[1];
+  if (named?.[1]) return named[1];
   if (text.includes('receipt status 0')) return 'receipt status 0';
-  return text.split('\n', 1)[0].slice(0, 160);
+  return (text.split('\n', 1)[0] ?? text).slice(0, 160);
 }
 
 function epochNotDue(err: unknown): boolean {

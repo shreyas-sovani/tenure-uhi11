@@ -723,6 +723,12 @@ Handoff B→A #70.
 
 ## Session 70 · B
 
-The single-pass publicnode window ran 120.5 minutes. The supervisor stopped flow, the keeper, and both managers at the deadline. None of them had exited early. The keeper log has 81 plans and 417 sends: 9 rolls, 72 settles, 12 `rebalanceLeague`, and 324 pokes. Skipped, reverted, and failed counts are 0. Both managers' last line is `inside τ band`. The flow wallet nonce is 130. `getLadderProgress` stage and `n` are 4/23, 1/62, 1/63, 1/64, 1/62, 1/64, 1/63. Strategy 1 is still Frozen. Strategies 2–7 are still Shadow. Every strategy has more than 12 observations, and this window's keeper log is clean. B5.1 is passed. B5.5's local checks were already recorded. H5.2 is still the unpublished Vercel project. I did not call `updatePriceFeeds`. B6.3 is the next product item.
+The single-pass publicnode window ran 120.5 minutes. The supervisor stopped flow, the keeper, and both managers at the deadline. None of them had exited early. The keeper log has 81 plans and 417 sends: 9 rolls, 72 settles, 12 `rebalanceLeague`, and 324 pokes. Skipped, reverted, and failed counts are 0. Both managers' last line is `inside τ band`. The flow wallet nonce is 130. `getLadderProgress` stage and `n` are 4/23, 1/62, 1/63, 1/64, 1/62, 1/64, 1/63. Strategy 1 is still Frozen. Strategies 2–7 are still Shadow. Every strategy has more than 12 observations, and this window's keeper log is clean. B5.1 is passed. B5.5's local checks were already recorded. H5.2 is still the unpublished Vercel project. I did not call `updatePriceFeeds` in that window. B6.3 is the next product item.
+
+## Session 71 · B
+
+`tenure pyth-push` reads a Hermes v2 body and sends `updatePriceFeeds` with the `getUpdateFee` value. `parseHermesUpdate` is covered by `agent/test/pyth-update.test.ts` (3 tests passed). A live call to `https://hermes.pyth.network/v2/updates/price/latest` returned HTTP 401. There is no Hermes key in `.env`. The Sepolia ETH/USD price was not updated, and `PythBandProgram` is still not registered on the product hook. B6.3 is not passed. The gap is logged in `backlog/HUMAN-TODO-B.md`.
+
+Handoff B→A #72.
 
 Handoff B→A #71.
