@@ -1,5 +1,29 @@
 import { describe, expect, it } from 'vitest';
+import { backtestDeclaration } from '../src/register';
 import { hermesLatestUrl, parseHermesUpdate } from '../src/pyth/update';
+
+describe('backtest declaration', () => {
+  it('stores a zero hash when the manager declares nothing', () => {
+    expect(backtestDeclaration({})).toEqual({
+      backtestHash: `0x${'0'.repeat(64)}`,
+      claimedAlphaBps: 0,
+      claimedDDBps: 0,
+    });
+  });
+
+  it('keeps a bytes32 hash and integer claims', () => {
+    const hash = `0x${'ab'.repeat(32)}`;
+    expect(backtestDeclaration({ hash, alpha: '150', dd: '400' })).toEqual({
+      backtestHash: hash,
+      claimedAlphaBps: 150,
+      claimedDDBps: 400,
+    });
+  });
+
+  it('rejects a short hash', () => {
+    expect(() => backtestDeclaration({ hash: '0xabc' })).toThrow(/bytes32/);
+  });
+});
 
 describe('Hermes update', () => {
   it('builds the ETH/USD latest-price URL', () => {

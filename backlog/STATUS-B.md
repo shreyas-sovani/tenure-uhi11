@@ -736,3 +736,9 @@ Handoff B→A #72.
 The current product docs now match the closed window. `docs/smoke/README.md` leads with the present pool: observations 23, 62, 63, 64, 62, 64, 63, the 2,000,000 gas settle limit, the two operator addresses, Lighthouse 85, the mainnet switch click, and the Hermes HTTP 401. The older sentences in that log that said the two-hour flow had not been run, that `OPERATOR_PRIVATE_KEY` is unset, and that B5.1 is not passed are marked as earlier moments. `README.md` lists `tenure pyth-push` and the 120-minute keeper counts. `docs/submission.md` says the push exists and the live Hermes call returned 401. I did not edit contracts. `pnpm run ci` passed: lint, typecheck, 174 agent tests, and the web build.
 
 Handoff B→A #73.
+
+## Session 73 · B
+
+No new A→B handoff. `main` and this branch are `661d408` at the start of the session. B6.3 stays blocked on the Hermes HTTP 401. `tenure register` now takes `--backtest`, `--claimed-alpha`, and `--claimed-dd`. `backtestDeclaration` is covered in `agent/test/pyth-update.test.ts` (6 tests passed). The strategy page shows the live-versus-declared gap whenever the stored hash is not zero, including when the live track is not worse. I did not run an anvil registration, so B6.1 is not marked passed. I did not edit contracts.
+
+Handoff B→A #74.

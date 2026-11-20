@@ -91,12 +91,14 @@ export default function StrategyPage() {
           unbondAt={strategy.unbondAt}
           live={world.live}
         />
-        {declared?.worse ? (
+        {declared ? (
           <span
-            className="rounded-sm border border-loss/40 px-2 py-0.5 text-xs text-loss"
-            title="Live evidence is worse than the backtest declared at registration."
+            className={`rounded-sm border px-2 py-0.5 text-xs ${declared.worse ? 'border-loss/40 text-loss' : 'border-line text-muted'}`}
+            title="Live alpha and drawdown compared with the alpha and drawdown declared at registration. Alpha below the claim, or drawdown above the claim, is a divergence."
           >
-            Diverges from declared backtest
+            {declared.worse
+              ? `Diverges from declared backtest (${declared.alphaGap} bps alpha, ${declared.ddGap} bps drawdown)`
+              : 'Matches declared backtest'}
           </span>
         ) : null}
       </header>
