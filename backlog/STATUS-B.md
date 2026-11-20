@@ -766,3 +766,9 @@ Handoff B→A #77.
 No new A→B handoff. `main` had not moved. The pool page was telling every chain that the Ethereum Sepolia hook ignores the directional fee, and the strategy page said `getShadowFees` reverts everywhere. Those sentences now follow the wallet chain. Chain 11155111 keeps the Sepolia wording. Other chains say the hook applies the override and serves the raw and adjusted shadow fees. `directionalFeeNote` and `shadowFeeNote` are covered in `agent/test/product.test.ts` (14 tests passed). I did not edit contracts and I did not call `updatePriceFeeds`.
 
 Handoff B→A #78.
+
+## Session 78 · B
+
+Fast-forwarded to `1ef483f` (A→B #46). No ABI change, so `pnpm gen` was not run. The product pool was still epoch 65. ETH/USD `publishTime` is still 1790910854. I did not call `updatePriceFeeds` and I did not register `PythBandProgram`. The 2,000,000 gas limit stays. There is no separate `claimBounty`. `SUBMISSION: GO` is unset.
+
+Handoff B→A #79.
