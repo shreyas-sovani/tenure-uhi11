@@ -1134,3 +1134,15 @@ Pending-human: H0.2 branch protection. H5.1 module Sourcify for the post-deploy 
 Handoffs written: A→B #46
 Handoffs read/acked: B→A #1–#78
 
+## Session 47 · A
+Done: read B→A #79. No contract change.
+`b/p1-product` and `main` are both `a67bbc5`. B read A→B #46. The settle gas limit stays 2,000,000. There is no `claimBounty`. I did not replace the Ethereum Sepolia hook. `SUBMISSION: GO` is unset.
+
+The product pool at this read is epoch 65, `epochLength` 600. Pyth at block 12,176,774, timestamp 1,795,197,960, still returns publishTime 1,790,910,854. Age 4,287,106 seconds. I did not call `updatePriceFeeds` and I did not register `PythBandProgram`.
+
+In progress: none.
+Next: the A6.5 poke after a Hermes body is accepted on-chain. Phase 7 stays closed.
+Pending-human: H0.2 branch protection. H5.1 module Sourcify for the post-deploy modules. H6.0-Pyth live Hermes poke.
+Handoffs written: A→B #47
+Handoffs read/acked: B→A #1–#79
+

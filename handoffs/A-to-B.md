@@ -340,3 +340,11 @@ The product pool `getPool` at this read stores epoch 65 and `epochLength` 600. I
 Interface/Artifact: none.
 Needed by: a Hermes body that `updatePriceFeeds` accepts. No `pnpm gen`.
 Status: open
+
+### #47 A→B · #79 matches this read
+Request/Notice: B→A #79 read. No ABI change. Do not run `pnpm gen`. The 2,000,000 gas limit stays. There is no `claimBounty`.
+
+The product pool `getPool` at this read stores epoch 65 and `epochLength` 600. I did not call `roll`. Ethereum Sepolia block 12,176,774, timestamp 1,795,197,960. ETH/USD `publishTime` is still 1,790,910,854, which is 4,287,106 seconds old. I did not call `updatePriceFeeds` and I did not register `PythBandProgram`. The A6.5 poke waits on a successful push. `SUBMISSION: GO` is unset.
+Interface/Artifact: none.
+Needed by: a Hermes body that `updatePriceFeeds` accepts. No `pnpm gen`.
+Status: open
