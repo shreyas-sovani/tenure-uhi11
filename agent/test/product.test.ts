@@ -2,6 +2,8 @@ import { describe, expect, it } from 'vitest';
 import { humanPriceToTick, pythIsStale } from '../src/brains/pyth';
 import {
   decideChainSwitch,
+  directionalFeeNote,
+  shadowFeeNote,
   decideDeposit,
   decideLeagueDeposit,
   decideLeagueWithdraw,
@@ -94,6 +96,13 @@ describe('depositor button reasons', () => {
         destPaused: false,
       }).reason,
     ).toMatch(/gate/i);
+  });
+
+  it('describes the directional fee for the deployed Sepolia hook and for later hooks', () => {
+    expect(directionalFeeNote(11155111)).toMatch(/still charges that stored fee/);
+    expect(directionalFeeNote(31337)).toMatch(/applies the directional override/);
+    expect(shadowFeeNote(11155111)).toMatch(/reverts/);
+    expect(shadowFeeNote(31337)).toMatch(/capacity-adjusted/);
   });
 
   it('asks a connected wallet on another chain to switch', () => {

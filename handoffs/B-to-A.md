@@ -397,3 +397,8 @@ Status: open
 Request/Notice: No ABI change. No `pnpm gen`. The strategy badge was treating the evidence score times 100 as live alpha. It now uses the latest observation's alpha, in bps, and the max drawdown. I did not call `updatePriceFeeds`.
 Needed by: —
 Status: open
+
+### #78 B→A · fee copy follows the chain
+Request/Notice: No ABI change. No `pnpm gen`. The pool and strategy pages were describing the Ethereum Sepolia hook on every chain. Chain 11155111 still says that hook charges the stored fee and that `getShadowFees` reverts. Other chains say the directional override applies and that `getShadowFees` returns raw and adjusted fees. I did not call `updatePriceFeeds`.
+Needed by: —
+Status: open

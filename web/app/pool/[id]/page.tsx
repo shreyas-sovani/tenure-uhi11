@@ -6,7 +6,7 @@ import { LeagueActions } from '@/components/league-actions';
 import { LeagueCard } from '@/components/league-card';
 import { ReasonButton } from '@/components/reason-button';
 import { StrategyTable } from '@/components/strategy-table';
-import { decideDeposit } from '@agent/ux/reasons';
+import { decideDeposit, directionalFeeNote } from '@agent/ux/reasons';
 import { deployments } from '@/lib/addresses';
 import { bps, feeTier, pairPrice, quote } from '@/lib/format';
 import { quoteDecimalsOf } from '@/lib/chain-view';
@@ -14,7 +14,7 @@ import { isMock } from '@/lib/mock';
 import { useLiveLeague } from '@/lib/use-league';
 import { useWorld } from '@/lib/use-world';
 import { findPool } from '@/lib/world';
-import { useAccount } from 'wagmi';
+import { useAccount, useChainId } from 'wagmi';
 import type { Hex } from 'viem';
 
 export default function PoolPage() {
@@ -24,6 +24,8 @@ export default function PoolPage() {
     world.pools.find((p) => p.id.toLowerCase() === params.id.toLowerCase()) ??
     (world.live || world.loading ? undefined : findPool(params.id));
   const { isConnected } = useAccount();
+  const chainId = useChainId();
+  const feeNote = directionalFeeNote(chainId);
   const [amount, setAmount] = useState('100');
   const chainLeague = useLiveLeague(
     pool?.id as Hex | undefined,
@@ -41,12 +43,7 @@ export default function PoolPage() {
           <p className="min-h-16 text-sm text-muted" role="status">
             Reading getPool.
           </p>
-          <p className="text-sm text-muted">
-            The fee shown is the stored base fee. The hook on Ethereum Sepolia still charges that
-            stored fee. Source with a directional fee cap above zero charges more when a swap adds
-            to the heavy Funded token and less when it reduces the skew. The charged fee is not a
-            getPool field.
-          </p>
+          <p className="text-sm text-muted">{feeNote}</p>
         </header>
         <div className="overflow-x-auto">
           <table className="w-full min-w-[880px] text-left text-sm">
@@ -128,12 +125,7 @@ export default function PoolPage() {
           {feeTier(pool.baseFee)} · epoch {pool.epoch} · directional fee cap{' '}
           {bps(pool.dirFeeMaxBps)} of base
         </p>
-        <p className="text-sm text-muted">
-          The fee shown is the stored base fee. The hook on Ethereum Sepolia still charges that
-          stored fee. Source with a directional fee cap above zero charges more when a swap adds to
-          the heavy Funded token and less when it reduces the skew. The charged fee is not a getPool
-          field.
-        </p>
+        <p className="text-sm text-muted">{feeNote}</p>
       </header>
       <div className="grid gap-4 lg:grid-cols-[1fr_280px]">
         <StrategyTable rows={strategies} />

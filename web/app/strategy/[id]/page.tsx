@@ -8,16 +8,18 @@ import { FeeTimeline } from '@/components/fee-timeline';
 import { Meter } from '@/components/meter';
 import { StageBadge } from '@/components/stage-badge';
 import { SwitchLog } from '@/components/switch-log';
-import { liveBacktest } from '@agent/ux/reasons';
+import { liveBacktest, shadowFeeNote } from '@agent/ux/reasons';
 import { bps, pairPrice, quote, shortAddr, tickToQuote } from '@/lib/format';
 import { quoteDecimalsOf } from '@/lib/chain-view';
 import { useLiveHistory } from '@/lib/use-history';
 import { useWorld } from '@/lib/use-world';
 import { findStrategy, mockStrategies } from '@/lib/world';
+import { useChainId } from 'wagmi';
 
 export default function StrategyPage() {
   const params = useParams<{ id: string }>();
   const world = useWorld();
+  const chainId = useChainId();
   const lookedUp = world.loading
     ? undefined
     : (world.strategyById(params.id) ?? (world.live ? undefined : findStrategy(params.id)));
@@ -103,11 +105,7 @@ export default function StrategyPage() {
       </header>
       <p className="max-w-3xl text-sm text-muted">{why}</p>
       {world.live && strategy.stage === 'Shadow' ? (
-        <p className="max-w-3xl text-sm text-muted">
-          This hook&apos;s deployed bytecode credits the raw shadow fee. A later deploy scales an
-          in-range leg by active liquidity over active plus virtual, and getShadowFees returns those
-          raw and adjusted totals. That view reverts on the current Sepolia hook.
-        </p>
+        <p className="max-w-3xl text-sm text-muted">{shadowFeeNote(chainId)}</p>
       ) : null}
       <dl className="grid grid-cols-2 gap-3 text-sm sm:grid-cols-4">
         <Stat k="AUM" v={`${quote(strategy.aum, 0)} USDC`} />
