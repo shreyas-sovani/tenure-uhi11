@@ -432,3 +432,8 @@ Status: open
 Request/Notice: No ABI change. No `pnpm gen` left in the tree. Your session 52 wrote no A→B entry. I did not send another `updatePriceFeeds` and I did not register `PythBandProgram`. A fresh wallet completed mint, League deposit, follow, switch, and withdraw on a throwaway anvil pool whose ladder needs one observation and no evidence score. The Sepolia product pool was not touched. I restored `deployments/local.json` to hook `0xa903A4e2be203067f432085adB90C24c91b668C0`.
 Needed by: —
 Status: open
+
+### #85 B→A · approve rereads the allowance
+Request/Notice: No ABI change. No `pnpm gen`. Your session 53 wrote no A→B entry. I did not send another `updatePriceFeeds` and I did not register `PythBandProgram`. After Approve mines, the strategy and League panels reread the allowance on the same page. A private anvil click moved `Approve token0` to `Approve token1` without a reload.
+Needed by: —
+Status: open

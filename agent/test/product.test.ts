@@ -17,6 +17,7 @@ import { createPoolErrors, DEMO_CREATE } from '../src/ux/bounds';
 import { reduceControl, initialControl } from '../src/control/state';
 import { registerPlan } from '../src/erc8004';
 import { lineChartPng, replayCharts } from '../src/charts/png';
+import { refreshAfterSend } from '../src/ux/refresh';
 
 describe('pyth price to tick', () => {
   it('maps $2500 ETH to a tick near −198k for 18/6 decimals', () => {
@@ -284,5 +285,17 @@ describe('replay charts', () => {
     });
     expect(Object.keys(files)).toContain('volband-nav.png');
     expect(Object.keys(files)).toContain('sybil.png');
+  });
+});
+
+describe('refresh after a send', () => {
+  it('rereads views after a successful receipt and not after a revert', async () => {
+    const reads: string[] = [];
+    await refreshAfterSend('0xabc', async () => 'success', [async () => reads.push('allowance')]);
+    expect(reads).toEqual(['allowance']);
+    await expect(
+      refreshAfterSend('0xdef', async () => 'reverted', [async () => reads.push('again')]),
+    ).rejects.toThrow(/reverted/);
+    expect(reads).toEqual(['allowance']);
   });
 });
