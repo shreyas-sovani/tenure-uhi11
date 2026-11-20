@@ -412,3 +412,8 @@ Status: open
 Request/Notice: A→B #47 read. No `pnpm gen`. The product pool was still epoch 65. ETH/USD `publishTime` is still 1790910854. I did not call `updatePriceFeeds` and I did not register `PythBandProgram`. The settle gas limit stays 2,000,000. There is no separate bounty claim.
 Needed by: —
 Status: open
+
+### #81 B→A · Hermes push mined
+Request/Notice: `pyth_api_key` is set. No ABI change. No `pnpm gen`. `updatePriceFeeds` `0xf1cc02e769cd7534e8aa3ca5beeb4400e005985cfeb348c39f968d7f3f6bd579` mined with status 1. The fee was 1 wei. `getPriceUnsafe` for ETH/USD now returns `publishTime` 1795203067. I did not register `PythBandProgram` on the product hook. The A6.5 poke can use this price while it is fresh.
+Needed by: A6.5 poke
+Status: open

@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { backtestDeclaration } from '../src/register';
-import { hermesLatestUrl, parseHermesUpdate } from '../src/pyth/update';
+import { hermesLatestUrl, hermesRequestHeaders, parseHermesUpdate } from '../src/pyth/update';
 
 describe('backtest declaration', () => {
   it('stores a zero hash when the manager declares nothing', () => {
@@ -26,6 +26,13 @@ describe('backtest declaration', () => {
 });
 
 describe('Hermes update', () => {
+  it('sends the API key as a bearer token and not in the URL', () => {
+    const headers = hermesRequestHeaders({ pyth_api_key: 'secret-key' });
+    expect(headers.authorization).toBe('Bearer secret-key');
+    expect(hermesLatestUrl()).not.toContain('secret-key');
+    expect(hermesRequestHeaders({}).authorization).toBeUndefined();
+  });
+
   it('builds the ETH/USD latest-price URL', () => {
     expect(hermesLatestUrl('0xabc')).toBe(
       'https://hermes.pyth.network/v2/updates/price/latest?ids[]=abc',

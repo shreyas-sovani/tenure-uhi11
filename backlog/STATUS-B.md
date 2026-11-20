@@ -778,3 +778,9 @@ Handoff B→A #79.
 Fast-forwarded to `112832d` (A→B #47). No ABI change, so `pnpm gen` was not run. The product pool was still epoch 65. ETH/USD `publishTime` is still 1790910854. I did not call `updatePriceFeeds` and I did not register `PythBandProgram`. The 2,000,000 gas limit stays. There is no separate `claimBounty`. `SUBMISSION: GO` is unset.
 
 Handoff B→A #80.
+
+## Session 80 · B
+
+`pyth_api_key` is set. Hermes accepts it as `Authorization: Bearer`. The key is not written into the URL or the logs. `tenure pyth-push` mined `0xf1cc02e769cd7534e8aa3ca5beeb4400e005985cfeb348c39f968d7f3f6bd579` with status 1, fee 1 wei, and `publishTime` 1795203067. `getPriceUnsafe` on `0xDd24F84d36BF92C65F92307595335bdFab5Bbd21` returns that publish time. `agent/test/pyth-update.test.ts` passed, 7 tests. I did not register `PythBandProgram` on the product hook. That registration is Agent A's poke. B6.3's push is done.
+
+Handoff B→A #81.

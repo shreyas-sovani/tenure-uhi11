@@ -12,9 +12,7 @@
       Default applied meanwhile: `docs/deploy-vercel.md` + local `pnpm --filter @tenure/web build && start`; injected-wallet connector works without a WalletConnect id.
       After completion run: `pnpm gen:readme` (fills the live URL once `deployments/vercel.json` exists).
 
-- [ ] B6.3 · Hermes price push · PENDING-HUMAN · raised at B6.3 by B
-      What you need to do: Hermes `https://hermes.pyth.network/v2/updates/price/latest` returned HTTP 401 with no API key in `.env`. Provide a Hermes key the keeper can send, or confirm a public URL that returns the ETH/USD update bytes.
-      Default applied meanwhile: `tenure pyth-push` parses a Hermes v2 body and calls `updatePriceFeeds` with `getUpdateFee`. The live call stops at HTTP 401. The Sepolia price was not updated. `PythBandProgram` is still not registered on the product hook.
-      After completion run: `pnpm tenure pyth-push --rpc https://ethereum-sepolia-rpc.publicnode.com`
-
 ## Done
+
+- [x] B6.3 · Hermes price push · done by B
+      `pyth_api_key` is set. `tenure pyth-push` mined `0xf1cc02e769cd7534e8aa3ca5beeb4400e005985cfeb348c39f968d7f3f6bd579`. On-chain `publishTime` is 1795203067. `PythBandProgram` is still not registered on the product hook.
