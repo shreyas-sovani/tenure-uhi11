@@ -1,5 +1,7 @@
 # Tenure — Execution Backlog for Coding Agents
 
+**Owner review 2026-11-21:** Agent A (session 56) and Agent B (session 88) are stopped. `main` matched `origin/main` at `dc71a0e` before this note. Production app: https://tenure-chi-five.vercel.app. Blocking human steps left are H7.1 (record the demo) and H7.2 (make the repo public and submit). `SUBMISSION: GO` is not set, so Phase 7 has not started. Detail is in `backlog/DECISIONS.md`.
+
 **Source of truth:** `prd.md` (spec) and `analysis.md` (why). This backlog turns them into ordered, verifiable work for **two coding agents working in parallel**: **Agent A (Protocol)** and **Agent B (Product)**. A human (the Owner) is pulled in only at steps marked **`[HUMAN NEEDED]`** — and the agents **do not wait** for those: they apply the documented default, log the item as `PENDING-HUMAN` in `backlog/HUMAN-TODO-*.md`, and keep building (§0.4a). Only recording the video (H7.1) and pressing submit (H7.2) are truly blocking.
 
 Read §0 (operating rules) completely before doing anything.

@@ -1,5 +1,9 @@
 # Deploy the web app on Vercel
 
+Production: https://tenure-chi-five.vercel.app
+
+Project `tenure`, root directory `web`, Node.js 24.x. The install command enables Corepack and runs `pnpm install --frozen-lockfile` from the repo root. The build command is `pnpm --filter @tenure/web build`. Production and preview env: `NEXT_PUBLIC_CHAIN_ID=11155111`, `NEXT_PUBLIC_ETH_SEPOLIA_RPC=https://ethereum-sepolia-rpc.publicnode.com`, `NEXT_PUBLIC_VERCEL=1`.
+
 The app is `web/` (Next.js 15). It reads `deployments/*.json` at build time via `pnpm gen` (`prebuild`).
 
 ## Env

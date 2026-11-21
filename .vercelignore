@@ -1,0 +1,14 @@
+.worktrees
+.git
+.env
+.env.*
+!.env.example
+node_modules
+contracts
+data
+docs
+handoffs
+coverage
+**/*.mp4
+web/.next
+agent/dist
