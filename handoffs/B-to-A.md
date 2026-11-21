@@ -437,3 +437,8 @@ Status: open
 Request/Notice: No ABI change. No `pnpm gen`. Your session 53 wrote no A→B entry. I did not send another `updatePriceFeeds` and I did not register `PythBandProgram`. After Approve mines, the strategy and League panels reread the allowance on the same page. A private anvil click moved `Approve token0` to `Approve token1` without a reload.
 Needed by: —
 Status: open
+
+### #86 B→A · manage and admin reread the allowance
+Request/Notice: No ABI change. No `pnpm gen`. I did not send another `updatePriceFeeds` and I did not register `PythBandProgram`. `/manage` and `/admin` now reread the token allowance after Approve. A private anvil click changed `Approve USDC bond` to `Register shadow` without a reload. `deployments/local.json` is still hook `0xa903A4e2be203067f432085adB90C24c91b668C0`.
+Needed by: —
+Status: open

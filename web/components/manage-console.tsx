@@ -6,6 +6,7 @@ import {
   useAccount,
   useBlock,
   useChainId,
+  usePublicClient,
   useReadContract,
   useSignTypedData,
   useWriteContract,
@@ -15,6 +16,7 @@ import { intentDomain, targetTypes } from '@agent/eip712';
 import { prepareTarget } from '@agent/policy';
 import { parseWad, registerArgs, ZERO_ADDRESS, ZERO_BYTES32 } from '@agent/register';
 import { parseTokenAmount } from '@agent/ux/amounts';
+import { refreshAfterSend } from '@agent/ux/refresh';
 import { decideUnbond } from '@agent/ux/reasons';
 import { Meter } from '@/components/meter';
 import { ReasonButton } from '@/components/reason-button';
@@ -153,6 +155,7 @@ function RegisterForm({
   cap: number;
 }) {
   const { writeContractAsync, isPending } = useWriteContract();
+  const publicClient = usePublicClient();
   const [operator, setOperator] = useState(address ?? '');
   const [fee, setFee] = useState('500');
   const [mode, setMode] = useState<'intent' | 'volband'>('intent');
@@ -209,6 +212,18 @@ function RegisterForm({
   else if (prepared.errors.length > 0) reason = prepared.errors[0] ?? '';
   const disabled = reason !== '' || isPending;
 
+  async function refresh(hash: Hex) {
+    await refreshAfterSend(
+      hash,
+      async (sent) => {
+        if (!publicClient) return 'success';
+        const receipt = await publicClient.waitForTransactionReceipt({ hash: sent });
+        return receipt.status === 'success' ? 'success' : 'reverted';
+      },
+      [() => allowance.refetch()],
+    );
+  }
+
   async function send() {
     if (!quote || bond === undefined || !address) return;
     setStatus('');
@@ -220,6 +235,7 @@ function RegisterForm({
           functionName: 'approve',
           args: [hook, maxUint256],
         });
+        await refresh(hash);
         setStatus(`Approve ${quoteSymbol} ${hash}`);
         return;
       }
@@ -397,6 +413,7 @@ function TargetForm({
   address?: Address;
 }) {
   const { writeContractAsync, isPending } = useWriteContract();
+  const publicClient = usePublicClient();
   const { signTypedDataAsync } = useSignTypedData();
   const chainId = useChainId();
   const block = useBlock({ query: { enabled: live } });
@@ -607,6 +624,18 @@ function TargetForm({
   else if ((allow0.data ?? 0n) < amt0) bondLabel = `Approve ${pool.token0.symbol}`;
   else if ((allow1.data ?? 0n) < amt1) bondLabel = `Approve ${pool.token1.symbol}`;
 
+  async function refreshBond(hash: Hex) {
+    await refreshAfterSend(
+      hash,
+      async (sent) => {
+        if (!publicClient) return 'success';
+        const receipt = await publicClient.waitForTransactionReceipt({ hash: sent });
+        return receipt.status === 'success' ? 'success' : 'reverted';
+      },
+      [() => allow0.refetch(), () => allow1.refetch()],
+    );
+  }
+
   async function sendBond() {
     if (amt0 === null || amt1 === null) return;
     setStatus('');
@@ -618,6 +647,7 @@ function TargetForm({
           functionName: 'approve',
           args: [hook, maxUint256],
         });
+        await refreshBond(hash);
         setStatus(`Approve ${pool.token0.symbol} ${hash}`);
         return;
       }
@@ -628,6 +658,7 @@ function TargetForm({
           functionName: 'approve',
           args: [hook, maxUint256],
         });
+        await refreshBond(hash);
         setStatus(`Approve ${pool.token1.symbol} ${hash}`);
         return;
       }
