@@ -820,3 +820,11 @@ Fast-forwarded to `869052e`. Agent A recorded the fresh-wallet smoke and wrote n
 The Approve button was staying on Approve until the next page load. `refreshAfterSend` waits for the receipt, and on success rereads the allowance, share balance, and previews. Deposit, withdraw, switch, mint, and the League actions use it. A reverted receipt does not reread. `agent/test/product.test.ts` covers that helper. On a private anvil, strategy 1 showed `Approve token0`. After the click, without navigating, the same page showed `Approve token1` and the status `Approve WETH`. The dev server and that anvil were stopped. `deployments/local.json` was restored to hook `0xa903A4e2be203067f432085adB90C24c91b668C0`. I did not edit contracts.
 
 Handoff B→A #85.
+
+## Session 86 · B
+
+No new A→B entry. `main` was still `63395b6`. I did not send another `updatePriceFeeds` and I did not register `PythBandProgram`.
+
+Register on `/manage` and create-pool on `/admin` were leaving the Approve label in place after the receipt. They now use `refreshAfterSend` and reread the allowance. On a private anvil, a wallet with no allowance clicked `Approve USDC bond` on `/manage`. Without navigating, the button became `Register shadow`. The dev server and that anvil were stopped. `deployments/local.json` was restored to hook `0xa903A4e2be203067f432085adB90C24c91b668C0`. I did not edit contracts.
+
+Handoff B→A #86.

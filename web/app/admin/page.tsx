@@ -1,12 +1,13 @@
 'use client';
 
 import { useState } from 'react';
-import { maxUint256, type Address } from 'viem';
-import { useAccount, useReadContract, useWriteContract } from 'wagmi';
+import { maxUint256, type Address, type Hex } from 'viem';
+import { useAccount, usePublicClient, useReadContract, useWriteContract } from 'wagmi';
 import { getSqrtPriceAtTick } from '@agent/math/tick';
 import { ReasonButton } from '@/components/reason-button';
 import { TxNote } from '@/components/tx-note';
 import { DEMO_CREATE, createPoolErrors, type CreateDraft } from '@agent/ux/bounds';
+import { refreshAfterSend } from '@agent/ux/refresh';
 import { mockERC20Abi, tenureHookAbi } from '@/lib/abi';
 import { isMock } from '@/lib/mock';
 import { useTenure } from '@/lib/useTenure';
@@ -17,6 +18,7 @@ export default function AdminPage() {
   const world = useWorld();
   const tenure = useTenure();
   const { writeContractAsync, isPending } = useWriteContract();
+  const publicClient = usePublicClient();
   const livePool = world.live ? world.pools[0] : undefined;
   const pool = livePool ?? findPool(DEMO_POOL)!;
   const strategies = livePool ? world.strategies(livePool.id) : [];
@@ -86,6 +88,18 @@ export default function AdminPage() {
           : '';
   const onVercel = process.env.NEXT_PUBLIC_VERCEL === '1';
 
+  async function refresh(hash: Hex) {
+    await refreshAfterSend(
+      hash,
+      async (sent) => {
+        if (!publicClient) return 'success';
+        const receipt = await publicClient.waitForTransactionReceipt({ hash: sent });
+        return receipt.status === 'success' ? 'success' : 'reverted';
+      },
+      [() => allow0.refetch(), () => allow1.refetch()],
+    );
+  }
+
   async function sendCreate() {
     if (!hook || !currency0 || !currency1 || !address) return;
     const sensor = 1_000_000n;
@@ -98,6 +112,7 @@ export default function AdminPage() {
           functionName: 'approve',
           args: [hook, maxUint256],
         });
+        await refresh(hash);
         setStatus(`Approve token0 ${hash}`);
         return;
       }
@@ -108,6 +123,7 @@ export default function AdminPage() {
           functionName: 'approve',
           args: [hook, maxUint256],
         });
+        await refresh(hash);
         setStatus(`Approve token1 ${hash}`);
         return;
       }
