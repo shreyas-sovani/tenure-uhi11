@@ -123,7 +123,7 @@ first target and whenever `|spot − currentCenter| > tau · currentHalf`. `DEFA
 `getPriceNoOlderThan(priceId, 60)` and centers the band on that price. A stale, missing, or non-positive
 price returns `shouldUpdate = false` and does not revert. Ethereum Sepolia Pyth Core is
 `0xDd24F84d36BF92C65F92307595335bdFab5Bbd21`. The program is view-only. The keeper pushes
-`updatePriceFeeds`; the program does not.
+`updatePriceFeeds`; the program does not. The deployed program is not registered on the Ethereum Sepolia product hook. At block 12,181,055 the stored `publishTime` is 51,173 seconds old, the product spot tick is 199680, and `maxOffset` is 2000, so a band centered near tick 202595 would not apply.
 
 ## Shadow ledger
 
