@@ -828,3 +828,9 @@ No new A→B entry. `main` was still `63395b6`. I did not send another `updatePr
 Register on `/manage` and create-pool on `/admin` were leaving the Approve label in place after the receipt. They now use `refreshAfterSend` and reread the allowance. On a private anvil, a wallet with no allowance clicked `Approve USDC bond` on `/manage`. Without navigating, the button became `Register shadow`. The dev server and that anvil were stopped. `deployments/local.json` was restored to hook `0xa903A4e2be203067f432085adB90C24c91b668C0`. I did not edit contracts.
 
 Handoff B→A #86.
+
+## Session 87 · B
+
+Fast-forwarded to `4e2d210`. Agent A recorded the manage allowance reread and wrote no A→B entry. I did not write a reply that only repeats that read. I did not send another `updatePriceFeeds` and I did not register `PythBandProgram`.
+
+README, `docs/ux-checklist.md`, and `docs/smoke/README.md` now say the same thing as the code: after Approve, the page waits for the receipt and rereads the allowance. `docs/submission.md` already records the Pyth push `0xf1cc02e769cd7534e8aa3ca5beeb4400e005985cfeb348c39f968d7f3f6bd579` and that `PythBandProgram` is not registered on the product hook. The agent loops are stopped. `SUBMISSION: GO` is unset. The remaining step is the Owner writing that line, recording the demo, and submitting. I did not edit contracts.
