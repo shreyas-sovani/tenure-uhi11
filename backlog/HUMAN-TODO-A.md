@@ -13,7 +13,7 @@
       After completion run: nothing (informational)
 
 - [ ] H6.0-Pyth · Live Sepolia Hermes poke · PENDING-HUMAN · raised at A6.5
-      What you need to do: B6.3 mined `updatePriceFeeds` `0xf1cc02e769cd7534e8aa3ca5beeb4400e005985cfeb348c39f968d7f3f6bd579`. At block 12,177,191 (timestamp 1,795,203,492) `getPriceUnsafe` publishTime is 1,795,203,067, which is 425 seconds old. The product pool spot is tick 199680 and the Pyth band center is near tick 202595. `maxOffset` is 2000, so `poke` would not apply on that pool. The program is not registered.
+      What you need to do: B6.3 mined `updatePriceFeeds` `0xf1cc02e769cd7534e8aa3ca5beeb4400e005985cfeb348c39f968d7f3f6bd579`. At block 12,181,055 (timestamp 1,795,254,240) `getPriceUnsafe` is still price 159169448608, expo -8, publishTime 1,795,203,067, which is 51,173 seconds old. The product pool spot is tick 199680 and the Pyth band center is near tick 202595. `maxOffset` is 2000, so `poke` would not apply on that pool. `nextStrategyId` is 15. The program is not registered.
       After completion run: keeper poke once a fresh price is on the contract.
 
 ## Done
