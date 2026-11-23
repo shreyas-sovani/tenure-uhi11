@@ -329,11 +329,11 @@ export function CapitalPanel({
   const token1 = pool?.token1.symbol ?? 'token1';
   return (
     <section
-      className="space-y-4 rounded-md border border-line bg-panel p-4"
+      className="space-y-4 rounded-md border border-line bg-panel p-5"
       aria-label="Deposit, withdraw, or switch"
     >
-      <h2 className="text-sm font-semibold">Capital</h2>
-      <p className="text-xs text-muted">
+      <h2 className="text-lg font-medium">Capital</h2>
+      <p className="text-[13px] text-muted">
         {chainLive
           ? 'Deposit and withdraw call the hook. Switch sends when previewSwitch succeeds.'
           : 'Mock mode shows the button reasons without sending.'}
@@ -346,20 +346,20 @@ export function CapitalPanel({
           onClick={() => void send('faucet')}
         />
       ) : null}
-      <label className="block text-xs text-muted">
+      <label className="block text-[13px] font-medium text-muted">
         {token0} amount
         <input
-          className="mt-1 w-full rounded-sm border border-line bg-ink px-2 py-1 text-sm"
+          className="mt-1 w-full rounded-sm border border-line bg-white px-3 py-2.5 text-sm text-fg placeholder:text-muted focus:border-accent focus:outline focus:outline-2 focus:outline-accent"
           value={amount0}
           onChange={(e) => setAmount0(e.target.value)}
           inputMode="decimal"
         />
       </label>
       {chainLive ? (
-        <label className="block text-xs text-muted">
+        <label className="block text-[13px] font-medium text-muted">
           {token1} amount
           <input
-            className="mt-1 w-full rounded-sm border border-line bg-ink px-2 py-1 text-sm"
+            className="mt-1 w-full rounded-sm border border-line bg-white px-3 py-2.5 text-sm text-fg placeholder:text-muted focus:border-accent focus:outline focus:outline-2 focus:outline-accent"
             value={amount1}
             onChange={(e) => setAmount1(e.target.value)}
             inputMode="decimal"
@@ -367,7 +367,7 @@ export function CapitalPanel({
         </label>
       ) : null}
       {chainLive && previewIn.data !== undefined ? (
-        <p className="text-xs text-muted">
+        <p className="text-[13px] text-muted">
           previewDeposit <span className="num">{previewIn.data.toString()}</span> shares
         </p>
       ) : null}
@@ -377,33 +377,33 @@ export function CapitalPanel({
         disabled={depositDecision.disabled || isPending}
         onClick={chainLive ? () => void send('deposit') : undefined}
       />
-      <label className="block text-xs text-muted">
+      <label className="block text-[13px] font-medium text-muted">
         Shares
         {chainLive && balance.data !== undefined ? ` (you have ${balance.data.toString()})` : ''}
         <input
-          className="mt-1 w-full rounded-sm border border-line bg-ink px-2 py-1 text-sm"
+          className="mt-1 w-full rounded-sm border border-line bg-white px-3 py-2.5 text-sm text-fg placeholder:text-muted focus:border-accent focus:outline focus:outline-2 focus:outline-accent"
           value={shares}
           onChange={(e) => setShares(e.target.value)}
           inputMode="decimal"
         />
       </label>
       {chainLive && previewOut.data ? (
-        <p className="text-xs text-muted">
+        <p className="text-[13px] text-muted">
           previewWithdraw <span className="num">{previewOut.data[0].toString()}</span> {token0} /{' '}
           <span className="num">{previewOut.data[1].toString()}</span> {token1}
         </p>
       ) : null}
-      <label className="block text-xs text-muted">
+      <label className="block text-[13px] font-medium text-muted">
         Slippage floor (bps)
         <input
-          className="mt-1 w-full rounded-sm border border-line bg-ink px-2 py-1 text-sm"
+          className="mt-1 w-full rounded-sm border border-line bg-white px-3 py-2.5 text-sm text-fg placeholder:text-muted focus:border-accent focus:outline focus:outline-2 focus:outline-accent"
           value={slippage}
           onChange={(e) => setSlippage(e.target.value)}
           inputMode="numeric"
         />
       </label>
       {bonded !== undefined && bonded > 0n ? (
-        <p className="text-xs text-muted">
+        <p className="text-[13px] text-muted">
           {`Bonded shares locked: ${bonded.toString()}. The manager withdraws those shares after unbond.`}
         </p>
       ) : null}
@@ -413,10 +413,10 @@ export function CapitalPanel({
         disabled={withdrawDecision.disabled || isPending}
         onClick={chainLive ? () => void send('withdraw') : undefined}
       />
-      <label className="block text-xs text-muted">
+      <label className="block text-[13px] font-medium text-muted">
         Switch into
         <select
-          className="mt-1 w-full rounded-sm border border-line bg-ink px-2 py-1 text-sm"
+          className="mt-1 w-full rounded-sm border border-line bg-white px-3 py-2.5 text-sm text-fg placeholder:text-muted focus:border-accent focus:outline focus:outline-2 focus:outline-accent"
           value={to}
           onChange={(e) => setTo(e.target.value)}
         >
@@ -428,12 +428,12 @@ export function CapitalPanel({
         </select>
       </label>
       {previewSwitchEnabled && preview.isSuccess && preview.data !== undefined ? (
-        <p className="text-xs text-muted">
+        <p className="text-[13px] text-muted">
           previewSwitch <span className="num">{preview.data.toString()}</span> shares
         </p>
       ) : null}
       {dest?.gate != null ? (
-        <p className="text-xs text-muted">
+        <p className="text-[13px] text-muted">
           This destination has a gate. The switch call checks it.
         </p>
       ) : null}
@@ -444,7 +444,7 @@ export function CapitalPanel({
         onClick={chainLive ? () => void sendSwitch() : undefined}
       />
       {strategy.stage === 'Frozen' ? (
-        <p className="text-xs text-loss">
+        <p className="text-[13px] text-loss">
           Withdrawals stay open while frozen. The manager&apos;s bonded shares stay locked until
           unbond.
         </p>

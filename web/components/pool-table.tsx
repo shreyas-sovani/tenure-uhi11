@@ -12,17 +12,17 @@ export function PoolTable({
   strategies: (poolId: PoolView['id']) => StrategyView[];
 }) {
   return (
-    <div className="overflow-x-auto">
-      <table className="w-full min-w-[720px] text-left text-sm">
+    <div className="overflow-x-auto rounded-md border border-line bg-panel">
+      <table className="w-full min-w-[720px] text-left text-[15px]">
         <caption className="sr-only">Tenure pools</caption>
-        <thead className="text-xs uppercase tracking-wide text-muted">
-          <tr>
-            <th className="py-2 pr-4 font-medium">Pool</th>
-            <th className="py-2 pr-4 font-medium">Valuation</th>
-            <th className="py-2 pr-4 font-medium">Base fee</th>
-            <th className="py-2 pr-4 font-medium">Epoch</th>
-            <th className="py-2 pr-4 font-medium">AUM</th>
-            <th className="py-2 font-medium">Stages</th>
+        <thead className="text-[13px] font-medium text-muted">
+          <tr className="border-b border-line">
+            <th className="py-3 pl-4 pr-4 font-medium">Pool</th>
+            <th className="py-3 pr-4 font-medium">Valuation</th>
+            <th className="py-3 pr-4 font-medium">Base fee</th>
+            <th className="py-3 pr-4 font-medium">Epoch</th>
+            <th className="py-3 pr-4 font-medium">AUM</th>
+            <th className="py-3 pr-4 font-medium">Stages</th>
           </tr>
         </thead>
         <tbody>
@@ -32,24 +32,24 @@ export function PoolTable({
             const aum = rows.reduce((s, x) => s + x.aum, 0);
             const counts = stageCounts(rows);
             return (
-              <tr key={p.id} className="border-t border-line">
-                <td className="py-3 pr-4">
-                  <Link href={`/pool/${p.id}`} className="font-medium text-accent hover:underline">
+              <tr key={p.id} className="border-t border-line transition-colors hover:bg-[#f2f5f6]">
+                <td className="py-3.5 pl-4 pr-4">
+                  <Link href={`/pool/${p.id}`} className="nav-link font-medium text-accent">
                     {p.label}
                   </Link>
-                  <div className="text-xs text-muted">spacing {p.tickSpacing}</div>
+                  <div className="mt-0.5 text-[13px] text-muted">spacing {p.tickSpacing}</div>
                 </td>
-                <td className="num py-3 pr-4">
+                <td className="num py-3.5 pr-4">
                   {quote(price.price)} {price.label}
-                  <div className="text-xs text-muted">σ {quote(p.sigmaTicks)} ticks</div>
+                  <div className="mt-0.5 text-[13px] text-muted">σ {quote(p.sigmaTicks)} ticks</div>
                 </td>
-                <td className="num py-3 pr-4">{feeTier(p.baseFee)}</td>
-                <td className="num py-3 pr-4">
+                <td className="num py-3.5 pr-4">{feeTier(p.baseFee)}</td>
+                <td className="num py-3.5 pr-4">
                   {p.epoch}
                   <span className="text-muted"> · {p.epochLength}s</span>
                 </td>
-                <td className="num py-3 pr-4">{quote(aum, 0)}</td>
-                <td className="py-3 text-xs text-muted">
+                <td className="num py-3.5 pr-4">{quote(aum, 0)}</td>
+                <td className="py-3.5 pr-4 text-[13px] text-muted">
                   {counts.Funded} funded · {counts.Seeded} seeded · {counts.Shadow} shadow ·{' '}
                   {counts.Frozen} frozen
                 </td>

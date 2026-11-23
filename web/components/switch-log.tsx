@@ -192,9 +192,9 @@ function SwitchLogView({
       ) : rows.length === 0 ? (
         <p className="mt-2 text-muted">No switches in this window.</p>
       ) : (
-        <ul className="mt-2 space-y-1">
+        <ul className="mt-3 divide-y divide-line">
           {rows.map((row) => (
-            <li key={`${row.tx}-${row.logIndex}`} className="num">
+            <li key={`${row.tx}-${row.logIndex}`} className="num py-2.5 first:pt-0">
               Block {row.blockNumber.toString()}: {row.shares.toString()} shares from{' '}
               {row.from.toString()} to {row.to.toString()} for {shortAddr(row.who)}
             </li>

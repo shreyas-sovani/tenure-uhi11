@@ -29,7 +29,8 @@ import { useWorld } from '@/lib/use-world';
 import type { PoolView, StrategyView } from '@/lib/world';
 
 const ZERO = ZERO_ADDRESS;
-const field = 'mt-1 w-full rounded-sm border border-line bg-ink px-2 py-1 text-sm text-fg';
+const field =
+  'mt-1 w-full rounded-sm border border-line bg-white px-3 py-2.5 text-sm text-fg placeholder:text-muted focus:border-accent focus:outline focus:outline-2 focus:outline-accent';
 
 function same(a?: string, b?: string): boolean {
   return a !== undefined && b !== undefined && a.toLowerCase() === b.toLowerCase();
@@ -69,7 +70,7 @@ export function ManageConsole() {
   return (
     <div className="space-y-6">
       <header>
-        <h1 className="text-2xl font-semibold">Manage</h1>
+        <h1 className="text-2xl font-medium">Manage</h1>
         <p className="mt-1 max-w-2xl text-sm text-muted">
           Register a shadow against the quote-token bond, sign an EIP-712 target, or point the
           strategy at VolBand. A Shadow posts its bond with postBond once it is ladder-eligible or
@@ -85,7 +86,7 @@ export function ManageConsole() {
           {world.banner}
         </p>
       ) : null}
-      <label className="block text-xs text-muted">
+      <label className="block text-[13px] font-medium text-muted">
         Pool
         <select className={field} value={pool.id} onChange={(e) => setPoolId(e.target.value)}>
           {world.pools.map((p) => (
@@ -281,22 +282,22 @@ function RegisterForm({
   }
 
   return (
-    <section className="space-y-3 rounded-md border border-line bg-panel p-4">
-      <h2 className="text-sm font-semibold">Register a shadow</h2>
-      <p className="text-xs text-muted">
+    <section className="space-y-4 rounded-md border border-line bg-panel p-5">
+      <h2 className="text-lg font-medium">Register a shadow</h2>
+      <p className="text-[13px] text-muted">
         Bond {bond === undefined ? '…' : bond.toString()} raw {quoteSymbol}. The connected wallet is
         the manager. Raises of the fee wait until the next epoch; this sets the opening fee.
       </p>
       <div className="grid gap-3 md:grid-cols-2">
-        <label className="text-xs text-muted">
+        <label className="text-[13px] font-medium text-muted">
           Operator
           <input className={field} value={operator} onChange={(e) => setOperator(e.target.value)} />
         </label>
-        <label className="text-xs text-muted">
+        <label className="text-[13px] font-medium text-muted">
           Performance fee (bps, cap {cap})
           <input className={field} value={fee} onChange={(e) => setFee(e.target.value)} />
         </label>
-        <label className="text-xs text-muted">
+        <label className="text-[13px] font-medium text-muted">
           Brain
           <select
             className={field}
@@ -307,17 +308,17 @@ function RegisterForm({
             <option value="volband">VolBandProgram</option>
           </select>
         </label>
-        <label className="text-xs text-muted">
+        <label className="text-[13px] font-medium text-muted">
           Core weight (bps)
           <input className={field} value={core} onChange={(e) => setCore(e.target.value)} />
         </label>
         {mode === 'volband' ? (
           <>
-            <label className="text-xs text-muted">
+            <label className="text-[13px] font-medium text-muted">
               k
               <input className={field} value={k} onChange={(e) => setK(e.target.value)} />
             </label>
-            <label className="text-xs text-muted">
+            <label className="text-[13px] font-medium text-muted">
               Horizon (blocks)
               <input
                 className={field}
@@ -325,11 +326,11 @@ function RegisterForm({
                 onChange={(e) => setHorizon(e.target.value)}
               />
             </label>
-            <label className="text-xs text-muted">
+            <label className="text-[13px] font-medium text-muted">
               tau
               <input className={field} value={tau} onChange={(e) => setTau(e.target.value)} />
             </label>
-            <label className="text-xs text-muted">
+            <label className="text-[13px] font-medium text-muted">
               Min / max half
               <span className="mt-1 flex gap-2">
                 <input
@@ -346,23 +347,23 @@ function RegisterForm({
             </label>
           </>
         ) : null}
-        <label className="text-xs text-muted">
+        <label className="text-[13px] font-medium text-muted">
           Tick lower
           <input className={field} value={lower} onChange={(e) => setLower(e.target.value)} />
         </label>
-        <label className="text-xs text-muted">
+        <label className="text-[13px] font-medium text-muted">
           Tick upper
           <input className={field} value={upper} onChange={(e) => setUpper(e.target.value)} />
         </label>
-        <label className="text-xs text-muted">
+        <label className="text-[13px] font-medium text-muted">
           Gate (optional)
           <input className={field} value={gate} onChange={(e) => setGate(e.target.value)} />
         </label>
-        <label className="text-xs text-muted">
+        <label className="text-[13px] font-medium text-muted">
           Backtest hash (optional bytes32)
           <input className={field} value={backtest} onChange={(e) => setBacktest(e.target.value)} />
         </label>
-        <label className="text-xs text-muted">
+        <label className="text-[13px] font-medium text-muted">
           Claimed alpha (bps, optional)
           <input
             className={field}
@@ -370,7 +371,7 @@ function RegisterForm({
             onChange={(e) => setClaimedAlpha(e.target.value)}
           />
         </label>
-        <label className="text-xs text-muted">
+        <label className="text-[13px] font-medium text-muted">
           Claimed drawdown (bps, optional)
           <input
             className={field}
@@ -378,7 +379,7 @@ function RegisterForm({
             onChange={(e) => setClaimedDd(e.target.value)}
           />
         </label>
-        <label className="text-xs text-muted">
+        <label className="text-[13px] font-medium text-muted">
           ERC-8004 agent id (optional)
           <input className={field} value={agentId} onChange={(e) => setAgentId(e.target.value)} />
         </label>
@@ -479,7 +480,7 @@ function TargetForm({
   });
   if (!strategy) {
     return (
-      <section className="rounded-md border border-line bg-panel p-4 text-sm text-muted">
+      <section className="rounded-md border border-line bg-panel p-5 text-sm text-muted">
         This pool has no strategies yet.
       </section>
     );
@@ -705,9 +706,9 @@ function TargetForm({
   }
 
   return (
-    <section className="space-y-3 rounded-md border border-line bg-panel p-4">
-      <h2 className="text-sm font-semibold">Strategy</h2>
-      <label className="block text-xs text-muted">
+    <section className="space-y-4 rounded-md border border-line bg-panel p-5">
+      <h2 className="text-lg font-medium">Strategy</h2>
+      <label className="block text-[13px] font-medium text-muted">
         Strategy
         <select
           className={field}
@@ -744,29 +745,29 @@ function TargetForm({
           hint={`${strategy.evidence.toFixed(2)} / ${strategy.evidenceRequired.toFixed(2)}`}
         />
       </div>
-      <p className="text-xs text-muted">
+      <p className="text-[13px] text-muted">
         {strategy.stage === 'Shadow' && !strategy.eligible
           ? `Not promoted yet: need ${strategy.nRequired} observations (have ${strategy.n}) and evidence ${strategy.evidenceRequired.toFixed(2)}.`
           : `Stage ${strategy.stage}. Drawdown ${bps(strategy.maxDdBps)} against ${bps(strategy.ddLimitBps)}.`}
       </p>
       <div className="grid gap-3 md:grid-cols-2">
-        <label className="text-xs text-muted">
+        <label className="text-[13px] font-medium text-muted">
           Tick lower
           <input className={field} value={lower} onChange={(e) => setLower(e.target.value)} />
         </label>
-        <label className="text-xs text-muted">
+        <label className="text-[13px] font-medium text-muted">
           Tick upper
           <input className={field} value={upper} onChange={(e) => setUpper(e.target.value)} />
         </label>
-        <label className="text-xs text-muted">
+        <label className="text-[13px] font-medium text-muted">
           Core weight (bps)
           <input className={field} value={core} onChange={(e) => setCore(e.target.value)} />
         </label>
-        <label className="text-xs text-muted">
+        <label className="text-[13px] font-medium text-muted">
           Performance fee (bps)
           <input className={field} value={fee} onChange={(e) => setFee(e.target.value)} />
         </label>
-        <label className="text-xs text-muted md:col-span-2">
+        <label className="text-[13px] font-medium text-muted md:col-span-2">
           Operator
           <input className={field} value={operator} onChange={(e) => setOperator(e.target.value)} />
         </label>
@@ -803,11 +804,11 @@ function TargetForm({
           disabled={unbond.disabled || isPending}
           onClick={() => void sendUnbond()}
         />
-        <label className="text-xs text-muted">
+        <label className="text-[13px] font-medium text-muted">
           Bond {pool.token0.symbol}
           <input className={field} value={bond0} onChange={(e) => setBond0(e.target.value)} />
         </label>
-        <label className="text-xs text-muted">
+        <label className="text-[13px] font-medium text-muted">
           Bond {pool.token1.symbol}
           <input className={field} value={bond1} onChange={(e) => setBond1(e.target.value)} />
         </label>
@@ -833,7 +834,7 @@ function TargetForm({
 function PolicyList({ errors, width }: { errors: string[]; width: number }) {
   return (
     <div className="text-sm">
-      <p className="text-xs uppercase tracking-wide text-muted">Policy preview</p>
+      <p className="text-[13px] font-medium uppercase tracking-wide text-muted">Policy preview</p>
       {errors.length === 0 ? (
         <p className="text-gain">Inside policy. Width {width} after alignment.</p>
       ) : (

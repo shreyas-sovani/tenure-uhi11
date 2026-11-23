@@ -224,56 +224,66 @@ export default function AdminPage() {
   }
 
   return (
-    <div className="space-y-6">
+    <main id="top" className="mx-auto max-w-6xl space-y-6 px-4 pb-16 pt-[120px] max-sm:pt-[156px]">
       <header>
-        <h1 className="text-2xl font-semibold">Admin</h1>
+        <h1 className="text-2xl font-medium">Admin</h1>
         <p className="mt-1 max-w-2xl text-sm text-muted">
           Curators create pools, fast-track a manager, and pause deposits. They cannot move funds.
         </p>
       </header>
-      <section className="space-y-3 rounded-md border border-line bg-panel p-4">
-        <h2 className="text-sm font-semibold">Create pool</h2>
-        <div className="grid gap-3 sm:grid-cols-3">
-          <Field
-            label="Tick spacing"
-            value={draft.tickSpacing}
-            onChange={(n) => setDraft({ ...draft, tickSpacing: n })}
-          />
-          <Field
-            label="Base fee"
-            value={draft.baseFee}
-            onChange={(n) => setDraft({ ...draft, baseFee: n })}
-          />
-          <Field
-            label="Epoch seconds"
-            value={draft.epochLength}
-            onChange={(n) => setDraft({ ...draft, epochLength: n })}
-          />
-          <Field
-            label="K twap"
-            value={draft.kTwap}
-            onChange={(n) => setDraft({ ...draft, kTwap: n })}
-          />
-          <Field
-            label="Curator cut bps"
-            value={draft.curatorCutBps}
-            onChange={(n) => setDraft({ ...draft, curatorCutBps: n })}
-          />
-          <Field
-            label="Max funded"
-            value={draft.maxFundedStrategies}
-            onChange={(n) => setDraft({ ...draft, maxFundedStrategies: n })}
-          />
-          <label className="text-xs text-muted">
-            Starting tick
-            <input
-              className="mt-1 w-full rounded-sm border border-line bg-ink px-2 py-1 text-sm text-fg"
-              value={tick}
-              onChange={(e) => setTick(e.target.value)}
-            />
-          </label>
+      <section className="space-y-4 rounded-md border border-line bg-panel p-5">
+        <h2 className="text-lg font-medium">Create pool</h2>
+        <div className="space-y-4">
+          <div className="space-y-3 rounded-sm border border-line p-4">
+            <p className="text-[13px] font-medium text-muted">Pool parameters</p>
+            <div className="grid gap-3 sm:grid-cols-2">
+              <Field
+                label="Tick spacing"
+                value={draft.tickSpacing}
+                onChange={(n) => setDraft({ ...draft, tickSpacing: n })}
+              />
+              <Field
+                label="Base fee"
+                value={draft.baseFee}
+                onChange={(n) => setDraft({ ...draft, baseFee: n })}
+              />
+              <Field
+                label="Epoch seconds"
+                value={draft.epochLength}
+                onChange={(n) => setDraft({ ...draft, epochLength: n })}
+              />
+              <label className="text-[13px] font-medium text-muted">
+                Starting tick
+                <input
+                  className="mt-1 w-full rounded-sm border border-line bg-white px-3 py-2.5 text-sm text-fg placeholder:text-muted focus:border-accent focus:outline focus:outline-2 focus:outline-accent"
+                  value={tick}
+                  onChange={(e) => setTick(e.target.value)}
+                />
+              </label>
+            </div>
+          </div>
+          <div className="space-y-3 rounded-sm border border-line p-4">
+            <p className="text-[13px] font-medium text-muted">Program settings</p>
+            <div className="grid gap-3 sm:grid-cols-3">
+              <Field
+                label="K twap"
+                value={draft.kTwap}
+                onChange={(n) => setDraft({ ...draft, kTwap: n })}
+              />
+              <Field
+                label="Curator cut bps"
+                value={draft.curatorCutBps}
+                onChange={(n) => setDraft({ ...draft, curatorCutBps: n })}
+              />
+              <Field
+                label="Max funded"
+                value={draft.maxFundedStrategies}
+                onChange={(n) => setDraft({ ...draft, maxFundedStrategies: n })}
+              />
+            </div>
+          </div>
         </div>
-        <p className="text-xs text-muted">
+        <p className="text-[13px] text-muted">
           Pair is this deployment&apos;s WETH/USDC. The ladder is the demo ladder. Each token
           approves a 1e6 sensor reserve.
         </p>
@@ -293,13 +303,13 @@ export default function AdminPage() {
           onClick={() => void sendCreate()}
         />
       </section>
-      <section className="space-y-3 rounded-md border border-line bg-panel p-4">
-        <h2 className="text-sm font-semibold">Curator actions</h2>
+      <section className="space-y-4 rounded-md border border-line bg-panel p-5">
+        <h2 className="text-lg font-medium">Curator actions</h2>
         {world.live ? (
-          <label className="block text-xs text-muted">
+          <label className="block text-[13px] font-medium text-muted">
             Strategy
             <select
-              className="mt-1 w-full rounded-sm border border-line bg-ink px-2 py-1 text-sm"
+              className="mt-1 w-full rounded-sm border border-line bg-white px-3 py-2.5 text-sm text-fg placeholder:text-muted focus:border-accent focus:outline focus:outline-2 focus:outline-accent"
               value={picked?.id ?? ''}
               onChange={(e) => setTrackId(e.target.value)}
             >
@@ -331,18 +341,18 @@ export default function AdminPage() {
         />
         {status ? <TxNote text={status} /> : null}
       </section>
-      <section className="space-y-3 rounded-md border border-line bg-panel p-4">
-        <h2 className="text-sm font-semibold">Flow simulator</h2>
+      <section className="space-y-4 rounded-md border border-line bg-panel p-5">
+        <h2 className="text-lg font-medium">Flow simulator</h2>
         {onVercel ? (
           <p className="text-sm text-muted">
             Disabled on Vercel. Run `pnpm tenure control` locally.
           </p>
         ) : (
           <>
-            <label className="text-xs text-muted">
+            <label className="block text-[13px] font-medium text-muted">
               Preset
               <select
-                className="ml-2 rounded-sm border border-line bg-ink px-2 py-1 text-sm"
+                className="mt-1 w-full rounded-sm border border-line bg-white px-3 py-2.5 text-sm text-fg placeholder:text-muted focus:border-accent focus:outline focus:outline-2 focus:outline-accent"
                 value={preset}
                 onChange={(e) => setPreset(e.target.value as 'gentle' | 'fast')}
               >
@@ -384,13 +394,13 @@ export default function AdminPage() {
                 }}
               />
             </div>
-            <p className="text-xs text-muted" role="status">
+            <p className="text-[13px] text-muted" role="status">
               {control}
             </p>
           </>
         )}
       </section>
-    </div>
+    </main>
   );
 }
 
@@ -413,10 +423,10 @@ function Field({
   onChange: (n: number) => void;
 }) {
   return (
-    <label className="text-xs text-muted">
+    <label className="text-[13px] font-medium text-muted">
       {label}
       <input
-        className="mt-1 w-full rounded-sm border border-line bg-ink px-2 py-1 text-sm text-fg"
+        className="mt-1 w-full rounded-sm border border-line bg-white px-3 py-2.5 text-sm text-fg placeholder:text-muted focus:border-accent focus:outline focus:outline-2 focus:outline-accent"
         value={value}
         onChange={(e) => onChange(Number(e.target.value))}
         inputMode="numeric"

@@ -7,10 +7,10 @@ export const buttonVariants = cva(
   {
     variants: {
       variant: {
-        default: 'bg-accent text-ink hover:bg-accent/90',
-        outline: 'border border-line bg-transparent text-fg hover:bg-panel-2',
+        default: 'bg-fg text-ink hover:bg-fg/90',
+        outline: 'border border-line bg-panel text-fg hover:bg-panel-2',
         ghost: 'text-muted hover:text-fg hover:bg-panel-2',
-        danger: 'bg-loss/15 text-loss border border-loss/40 hover:bg-loss/25',
+        danger: 'bg-loss text-white hover:bg-loss/90',
       },
       size: { default: 'h-9 px-4', sm: 'h-8 px-3 text-xs', lg: 'h-11 px-6' },
     },

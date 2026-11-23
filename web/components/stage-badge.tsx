@@ -11,5 +11,9 @@ const tone: Record<StageName, 'shadow' | 'seeded' | 'funded' | 'frozen' | 'neutr
 };
 
 export function StageBadge({ stage }: { stage: StageName }) {
-  return <Badge tone={tone[stage]}>{stage}</Badge>;
+  return (
+    <Badge tone={tone[stage]} className="rounded-[4px] normal-case tracking-normal">
+      {stage}
+    </Badge>
+  );
 }

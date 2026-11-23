@@ -1,25 +1,62 @@
-@import 'tailwindcss';
+/* Tailwind v4, split import: utilities stay UNLAYERED so they outrank the
+   taste-skill kit's unlayered base rules (h1-h4 sizes, a/button resets) that
+   /assets/*.css injects via <link>, whatever order the browser receives. */
+@layer theme, base, components;
+@import 'tailwindcss/theme.css' layer(theme);
+@import 'tailwindcss/preflight.css' layer(base);
+@import 'tailwindcss/utilities.css';
 
 @theme {
-  --color-ink: #0b0d10;
-  --color-panel: #12161b;
-  --color-panel-2: #181d24;
-  --color-line: #232a33;
-  --color-fg: #e6e9ee;
-  --color-muted: #8b95a3;
-  --color-accent: #f5b94a;
-  --color-gain: #4ade80;
-  --color-loss: #f87171;
-  --color-shadow: #8b95a3;
-  --color-seeded: #60a5fa;
-  --color-funded: #4ade80;
-  --color-frozen: #f87171;
-  --font-sans: ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
-  --font-mono: ui-monospace, 'SF Mono', Menlo, Consolas, monospace;
+  /* Page ground is --color-ink (light); panels white; ink text is --color-fg. */
+  --color-ink: #f7f9fa;
+  --color-panel: #ffffff;
+  --color-panel-2: #ecf0f2;
+  --color-line: #d7dee2;
+  --color-fg: #1f3038;
+  --color-muted: #5d6b72;
+  --color-accent: #0d7480;
+  --color-gain: #047857;
+  --color-loss: #b91c1c;
+  --color-shadow: #5d6b72;
+  --color-seeded: #0369a1;
+  --color-funded: #047857;
+  --color-frozen: #b91c1c;
+  --font-sans: 'Instrument Sans', system-ui, sans-serif;
+  --font-mono: 'DM Mono', ui-monospace, monospace;
+  /* One radius family, sharp: controls 6, panels/cards 8. */
+  --radius-sm: 6px;
+  --radius-md: 8px;
 }
 
 html {
-  color-scheme: dark;
+  color-scheme: light;
+}
+
+/* taste-skill kit tokens (cool-white-slate deal). Plain CSS on html:root — one
+   class higher than the kit's own :root defaults in /assets/system.css, so the
+   palette wins whatever order the stylesheets arrive in. */
+html:root {
+  --p-bg: #f7f9fa;
+  --p-surface: #ecf0f2;
+  --p-ink: #1f3038;
+  --p-muted: #5d6b72;
+  --p-accent: #0d7480;
+  --p-accent-ink: #ffffff;
+  --p-action: #0d7480;
+  --p-action-ink: #ffffff;
+  --p-inv-bg: #1f3038;
+  --p-inv-surface: #2c3c44;
+  --p-inv-ink: #f7f9fa;
+  --p-inv-muted: #9ea7ab;
+  --p-inv-accent: #14b8a6;
+  --p-inv-accent-ink: #1f3038;
+  --p-inv-action: #14b8a6;
+  --p-inv-action-ink: #1f3038;
+  --font-display: 'Instrument Sans', system-ui, sans-serif;
+  --font-text: 'Instrument Sans', system-ui, sans-serif;
+  --font-mono: 'DM Mono', ui-monospace, monospace;
+  --display-weight: 500;
+  --display-tracking: -0.028em;
 }
 
 body {
@@ -27,6 +64,34 @@ body {
   color: var(--color-fg);
   font-family: var(--font-sans);
   -webkit-font-smoothing: antialiased;
+}
+
+/* Header nav words: underline draws in from the left on hover; the current
+   page keeps its bar (kit convention: 2px, the accent). */
+.nav-link {
+  position: relative;
+}
+.nav-link::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: -4px;
+  height: 2px;
+  background: var(--color-accent);
+  transform: scaleX(0);
+  transform-origin: left center;
+  transition: transform 160ms ease;
+}
+.nav-link:hover::after,
+.nav-link:focus-visible::after {
+  transform: scaleX(1);
+}
+.nav-link[aria-current='page'] {
+  color: var(--color-fg);
+}
+.nav-link[aria-current='page']::after {
+  transform: scaleX(1);
 }
 
 .num {
@@ -44,4 +109,13 @@ body {
   clip: rect(0, 0, 0, 0);
   white-space: nowrap;
   border: 0;
+}
+
+/* the header's two nav rows: desktop inline, phone its own 44px line (kept out of
+   Tailwind's sm: variant so the switch is deterministic for every page) */
+.nav-desktop { display: flex; }
+.nav-mobile { display: none; }
+@media (max-width: 639px) {
+  .nav-desktop { display: none; }
+  .nav-mobile { display: flex; }
 }

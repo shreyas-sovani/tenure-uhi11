@@ -40,16 +40,20 @@ export default function StrategyPage() {
     : undefined;
   if (world.loading && !strategy) {
     return (
+      <main id="top" className="px-4 pt-[120px] max-sm:pt-[156px]">
       <p className="text-sm text-muted" role="status">
         Reading getStrategy.
       </p>
+      </main>
     );
   }
   if (!strategy) {
     return (
-      <p className="text-sm text-muted" role="status">
-        No strategy with that id on this chain or in the demo book.
-      </p>
+      <main id="top" className="px-4 pt-[120px] max-sm:pt-[156px]">
+        <p className="text-sm text-muted" role="status">
+          No strategy with that id on this chain or in the demo book.
+        </p>
+      </main>
     );
   }
   const siblings = world.live ? world.strategies(strategy.poolId) : mockStrategies(strategy.poolId);
@@ -74,7 +78,7 @@ export default function StrategyPage() {
     maxDdBps: strategy.maxDdBps,
   });
   return (
-    <div className="space-y-6">
+    <main id="top" className="mx-auto max-w-6xl space-y-6 px-4 pb-16 pt-[120px] max-sm:pt-[156px]">
       {world.banner ? (
         <p
           className="rounded-sm border border-accent/40 bg-accent/10 px-3 py-2 text-sm"
@@ -84,7 +88,9 @@ export default function StrategyPage() {
         </p>
       ) : null}
       <header className="flex flex-wrap items-center gap-3">
-        <h1 className="text-2xl font-semibold">{strategy.name}</h1>
+        <h1 className="text-[30px] font-medium leading-tight tracking-[-0.028em]">
+          {strategy.name}
+        </h1>
         <StageBadge stage={strategy.stage} />
         <BondBadge
           strategyId={strategy.id}
@@ -94,7 +100,7 @@ export default function StrategyPage() {
         />
         {declared ? (
           <span
-            className={`rounded-sm border px-2 py-0.5 text-xs ${declared.worse ? 'border-loss/40 text-loss' : 'border-line text-muted'}`}
+            className={`rounded-[4px] border px-2 py-1 text-[13px] font-medium ${declared.worse ? 'border-loss/30 bg-loss/10 text-loss' : 'border-line bg-panel-2 text-muted'}`}
             title="Live alpha and drawdown compared with the alpha and drawdown declared at registration. Alpha below the claim, or drawdown above the claim, is a divergence."
           >
             {declared.worse
@@ -103,11 +109,11 @@ export default function StrategyPage() {
           </span>
         ) : null}
       </header>
-      <p className="max-w-3xl text-sm text-muted">{why}</p>
+      <p className="max-w-3xl text-[15px] leading-relaxed text-muted">{why}</p>
       {world.live && strategy.stage === 'Shadow' ? (
         <p className="max-w-3xl text-sm text-muted">{shadowFeeNote(chainId)}</p>
       ) : null}
-      <dl className="grid grid-cols-2 gap-3 text-sm sm:grid-cols-4">
+      <dl className="grid grid-cols-2 gap-3 sm:grid-cols-4">
         <Stat k="AUM" v={`${quote(strategy.aum, 0)} USDC`} />
         <Stat k="Fee" v={bps(strategy.feeBps)} />
         <Stat k="R / HWM" v={`${strategy.r.toFixed(3)} / ${strategy.hwm.toFixed(3)}`} />
@@ -122,7 +128,7 @@ export default function StrategyPage() {
       </dl>
       {strategy.history.length === 0 ? (
         <p
-          className="rounded-sm border border-line bg-panel px-3 py-2 text-sm text-muted"
+          className="rounded-md border border-line bg-panel px-4 py-3 text-sm text-muted"
           role="status"
         >
           {chain.loading
@@ -131,17 +137,17 @@ export default function StrategyPage() {
         </p>
       ) : (
         <>
-          <section className="space-y-2 rounded-md border border-line bg-panel p-4">
+          <section className="space-y-3 rounded-md border border-line bg-panel p-5">
             <h2 className="text-sm font-semibold">NAV vs benchmark vs HODL</h2>
             <NavChart history={strategy.history} />
           </section>
-          <section className="space-y-2 rounded-md border border-line bg-panel p-4">
+          <section className="space-y-3 rounded-md border border-line bg-panel p-5">
             <h2 className="text-sm font-semibold">Range over price</h2>
             <RangeChart history={strategy.history} />
           </section>
         </>
       )}
-      <section className="grid gap-3 rounded-md border border-line bg-panel p-4 sm:grid-cols-2">
+      <section className="grid gap-x-6 gap-y-4 rounded-md border border-line bg-panel p-5 sm:grid-cols-2">
         <Meter
           label="Observations"
           value={strategy.n}
@@ -168,13 +174,15 @@ export default function StrategyPage() {
         />
       </section>
       <div className="grid gap-4 lg:grid-cols-[1fr_280px]">
-        <section className="overflow-x-auto rounded-md border border-line">
-          <table className="w-full min-w-[640px] text-left text-xs">
-            <caption className="px-3 py-2 text-left text-sm font-semibold">Observations</caption>
+        <section className="overflow-x-auto rounded-md border border-line bg-panel">
+          <table className="w-full min-w-[640px] text-left text-[13px]">
+            <caption className="px-4 pb-2 pt-4 text-left text-sm font-semibold">
+              Observations
+            </caption>
             <thead className="text-muted">
-              <tr>
+              <tr className="border-b border-line">
                 {['Epoch', 'NAV', 'Benchmark', 'α', 't', 'DD', 'Fee shares'].map((h) => (
-                  <th key={h} className="px-3 py-2 font-medium">
+                  <th key={h} className="px-3 py-2.5 pl-4 font-medium last:pr-4">
                     {h}
                   </th>
                 ))}
@@ -185,14 +193,17 @@ export default function StrategyPage() {
                 .slice(-12)
                 .reverse()
                 .map((h) => (
-                  <tr key={h.epoch} className="border-t border-line">
-                    <td className="num px-3 py-1">{h.epoch}</td>
-                    <td className="num px-3 py-1">{quote(h.nav)}</td>
-                    <td className="num px-3 py-1">{quote(h.benchmark)}</td>
-                    <td className="num px-3 py-1">{bps(h.alphaBps)}</td>
-                    <td className="num px-3 py-1">{h.t.toFixed(2)}</td>
-                    <td className="num px-3 py-1">{bps(h.ddBps)}</td>
-                    <td className="num px-3 py-1">{h.feeShares || '—'}</td>
+                  <tr
+                    key={h.epoch}
+                    className="border-t border-line transition-colors hover:bg-[#f2f5f6]"
+                  >
+                    <td className="num px-3 py-2.5 pl-4">{h.epoch}</td>
+                    <td className="num px-3 py-2.5">{quote(h.nav)}</td>
+                    <td className="num px-3 py-2.5">{quote(h.benchmark)}</td>
+                    <td className="num px-3 py-2.5">{bps(h.alphaBps)}</td>
+                    <td className="num px-3 py-2.5">{h.t.toFixed(2)}</td>
+                    <td className="num px-3 py-2.5">{bps(h.ddBps)}</td>
+                    <td className="num px-3 py-2.5 pr-4">{h.feeShares || '—'}</td>
                   </tr>
                 ))}
             </tbody>
@@ -201,7 +212,7 @@ export default function StrategyPage() {
         <div className="space-y-4">
           <CapitalPanel strategy={strategy} others={siblings} pool={pool} live={world.live} />
           {pool && strategy.maxDdBps >= pool.ladder.dSlash ? (
-            <p className="rounded-md border border-loss/40 bg-panel px-3 py-2 text-sm text-loss">
+            <p className="rounded-sm border border-loss/30 bg-loss/5 px-3 py-2 text-sm text-loss">
               Drawdown is past the slash line ({bps(pool.ladder.dSlash)}). A kill burns{' '}
               {bps(pool.ladder.slashBps)} of the bonded shares once.
             </p>
@@ -220,11 +231,11 @@ export default function StrategyPage() {
                   high-water mark.
                 </p>
               ) : (
-                <ul className="mt-2 space-y-1">
+                <ul className="mt-3 divide-y divide-line">
                   {strategy.history
                     .filter((h) => h.feeShares > 0)
                     .map((f) => (
-                      <li key={f.epoch} className="num">
+                      <li key={f.epoch} className="num py-2.5 first:pt-0">
                         Epoch {f.epoch}: R {f.r.toFixed(3)} vs HWM {f.hwm.toFixed(3)} →{' '}
                         {f.feeShares} fee shares
                       </li>
@@ -235,15 +246,15 @@ export default function StrategyPage() {
           )}
         </div>
       </div>
-    </div>
+    </main>
   );
 }
 
 function Stat({ k, v }: { k: string; v: string }) {
   return (
-    <div className="rounded-sm border border-line bg-panel px-3 py-2">
-      <dt className="text-xs text-muted">{k}</dt>
-      <dd className="num">{v}</dd>
+    <div className="flex flex-col rounded-md border border-line bg-panel px-4 py-3">
+      <dt className="text-[13px] text-muted">{k}</dt>
+      <dd className="num mt-1 text-[20px] leading-7">{v}</dd>
     </div>
   );
 }

@@ -37,18 +37,20 @@ export default function PoolPage() {
       (d) => d?.defaultPoolId?.toLowerCase() === params.id.toLowerCase(),
     );
     return (
-      <div className="space-y-6">
+      <main id="top" className="mx-auto max-w-6xl space-y-6 px-4 pb-16 pt-[120px] max-sm:pt-[156px]">
         <header className="space-y-1">
-          <h1 className="text-2xl font-semibold">{known ? 'WETH / USDC' : 'Pool'}</h1>
+          <h1 className="text-[30px] font-medium leading-tight tracking-[-0.028em]">
+            {known ? 'WETH / USDC' : 'Pool'}
+          </h1>
           <p className="min-h-16 text-sm text-muted" role="status">
             Reading getPool.
           </p>
           <p className="text-sm text-muted">{feeNote}</p>
         </header>
-        <div className="overflow-x-auto">
-          <table className="w-full min-w-[880px] text-left text-sm">
-            <thead className="text-xs uppercase tracking-wide text-muted">
-              <tr>
+        <div className="overflow-x-auto rounded-md border border-line bg-panel">
+          <table className="w-full min-w-[880px] text-left text-[15px]">
+            <thead className="text-[13px] font-medium text-muted">
+              <tr className="border-b border-line">
                 {[
                   'Strategy',
                   'Stage',
@@ -59,7 +61,7 @@ export default function PoolPage() {
                   'Fee',
                   'League',
                 ].map((h) => (
-                  <th key={h} className="py-2 pr-3 font-medium">
+                  <th key={h} className="py-3 pl-4 pr-3 font-medium last:pr-4">
                     {h}
                   </th>
                 ))}
@@ -68,20 +70,24 @@ export default function PoolPage() {
             <tbody>
               {Array.from({ length: 7 }, (_, i) => (
                 <tr key={i} className="border-t border-line">
-                  <td className="py-3 pr-3 text-muted">…</td>
+                  <td className="py-3.5 pl-4 pr-4" colSpan={8}>
+                    <span className="block h-3 w-full max-w-[220px] animate-pulse bg-panel-2" />
+                  </td>
                 </tr>
               ))}
             </tbody>
           </table>
         </div>
-      </div>
+      </main>
     );
   }
   if (!pool) {
     return (
-      <p className="text-sm text-muted" role="status">
-        That id is not a pool on this chain, and it is not in the demo book.
-      </p>
+      <main id="top" className="px-4 pt-[120px] max-sm:pt-[156px]">
+        <p className="text-sm text-muted" role="status">
+          That id is not a pool on this chain, and it is not in the demo book.
+        </p>
+      </main>
     );
   }
   const price = pairPrice(pool.valuationTick, pool.token0, pool.token1);
@@ -109,7 +115,7 @@ export default function PoolPage() {
         allowance1: 1n,
       });
   return (
-    <div className="space-y-6">
+    <main id="top" className="mx-auto max-w-6xl space-y-6 px-4 pb-16 pt-[120px] max-sm:pt-[156px]">
       {world.banner ? (
         <p
           className="rounded-sm border border-accent/40 bg-accent/10 px-3 py-2 text-sm"
@@ -119,11 +125,13 @@ export default function PoolPage() {
         </p>
       ) : null}
       <header className="space-y-1">
-        <h1 className="text-2xl font-semibold">{pool.label}</h1>
-        <p className="text-sm text-muted">
-          Valuation {quote(price.price)} {price.label} · σ {quote(pool.sigmaTicks)} ticks · base fee{' '}
-          {feeTier(pool.baseFee)} · epoch {pool.epoch} · directional fee cap{' '}
-          {bps(pool.dirFeeMaxBps)} of base
+        <h1 className="text-[30px] font-medium leading-tight tracking-[-0.028em]">{pool.label}</h1>
+        <p className="text-[13px] text-muted">
+          Valuation <span className="num">{quote(price.price)}</span> {price.label} · σ{' '}
+          <span className="num">{quote(pool.sigmaTicks)}</span> ticks · base fee{' '}
+          <span className="num">{feeTier(pool.baseFee)}</span> · epoch{' '}
+          <span className="num">{pool.epoch}</span> · directional fee cap{' '}
+          <span className="num">{bps(pool.dirFeeMaxBps)}</span> of base
         </p>
         <p className="text-sm text-muted">{feeNote}</p>
       </header>
@@ -135,12 +143,12 @@ export default function PoolPage() {
           ) : (
             <>
               <LeagueCard league={league} />
-              <section className="space-y-2 rounded-md border border-line bg-panel p-4">
+              <section className="space-y-3 rounded-md border border-line bg-panel p-4">
                 <h2 className="text-sm font-semibold">Deposit to League</h2>
-                <label className="block text-xs text-muted">
+                <label className="block text-[13px] text-muted">
                   Quote amount
                   <input
-                    className="mt-1 w-full rounded-sm border border-line bg-ink px-2 py-1 text-sm"
+                    className="mt-1.5 h-11 w-full rounded-sm border border-line bg-ink px-3 text-[15px] text-fg focus-visible:outline-2 focus-visible:outline-accent"
                     value={amount}
                     onChange={(e) => setAmount(e.target.value)}
                   />
@@ -155,6 +163,6 @@ export default function PoolPage() {
           )}
         </div>
       </div>
-    </div>
+    </main>
   );
 }

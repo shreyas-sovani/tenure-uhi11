@@ -53,9 +53,12 @@ function FeeTimelineView({
       ) : (
         <>
           {fees.length > 0 ? (
-            <ul className="mt-2 space-y-1">
+            <ul className="mt-3 divide-y divide-line">
               {fees.map((fee, index) => (
-                <li key={`${fee.tx}-${fee.blockNumber.toString()}-${index}`} className="num">
+                <li
+                  key={`${fee.tx}-${fee.blockNumber.toString()}-${index}`}
+                  className="num py-2.5 first:pt-0"
+                >
                   Block {fee.blockNumber.toString()}: R {wadToNumber(fee.r).toFixed(3)} vs HWM{' '}
                   {wadToNumber(fee.hwm).toFixed(3)} →{' '}
                   <span className="num">{fee.feeShares.toString()}</span> fee shares{' '}
@@ -65,7 +68,10 @@ function FeeTimelineView({
             </ul>
           ) : null}
           {slashes.map((slash) => (
-            <p key={`${slash.tx}-${slash.blockNumber.toString()}`} className="mt-2 text-loss">
+            <p
+              key={`${slash.tx}-${slash.blockNumber.toString()}`}
+              className="mt-3 rounded-sm border border-loss/30 bg-loss/5 px-3 py-2 text-loss"
+            >
               Slashed <span className="num">{slash.burned.toString()}</span> bonded shares{' '}
               {shortAddr(slash.tx)}. Inventory stays in the strategy, so other holders&apos; tokens
               per share rise.

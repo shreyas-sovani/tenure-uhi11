@@ -13,7 +13,7 @@ export function TxNote({ text }: { text: string }) {
   const url = hash ? explorerTx(chainId, hash) : undefined;
   if (!match || !hash || !url) {
     return (
-      <p className="break-all text-xs text-muted" role="status">
+      <p className="break-all text-[13px] text-muted" role="status">
         {text}
       </p>
     );
@@ -21,9 +21,9 @@ export function TxNote({ text }: { text: string }) {
 
   const start = match.index;
   return (
-    <p className="break-all text-xs text-muted" role="status">
+    <p className="break-all text-[13px] text-muted" role="status">
       {text.slice(0, start)}
-      <a href={url} target="_blank" rel="noreferrer" className="underline">
+      <a href={url} target="_blank" rel="noreferrer" className="nav-link text-accent">
         {shortAddr(hash)}
       </a>
       {text.slice(start + hash.length)}

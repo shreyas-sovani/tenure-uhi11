@@ -1,10 +1,17 @@
 'use client';
 
 import { Cell, Pie, PieChart, ResponsiveContainer, Tooltip } from 'recharts';
+import { CHART_COLORS } from '@/components/charts';
 import { bps, quote } from '@/lib/format';
 import type { LeagueView } from '@/lib/world';
 
-const COLORS = ['#f5b94a', '#60a5fa', '#4ade80', '#f87171', '#8b95a3'];
+const COLORS = [
+  CHART_COLORS.accent,
+  CHART_COLORS.seeded,
+  CHART_COLORS.funded,
+  CHART_COLORS.frozen,
+  CHART_COLORS.shadow,
+];
 
 export function LeagueCard({ league }: { league: LeagueView }) {
   const sum = league.weights.reduce((s, w) => s + w.bps, 0);
@@ -37,7 +44,7 @@ export function LeagueCard({ league }: { league: LeagueView }) {
               nameKey="name"
               innerRadius={48}
               outerRadius={72}
-              stroke="#12161b"
+              stroke={CHART_COLORS.panel}
             >
               {data.map((d, i) => (
                 <Cell key={d.name} fill={COLORS[i % COLORS.length]} />

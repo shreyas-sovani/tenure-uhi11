@@ -31,3 +31,5 @@ next-env.d.ts
 .vscode/*
 !.vscode/extensions.json
 .vercel
+web/shots/
+web/.taste-skill/

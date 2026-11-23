@@ -206,8 +206,8 @@ export function LeagueActions({
       {league.open && card.weights.length > 0 ? (
         <LeagueCard league={card} />
       ) : league.open ? (
-        <section className="rounded-md border border-line bg-panel p-4" aria-label="League">
-          <h2 className="text-sm font-semibold">League</h2>
+        <section className="rounded-md border border-line bg-panel p-5" aria-label="League">
+          <h2 className="text-lg font-medium">League</h2>
           <p className="mt-2 text-sm text-muted">
             NAV <span className="num">{card.nav.toFixed(2)}</span>. Rebalance assigns weights after
             funded strategies settle this epoch. Last rebalance epoch{' '}
@@ -215,8 +215,8 @@ export function LeagueActions({
           </p>
         </section>
       ) : (
-        <section className="rounded-md border border-line bg-panel p-4" aria-label="League">
-          <h2 className="text-sm font-semibold">League</h2>
+        <section className="rounded-md border border-line bg-panel p-5" aria-label="League">
+          <h2 className="text-lg font-medium">League</h2>
           <p className="mt-2 text-sm text-muted">
             {league.loading
               ? 'Reading the league module.'
@@ -224,42 +224,42 @@ export function LeagueActions({
           </p>
         </section>
       )}
-      <section className="space-y-3 rounded-md border border-line bg-panel p-4">
-        <h2 className="text-sm font-semibold">League capital</h2>
-        <p className="text-xs text-muted">
+      <section className="space-y-4 rounded-md border border-line bg-panel p-5">
+        <h2 className="text-lg font-medium">League capital</h2>
+        <p className="text-[13px] text-muted">
           Cap {bps(pool.leagueCapBps)} per strategy. Turnover cap {bps(pool.leagueTurnoverBps)} per
           rebalance.
           {league.open && balance.data !== undefined
             ? ` You hold ${balance.data.toString()} League shares.`
             : ''}
         </p>
-        <label className="block text-xs text-muted">
+        <label className="block text-[13px] font-medium text-muted">
           {pool.token0.symbol}
           <input
-            className="mt-1 w-full rounded-sm border border-line bg-ink px-2 py-1 text-sm"
+            className="mt-1 w-full rounded-sm border border-line bg-white px-3 py-2.5 text-sm text-fg placeholder:text-muted focus:border-accent focus:outline focus:outline-2 focus:outline-accent"
             value={amount0}
             onChange={(e) => setAmount0(e.target.value)}
             inputMode="decimal"
           />
         </label>
-        <label className="block text-xs text-muted">
+        <label className="block text-[13px] font-medium text-muted">
           {pool.token1.symbol}
           <input
-            className="mt-1 w-full rounded-sm border border-line bg-ink px-2 py-1 text-sm"
+            className="mt-1 w-full rounded-sm border border-line bg-white px-3 py-2.5 text-sm text-fg placeholder:text-muted focus:border-accent focus:outline focus:outline-2 focus:outline-accent"
             value={amount1}
             onChange={(e) => setAmount1(e.target.value)}
             inputMode="decimal"
           />
         </label>
         {league.open && preview.data !== undefined ? (
-          <p className="text-xs text-muted">
+          <p className="text-[13px] text-muted">
             previewDepositLeague <span className="num">{preview.data.toString()}</span> shares
           </p>
         ) : null}
-        <label className="block text-xs text-muted">
+        <label className="block text-[13px] font-medium text-muted">
           Slippage floor (bps)
           <input
-            className="mt-1 w-full rounded-sm border border-line bg-ink px-2 py-1 text-sm"
+            className="mt-1 w-full rounded-sm border border-line bg-white px-3 py-2.5 text-sm text-fg placeholder:text-muted focus:border-accent focus:outline focus:outline-2 focus:outline-accent"
             value={slippage}
             onChange={(e) => setSlippage(e.target.value)}
             inputMode="numeric"
@@ -271,16 +271,16 @@ export function LeagueActions({
           disabled={depositDecision.disabled || isPending}
           onClick={() => void sendDeposit()}
         />
-        <label className="block text-xs text-muted">
+        <label className="block text-[13px] font-medium text-muted">
           League shares
           <input
-            className="mt-1 w-full rounded-sm border border-line bg-ink px-2 py-1 text-sm"
+            className="mt-1 w-full rounded-sm border border-line bg-white px-3 py-2.5 text-sm text-fg placeholder:text-muted focus:border-accent focus:outline focus:outline-2 focus:outline-accent"
             value={shares}
             onChange={(e) => setShares(e.target.value)}
             inputMode="decimal"
           />
         </label>
-        <p className="text-xs text-muted">Withdraw sends a minimum of zero for both tokens.</p>
+        <p className="text-[13px] text-muted">Withdraw sends a minimum of zero for both tokens.</p>
         <ReasonButton
           label={withdrawDecision.label}
           reason={withdrawDecision.reason}
