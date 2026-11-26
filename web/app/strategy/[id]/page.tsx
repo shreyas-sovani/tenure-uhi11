@@ -41,9 +41,9 @@ export default function StrategyPage() {
   if (world.loading && !strategy) {
     return (
       <main id="top" className="px-4 pt-[120px] max-sm:pt-[156px]">
-      <p className="text-sm text-muted" role="status">
-        Reading getStrategy.
-      </p>
+        <p className="text-sm text-muted" role="status">
+          Reading getStrategy.
+        </p>
       </main>
     );
   }

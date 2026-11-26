@@ -19,6 +19,8 @@ docs/replay
 **/generated
 web/lib/abi
 agent/src/abi
+# vendored taste-skill kit served as static files
+web/public/assets
 .github/workflows/contracts.yml
 agent/src/addresses.ts
 web/lib/addresses.ts

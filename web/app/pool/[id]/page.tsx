@@ -37,7 +37,10 @@ export default function PoolPage() {
       (d) => d?.defaultPoolId?.toLowerCase() === params.id.toLowerCase(),
     );
     return (
-      <main id="top" className="mx-auto max-w-6xl space-y-6 px-4 pb-16 pt-[120px] max-sm:pt-[156px]">
+      <main
+        id="top"
+        className="mx-auto max-w-6xl space-y-6 px-4 pb-16 pt-[120px] max-sm:pt-[156px]"
+      >
         <header className="space-y-1">
           <h1 className="text-[30px] font-medium leading-tight tracking-[-0.028em]">
             {known ? 'WETH / USDC' : 'Pool'}

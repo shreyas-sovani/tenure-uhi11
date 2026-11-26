@@ -322,8 +322,8 @@ function DeskList() {
         </div>
       ))}
       <div className="tnw__counts">
-        Funded <span className="num">3</span> · Seeded <span className="num">1</span>{' '}
-        · Shadow <span className="num">1</span>
+        Funded <span className="num">3</span> · Seeded <span className="num">1</span> · Shadow{' '}
+        <span className="num">1</span>
       </div>
     </div>
   );
@@ -425,449 +425,562 @@ export default function Home() {
       <style dangerouslySetInnerHTML={{ __html: pageCss }} />
 
       <main id="top">
-      {/* 1 · hero — the collage: the desk window cut by the lit frame, one result card that loops */}
-      <section
-        className="hero hero--collage tn tn-hero bg-field"
-        data-enter
-        aria-labelledby="hero-h"
-        suppressHydrationWarning
-      >
-        <div className="wrap">
-          <div className="hero-text grid hero__grid">
-            <div className="hero__text span-5">
-              <h1 id="hero-h">A prop firm for liquidity providers</h1>
-              <p className="hero__lead">
-                Managers run shadow books on live Uniswap v4 flow, earn depositor
-                capital by beating a passive twin, and are paid only above the
-                high-water mark.
-              </p>
-              <div className="btn-row">
-                <Link className="btn btn--primary" href="/pools">
-                  Browse pools
-                  <svg className="m-arrow" viewBox="0 0 12 12" aria-hidden="true">
-                    <path className="m-arrow__stem" d="M1 6h8" />
-                    <path className="m-arrow__head" d="M4.5 2.5 8 6l-3.5 3.5" />
-                  </svg>
-                </Link>
-                {sepolia?.defaultPoolId ? (
-                  <Link className="btn btn--secondary" href={`/pool/${sepolia.defaultPoolId}`}>
-                    Open the Sepolia pool
+        {/* 1 · hero — the collage: the desk window cut by the lit frame, one result card that loops */}
+        <section
+          className="hero hero--collage tn tn-hero bg-field"
+          data-enter
+          aria-labelledby="hero-h"
+          suppressHydrationWarning
+        >
+          <div className="wrap">
+            <div className="hero-text grid hero__grid">
+              <div className="hero__text span-5">
+                <h1 id="hero-h">A prop firm for liquidity providers</h1>
+                <p className="hero__lead">
+                  Managers run shadow books on live Uniswap v4 flow, earn depositor capital by
+                  beating a passive twin, and are paid only above the high-water mark.
+                </p>
+                <div className="btn-row">
+                  <Link className="btn btn--primary" href="/pools">
+                    Browse pools
+                    <svg className="m-arrow" viewBox="0 0 12 12" aria-hidden="true">
+                      <path className="m-arrow__stem" d="M1 6h8" />
+                      <path className="m-arrow__head" d="M4.5 2.5 8 6l-3.5 3.5" />
+                    </svg>
                   </Link>
-                ) : null}
+                  {sepolia?.defaultPoolId ? (
+                    <Link className="btn btn--secondary" href={`/pool/${sepolia.defaultPoolId}`}>
+                      Open the Sepolia pool
+                    </Link>
+                  ) : null}
+                </div>
+                <p className="hero__proof t-small muted">
+                  Live on Ethereum Sepolia · hook <span className="num">0x58bE…28c0</span> ·
+                  unaudited
+                </p>
               </div>
-              <p className="hero__proof t-small muted">
-                Live on Ethereum Sepolia · hook <span className="num">0x58bE…28c0</span> · unaudited
+              <div
+                className={`hero__art span-6 ${col(7)}`}
+                role="img"
+                aria-label="Tenure's strategy desk: the WETH / USDC pool's five strategies beside VolBand · k=3's evidence, drawdown and consistency, and its epoch-48 settle"
+              >
+                <div className="ly-piece ly-piece--main">
+                  <div className="tnw">
+                    <div className="tnw__bar">
+                      <svg className="ui-brand" viewBox="0 0 24 24" aria-hidden="true">
+                        <circle
+                          cx="12"
+                          cy="12"
+                          r="8"
+                          fill="none"
+                          stroke="currentColor"
+                          strokeWidth="3.5"
+                        />
+                      </svg>
+                      <span>
+                        Tenure · <b>{desk.pool}</b> · strategy desk
+                      </span>
+                    </div>
+                    <div className="tnw__body">
+                      <DeskList />
+                      <DeskStats />
+                    </div>
+                  </div>
+                </div>
+                <div
+                  className="ly-piece ly-piece--note tnc"
+                  data-ly-steps="700"
+                  suppressHydrationWarning
+                  dangerouslySetInnerHTML={{ __html: noteCardHtml }}
+                />
+              </div>
+            </div>
+          </div>
+        </section>
+
+        {/* 2 · #pools-window — the app frame: the product whole, once */}
+        <section className="section tn" id="pools-window" aria-labelledby="desk-h">
+          <div className="wrap">
+            <div className="grid grid--top">
+              <div className="section-head span-5">
+                <h2 id="desk-h">Pools and strategies</h2>
+              </div>
+              <p className={`t-lead span-6 ${col(7)}`}>
+                Every pool, strategy and epoch observation on one screen: valuation, realized
+                volatility, and the ladder each manager sits on.
               </p>
             </div>
             <div
-              className={`hero__art span-6 ${col(7)}`}
+              className="ui app fill"
               role="img"
-              aria-label="Tenure's strategy desk: the WETH / USDC pool's five strategies beside VolBand · k=3's evidence, drawdown and consistency, and its epoch-48 settle"
+              aria-label="The strategy desk: the pool's five strategies on the left, VolBand · k=3 open on the right with evidence 2.1 against 1.5 required, max drawdown 180 bps against a 400 limit, consistency 6,400 against 5,500 bps, a 2,000 bps fee, a 3,500 bps league weight and a range of −201,000 to −199,800 ticks"
             >
-              <div className="ly-piece ly-piece--main">
-                <div className="tnw">
+              <div className="app__pane app__pane--list">
+                <div className="ui ui-panel tnw">
                   <div className="tnw__bar">
                     <svg className="ui-brand" viewBox="0 0 24 24" aria-hidden="true">
-                      <circle cx="12" cy="12" r="8" fill="none" stroke="currentColor" strokeWidth="3.5" />
+                      <circle
+                        cx="12"
+                        cy="12"
+                        r="8"
+                        fill="none"
+                        stroke="currentColor"
+                        strokeWidth="3.5"
+                      />
                     </svg>
                     <span>
                       Tenure · <b>{desk.pool}</b> · strategy desk
                     </span>
                   </div>
-                  <div className="tnw__body">
+                  <div className="tnw__body tnw__body--list">
                     <DeskList />
-                    <DeskStats />
                   </div>
                 </div>
               </div>
-              <div className="ly-piece ly-piece--note tnc" data-ly-steps="700" suppressHydrationWarning dangerouslySetInnerHTML={{ __html: noteCardHtml }} />
+              <div className="app__pane app__pane--open">
+                <div className="ui ui-panel tnw">
+                  <div className="tnw__body tnw__body--open">
+                    <DeskStats full />
+                  </div>
+                </div>
+              </div>
             </div>
           </div>
-        </div>
-      </section>
+        </section>
 
-      {/* 2 · #pools-window — the app frame: the product whole, once */}
-      <section className="section tn" id="pools-window" aria-labelledby="desk-h">
-        <div className="wrap">
-          <div className="grid grid--top">
-            <div className="section-head span-5">
-              <h2 id="desk-h">Pools and strategies</h2>
+        {/* 3 · #ladder — split text-left, the timeline diagram, three steps */}
+        <section className="section tn" id="ladder" aria-labelledby="ladder-h">
+          <div className="wrap">
+            <div className="grid grid--top">
+              <div className="section-head span-5">
+                <h2 id="ladder-h">The shadow-to-funded ladder</h2>
+                <p>
+                  A manager registers a shadow book on a refundable bond, proves it on live flow,
+                  then posts a bond to hold depositor capital.
+                </p>
+              </div>
+              <div className={`frame frame--split span-6 ${col(7)}`}>
+                <div
+                  className="dg"
+                  data-diagram=""
+                  suppressHydrationWarning
+                  dangerouslySetInnerHTML={{
+                    __html: `<script type="application/json">${JSON.stringify(diagramSpec)}</script>`,
+                  }}
+                />
+              </div>
             </div>
-            <p className={`t-lead span-6 ${col(7)}`}>
-              Every pool, strategy and epoch observation on one screen: valuation,
-              realized volatility, and the ladder each manager sits on.
-            </p>
-          </div>
-          <div
-            className="ui app fill"
-            role="img"
-            aria-label="The strategy desk: the pool's five strategies on the left, VolBand · k=3 open on the right with evidence 2.1 against 1.5 required, max drawdown 180 bps against a 400 limit, consistency 6,400 against 5,500 bps, a 2,000 bps fee, a 3,500 bps league weight and a range of −201,000 to −199,800 ticks"
-          >
-            <div className="app__pane app__pane--list">
-              <div className="ui ui-panel tnw">
-                <div className="tnw__bar">
-                  <svg className="ui-brand" viewBox="0 0 24 24" aria-hidden="true">
-                    <circle cx="12" cy="12" r="8" fill="none" stroke="currentColor" strokeWidth="3.5" />
+            <div className="grid">
+              <article className="card card--row span-4">
+                <span className="step-num" aria-hidden="true">
+                  <svg
+                    viewBox="0 0 24 24"
+                    width="20"
+                    height="20"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="2"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                    aria-hidden="true"
+                  >
+                    <path d="M13.4 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-7.4M2 6h4m-4 4h4m-4 4h4m-4 4h4" />
+                    <path d="M21.378 5.626a1 1 0 1 0-3.004-3.004l-5.01 5.012a2 2 0 0 0-.506.854l-.837 2.87a.5.5 0 0 0 .62.62l2.87-.837a2 2 0 0 0 .854-.506z" />
                   </svg>
-                  <span>
-                    Tenure · <b>{desk.pool}</b> · strategy desk
-                  </span>
-                </div>
-                <div className="tnw__body tnw__body--list">
-                  <DeskList />
-                </div>
-              </div>
-            </div>
-            <div className="app__pane app__pane--open">
-              <div className="ui ui-panel tnw">
-                <div className="tnw__body tnw__body--open">
-                  <DeskStats full />
-                </div>
-              </div>
+                </span>
+                <h3>Shadow registration</h3>
+                <p>
+                  Virtual inventory and a 1-wei sensor per leg, scored on every swap the pool takes.
+                </p>
+              </article>
+              <article className="card card--row span-4">
+                <span className="step-num" aria-hidden="true">
+                  <svg
+                    viewBox="0 0 24 24"
+                    width="20"
+                    height="20"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="2"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                    aria-hidden="true"
+                  >
+                    <rect width="18" height="11" x="3" y="11" rx="2" ry="2" />
+                    <path d="M7 11V7a5 5 0 0 1 10 0v4" />
+                  </svg>
+                </span>
+                <h3>Manager bond</h3>
+                <p>
+                  Seeded requires evidence, consistency and a drawdown ceiling; thresholds are set
+                  per pool.
+                </p>
+              </article>
+              <article className="card card--row span-4">
+                <span className="step-num" aria-hidden="true">
+                  <svg
+                    viewBox="0 0 24 24"
+                    width="20"
+                    height="20"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="2"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                    aria-hidden="true"
+                  >
+                    <circle cx="12" cy="12" r="10" />
+                    <path d="m9 12l2 2l4-4" />
+                  </svg>
+                </span>
+                <h3>Funded promotion</h3>
+                <p>
+                  The keeper writes one observation per epoch; funded strategies hold depositor
+                  capital.
+                </p>
+              </article>
             </div>
           </div>
-        </div>
-      </section>
+        </section>
 
-      {/* 3 · #ladder — split text-left, the timeline diagram, three steps */}
-      <section className="section tn" id="ladder" aria-labelledby="ladder-h">
-        <div className="wrap">
-          <div className="grid grid--top">
-            <div className="section-head span-5">
-              <h2 id="ladder-h">The shadow-to-funded ladder</h2>
-              <p>
-                A manager registers a shadow book on a refundable bond, proves it on
-                live flow, then posts a bond to hold depositor capital.
+        {/* 4 · #enforcement — four hooks as UI fragments, one loop in the group */}
+        <section className="section tn" id="enforcement" aria-labelledby="enf-h">
+          <div className="wrap">
+            <div className="grid grid--top">
+              <div className="section-head span-5">
+                <h2 id="enf-h">Hook enforcement</h2>
+              </div>
+              <p className={`t-lead span-6 ${col(7)}`}>
+                Liquidity is hook-owned. Freeze, slash and the high-water mark are contract calls,
+                not policy.
               </p>
             </div>
-            <div className={`frame frame--split span-6 ${col(7)}`}>
+            <div className="grid">
+              <article className="card card--row card--open span-6">
+                <h3>The high-water mark</h3>
+                <p>A performance fee crystallizes in new shares only when R clears the mark.</p>
+                <div className="panel">
+                  <div className="stage">
+                    <div
+                      className="at-corner fit"
+                      style={{
+                        ['--fit-max' as string]: '420px',
+                        ['--ax' as string]: '24px',
+                        ['--ay' as string]: '28px',
+                      }}
+                      data-ui-still
+                    >
+                      <div className="ui ui-panel tnf" aria-hidden="true">
+                        <div className="tnf__head">
+                          <b>VolBand · k=3 · settle</b>
+                          <span>epoch 48</span>
+                        </div>
+                        <div className="tnf__row">
+                          <span>Performance fee</span>
+                          <span className="tnf__v num">2,000 bps</span>
+                        </div>
+                        <div className="tnf__row is-fee">
+                          <b>Crystallized in new shares</b>
+                          <span className="tnf__chip">above the mark</span>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </article>
+              <article className="card card--row card--open span-6">
+                <h3>Strategy freeze</h3>
+                <p>A kill revokes the operator and reshapes liquidity to the pool DEFAULT.</p>
+                <div className="panel">
+                  <div className="stage stage--fade-b">
+                    <div
+                      className="at-rise fit"
+                      style={{
+                        ['--fit-max' as string]: '380px',
+                        ['--ax' as string]: 'max(24px, 50% - 190px)',
+                        ['--ay' as string]: '24px',
+                      }}
+                      data-ui-loop
+                    >
+                      <div
+                        className="ui ui-panel ui-notify"
+                        data-ui="notify"
+                        aria-hidden="true"
+                        suppressHydrationWarning
+                      >
+                        <ul className="ui-notify__list" data-notify-list>
+                          <li className="ui-note">
+                            <span className="ui-note__ico">
+                              <svg className="ui-icon" viewBox="0 0 16 16">
+                                <path d="M8 2.5 13.5 13h-11z" />
+                                <path d="M8 7v3" />
+                              </svg>
+                            </span>
+                            <span className="ui-note__text">
+                              <span className="ui-note__title">
+                                Drawdown past 600 bps
+                                <time>epoch 48</time>
+                              </span>
+                              <span className="ui-note__body">Shadow · tight · kill rule</span>
+                            </span>
+                          </li>
+                          <li className="ui-note">
+                            <span className="ui-note__ico">
+                              <svg className="ui-icon" viewBox="0 0 16 16">
+                                <circle cx="8" cy="8" r="5.5" />
+                                <path d="M5.5 8h5" />
+                              </svg>
+                            </span>
+                            <span className="ui-note__text">
+                              <span className="ui-note__title">
+                                Operator revoked
+                                <time>frozen</time>
+                              </span>
+                              <span className="ui-note__body">
+                                Shadow · tight can no longer trade
+                              </span>
+                            </span>
+                          </li>
+                          <li className="ui-note">
+                            <span className="ui-note__ico">
+                              <svg className="ui-icon" viewBox="0 0 16 16">
+                                <path d="m3.5 8.4 2.8 2.8 6.2-6.4" />
+                              </svg>
+                            </span>
+                            <span className="ui-note__text">
+                              <span className="ui-note__title">
+                                Liquidity reshaped
+                                <time>DEFAULT</time>
+                              </span>
+                              <span className="ui-note__body">
+                                The pool's own range takes the capital
+                              </span>
+                            </span>
+                          </li>
+                        </ul>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </article>
+              <article className="card card--row card--open span-6">
+                <h3>Bond slash</h3>
+                <p>A kill that sets the slash flag burns bonded shares once.</p>
+                <div className="panel">
+                  <div className="stage">
+                    <div
+                      className="at-right to-edge"
+                      style={{ ['--ax' as string]: '24px', ['--ay' as string]: '24px' }}
+                      data-ui-still
+                    >
+                      <div className="ui ui-panel tnf" aria-hidden="true">
+                        <div className="tnf__head">
+                          <b>Manager bond</b>
+                          <span className="num">1,000 shares</span>
+                        </div>
+                        <div className="tnf__row">
+                          <span>Kill sets the slash flag</span>
+                          <span className="tnf__chip is-loss">slash</span>
+                        </div>
+                        <div className="tnf__row">
+                          <b>Bonded shares burned</b>
+                          <span className="tnf__chip">once</span>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </article>
+              <article className="card card--row card--open span-6">
+                <h3>The passive twin</h3>
+                <p>Capital goes only to managers who beat a passive twin on the same flow.</p>
+                <div className="panel">
+                  <div className="stage">
+                    <div
+                      className="at-corner fit"
+                      style={{
+                        ['--fit-max' as string]: '420px',
+                        ['--ax' as string]: '24px',
+                        ['--ay' as string]: '28px',
+                      }}
+                      data-ui-still
+                    >
+                      <div className="ui ui-panel tnf" aria-hidden="true">
+                        <div className="tnf__head">
+                          <b>VolBand · k=3</b>
+                          <span>vs the passive twin</span>
+                        </div>
+                        <div className="tnf__chart">
+                          <svg viewBox="0 0 320 92" preserveAspectRatio="none" aria-hidden="true">
+                            <path
+                              d="M0 62 C 40 60, 70 66, 110 58 S 180 48, 230 44 S 290 38, 320 30"
+                              fill="none"
+                              strokeWidth="2"
+                              style={{
+                                stroke: 'color-mix(in oklab, var(--p-ink) 34%, var(--p-bg))',
+                              }}
+                            />
+                            <path
+                              d="M0 50 C 40 46, 70 52, 110 40 S 180 28, 230 20 S 290 12, 320 6"
+                              fill="none"
+                              strokeWidth="2.5"
+                              style={{ stroke: 'var(--p-accent)' }}
+                            />
+                          </svg>
+                        </div>
+                        <div className="tnf__key">
+                          <span className="is-mgr">
+                            <i /> manager
+                          </span>
+                          <span>
+                            <i /> passive twin
+                          </span>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </article>
+            </div>
+          </div>
+        </section>
+
+        {/* 5 · #league — the League's weights, one donut */}
+        <section className="section tn" id="league" aria-labelledby="league-h">
+          <div className="wrap">
+            <div className="grid grid--top">
+              <div className="section-head span-5">
+                <h2 id="league-h">League of funded strategies</h2>
+                <p>
+                  Depositors hold League shares: funded strategies at capped evidence weights,
+                  rebalanced by the hook without a swap.
+                </p>
+                <p>
+                  <a className="link" href="#pools-window">
+                    See the strategy desk
+                  </a>
+                </p>
+              </div>
               <div
-                className="dg"
-                data-diagram=""
+                className={`frame frame--split span-6 ${col(7)}`}
+                role="img"
+                aria-label="The League's weights: DEFAULT at 4,000 bps, VolBand · k=3 at 3,500 bps and VolBand · wide at 2,500 bps, capped at 4,000 bps"
+              >
+                <div className="tnd">
+                  <svg viewBox="0 0 120 120" aria-hidden="true">
+                    <g className="tnd__c" transform="rotate(-90 60 60)">
+                      {/* 40 / 35 / 25 of the League: 4,000 + 3,500 + 2,500 bps */}
+                      <circle
+                        className="is-a"
+                        cx="60"
+                        cy="60"
+                        r="46"
+                        strokeDasharray="115.2 172.8"
+                      />
+                      <circle
+                        className="is-b"
+                        cx="60"
+                        cy="60"
+                        r="46"
+                        strokeDasharray="100.8 172.8"
+                        strokeDashoffset="-115.2"
+                      />
+                      <circle
+                        className="is-c"
+                        cx="60"
+                        cy="60"
+                        r="46"
+                        strokeDasharray="72 172.8"
+                        strokeDashoffset="-216"
+                      />
+                    </g>
+                  </svg>
+                  <div className="tnd__ctr">
+                    <b>League</b>
+                    <small className="num">cap 4,000 bps</small>
+                  </div>
+                  <dl className="tnd__key">
+                    <div>
+                      <dt className="is-a">
+                        <i /> DEFAULT
+                      </dt>
+                      <dd>4,000 bps</dd>
+                    </div>
+                    <div>
+                      <dt className="is-b">
+                        <i /> VolBand · k=3
+                      </dt>
+                      <dd>3,500 bps</dd>
+                    </div>
+                    <div>
+                      <dt className="is-c">
+                        <i /> VolBand · wide
+                      </dt>
+                      <dd>2,500 bps</dd>
+                    </div>
+                  </dl>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        {/* 6 · #rules — the dealt moment and the FAQ, answers open */}
+        <section
+          className="section tn"
+          id="rules"
+          data-moment="letters-assemble"
+          data-moment-opts='{"heading": ".mo-la__type"}'
+          aria-labelledby="rules-h"
+        >
+          <div className="wrap">
+            <div className="section-head">
+              <h2 id="rules-h">Pool rules</h2>
+            </div>
+            <div className="statement">
+              <p
+                className="mo-la__type"
                 suppressHydrationWarning
-                dangerouslySetInnerHTML={{ __html: `<script type="application/json">${JSON.stringify(diagramSpec)}</script>` }}
+                dangerouslySetInnerHTML={{ __html: 'Paid above the high-water mark' }}
               />
             </div>
-          </div>
-          <div className="grid">
-            <article className="card card--row span-4">
-              <span className="step-num" aria-hidden="true"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M13.4 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-7.4M2 6h4m-4 4h4m-4 4h4m-4 4h4"/><path d="M21.378 5.626a1 1 0 1 0-3.004-3.004l-5.01 5.012a2 2 0 0 0-.506.854l-.837 2.87a.5.5 0 0 0 .62.62l2.87-.837a2 2 0 0 0 .854-.506z"/></svg></span>
-              <h3>Shadow registration</h3>
-              <p>
-                Virtual inventory and a 1-wei sensor per leg, scored on every swap the
-                pool takes.
-              </p>
-            </article>
-            <article className="card card--row span-4">
-              <span className="step-num" aria-hidden="true"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="18" height="11" x="3" y="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg></span>
-              <h3>Manager bond</h3>
-              <p>
-                Seeded requires evidence, consistency and a drawdown ceiling;
-                thresholds are set per pool.
-              </p>
-            </article>
-            <article className="card card--row span-4">
-              <span className="step-num" aria-hidden="true"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="m9 12l2 2l4-4"/></svg></span>
-              <h3>Funded promotion</h3>
-              <p>
-                The keeper writes one observation per epoch; funded strategies hold
-                depositor capital.
-              </p>
-            </article>
-          </div>
-        </div>
-      </section>
-
-      {/* 4 · #enforcement — four hooks as UI fragments, one loop in the group */}
-      <section className="section tn" id="enforcement" aria-labelledby="enf-h">
-        <div className="wrap">
-          <div className="grid grid--top">
-            <div className="section-head span-5">
-              <h2 id="enf-h">Hook enforcement</h2>
+            <div className="faq grid">
+              <div className="faq__item span-6">
+                <h3>How does a manager earn capital?</h3>
+                <p>
+                  A shadow book is scored on live pool flow. Beating the passive twin with the
+                  required evidence and consistency promotes it to seeded; settling epochs promotes
+                  it to funded.
+                </p>
+              </div>
+              <div className={`faq__item span-6 ${col(7)}`}>
+                <h3>What does a depositor hold?</h3>
+                <p>
+                  League shares: the funded strategies of the pool at capped evidence weights,
+                  rebalanced without a swap.
+                </p>
+              </div>
+              <div className="faq__item span-6">
+                <h3>What happens when a strategy fails?</h3>
+                <p>
+                  A kill freezes it, reshapes its liquidity to the pool default, and burns part of
+                  the manager's bonded shares.
+                </p>
+              </div>
+              <div className={`faq__item span-6 ${col(7)}`}>
+                <h3>Is this audited?</h3>
+                <p>
+                  No. Tenure runs on Ethereum Sepolia with mock tokens, and the hook is unaudited.
+                </p>
+              </div>
             </div>
-            <p className={`t-lead span-6 ${col(7)}`}>
-              Liquidity is hook-owned. Freeze, slash and the high-water mark are
-              contract calls, not policy.
+            <p className="faq-cta">
+              <a className="link" href="#pools-window">
+                See the pools
+              </a>
             </p>
           </div>
-          <div className="grid">
-            <article className="card card--row card--open span-6">
-              <h3>The high-water mark</h3>
-              <p>A performance fee crystallizes in new shares only when R clears the mark.</p>
-              <div className="panel">
-                <div className="stage">
-                  <div className="at-corner fit" style={{ ['--fit-max' as string]: '420px', ['--ax' as string]: '24px', ['--ay' as string]: '28px' }} data-ui-still>
-                    <div className="ui ui-panel tnf" aria-hidden="true">
-                      <div className="tnf__head">
-                        <b>VolBand · k=3 · settle</b>
-                        <span>epoch 48</span>
-                      </div>
-                      <div className="tnf__row">
-                        <span>Performance fee</span>
-                        <span className="tnf__v num">2,000 bps</span>
-                      </div>
-                      <div className="tnf__row is-fee">
-                        <b>Crystallized in new shares</b>
-                        <span className="tnf__chip">above the mark</span>
-                      </div>
-                    </div>
-                  </div>
-                </div>
-              </div>
-            </article>
-            <article className="card card--row card--open span-6">
-              <h3>Strategy freeze</h3>
-              <p>A kill revokes the operator and reshapes liquidity to the pool DEFAULT.</p>
-              <div className="panel">
-                <div className="stage stage--fade-b">
-                  <div className="at-rise fit" style={{ ['--fit-max' as string]: '380px', ['--ax' as string]: 'max(24px, 50% - 190px)', ['--ay' as string]: '24px' }} data-ui-loop>
-                    <div className="ui ui-panel ui-notify" data-ui="notify" aria-hidden="true" suppressHydrationWarning>
-                      <ul className="ui-notify__list" data-notify-list>
-                        <li className="ui-note">
-                          <span className="ui-note__ico">
-                            <svg className="ui-icon" viewBox="0 0 16 16">
-                              <path d="M8 2.5 13.5 13h-11z" />
-                              <path d="M8 7v3" />
-                            </svg>
-                          </span>
-                          <span className="ui-note__text">
-                            <span className="ui-note__title">
-                              Drawdown past 600 bps
-                              <time>epoch 48</time>
-                            </span>
-                            <span className="ui-note__body">Shadow · tight · kill rule</span>
-                          </span>
-                        </li>
-                        <li className="ui-note">
-                          <span className="ui-note__ico">
-                            <svg className="ui-icon" viewBox="0 0 16 16">
-                              <circle cx="8" cy="8" r="5.5" />
-                              <path d="M5.5 8h5" />
-                            </svg>
-                          </span>
-                          <span className="ui-note__text">
-                            <span className="ui-note__title">
-                              Operator revoked
-                              <time>frozen</time>
-                            </span>
-                            <span className="ui-note__body">Shadow · tight can no longer trade</span>
-                          </span>
-                        </li>
-                        <li className="ui-note">
-                          <span className="ui-note__ico">
-                            <svg className="ui-icon" viewBox="0 0 16 16">
-                              <path d="m3.5 8.4 2.8 2.8 6.2-6.4" />
-                            </svg>
-                          </span>
-                          <span className="ui-note__text">
-                            <span className="ui-note__title">
-                              Liquidity reshaped
-                              <time>DEFAULT</time>
-                            </span>
-                            <span className="ui-note__body">The pool's own range takes the capital</span>
-                          </span>
-                        </li>
-                      </ul>
-                    </div>
-                  </div>
-                </div>
-              </div>
-            </article>
-            <article className="card card--row card--open span-6">
-              <h3>Bond slash</h3>
-              <p>A kill that sets the slash flag burns bonded shares once.</p>
-              <div className="panel">
-                <div className="stage">
-                  <div className="at-right to-edge" style={{ ['--ax' as string]: '24px', ['--ay' as string]: '24px' }} data-ui-still>
-                    <div className="ui ui-panel tnf" aria-hidden="true">
-                      <div className="tnf__head">
-                        <b>Manager bond</b>
-                        <span className="num">1,000 shares</span>
-                      </div>
-                      <div className="tnf__row">
-                        <span>Kill sets the slash flag</span>
-                        <span className="tnf__chip is-loss">slash</span>
-                      </div>
-                      <div className="tnf__row">
-                        <b>Bonded shares burned</b>
-                        <span className="tnf__chip">once</span>
-                      </div>
-                    </div>
-                  </div>
-                </div>
-              </div>
-            </article>
-            <article className="card card--row card--open span-6">
-              <h3>The passive twin</h3>
-              <p>Capital goes only to managers who beat a passive twin on the same flow.</p>
-              <div className="panel">
-                <div className="stage">
-                  <div className="at-corner fit" style={{ ['--fit-max' as string]: '420px', ['--ax' as string]: '24px', ['--ay' as string]: '28px' }} data-ui-still>
-                    <div className="ui ui-panel tnf" aria-hidden="true">
-                      <div className="tnf__head">
-                        <b>VolBand · k=3</b>
-                        <span>vs the passive twin</span>
-                      </div>
-                      <div className="tnf__chart">
-                        <svg viewBox="0 0 320 92" preserveAspectRatio="none" aria-hidden="true">
-                          <path
-                            d="M0 62 C 40 60, 70 66, 110 58 S 180 48, 230 44 S 290 38, 320 30"
-                            fill="none"
-                            strokeWidth="2"
-                            style={{ stroke: 'color-mix(in oklab, var(--p-ink) 34%, var(--p-bg))' }}
-                          />
-                          <path
-                            d="M0 50 C 40 46, 70 52, 110 40 S 180 28, 230 20 S 290 12, 320 6"
-                            fill="none"
-                            strokeWidth="2.5"
-                            style={{ stroke: 'var(--p-accent)' }}
-                          />
-                        </svg>
-                      </div>
-                      <div className="tnf__key">
-                        <span className="is-mgr">
-                          <i /> manager
-                        </span>
-                        <span>
-                          <i /> passive twin
-                        </span>
-                      </div>
-                    </div>
-                  </div>
-                </div>
-              </div>
-            </article>
-          </div>
-        </div>
-      </section>
-
-      {/* 5 · #league — the League's weights, one donut */}
-      <section className="section tn" id="league" aria-labelledby="league-h">
-        <div className="wrap">
-          <div className="grid grid--top">
-            <div className="section-head span-5">
-              <h2 id="league-h">League of funded strategies</h2>
-              <p>
-                Depositors hold League shares: funded strategies at capped evidence
-                weights, rebalanced by the hook without a swap.
-              </p>
-              <p>
-                <a className="link" href="#pools-window">
-                  See the strategy desk
-                </a>
-              </p>
-            </div>
-            <div
-              className={`frame frame--split span-6 ${col(7)}`}
-              role="img"
-              aria-label="The League's weights: DEFAULT at 4,000 bps, VolBand · k=3 at 3,500 bps and VolBand · wide at 2,500 bps, capped at 4,000 bps"
-            >
-              <div className="tnd">
-                <svg viewBox="0 0 120 120" aria-hidden="true">
-                  <g className="tnd__c" transform="rotate(-90 60 60)">
-                    {/* 40 / 35 / 25 of the League: 4,000 + 3,500 + 2,500 bps */}
-                    <circle className="is-a" cx="60" cy="60" r="46" strokeDasharray="115.2 172.8" />
-                    <circle
-                      className="is-b"
-                      cx="60"
-                      cy="60"
-                      r="46"
-                      strokeDasharray="100.8 172.8"
-                      strokeDashoffset="-115.2"
-                    />
-                    <circle
-                      className="is-c"
-                      cx="60"
-                      cy="60"
-                      r="46"
-                      strokeDasharray="72 172.8"
-                      strokeDashoffset="-216"
-                    />
-                  </g>
-                </svg>
-                <div className="tnd__ctr">
-                  <b>League</b>
-                  <small className="num">cap 4,000 bps</small>
-                </div>
-                <dl className="tnd__key">
-                  <div>
-                    <dt className="is-a">
-                      <i /> DEFAULT
-                    </dt>
-                    <dd>4,000 bps</dd>
-                  </div>
-                  <div>
-                    <dt className="is-b">
-                      <i /> VolBand · k=3
-                    </dt>
-                    <dd>3,500 bps</dd>
-                  </div>
-                  <div>
-                    <dt className="is-c">
-                      <i /> VolBand · wide
-                    </dt>
-                    <dd>2,500 bps</dd>
-                  </div>
-                </dl>
-              </div>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      {/* 6 · #rules — the dealt moment and the FAQ, answers open */}
-      <section
-        className="section tn"
-        id="rules"
-        data-moment="letters-assemble"
-        data-moment-opts='{"heading": ".mo-la__type"}'
-        aria-labelledby="rules-h"
-      >
-        <div className="wrap">
-          <div className="section-head">
-            <h2 id="rules-h">Pool rules</h2>
-          </div>
-          <div className="statement">
-            <p className="mo-la__type" suppressHydrationWarning dangerouslySetInnerHTML={{ __html: 'Paid above the high-water mark' }} />
-          </div>
-          <div className="faq grid">
-            <div className="faq__item span-6">
-              <h3>How does a manager earn capital?</h3>
-              <p>
-                A shadow book is scored on live pool flow. Beating the passive twin
-                with the required evidence and consistency promotes it to seeded;
-                settling epochs promotes it to funded.
-              </p>
-            </div>
-            <div className={`faq__item span-6 ${col(7)}`}>
-              <h3>What does a depositor hold?</h3>
-              <p>
-                League shares: the funded strategies of the pool at capped evidence
-                weights, rebalanced without a swap.
-              </p>
-            </div>
-            <div className="faq__item span-6">
-              <h3>What happens when a strategy fails?</h3>
-              <p>
-                A kill freezes it, reshapes its liquidity to the pool default, and
-                burns part of the manager's bonded shares.
-              </p>
-            </div>
-            <div className={`faq__item span-6 ${col(7)}`}>
-              <h3>Is this audited?</h3>
-              <p>
-                No. Tenure runs on Ethereum Sepolia with mock tokens, and the hook is
-                unaudited.
-              </p>
-            </div>
-          </div>
-          <p className="faq-cta">
-            <a className="link" href="#pools-window">
-              See the pools
-            </a>
-          </p>
-        </div>
-      </section>
+        </section>
       </main>
 
       {/* 7 · footer.closing — close-type on the dealt halo, then the dark footer row */}

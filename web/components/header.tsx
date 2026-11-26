@@ -85,10 +85,7 @@ export function Header() {
                       onClick={openChainModal}
                       className="inline-flex min-h-11 items-center gap-1 rounded-sm px-2 text-xs font-medium text-fg"
                     >
-                      {chain.iconUrl && (
-                        // eslint-disable-next-line @next/next/no-img-element
-                        <img alt="" src={chain.iconUrl} className="h-4 w-4" />
-                      )}
+                      {chain.iconUrl && <img alt="" src={chain.iconUrl} className="h-4 w-4" />}
                       {chain.name}
                     </button>
                   )}

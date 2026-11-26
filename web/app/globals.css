@@ -113,9 +113,17 @@ body {
 
 /* the header's two nav rows: desktop inline, phone its own 44px line (kept out of
    Tailwind's sm: variant so the switch is deterministic for every page) */
-.nav-desktop { display: flex; }
-.nav-mobile { display: none; }
+.nav-desktop {
+  display: flex;
+}
+.nav-mobile {
+  display: none;
+}
 @media (max-width: 639px) {
-  .nav-desktop { display: none; }
-  .nav-mobile { display: flex; }
+  .nav-desktop {
+    display: none;
+  }
+  .nav-mobile {
+    display: flex;
+  }
 }

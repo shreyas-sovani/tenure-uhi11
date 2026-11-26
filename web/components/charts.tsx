@@ -65,7 +65,13 @@ export function NavChart({ history }: { history: ObsView[] }) {
             stroke={CHART_COLORS.seeded}
             dot={false}
           />
-          <Line type="monotone" dataKey="hodl" name="HODL" stroke={CHART_COLORS.shadow} dot={false} />
+          <Line
+            type="monotone"
+            dataKey="hodl"
+            name="HODL"
+            stroke={CHART_COLORS.shadow}
+            dot={false}
+          />
         </LineChart>
       </ResponsiveContainer>
     </div>
@@ -93,7 +99,13 @@ export function RangeChart({ history }: { history: ObsView[] }) {
               fontSize: 12,
             }}
           />
-          <Line type="stepAfter" dataKey="upper" name="Upper" stroke={CHART_COLORS.funded} dot={false} />
+          <Line
+            type="stepAfter"
+            dataKey="upper"
+            name="Upper"
+            stroke={CHART_COLORS.funded}
+            dot={false}
+          />
           <Line
             type="monotone"
             dataKey="price"
@@ -102,7 +114,13 @@ export function RangeChart({ history }: { history: ObsView[] }) {
             dot={false}
             strokeWidth={2}
           />
-          <Line type="stepAfter" dataKey="lower" name="Lower" stroke={CHART_COLORS.frozen} dot={false} />
+          <Line
+            type="stepAfter"
+            dataKey="lower"
+            name="Lower"
+            stroke={CHART_COLORS.frozen}
+            dot={false}
+          />
         </LineChart>
       </ResponsiveContainer>
     </div>

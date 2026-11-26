@@ -12,6 +12,7 @@ export default tseslint.config(
       '**/coverage/**',
       'contracts/**',
       'web/next-env.d.ts',
+      'web/public/assets/**',
       '**/generated/**',
       '.worktrees/**',
     ],

@@ -46,15 +46,21 @@ export function BondBadge({
 
   if (!live) {
     if (stage === 'Seeded' || stage === 'Funded')
-      return <Badge tone="accent" className={badgeShape}>Bond locked</Badge>;
+      return (
+        <Badge tone="accent" className={badgeShape}>
+          Bond locked
+        </Badge>
+      );
     if (unbondAt === 0) return null;
-    return (
-      <Badge tone="accent" className={badgeShape}>{`Bond locked until ${unbondAt}`}</Badge>
-    );
+    return <Badge tone="accent" className={badgeShape}>{`Bond locked until ${unbondAt}`}</Badge>;
   }
 
   if (readEnabled && (onChain.isLoading || onChain.isPending)) {
-    return <Badge role="status" className={badgeShape}>Reading bond</Badge>;
+    return (
+      <Badge role="status" className={badgeShape}>
+        Reading bond
+      </Badge>
+    );
   }
 
   const chain = onChain.data;
@@ -64,25 +70,38 @@ export function BondBadge({
     const until = onChain.isSuccess ? chain.unbondAt : BigInt(unbondAt);
     if (!block.data) {
       if (blockEnabled && (block.isLoading || block.isPending)) {
-        return <Badge role="status" className={badgeShape}>Reading bond</Badge>;
+        return (
+          <Badge role="status" className={badgeShape}>
+            Reading bond
+          </Badge>
+        );
       }
       return null;
     }
     if (block.data.timestamp < until) {
       return (
-        <Badge tone="accent" className={badgeShape}>{`Bond locked until ${until.toString()}`}</Badge>
+        <Badge
+          tone="accent"
+          className={badgeShape}
+        >{`Bond locked until ${until.toString()}`}</Badge>
       );
     }
     if (block.data.timestamp >= until && chain.bondedShares > 0n) {
       return (
-        <Badge tone="funded" className={badgeShape}>Bond ready to unbond</Badge>
+        <Badge tone="funded" className={badgeShape}>
+          Bond ready to unbond
+        </Badge>
       );
     }
     return null;
   }
 
   if ((stage === 'Seeded' || stage === 'Funded') && chain.bondedShares > 0n) {
-    return <Badge tone="accent" className={badgeShape}>Bond locked</Badge>;
+    return (
+      <Badge tone="accent" className={badgeShape}>
+        Bond locked
+      </Badge>
+    );
   }
 
   return null;

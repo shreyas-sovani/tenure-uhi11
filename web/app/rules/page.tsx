@@ -48,8 +48,8 @@ export default function RulesPage() {
           <p className="py-3 leading-relaxed">
             Shadow → Seeded needs n ≥ <span className="num">{L.n1}</span>, evidence t ≥{' '}
             <span className="num">{L.t1}</span> +{' '}
-            <span className="num">{L.kDeflateBps / 10000}</span>{' '}
-            · log2(shadows), drawdown ≤ <span className="num">{bps(L.d1)}</span>, consistency ≥{' '}
+            <span className="num">{L.kDeflateBps / 10000}</span> · log2(shadows), drawdown ≤{' '}
+            <span className="num">{bps(L.d1)}</span>, consistency ≥{' '}
             <span className="num">{bps(L.c1)}</span>, and a bond of{' '}
             <span className="num">{L.bMin}</span> quote.
           </p>
@@ -60,8 +60,8 @@ export default function RulesPage() {
           </p>
           <p className="py-3 leading-relaxed">
             Freeze when drawdown ≥ <span className="num">{bps(L.dKill)}</span>
-            {L.tKill === 0 ? '' : ` or windowed evidence < ${L.tKill} over ${L.wKill} observations`}.
-            Slash <span className="num">{bps(L.slashBps)}</span> of the bond at drawdown{' '}
+            {L.tKill === 0 ? '' : ` or windowed evidence < ${L.tKill} over ${L.wKill} observations`}
+            . Slash <span className="num">{bps(L.slashBps)}</span> of the bond at drawdown{' '}
             <span className="num">{bps(L.dSlash)}</span>. Retire a shadow that is still ineligible
             at n = <span className="num">{L.nMax}</span>. Registration bond{' '}
             <span className="num">{L.bondReg}</span> quote, 10% burned on retire. Unbond cooldown{' '}
