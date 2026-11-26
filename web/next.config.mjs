@@ -3,6 +3,8 @@ import { fileURLToPath } from 'node:url';
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 
+// Vercel root directory is `web`. Production only updates from a push to main.
+
 /** @type {import('next').NextConfig} */
 const nextConfig = {
   reactStrictMode: true,
