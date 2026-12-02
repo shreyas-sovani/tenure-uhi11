@@ -12,7 +12,10 @@
     "skipLibCheck": true,
     "resolveJsonModule": true,
     "isolatedModules": true,
-    "noEmit": true
+    "noEmit": true,
+    "paths": {
+      "@agent/*": ["./src/*"]
+    }
   },
   "include": ["src", "test", "vitest.config.ts"]
 }

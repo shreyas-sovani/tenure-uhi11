@@ -1,5 +1,5 @@
+import { fetchChunked } from '@agent/data/logs';
 import { createPublicClient, http, type Chain, type PublicClient } from 'viem';
-import { fetchChunked } from '../../agent/src/data/logs';
 
 export interface LogRange {
   fromBlock: bigint;
