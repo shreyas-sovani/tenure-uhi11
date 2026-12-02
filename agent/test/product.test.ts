@@ -10,6 +10,7 @@ import {
   decideSwitch,
   decideUnbond,
   decideWithdraw,
+  depositShortfall,
   slashOnKill,
   divergence,
   liveBacktest,
@@ -35,6 +36,31 @@ describe('pyth price to tick', () => {
   it('treats a publish time older than 60s as stale', () => {
     expect(pythIsStale(1_000, 1_061)).toBe(true);
     expect(pythIsStale(1_000, 1_060)).toBe(false);
+  });
+});
+
+describe('deposit balance', () => {
+  it('names a missing token and allows a one-sided deposit', () => {
+    expect(
+      depositShortfall({
+        amount0: 1_000_000n,
+        amount1: 10n ** 18n,
+        balance0: 1_000_000_000n,
+        balance1: 0n,
+        symbol0: 'USDC',
+        symbol1: 'WETH',
+      }),
+    ).toMatch(/Not enough WETH/);
+    expect(
+      depositShortfall({
+        amount0: 1_000_000n,
+        amount1: 0n,
+        balance0: 1_000_000_000n,
+        balance1: 0n,
+        symbol0: 'USDC',
+        symbol1: 'WETH',
+      }),
+    ).toBe('');
   });
 });
 

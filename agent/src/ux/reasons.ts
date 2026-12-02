@@ -20,6 +20,31 @@ export interface DepositContext {
   amount1: bigint;
   allowance0: bigint;
   allowance1: bigint;
+  /** When both are set, a deposit larger than either balance stays disabled. */
+  balance0?: bigint;
+  balance1?: bigint;
+  symbol0?: string;
+  symbol1?: string;
+}
+
+/** Empty when both amounts fit. A zero balance with a positive amount names the mint path. */
+export function depositShortfall(c: {
+  amount0: bigint;
+  amount1: bigint;
+  balance0: bigint;
+  balance1: bigint;
+  symbol0: string;
+  symbol1: string;
+}): string {
+  const short0 = c.amount0 > c.balance0;
+  const short1 = c.amount1 > c.balance1;
+  if (!short0 && !short1) return '';
+  if (short1 && !short0 && c.balance1 === 0n && c.amount1 > 0n) {
+    return `Not enough ${c.symbol1}. Mint test ${c.symbol1}, or set that amount to 0 to deposit ${c.symbol0} only.`;
+  }
+  if (short0 && !short1) return `Not enough ${c.symbol0}.`;
+  if (short1 && !short0) return `Not enough ${c.symbol1}.`;
+  return `Not enough ${c.symbol0} or ${c.symbol1}.`;
 }
 
 export type DepositAction = 'approve0' | 'approve1' | 'deposit';
@@ -61,6 +86,17 @@ export function decideDeposit(c: DepositContext): ActionDecision {
     return { action: 'none', disabled: true, reason: 'Gate denied this address', label: 'Deposit' };
   if (c.amount0 === 0n && c.amount1 === 0n)
     return { action: 'none', disabled: true, reason: 'Enter an amount', label: 'Deposit' };
+  if (c.balance0 !== undefined && c.balance1 !== undefined) {
+    const reason = depositShortfall({
+      amount0: c.amount0,
+      amount1: c.amount1,
+      balance0: c.balance0,
+      balance1: c.balance1,
+      symbol0: c.symbol0 ?? 'token0',
+      symbol1: c.symbol1 ?? 'token1',
+    });
+    if (reason) return { action: 'none', disabled: true, reason, label: 'Deposit' };
+  }
   if (c.amount0 > c.allowance0)
     return { action: 'approve0', disabled: false, reason: '', label: 'Approve token0' };
   if (c.amount1 > c.allowance1)

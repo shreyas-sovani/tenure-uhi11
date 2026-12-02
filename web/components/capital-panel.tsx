@@ -1,7 +1,7 @@
 'use client';
 
 import { useState } from 'react';
-import { maxUint256, type Address, type Hex } from 'viem';
+import { formatUnits, maxUint256, type Address, type Hex } from 'viem';
 import { useAccount, usePublicClient, useReadContract, useWriteContract } from 'wagmi';
 import { ReasonButton } from '@/components/reason-button';
 import { TxNote } from '@/components/tx-note';
@@ -88,6 +88,20 @@ export function CapitalPanel({
     args: [address ?? ZERO, hook],
     query: { enabled: chainLive && address !== undefined },
   });
+  const balance0 = useReadContract({
+    address: pool?.token0.address ?? ZERO,
+    abi: mockERC20Abi,
+    functionName: 'balanceOf',
+    args: [address ?? ZERO],
+    query: { enabled: chainLive && address !== undefined },
+  });
+  const balance1 = useReadContract({
+    address: pool?.token1.address ?? ZERO,
+    abi: mockERC20Abi,
+    functionName: 'balanceOf',
+    args: [address ?? ZERO],
+    query: { enabled: chainLive && address !== undefined },
+  });
   const balance = useReadContract({
     address: hook,
     abi: tenureHookAbi,
@@ -131,11 +145,22 @@ export function CapitalPanel({
     amount1: amt1,
     allowance0: chainLive ? (allowance0.data ?? 0n) : 0n,
     allowance1: chainLive ? (allowance1.data ?? 0n) : 1n,
+    balance0: balance0.data,
+    balance1: balance1.data,
+    symbol0: pool?.token0.symbol,
+    symbol1: pool?.token1.symbol,
   });
+  const balancesReady =
+    !chainLive ||
+    (balance0.isSuccess && balance1.isSuccess) ||
+    balance0.isError ||
+    balance1.isError;
   const depositDecision =
-    chainLive && deposit.action === 'deposit' && !previewIn.isSuccess
-      ? { ...deposit, disabled: true, reason: 'Waiting for previewDeposit' }
-      : deposit;
+    chainLive && deposit.action === 'deposit' && !balancesReady
+      ? { ...deposit, disabled: true, reason: 'Reading token balances' }
+      : chainLive && deposit.action === 'deposit' && !previewIn.isSuccess
+        ? { ...deposit, disabled: true, reason: 'Waiting for previewDeposit' }
+        : deposit;
   const isManager =
     address !== undefined && address.toLowerCase() === strategy.manager.toLowerCase();
   const bonded = hookStrategy.data?.bondedShares;
@@ -229,6 +254,8 @@ export function CapitalPanel({
       [
         () => allowance0.refetch(),
         () => allowance1.refetch(),
+        () => balance0.refetch(),
+        () => balance1.refetch(),
         () => balance.refetch(),
         () => previewIn.refetch(),
         () => previewOut.refetch(),
@@ -248,13 +275,14 @@ export function CapitalPanel({
           functionName: 'faucet',
           args: [1000n * 10n ** BigInt(pool.token0.decimals)],
         });
+        await refresh(h0);
+        setStatus(`Minted test ${pool.token0.symbol}. Confirm the ${pool.token1.symbol} mint.`);
         const h1 = await writeContractAsync({
           address: pool.token1.address,
           abi: mockERC20Abi,
           functionName: 'faucet',
           args: [1000n * 10n ** BigInt(pool.token1.decimals)],
         });
-        await refresh(h0);
         await refresh(h1);
         setStatus(`Minted test ${pool.token0.symbol} ${h0} and ${pool.token1.symbol} ${h1}`);
         return;
@@ -348,6 +376,9 @@ export function CapitalPanel({
       ) : null}
       <label className="block text-[13px] font-medium text-muted">
         {token0} amount
+        {balance0.data !== undefined && pool
+          ? ` · balance ${formatUnits(balance0.data, pool.token0.decimals)}`
+          : ''}
         <input
           className="mt-1 w-full rounded-sm border border-line bg-white px-3 py-2.5 text-sm text-fg placeholder:text-muted focus:border-accent focus:outline focus:outline-2 focus:outline-accent"
           value={amount0}
@@ -358,6 +389,9 @@ export function CapitalPanel({
       {chainLive ? (
         <label className="block text-[13px] font-medium text-muted">
           {token1} amount
+          {balance1.data !== undefined && pool
+            ? ` · balance ${formatUnits(balance1.data, pool.token1.decimals)}`
+            : ''}
           <input
             className="mt-1 w-full rounded-sm border border-line bg-white px-3 py-2.5 text-sm text-fg placeholder:text-muted focus:border-accent focus:outline focus:outline-2 focus:outline-accent"
             value={amount1}
