@@ -5,6 +5,7 @@ import { useChainId, usePublicClient } from 'wagmi';
 import { tenureHookAbi } from '@/lib/abi';
 import { anvilChain } from '@/lib/chains';
 import { shortAddr } from '@/lib/format';
+import { readLogsChunked } from '@/lib/read-logs';
 import { useTenure } from '@/lib/useTenure';
 
 interface SwitchRow {
@@ -93,17 +94,33 @@ function useSwitchLog(opts: {
         throw new Error('Switch log query is missing a client, hook, or event.');
       }
       const [fromLogs, toLogs] = await Promise.all([
-        client.getLogs({
-          address: hook,
-          event: switchedEvent,
-          args: { from: id },
+        readLogsChunked({
+          chainId,
+          chain: client.chain,
+          client,
           fromBlock,
+          read: (logClient, range) =>
+            logClient.getLogs({
+              address: hook,
+              event: switchedEvent,
+              args: { from: id },
+              fromBlock: range.fromBlock,
+              toBlock: range.toBlock,
+            }),
         }),
-        client.getLogs({
-          address: hook,
-          event: switchedEvent,
-          args: { to: id },
+        readLogsChunked({
+          chainId,
+          chain: client.chain,
+          client,
           fromBlock,
+          read: (logClient, range) =>
+            logClient.getLogs({
+              address: hook,
+              event: switchedEvent,
+              args: { to: id },
+              fromBlock: range.fromBlock,
+              toBlock: range.toBlock,
+            }),
         }),
       ]);
       const rows: SwitchRow[] = [];

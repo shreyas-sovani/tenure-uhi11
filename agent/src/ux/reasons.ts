@@ -2,6 +2,14 @@
 
 export type StageName = 'None' | 'Shadow' | 'Seeded' | 'Funded' | 'Frozen' | 'Retired';
 
+/**
+ * A kill burns bonded shares only for a Funded strategy whose drawdown has reached
+ * the slash line. Shadow and Seeded do not slash. Matches `LadderLib.evaluate`.
+ */
+export function slashOnKill(stage: StageName, maxDdBps: number, dSlashBps: number): boolean {
+  return stage === 'Funded' && maxDdBps >= dSlashBps;
+}
+
 export interface DepositContext {
   connected: boolean;
   mock: boolean;

@@ -8,7 +8,7 @@ import { FeeTimeline } from '@/components/fee-timeline';
 import { Meter } from '@/components/meter';
 import { StageBadge } from '@/components/stage-badge';
 import { SwitchLog } from '@/components/switch-log';
-import { liveBacktest, shadowFeeNote } from '@agent/ux/reasons';
+import { liveBacktest, shadowFeeNote, slashOnKill } from '@agent/ux/reasons';
 import { bps, pairPrice, quote, shortAddr, tickToQuote } from '@/lib/format';
 import { quoteDecimalsOf } from '@/lib/chain-view';
 import { useLiveHistory } from '@/lib/use-history';
@@ -211,7 +211,7 @@ export default function StrategyPage() {
         </section>
         <div className="space-y-4">
           <CapitalPanel strategy={strategy} others={siblings} pool={pool} live={world.live} />
-          {pool && strategy.maxDdBps >= pool.ladder.dSlash ? (
+          {pool && slashOnKill(strategy.stage, strategy.maxDdBps, pool.ladder.dSlash) ? (
             <p className="rounded-sm border border-loss/30 bg-loss/5 px-3 py-2 text-sm text-loss">
               Drawdown is past the slash line ({bps(pool.ladder.dSlash)}). A kill burns{' '}
               {bps(pool.ladder.slashBps)} of the bonded shares once.

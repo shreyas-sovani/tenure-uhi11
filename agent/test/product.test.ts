@@ -10,6 +10,7 @@ import {
   decideSwitch,
   decideUnbond,
   decideWithdraw,
+  slashOnKill,
   divergence,
   liveBacktest,
 } from '../src/ux/reasons';
@@ -34,6 +35,15 @@ describe('pyth price to tick', () => {
   it('treats a publish time older than 60s as stale', () => {
     expect(pythIsStale(1_000, 1_061)).toBe(true);
     expect(pythIsStale(1_000, 1_060)).toBe(false);
+  });
+});
+
+describe('slash warning', () => {
+  it('burns the bond only when a Funded strategy is past the slash line', () => {
+    expect(slashOnKill('Funded', 1000, 1000)).toBe(true);
+    expect(slashOnKill('Funded', 999, 1000)).toBe(false);
+    expect(slashOnKill('Shadow', 9999, 1000)).toBe(false);
+    expect(slashOnKill('Seeded', 9999, 1000)).toBe(false);
   });
 });
 

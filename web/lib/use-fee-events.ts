@@ -4,6 +4,7 @@ import { useQuery } from '@tanstack/react-query';
 import { useChainId, usePublicClient } from 'wagmi';
 import { tenureHookAbi } from '@/lib/abi';
 import { anvilChain } from '@/lib/chains';
+import { readLogsChunked } from '@/lib/read-logs';
 
 export interface FeeEventRow {
   tx: string;
@@ -102,17 +103,33 @@ export function useStrategyLedger(opts: {
         throw new Error('Fee log query is missing a client, hook, or event.');
       }
       const [feeLogs, slashLogs] = await Promise.all([
-        client.getLogs({
-          address: hook,
-          event: feeCrystallizedEvent,
-          args: { id },
+        readLogsChunked({
+          chainId,
+          chain: client.chain,
+          client,
           fromBlock,
+          read: (logClient, range) =>
+            logClient.getLogs({
+              address: hook,
+              event: feeCrystallizedEvent,
+              args: { id },
+              fromBlock: range.fromBlock,
+              toBlock: range.toBlock,
+            }),
         }),
-        client.getLogs({
-          address: hook,
-          event: slashedEvent,
-          args: { id },
+        readLogsChunked({
+          chainId,
+          chain: client.chain,
+          client,
           fromBlock,
+          read: (logClient, range) =>
+            logClient.getLogs({
+              address: hook,
+              event: slashedEvent,
+              args: { id },
+              fromBlock: range.fromBlock,
+              toBlock: range.toBlock,
+            }),
         }),
       ]);
       const fees: FeeEventRow[] = [];
