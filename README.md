@@ -17,8 +17,6 @@
 
 **[Launch the app](https://tenure-chi-five.vercel.app)** · **[Open the live pool](https://tenure-chi-five.vercel.app/pool/0x66fde799c9b706dff46d6f335e90228d0c846df5fa1e85ba5528dafdb470ccb1)** · **[The hook on Etherscan](https://sepolia.etherscan.io/address/0x58bE4CEA138541a235a6064fA5030590Ac1328c0)**
 
-[![Watch the demo](https://img.youtube.com/vi/mnvm1224bUE/maxresdefault.jpg)](https://youtu.be/mnvm1224bUE)
-
 ▶️ **[Watch the 5-minute demo](https://youtu.be/mnvm1224bUE)**: real wallet, real Sepolia transactions, no mock screens.
 
 </div>
