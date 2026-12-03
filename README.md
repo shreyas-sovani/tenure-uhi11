@@ -1,8 +1,6 @@
 <div align="center">
 
-# Tenure
-
-### A prop firm for liquidity providers, enforced by a Uniswap v4 hook.
+<img src="assets/tenure.jpg" alt="Tenure, a prop firm for liquidity providers" width="720"/>
 
 **The pool hires managers, scores them on its own swaps, pays them only above a high-water mark, and fires them in the same contract that holds the liquidity.**
 
