@@ -2,7 +2,13 @@
 
 import { useState } from 'react';
 import { maxUint256, type Address, type Hex } from 'viem';
-import { useAccount, usePublicClient, useReadContract, useWriteContract } from 'wagmi';
+import {
+  useAccount,
+  usePublicClient,
+  useReadContract,
+  useSendCalls,
+  useWriteContract,
+} from 'wagmi';
 import { getSqrtPriceAtTick } from '@agent/math/tick';
 import { ReasonButton } from '@/components/reason-button';
 import { TxNote } from '@/components/tx-note';
@@ -10,6 +16,7 @@ import { DEMO_CREATE, createPoolErrors, type CreateDraft } from '@agent/ux/bound
 import { refreshAfterSend } from '@agent/ux/refresh';
 import { mockERC20Abi, tenureHookAbi } from '@/lib/abi';
 import { isMock } from '@/lib/mock';
+import { isEip7702ChainError } from '@/lib/tx-error';
 import { useTenure } from '@/lib/useTenure';
 import { useWorld } from '@/lib/use-world';
 import { DEMO_POOL, findPool } from '@/lib/world';
@@ -18,6 +25,8 @@ export default function AdminPage() {
   const world = useWorld();
   const tenure = useTenure();
   const { writeContractAsync, isPending } = useWriteContract();
+  const { sendCallsAsync, isPending: callsPending } = useSendCalls();
+  const sending = isPending || callsPending;
   const publicClient = usePublicClient();
   const livePool = world.live ? world.pools[0] : undefined;
   const pool = livePool ?? findPool(DEMO_POOL)!;
@@ -195,13 +204,35 @@ export default function AdminPage() {
     if (!picked || !tenure.hook) return;
     setStatus('');
     try {
-      const hash = await writeContractAsync({
-        address: tenure.hook,
-        abi: tenureHookAbi,
-        functionName: 'fastTrack',
-        args: [BigInt(picked.id)],
-      });
-      setStatus(`Fast-tracked ${hash}. The manager can post the bond without the evidence check.`);
+      const args = [BigInt(picked.id)] as const;
+      try {
+        const hash = await writeContractAsync({
+          address: tenure.hook,
+          abi: tenureHookAbi,
+          functionName: 'fastTrack',
+          args,
+        });
+        setStatus(
+          `Fast-tracked ${hash}. The manager can post the bond without the evidence check.`,
+        );
+      } catch (err) {
+        if (!isEip7702ChainError(err)) throw err;
+        // MetaMask refuses a plain send from this delegated curator. wallet_sendCalls
+        // falls back to a normal transaction when the chain is outside its 7702 list.
+        const sent = await sendCallsAsync({
+          calls: [
+            {
+              to: tenure.hook,
+              abi: tenureHookAbi,
+              functionName: 'fastTrack',
+              args,
+            },
+          ],
+        });
+        setStatus(
+          `Fast-tracked ${sent.id}. The manager can post the bond without the evidence check.`,
+        );
+      }
     } catch (err) {
       setStatus(err instanceof Error ? err.message : String(err));
     }
@@ -299,7 +330,7 @@ export default function AdminPage() {
         <ReasonButton
           label="Create pool"
           reason={createReason}
-          disabled={Boolean(createReason) || isPending}
+          disabled={Boolean(createReason) || sending}
           onClick={() => void sendCreate()}
         />
       </section>
@@ -325,18 +356,14 @@ export default function AdminPage() {
           label={picked ? `Fast-track ${picked.name}` : 'Fast-track'}
           reason={fastReason}
           disabled={
-            Boolean(curatorReason) ||
-            !world.live ||
-            !picked ||
-            picked.stage !== 'Shadow' ||
-            isPending
+            Boolean(curatorReason) || !world.live || !picked || picked.stage !== 'Shadow' || sending
           }
           onClick={() => void sendFastTrack()}
         />
         <ReasonButton
           label={pool.depositsPaused ? 'Resume deposits' : 'Pause deposits'}
           reason={curatorReason || (world.live ? '' : 'No live pool on this chain')}
-          disabled={Boolean(curatorReason) || !world.live || isPending}
+          disabled={Boolean(curatorReason) || !world.live || sending}
           onClick={() => void sendPause()}
         />
         {status ? <TxNote text={status} /> : null}

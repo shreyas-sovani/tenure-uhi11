@@ -1,4 +1,5 @@
-import { defineChain } from 'viem';
+import { defineChain, serializeTransaction } from 'viem';
+import { baseSepolia as baseSepoliaChain, sepolia } from 'viem/chains';
 
 export const anvilChain = defineChain({
   id: 31337,
@@ -8,30 +9,25 @@ export const anvilChain = defineChain({
   testnet: true,
 });
 
+const sepoliaRpc =
+  process.env.NEXT_PUBLIC_ETH_SEPOLIA_RPC ?? 'https://ethereum-sepolia-rpc.publicnode.com';
+
+/**
+ * Built from viem's Sepolia so wallets see the canonical chain, including a
+ * serializer that can carry an EIP-7702 authorization. The curator account is
+ * delegated; a hand-rolled chain makes MetaMask reject the send.
+ */
 export const ethereumSepolia = defineChain({
-  id: 11155111,
-  name: 'Ethereum Sepolia',
-  nativeCurrency: { name: 'Ether', symbol: 'ETH', decimals: 18 },
-  rpcUrls: {
-    default: {
-      http: [
-        process.env.NEXT_PUBLIC_ETH_SEPOLIA_RPC ?? 'https://ethereum-sepolia-rpc.publicnode.com',
-      ],
-    },
-  },
-  blockExplorers: { default: { name: 'Etherscan', url: 'https://sepolia.etherscan.io' } },
-  testnet: true,
+  ...sepolia,
+  rpcUrls: { default: { http: [sepoliaRpc] } },
+  serializers: { transaction: serializeTransaction },
 });
 
+const baseSepoliaRpc = process.env.NEXT_PUBLIC_BASE_SEPOLIA_RPC ?? 'https://sepolia.base.org';
+
 export const baseSepolia = defineChain({
-  id: 84532,
-  name: 'Base Sepolia',
-  nativeCurrency: { name: 'Ether', symbol: 'ETH', decimals: 18 },
-  rpcUrls: {
-    default: { http: [process.env.NEXT_PUBLIC_BASE_SEPOLIA_RPC ?? 'https://sepolia.base.org'] },
-  },
-  blockExplorers: { default: { name: 'Basescan', url: 'https://sepolia.basescan.org' } },
-  testnet: true,
+  ...baseSepoliaChain,
+  rpcUrls: { default: { http: [baseSepoliaRpc] } },
 });
 
 export const supportedChains = [ethereumSepolia, anvilChain, baseSepolia] as const;
