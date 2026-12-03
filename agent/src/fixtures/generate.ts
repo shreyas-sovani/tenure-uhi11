@@ -1,6 +1,6 @@
 /**
  * Deterministic math fixtures (S2). Every integer is written as a decimal string.
- * Regenerate with `pnpm --filter @tenure/agent fixtures`; schema in docs/fixtures.md.
+ * Regenerate with `pnpm --filter @tenure/agent fixtures`.
  */
 import {
   benchmarkFeeDelta,

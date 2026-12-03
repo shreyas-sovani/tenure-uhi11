@@ -71,7 +71,7 @@ stateDiagram-v2
 | **Depositors**  | Follow one manager, or hold the **League**: the funded strategies of the pool at capped evidence weights. When a manager is fired, you can **switch** to another funded strategy in one transaction, with **no swap**. |
 | **Managers**    | A permissionless path from zero to depositor capital: shadow book, then bond, then capital. Sign EIP-712 ranges, or point the strategy at the on-chain `VolBandProgram`.                                               |
 | **Curators**    | Create pools, fast-track a shadow, pause deposits. Curators **cannot move funds**.                                                                                                                                     |
-| **Integrators** | One hook address, one frozen ABI (`docs/contracts/interface-v1.md`). Reads for every number on every screen.                                                                                                           |
+| **Integrators** | One hook address, one frozen ABI (`abi/`). Reads for every number on every screen.                                                                                                                                     |
 
 ## Try it in 60 seconds
 
@@ -147,7 +147,7 @@ One address, one ABI. `TenureHook` runs the callbacks, the epoch roll, and `sett
 | `LeagueModule`   | `depositLeague`, `rebalanceLeague`, `switchStrategy`        |
 | `ViewModule`     | every read the UI makes                                     |
 
-Liquidity is hook-owned. A target is at most three legs (core plus two wings), reshaped **without a swap**. `beforeSwap` records the block-open tick and stays within **25,000 gas** when it only records. `afterSwap` updates realized volatility and rolls the epoch when it is due. `settle` writes one observation per epoch. Details: [`docs/contracts/architecture.md`](docs/contracts/architecture.md).
+Liquidity is hook-owned. A target is at most three legs (core plus two wings), reshaped **without a swap**. `beforeSwap` records the block-open tick and stays within **25,000 gas** when it only records. `afterSwap` updates realized volatility and rolls the epoch when it is due. `settle` writes one observation per epoch. The module code is in `contracts/src/modules/`.
 
 ## Ladder
 
@@ -166,7 +166,7 @@ The sybil guard is in the threshold itself: each doubling of the shadows one man
 
 ## Math
 
-`agent/src/math` is the reference for every formula. `pnpm fixtures` writes `fixtures/*.json` and [`docs/math.md`](docs/math.md). Integers are decimal strings, so a Solidity test and a TypeScript test read the same file.
+`agent/src/math` is the reference for every formula. `pnpm fixtures` writes `fixtures/*.json`. Integers are decimal strings, so a Solidity test and a TypeScript test read the same file.
 
 ```
 α        = r_strategy − r_benchmark
@@ -215,7 +215,7 @@ Requirements: Node 20, pnpm 9, Foundry.
 
 ```bash
 pnpm i
-pnpm fixtures                       # math fixtures + docs/math.md
+pnpm fixtures                       # regenerate the math fixtures
 pnpm --filter @tenure/web dev       # Ethereum Sepolia by default
 NEXT_PUBLIC_MOCK=1 pnpm --filter @tenure/web dev   # demo book, no chain
 ```
@@ -261,12 +261,12 @@ make -C contracts ci                # the contract suite + the 24,576-byte size 
 
 | Suite                        | Result                                                      | What it guarantees                                                                                                                                                |
 | ---------------------------- | ----------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Contracts (`contracts/test`) | **147 passing** (last full CI total, `backlog/STATUS-A.md`) | Unit, fuzz, and invariant suites across the hook and its modules. The replay runs separately (below).                                                             |
+| Contracts (`contracts/test`) | **147 passing** (last full CI run)                          | Unit, fuzz, and invariant suites across the hook and its modules. The replay runs separately (below).                                                             |
 | Agent (`agent/test`)         | **194 passing** across 27 files                             | Math, CLI, keeper, EIP-712, UX reasons, product logic.                                                                                                            |
 | Invariants **I1–I10**        | Passing                                                     | Solvency, exclusivity, no dilution, fee only above the mark, bond lock, slash bounded, sensor accounting, policy auth, roll bounded, League never emits a `Swap`. |
 | Math fixtures                | **584 cases**                                               | The contract and the TypeScript reference agree on every case.                                                                                                    |
 | Replay                       | **21,000 real Unichain swaps**, 0 skipped                   | See below.                                                                                                                                                        |
-| Gas                          | `beforeSwap` ≤ 25k, `afterSwap` vol step ≤ 10k, `roll` O(1) | [`docs/contracts/gas.md`](docs/contracts/gas.md). Every contract is under the 24,576-byte limit.                                                                  |
+| Gas                          | `beforeSwap` ≤ 25k, `afterSwap` vol step ≤ 10k, `roll` O(1) | Gated by `contracts/.gas-snapshot` in CI. Every contract is under the 24,576-byte limit.                                                                          |
 
 <details>
 <summary><b>The 21,000-swap replay</b></summary>
@@ -281,7 +281,7 @@ Real ETH/USDC flow, replayed through the hook in about **8.5 seconds**. The ladd
 | FarRange        | **Retired**                               | no       |
 | Sybil clones ×6 | Seeded, **none Funded** with deflation on | no       |
 
-Full table: [`docs/contracts/replay.md`](docs/contracts/replay.md). Reproduce with `make -C contracts replay`.
+Reproduce with `make -C contracts replay`.
 
 </details>
 
@@ -307,8 +307,6 @@ We would rather tell you than have you find it.
 - **The live product book is honest, not flattering.** DEFAULT was frozen by a drawdown kill, and no Funded strategy holds depositor money there today. The fast pool is where promotions are visible.
 - **Gas.** `settle` and `rebalanceLeague` send with a 2,000,000 gas limit because the deployed `applyLadder` frame runs out near 820,000.
 
-More: [`docs/faq.md`](docs/faq.md) answers the judge questions, each pointing at a file.
-
 ## License
 
 MIT. See [`LICENSE`](LICENSE).
@@ -316,7 +314,5 @@ MIT. See [`LICENSE`](LICENSE).
 ## Video
 
 ▶️ **[Watch the demo on YouTube](https://youtu.be/mnvm1224bUE)**
-
-The script, shot list, and the "why a hook" slide are in [`docs/video/`](docs/video/).
 
 <!-- VIDEO_URL: https://youtu.be/mnvm1224bUE -->

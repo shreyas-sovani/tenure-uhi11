@@ -1,4 +1,4 @@
-/** Worked examples for docs/math.md. Numbers come from the same functions that write fixtures. */
+/** Worked examples for the math write-up. Numbers come from the same functions that write fixtures. */
 import { allMathFixtures } from '../fixtures/generate';
 
 export function mathMarkdown(): string {
@@ -28,7 +28,7 @@ export function mathMarkdown(): string {
     '`kDeflate` is in bps (5000 = 0.5). Ladder deflation uses `floor(log2 n)` = bit-length − 1.',
     '',
     'The contract scales shares by `SHARE_SCALE = 1e12`, so its per-share `S` is',
-    '`nav * 1e18 * 1e12 / totalShares` (`docs/contracts/interface-v1.md`). These fixtures follow the PRD',
+    '`nav * 1e18 * 1e12 / totalShares` (see `abi/`). These fixtures follow the PRD',
     'form `S = nav * 1e18 / totalShares` and do not apply that scale.',
     '`ProgramCtx.sigmaTicksWad` is `uint128`. `vol.json` keeps full-precision `sigmaWad`.',
     '',

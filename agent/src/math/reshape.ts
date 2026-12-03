@@ -1,7 +1,7 @@
 /**
  * Swap-free reshape — PRD §7.10 (`ReshapeLib.compute`).
  *
- * Differences from the PRD pseudo-code that make it implementable (documented in docs/fixtures.md):
+ * Differences from the original pseudo-code that make it implementable:
  *  - the current sqrt price is an explicit input (`tick` must equal `getTickAtSqrtPrice(sqrtPriceX96)`);
  *  - liquidity is rounded DOWN, amounts consumed are rounded UP (what PoolManager charges) and then
  *    clamped to the inventory; idle = inventory − clamped amount;

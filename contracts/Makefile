@@ -35,13 +35,13 @@ snapshot-check:
 export-abi:
 	bash scripts/export-abi.sh
 
-# Deploys the full local stack against a running anvil (see docs/contracts/local-dev.md)
+# Deploys the full local stack against a running anvil and writes ../deployments/local.json
 local:
 	forge script script/LocalDemo.s.sol:LocalDemo --rpc-url $(RPC_LOCAL) --private-key $(ANVIL_KEY) --broadcast --slow
 	bash scripts/export-abi.sh
 
 # Real key is read from the environment only (`priv_key` in ../.env); never printed.
-# Target chain is Ethereum Sepolia (11155111). Addresses: prd.md §9.
+# Target chain is Ethereum Sepolia (11155111). Addresses: ../deployments/ethereum-sepolia.json.
 deploy-sepolia:
 	bash scripts/deploy-sepolia.sh
 
